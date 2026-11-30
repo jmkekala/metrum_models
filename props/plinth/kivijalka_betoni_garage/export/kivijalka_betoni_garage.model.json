@@ -1,0 +1,33 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "kivijalka_betoni_garage",
+  "path": "props/plinth/kivijalka_betoni_garage",
+  "source": {"commit": "f2eaec38e1597f489520e6adcc267ef34b74140e", "dirty": true, "blender": "5.3.0"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.5, 0.0, 0.0], "max": [1.5, 2.7, 0.2]},
+  "footprint": [
+    [-1.5, 0.0],
+    [1.5, 0.0],
+    [1.5, 0.2],
+    [-1.5, 0.2]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [
+    {"id": "garage", "kind": "vehicle", "position": [0.0, 0.3, 0.2], "facing": [0.0, 0.0, 1.0], "width_m": 2.5, "height_m": 2.13, "floor_y_m": 0.32, "storey": null, "main": false}
+  ],
+  "lods": [
+    {"file": "kivijalka_betoni_garage_lod0.glb", "triangles": 32, "sha256": "31d120fc824aa052c225c8bd3d38e1e47ad6e17074d8b8027977fc8e40ebb2fc"}
+  ],
+  "textures": {
+    "orm": {"file": "kivijalka_betoni_garage_orm.png", "sha256": "c82796ec0decaf199c12f839da57a471705c13cd5a5bf8b50d37eaeeeb26ef37"},
+    "normal": {"file": "kivijalka_betoni_garage_normal.png", "sha256": "8312b218541fb05b8abef3c29295d1999168ffebb12b8f72b04a1d895560e1a1"}
+  },
+  "variants": [
+    {"id": "grey_concrete", "albedo": "kivijalka_betoni_garage_albedo_grey_concrete.png", "sha256": "9271685223798c66f1cf26c59990f3ef799040f431b56207474f3cf4a22b08bb"}
+  ],
+  "default_variant": "grey_concrete",
+  "preview": {"file": "../preview.png", "sha256": "4c8f8b85c35448edda3131543ad99f0f296e06ddde33a1f84bce0efbe55f7f00"},
+  "hero": false
+}

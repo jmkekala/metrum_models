@@ -1,0 +1,31 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "kivijalka_betoni_post",
+  "path": "props/plinth/kivijalka_betoni_post",
+  "source": {"commit": "f2eaec38e1597f489520e6adcc267ef34b74140e", "dirty": true, "blender": "5.3.0"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [0.0, 0.0, 0.0], "max": [0.12, 3.0, 0.12]},
+  "footprint": [
+    [0.0, 0.0],
+    [0.12, 0.0],
+    [0.12, 0.12],
+    [0.0, 0.12]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "kivijalka_betoni_post_lod0.glb", "triangles": 12, "sha256": "ab5d242510cb8d78670b83adab622b120d0d584f33f70e9ce84796b6c3465c6b"}
+  ],
+  "textures": {
+    "orm": {"file": "kivijalka_betoni_post_orm.png", "sha256": "c82796ec0decaf199c12f839da57a471705c13cd5a5bf8b50d37eaeeeb26ef37"},
+    "normal": {"file": "kivijalka_betoni_post_normal.png", "sha256": "8312b218541fb05b8abef3c29295d1999168ffebb12b8f72b04a1d895560e1a1"}
+  },
+  "variants": [
+    {"id": "grey_concrete", "albedo": "kivijalka_betoni_post_albedo_grey_concrete.png", "sha256": "9271685223798c66f1cf26c59990f3ef799040f431b56207474f3cf4a22b08bb"}
+  ],
+  "default_variant": "grey_concrete",
+  "preview": {"file": "../preview.png", "sha256": "8d2d0e0643f7f9977e7a67d3c84bb930b3de04b310197d60736cac0670797106"},
+  "hero": false
+}

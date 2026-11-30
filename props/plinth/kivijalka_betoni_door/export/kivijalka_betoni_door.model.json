@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "kivijalka_betoni_door",
+  "path": "props/plinth/kivijalka_betoni_door",
+  "source": {"commit": "f2eaec38e1597f489520e6adcc267ef34b74140e", "dirty": true, "blender": "5.3.0"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-0.8, 0.0, 0.0], "max": [0.8, 3.0, 0.46]},
+  "footprint": [
+    [-0.8, 0.0],
+    [0.8, 0.0],
+    [0.8, 0.46],
+    [-0.8, 0.46]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [
+    {"id": "street", "kind": "entrance", "position": [0.0, 0.6, 0.2], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.11, "floor_y_m": 0.6, "storey": null, "main": true}
+  ],
+  "lods": [
+    {"file": "kivijalka_betoni_door_lod0.glb", "triangles": 60, "sha256": "8b20e2ec4f86242e2ae513ce6a50038385c31ca6439b7e0563ad9d9f320a6a45"}
+  ],
+  "textures": {
+    "orm": {"file": "kivijalka_betoni_door_orm.png", "sha256": "c82796ec0decaf199c12f839da57a471705c13cd5a5bf8b50d37eaeeeb26ef37"},
+    "normal": {"file": "kivijalka_betoni_door_normal.png", "sha256": "8312b218541fb05b8abef3c29295d1999168ffebb12b8f72b04a1d895560e1a1"},
+    "emission": {"file": "kivijalka_betoni_door_emission.png", "sha256": "0d5d1305e8b8886ae31c59ea350b1c68cab3701cdb84f7331b5e52900c7fe14b"}
+  },
+  "variants": [
+    {"id": "grey_concrete", "albedo": "kivijalka_betoni_door_albedo_grey_concrete.png", "sha256": "9271685223798c66f1cf26c59990f3ef799040f431b56207474f3cf4a22b08bb"}
+  ],
+  "default_variant": "grey_concrete",
+  "preview": {"file": "../preview.png", "sha256": "e3b9087e1662fda3736bb4ddcce83df28f225435e584e6acc5bcffd3c4a919af"},
+  "hero": false
+}
