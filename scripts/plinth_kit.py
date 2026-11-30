@@ -8,8 +8,10 @@ A kit is the pieces of one style sharing one texture set; each piece is its
 own asset, <kit>_<role>, laid edge to edge by the consumer as the base
 storey under a building raised above a sloping street. Every kit has the
 same meshes and UVs: what differs is its Kit (KITS), a panel finish painter,
-a palette per variant and its surface table. Each piece's build.py names
-only itself:
+a palette per variant, its surface table and, where it departs from the
+first kit's, its window, door, garage and post painters (Kit's hooks).
+Kits: kivijalka_betoni (grey cast concrete), kivijalka_tiili (facing
+brick). Each piece's build.py names only itself:
 
     import plinth_kit
     BUILD, build_all, facts = plinth_kit.piece_asset("kivijalka_betoni_wall_4", HERE)
@@ -317,14 +319,14 @@ PANEL_OF = {"wall_4": "wall", "wall_1": "wall", "window_4": "window",
 
 # material ids; a kit's palette colours them per variant
 (ID_BLANK, ID_WALL, ID_FLASH, ID_CAST, ID_FRAME, ID_GLASS, ID_SILL, ID_DOOR,
- ID_HW, ID_GDOOR, ID_GFRAME, ID_FLOOR, ID_SEAL, ID_WALL2) = range(14)
+ ID_HW, ID_GDOOR, ID_GFRAME, ID_FLOOR, ID_SEAL, ID_WALL2, ID_MORTAR) = range(15)
 STEEL = (ID_FLASH, ID_SILL, ID_HW, ID_GFRAME)
 SURFACE = {                       # (roughness, metallic) unless a kit says else
     ID_BLANK: (0.95, 0.0), ID_WALL: (0.93, 0.0), ID_WALL2: (0.93, 0.0),
     ID_FLASH: (0.52, 0.0), ID_CAST: (0.86, 0.0), ID_FRAME: (0.55, 0.0),
     ID_GLASS: (0.08, 0.0), ID_SILL: (0.42, 0.55), ID_DOOR: (0.58, 0.0),
     ID_HW: (0.42, 0.75), ID_GDOOR: (0.45, 0.0), ID_GFRAME: (0.55, 0.0),
-    ID_FLOOR: (0.88, 0.0), ID_SEAL: (0.85, 0.0),
+    ID_FLOOR: (0.88, 0.0), ID_SEAL: (0.85, 0.0), ID_MORTAR: (0.94, 0.0),
 }
 CAST_ARRIS = 0.004               # a cast arris's rounding, metres of relief
 ARRIS_W = 0.020                  # over this width
@@ -430,14 +432,38 @@ class Kit:
     finish and its top course and lays its weather), its surface table
     (overrides of SURFACE), whether the street door is glazed, and a line
     of era and material for the notes. Kits that differ only in colour
-    share the painter, and so paint byte-identical ORM and normal maps."""
+    share the painters, and so paint byte-identical ORM and normal maps.
+
+    The painters of everything that is not the panel finish are hooks, each
+    None for the first kit's (cast concrete surrounds, white casements):
+
+        window(c, w, X0, Y0, op, kit)
+                  one opening's closing face, *op* an Opening, its lower
+                  left at atlas pixel (X0, Y0) inside its panel region; it
+                  may also paint the panel round the opening (a head
+                  flashing, a lintel). Default paint_window().
+        door(c, w, cache, kit)
+                  the street door's front region (surround, casing, frame,
+                  leaf, light, hardware, canopy edge). Default
+                  paint_door_front(), whose keywords (surround=, casing=,
+                  leaf=, light=) build another kit's door from its parts.
+        garage(c, w, cache, kit)
+                  the garage's front region. Default paint_garage(),
+                  keywords surround= and door=.
+        post(c, w, cache, kit)
+                  the corner post's region. Default paint_post().
+
+    *dust* names the ids that gather dust in their cavities (maps())."""
 
     def __init__(self, name, variants, default_variant, wall, surface=None,
-                 door_glazed=True, era=""):
+                 door_glazed=True, era="", window=None, door=None, garage=None,
+                 post=None, dust=(ID_WALL, ID_CAST)):
         self.name, self.variants = name, variants
         self.default_variant, self.wall = default_variant, wall
-        self.surface = dict(SURFACE, **(surface or {}))
+        self.surface = {**SURFACE, **(surface or {})}
         self.door_glazed, self.era = door_glazed, era
+        self.window, self.door, self.garage, self.post = window, door, garage, post
+        self.dust = tuple(dust)
 
     def lut(self, variant):
         import numpy as np
@@ -627,9 +653,294 @@ BETONI_PALETTE = {
     ID_FLOOR: (132, 130, 124), ID_SEAL: (36, 36, 35),
 }
 
+# ------------------------------------------------------- kit 2: tiili
+# Facing brick carried to the ground, the Finnish terrace, block and shop
+# base of the 1950s-80s: the catalog's brick (scripts/brickwork.py, a
+# 0.25 m stretcher on a 0.078125 m course) in stretcher bond, recessed grey
+# joints; 37 courses and, in the 0.109 m left, a cast concrete band (the
+# floor slab's edge) under a narrow dark sheet flashing. Openings in the
+# brick without surrounds: painted timber casements under a sheet head
+# flashing (the lintel is hidden behind it) over a sheet sill; the door and
+# garage in plain cast surrounds, a flush steel door and an up-and-over
+# garage door.
+TIILI_COURSES = 37               # whole courses in a band, under the top course
+TIILI_FLASH = 0.030              # the top flashing's face; the concrete band under it
+TIILI_SLIVER = 0.06              # a cut brick at a jamb shorter than this joins its neighbour
+TIILI_ARRIS = 0.0015             # a brick's edge rounds down this much
+TIILI_TONE = (0.92, 0.16)        # a brick's shade: low + span * its hash
+TIILI_DARK = 0.14                # the share of bricks on the darker id
+TIILI_LIGHT = (0.22, 0.60, 1.25)  # the steel door's wired-glass light: w, h, foot over the sill
+
+
+def _region_openings(name):
+    """(u0, u1, v0, v1) of the openings in panel region *name*, metres:
+    the hole in the panel's face, from its sheet sill's foot to its head."""
+    op = {"window": WINDOW, "cellar": CELLAR}.get(name)
+    if op is None:
+        return []
+    return [(1.0 - op.width / 2.0, 1.0 + op.width / 2.0, op.sill - op.drop, op.head)]
+
+
+def _tiili_top(V, cast_n, sheet_n):
+    """The top course over the brick: a mortar bed, the cast concrete band
+    and the flashing over it. Returns (band, flash, under, shade, height,
+    ao): masks of the band and the flashing, metres under the flashing's
+    drip, and the top course's channels where the masks say."""
+    import numpy as np
+    import brickwork
+    C, jw = brickwork.COURSE, brickwork.JOINT / PPM
+    top = TIILI_COURSES * C
+    ftop = STOREY - TIILI_FLASH
+    bed = (V >= top) & (V < top + jw)
+    band = (V >= top + jw) & (V < ftop)
+    flash = V >= ftop
+    under = np.clip(ftop - V, 0.0, None)
+    shadow = np.exp(-under / 0.011)
+    drip = np.clip((V - ftop) / (0.7 / PPM), 0.0, 1.0)
+    edge = np.minimum(V - (top + jw), ftop - V)
+    arris = CAST_ARRIS * np.clip(edge / 0.010, 0.0, 1.0)
+    shade = np.where(flash, (0.86 + 0.14 * drip) * (1.0 + 0.03 * sheet_n),
+                     np.where(bed, 0.94, (1.0 + 0.035 * cast_n) * (1.0 - 0.38 * shadow)))
+    height = np.where(flash, brickwork.BRICK_FACE + FLASH_RELIEF * drip,
+                      np.where(bed, 0.0, brickwork.BRICK_FACE - CAST_ARRIS + arris))
+    ao = np.where(flash, 1.0, np.where(bed, 0.80, 1.0 - 0.32 * shadow))
+    return bed, band, flash, under, shade, height, ao
+
+
+def tiili_wall(S):
+    """Kit 2's panel finish: stretcher bond on (U, V) in metres, course r
+    from the band's foot, odd courses shifted half a brick, so every joint
+    (U a whole metre) is a perpend in even courses and the middle of a
+    brick in odd ones. A brick's tone and its darker id are hashed from its
+    index and course; one that straddles a joint (or wraps the region)
+    takes the tone of its course alone, the same at every joint of every
+    region, so it matches across any panel edge. Cut bricks at a window's
+    jambs shorter than TIILI_SLIVER join their neighbour, as a mason cuts
+    them. Over course 37 the top course (_tiili_top())."""
+    import numpy as np
+    import brickwork
+    from atlas import smoothstep, hash_unit
+    C, L = brickwork.COURSE, brickwork.BRICK_L
+    jw = brickwork.JOINT / PPM
+    U, V = S.U, S.V
+    top = TIILI_COURSES * C
+    r = np.minimum(np.floor(V / C), TIILI_COURSES - 1).astype(np.int64)
+    off = (r % 2) * (L / 2.0)
+    b = np.floor((U - off) / L).astype(np.int64)
+    p = off + b * L                                    # the brick's left perpend
+    q = p + L                                          # and the next one
+    # the straddlers: a brick whose span holds a joint (the wrap included)
+    centre = p + L / 2.0
+    dj = np.full(U.shape, np.inf)
+    for j in PANELS[S.name][1] + (S.width,):
+        dj = np.minimum(dj, np.abs(centre - j))
+    straddle = dj < L / 2.0 - 1e-6
+
+    def removed(pp):
+        out = np.zeros(U.shape, bool)
+        for u0, u1, v0, v1 in _region_openings(S.name):
+            rows = (r * C < v1) & ((r + 1) * C > v0)
+            out |= rows & (((u0 - pp) > 1e-6) & ((u0 - pp) < TIILI_SLIVER)
+                           | ((pp - u1) > 1e-6) & ((pp - u1) < TIILI_SLIVER))
+        return out
+    lrem, rrem = removed(p), removed(q)
+    bid = np.where(lrem, b - 1, b)
+    p = np.where(lrem, p - L, p)
+    q = np.where(rrem, q + L, q)
+    nb = int(round(S.width / L))
+    ly = V - r * C
+    lx = U - p
+    bed = ly < jw
+    perp = lx < jw
+    joint = bed | perp
+    t = np.where(straddle, hash_unit(r, 9001), hash_unit(bid % nb, r, _seed(S.name, "tone") % 9973))
+    dark = np.where(straddle, hash_unit(r, 9002) < TIILI_DARK,
+                    hash_unit(bid % nb, r, _seed(S.name, "dark") % 9973) < TIILI_DARK)
+    d = np.minimum(np.minimum(lx - jw, q - U), np.minimum(ly - jw, C - ly))
+    ar = np.clip(d / (0.5 / PPM), 0.0, 1.0)
+    face = brickwork.BRICK_FACE - TIILI_ARRIS * (1.0 - np.sqrt(1.0 - (1.0 - ar) ** 2))
+    drag = S.noise("drag", 5.0, 0.35)              # the wire's drag along the face
+    grain = S.noise("grain", 0.5)
+    pits = smoothstep(1.9, 2.7, S.noise("pits", 0.45))
+    cloud = S.noise("cloud", 40.0, fade=True)      # brick batches, broad and faint
+    mortar = S.noise("mortar", 1.0)
+    tone = (TIILI_TONE[0] + TIILI_TONE[1] * t) * (1.0 + 0.03 * drag + 0.03 * grain + 0.025 * cloud)
+    shade = np.where(joint, 0.94 * (1.0 + 0.04 * mortar), tone * (1.0 - 0.22 * pits))
+    height = np.where(joint, 0.0, face + 0.0003 * drag - 0.0008 * pits)
+    ao = np.where(joint, 0.80, 1.0 - 0.15 * pits)
+    rough = np.where(joint, 0.0, 0.02 * drag)
+    mid = np.where(joint, ID_MORTAR, np.where(dark, ID_WALL2, ID_WALL)).astype(np.uint8)
+    # the top course
+    tb, band, fl, under, ts, th, ta = _tiili_top(V, S.noise("castmottle", 9.0),
+                                                 S.noise("sheet", 40.0, 1.0, fade=True))
+    above = V >= top
+    mid = np.where(fl, ID_FLASH, np.where(band, ID_CAST, np.where(tb, ID_MORTAR, mid)))
+    shade = np.where(above, ts, shade)
+    height = np.where(above, th, height)
+    ao = np.where(above, ta, ao)
+    rough = np.where(above, np.where(fl, 0.03 * S.noise("sheet", 40.0, 1.0, fade=True), -0.04),
+                     rough)
+    S.put(mid.astype(np.uint8), shade.astype(np.float32), ao.astype(np.float32),
+          height.astype(np.float32), rough.astype(np.float32))
+    # weather, the catalog's moderate level: a soot film and specks, a dark
+    # band and runs under the flashing and the band, light efflorescence in
+    # patches and in the joints; nothing that follows the ground
+    blotch = smoothstep(-1.5, 1.5, S.noise("blotch", 24.0, fade=True))
+    runs = smoothstep(0.2, 1.4, S.noise("runs", 0.8, 30.0))
+    long_ = smoothstep(0.4, 1.8, S.noise("longruns", 1.0, 70.0))
+    ub = np.clip(top - V, 0.0, None)                   # metres under the band
+    D = (0.04 + 0.06 * blotch + 0.10 * smoothstep(1.3, 2.2, S.noise("speck", 1.2))
+         + np.where(above, 0.0, 0.08 * np.exp(-ub / 0.05)
+                    + 0.24 * runs * np.exp(-ub / 0.45) + 0.10 * long_ * np.exp(-ub / 1.2)))
+    D = np.where(fl, 0.06 + 0.06 * blotch, np.where(band, 0.05 + 0.05 * blotch
+                                                    + 0.10 * np.exp(-under / 0.02), D))
+    salt = smoothstep(0.5, 1.6, S.noise("bloom", 8.0, 6.0))
+    F = np.where(fl, 0.05 * blotch,
+                 0.07 * salt + np.where(joint & ~above, 0.06 + 0.06 * salt, 0.0)
+                 + np.where(above, 0.0, 0.10 * smoothstep(0.6, 1.6, S.noise("saltruns", 0.9, 20.0))
+                            * np.exp(-ub / 0.30)))
+    W = np.where(fl, 0.0, 0.02 * S.noise("wash", 1.5, 40.0))
+    S.weather("D", D.astype(np.float32))
+    S.weather("F", F.astype(np.float32))
+    S.weather("W", W.astype(np.float32))
+
+
+def tiili_window(c, w, X0, Y0, op, kit=None):
+    """Kit 2's openings: the first kit's painted casements (paint_window())
+    under a sheet head flashing on the brick face, from the head to the
+    next bed joint (the head falls inside a course; the flashing covers
+    the cut course and the steel lintel behind it), as wide as the sill
+    with its ears; runs from its drip ends."""
+    import numpy as np
+    import brickwork
+    paint_window(c, w, X0, Y0, op, kit)
+    C = brickwork.COURSE
+    y = Y0 - op.sill * PPM                             # the region's foot
+    Yh = Y0 + op.height * PPM
+    Yt = y + np.ceil(op.head / C - 1e-9) * C * PPM
+    xa, xb = X0 - SILL_EAR * PPM, X0 + (op.width + SILL_EAR) * PPM
+    sy, sx, Y, X = c.field(xa, xb, Yh, Yt)
+    t = (Y - Yh) / (Yt - Yh)                           # 0 at the drip, 1 at the top
+    c.mid[sy, sx] = ID_SILL
+    c.shade[sy, sx] = np.where(t < 0.18, 0.78, np.where(t > 0.85, 1.06, 0.97))
+    c.ao[sy, sx] = 1.0
+    c.height[sy, sx] = brickwork.BRICK_FACE + 0.002 + 0.002 * np.clip(t * 3.0, 0.0, 1.0)
+    c.rough_var[sy, sx] = 0.0
+    w.add("D", xa, xb, Yh, Yt, lambda Yy, Xx, nz: 0.08 + 0.08 * nz("blotch"), (ID_SILL,))
+    for ex in (xa + 0.012 * PPM, xb - 0.012 * PPM):
+        w.add("D", ex - 4, ex + 4, Yh - 0.25 * PPM, Yh,
+              (lambda ex: lambda Yy, Xx, nz: 0.14 * np.exp(-((Xx - ex) / 1.2) ** 2)
+               * np.exp(-(Yh - Yy) / (0.10 * PPM)))(ex), (ID_WALL, ID_WALL2, ID_MORTAR))
+
+
+def tiili_post(c, w, cache=None, kit=None):
+    """Kit 2's corner post, faced in the panels' brick: one brick end a
+    course on each face (the post is a header wide), the panels' bed
+    joints, a perpend at the mounting plane in odd courses where the
+    corner brick's return meets the panel's, the corner arris rounded; the
+    top course wraps over it. Both faces sample the same texels, so the
+    post is symmetric about its diagonal."""
+    import numpy as np
+    import brickwork
+    from atlas import smoothstep, hash_unit
+    x, y, wd, hd = REGIONS["post"]
+    sy, sx, Y, X = c.field(x - GUT, x + wd + GUT, y - GUT, y + hd + GUT)
+    ss = c.ss
+    rows, cols = int(round(STOREY * PPM * ss)), 16 * ss
+    iv = np.floor(np.mod((Y - y) * ss, rows)).astype(np.int64)
+    iu = np.floor(np.mod((X - x) * ss, cols)).astype(np.int64)
+    V = (iv + 0.5) / (ss * PPM)
+    Wp = ROLES["post"].width
+    U = np.clip((X - x) / PPM, 0.0, Wp)
+    C, jw = brickwork.COURSE, brickwork.JOINT / PPM
+
+    def nz(seed, sxp, syp):
+        return _periodic(_seed("tiili_post", seed), rows, cols, sxp * ss, syp * ss)[iv, iu]
+    top = TIILI_COURSES * C
+    r = np.minimum(np.floor(V / C), TIILI_COURSES - 1).astype(np.int64)
+    ly = V - r * C
+    bed = ly < jw
+    perp = (r % 2 == 1) & (U < jw)
+    joint = bed | perp
+    t = hash_unit(r, 9101)
+    dark = hash_unit(r, 9102) < TIILI_DARK
+    corner = Wp - U                                   # metres to the arris
+    d = np.minimum(np.minimum(np.where(r % 2 == 1, U - jw, 1.0), corner),
+                   np.minimum(ly - jw, C - ly))
+    ar = np.clip(d / (0.5 / PPM), 0.0, 1.0)
+    face = brickwork.BRICK_FACE - TIILI_ARRIS * (1.0 - np.sqrt(1.0 - (1.0 - ar) ** 2))
+    face = face - 0.002 * np.exp(-corner / 0.006)      # the corner worn round
+    drag, grain = nz(1, 5.0, 0.35), nz(2, 0.5, 0.5)
+    pits = smoothstep(1.9, 2.7, nz(3, 0.45, 0.45))
+    shade = np.where(joint, 0.94 * (1.0 + 0.04 * nz(4, 1.0, 1.0)),
+                     (TIILI_TONE[0] + TIILI_TONE[1] * t) * (1.0 + 0.03 * drag + 0.03 * grain)
+                     * (1.0 - 0.22 * pits))
+    height = np.where(joint, 0.0, face + 0.0003 * drag - 0.0008 * pits)
+    ao = np.where(joint, 0.80, 1.0 - 0.15 * pits) * (1.0 - 0.10 * np.exp(-corner / 0.004))
+    mid = np.where(joint, ID_MORTAR, np.where(dark, ID_WALL2, ID_WALL))
+    tb, band, fl, under, ts, th, ta = _tiili_top(V, nz(5, 9.0, 9.0), nz(6, 40.0, 1.0))
+    above = V >= top
+    mid = np.where(fl, ID_FLASH, np.where(band, ID_CAST, np.where(tb, ID_MORTAR, mid)))
+    c.mid[sy, sx] = mid.astype(np.uint8)
+    c.shade[sy, sx] = np.where(above, ts, shade)
+    c.height[sy, sx] = np.where(above, th, height)
+    c.ao[sy, sx] = np.where(above, ta, ao)
+    c.rough_var[sy, sx] = np.where(above, np.where(fl, 0.0, -0.04), np.where(joint, 0.0, 0.02 * drag))
+    ub = np.clip(top - V, 0.0, None)
+    streak = nz(7, 0.8, 30.0)
+    D = (0.04 + 0.05 * smoothstep(-1.5, 1.5, nz(8, 24.0, 24.0))
+         + np.where(above, 0.0, 0.08 * np.exp(-ub / 0.05)
+                    + 0.22 * smoothstep(0.3, 1.5, streak) * np.exp(-ub / 0.6)))
+    c.weather.f["D"][sy, sx] += D.astype(np.float32)
+    c.weather.f["F"][sy, sx] += np.where(fl, 0.0, 0.06 * smoothstep(0.5, 1.6, nz(9, 8.0, 6.0))
+                                         + np.where(joint, 0.06, 0.0)).astype(np.float32)
+    c.weather.f["W"][sy, sx] += np.where(fl, 0.0, 0.02 * streak).astype(np.float32)
+
+
+def tiili_door(c, w, cache, kit):
+    """Kit 2's street door: a flush painted steel leaf with a small
+    wired-glass light in the first kit's cast surround, no timber casing."""
+    paint_door_front(c, w, cache, kit, casing=0.0, leaf=flush_leaf, light=TIILI_LIGHT)
+
+
+def tiili_garage(c, w, cache, kit):
+    """Kit 2's garage: an up-and-over door in the first kit's cast surround."""
+    paint_garage(c, w, cache, kit, door=upandover_door)
+
+
+# The catalog's brick (scripts/boundary_wall.py, the plant and the walls
+# round it) and its mortar; the fixed colours round them per brick: white
+# casements and sheet on red and brown brick, dark brown on yellow (the
+# 1970s yellow brick's own), the steel door in a muted paint, the garage
+# door brown or, on brown brick, white.
+TIILI_FIXED = {
+    ID_BLANK: (52, 52, 52), ID_FLASH: (58, 60, 61), ID_CAST: (150, 148, 142),
+    ID_GLASS: (50, 54, 57), ID_HW: (46, 45, 43), ID_GFRAME: (82, 84, 84),
+    ID_FLOOR: (132, 130, 124), ID_SEAL: (36, 36, 35),
+}
+TIILI_WHITE = {ID_FRAME: (206, 204, 196), ID_SILL: (178, 178, 172)}
+TIILI_BROWN = {ID_FRAME: (84, 61, 47), ID_SILL: (78, 58, 46)}
+TIILI_PALETTES = {
+    "red_brick": {**TIILI_FIXED, **TIILI_WHITE,
+        ID_WALL: (114, 73, 62), ID_WALL2: (90, 59, 51), ID_MORTAR: (125, 123, 118),
+        ID_DOOR: (62, 74, 84), ID_GDOOR: (86, 64, 50)},
+    "yellow_brick": {**TIILI_FIXED, **TIILI_BROWN,
+        ID_WALL: (188, 166, 122), ID_WALL2: (164, 142, 104), ID_MORTAR: (160, 156, 148),
+        ID_DOOR: (104, 56, 44), ID_GDOOR: (86, 64, 50)},
+    "brown_brick": {**TIILI_FIXED, **TIILI_WHITE,
+        ID_WALL: (80, 59, 57), ID_WALL2: (62, 46, 45), ID_MORTAR: (108, 106, 102),
+        ID_DOOR: (60, 68, 76), ID_GDOOR: (196, 194, 186)},
+}
+TIILI_SURFACE = {ID_WALL: (0.84, 0.0), ID_WALL2: (0.82, 0.0), ID_MORTAR: (0.94, 0.0),
+                 ID_SILL: (0.45, 0.0), ID_DOOR: (0.45, 0.0)}
+
 KITS = {k.name: k for k in (
     Kit("kivijalka_betoni", {"grey_concrete": BETONI_PALETTE}, "grey_concrete",
         betoni_wall, era="grey cast concrete with a slammed finish, 1940s to now"),
+    Kit("kivijalka_tiili", TIILI_PALETTES, "red_brick", tiili_wall, surface=TIILI_SURFACE,
+        era="facing brick in stretcher bond carried to the ground, 1950s-80s",
+        window=tiili_window, door=tiili_door, garage=tiili_garage, post=tiili_post,
+        dust=(ID_WALL, ID_WALL2, ID_MORTAR, ID_CAST)),
 )}
 
 
@@ -684,9 +995,10 @@ def _cast(c, cache, sy, sx, d):
     return shade.astype(np.float32), height.astype(np.float32)
 
 
-def paint_window(c, w, X0, Y0, op):
+def paint_window(c, w, X0, Y0, op, kit=None):
     """The frame, sashes and glass of *op* on its closing face, the
-    opening's lower left at atlas pixel (X0, Y0)."""
+    opening's lower left at atlas pixel (X0, Y0): painted timber
+    casements (ID_FRAME) round two lights, the default Kit.window."""
     import numpy as np
     Wm, Hm = op.width, op.height
     sy, sx, Y, X = c.field(X0, X0 + Wm * PPM, Y0, Y0 + Hm * PPM)
@@ -758,18 +1070,20 @@ def paint_sill_drip(c, w, X0, Ys, Wpx):
     w.add("D", xa, xb, yn, Ys, lambda Y, X, nz: 0.10 + 0.08 * nz("blotch"), (ID_SILL,))
 
 
-def paint_openings(c, w):
+def paint_openings(c, w, kit):
     """The windows and cellar lights in their panel regions, each at its
-    region's u = 1.0 (a 2 m half's centre)."""
+    region's u = 1.0 (a 2 m half's centre), by the kit's window painter;
+    then each sheet sill's nose and drip."""
+    window = kit.window or paint_window
     for reg, op in (("window", WINDOW), ("cellar", CELLAR)):
         x, y, _, _ = REGIONS[reg]
         X0 = x + (1.0 - op.width / 2.0) * PPM
-        paint_window(c, w, X0, y + op.sill * PPM, op)
+        window(c, w, X0, y + op.sill * PPM, op, kit)
         paint_sill_drip(c, w, X0, y + (op.sill - op.drop) * PPM, op.width * PPM)
 
 
-def paint_post(c, w):
-    """The corner post's two outer faces: smooth cast concrete a shade
+def paint_post(c, w, cache=None, kit=None):
+    """The default Kit.post. The corner post's two outer faces: smooth cast concrete a shade
     lighter than the panels, U across the face from the mounting plane
     (0) to the outer arris (the post's width), V up the band, wrapping with
     the storey. Rounded arrises with a shadow line at each vertical edge,
@@ -861,14 +1175,55 @@ def paint_sill(c, w):
           lambda Y, X, nz: 0.10 + 0.10 * nz("blotch"), (ID_SILL,))
 
 
-def paint_door_front(c, w, cache, kit):
-    """The street door's front, u across from the surround's left, v up from
-    the sill: a slim cast surround (arrises rounded, a shadow line
-    EDGE_LINE in from its outer edge), a painted timber casing CASING wide
-    round the opening, the painted frame and the boarded leaf in it (a
-    glazed light when the kit's door is glazed), and the canopy's front
-    edge on the strip of the surround the canopy covers."""
+def boarded_leaf(c, cache, sy, sx, u, v, leaf_r, leaf, shade, height, rough):
+    """A door leaf of vertical painted boards BOARD wide with V-grooves:
+    the first kit's leaf (paint_door_front(leaf=)). Paints the *leaf* mask
+    of the shade, height and roughness arrays in place; *leaf_r* is the
+    leaf's (u0, u1, v0, v1)."""
     import numpy as np
+    bu = np.mod(u - leaf_r[0], BOARD)
+    groove = np.minimum(bu, BOARD - bu) < 0.005
+    grain = _nz(c, cache, 51, 0.5, 25.0)[sy, sx]
+    shade[leaf] = (1.0 + 0.04 * grain[leaf]) * np.where(groove[leaf], 0.62, 1.0)
+    height[leaf] = np.where(groove[leaf], 0.006, 0.010) + 0.0003 * grain[leaf]
+    rough[leaf] = 0.04 * grain[leaf]
+
+
+def flush_leaf(c, cache, sy, sx, u, v, leaf_r, leaf, shade, height, rough):
+    """A flush painted steel leaf: one pressed sheet with a faint long
+    waviness, its edges rounded over 12 mm, a kick plate's scuffed band
+    across its foot (paint_door_front(leaf=), as boarded_leaf())."""
+    import numpy as np
+    from atlas import smoothstep
+    wave = _nz(c, cache, 52, 24.0, 3.0)[sy, sx]
+    fine = _nz(c, cache, 53, 0.6)[sy, sx]
+    scuff = smoothstep(0.6, 1.8, _nz(c, cache, 54, 2.0, 0.8)[sy, sx])
+    edge = np.clip(-_sd_rect(u, v, leaf_r) / 0.012, 0.0, 1.0)
+    kick = v < 0.22
+    shade[leaf] = ((1.0 + 0.015 * wave + 0.010 * fine) * (0.92 + 0.08 * edge)
+                   * np.where(kick, 1.0 - 0.10 * scuff, 1.0))[leaf]
+    height[leaf] = (0.006 + 0.004 * edge + 0.0002 * fine)[leaf]
+    rough[leaf] = (0.02 * wave + np.where(kick, 0.10 * scuff, 0.0))[leaf]
+
+
+def paint_door_front(c, w, cache, kit, surround=None, casing=CASING, leaf=None,
+                     light=DOOR_LIGHT):
+    """The default Kit.door. The street door's front, u across from the
+    surround's left, v up from the sill: a slim surround (arrises rounded,
+    a shadow line EDGE_LINE in from its outer edge), a painted timber
+    casing *casing* wide round the opening (0: none, the opening's edge in
+    the surround), the painted frame and the leaf in it (a glazed *light*,
+    (width, height, foot over the sill), when the kit's door is glazed),
+    and the canopy's front edge on the strip of the surround the canopy
+    covers.
+
+    *surround* is the surround's material, surround(c, cache, sy, sx, d)
+    -> (shade, height) with *d* metres to the nearest arris (default
+    _cast(), smooth cast concrete, on ID_CAST); *leaf* paints the leaf
+    (default boarded_leaf(); flush_leaf() for a steel door)."""
+    import numpy as np
+    surround = surround or _cast
+    leaf_paint = leaf or boarded_leaf
     rect = REGIONS["door_front"]
     sy, sx, u, v = _local(c, rect)
     W, H = DOOR_W, DOOR_LEAF_SPAN
@@ -876,7 +1231,7 @@ def paint_door_front(c, w, cache, kit):
     notch = (W / 2 - ow / 2, W / 2 + ow / 2, -1.0, oh)
     d = np.minimum(np.minimum(u, W - u), H - v)
     d = np.minimum(d, np.maximum(_sd_rect(u, v, notch), 0.0))
-    shade, height = _cast(c, cache, sy, sx, d)
+    shade, height = surround(c, cache, sy, sx, d)
     mid = np.full(u.shape, ID_CAST, np.uint8)
     ao = np.ones(u.shape, np.float32)
     rough = np.zeros(u.shape, np.float32)
@@ -887,17 +1242,18 @@ def paint_door_front(c, w, cache, kit):
     ao *= 1.0 - 0.30 * eline
     sd_n = _sd_rect(u, v, notch)
     inside = sd_n < 0.0
-    # the painted timber casing round the opening: a flat face with a
-    # quirk and a rounded back edge, standing 12 mm off the concrete
-    casing = (sd_n >= 0.0) & (sd_n < CASING)
-    t = sd_n / CASING
-    mid[casing] = ID_FRAME
-    height[casing] = (0.012 * np.clip((CASING - sd_n) / 0.008, 0.0, 1.0)
-                      - 0.003 * np.exp(-((t - 0.35) / 0.06) ** 2))[casing]
-    shade[casing] = (1.0 - 0.12 * np.exp(-((t - 0.35) / 0.06) ** 2))[casing]
-    ao[casing] = 1.0
-    ao *= np.where((sd_n >= CASING) & (sd_n < CASING + 0.02),
-                   1.0 - 0.35 * np.exp(-np.clip(sd_n - CASING, 0.0, None) / 0.006), 1.0)
+    if casing > 0.0:
+        # the painted timber casing round the opening: a flat face with a
+        # quirk and a rounded back edge, standing 12 mm off the concrete
+        cas = (sd_n >= 0.0) & (sd_n < casing)
+        t = sd_n / casing
+        mid[cas] = ID_FRAME
+        height[cas] = (0.012 * np.clip((casing - sd_n) / 0.008, 0.0, 1.0)
+                       - 0.003 * np.exp(-((t - 0.35) / 0.06) ** 2))[cas]
+        shade[cas] = (1.0 - 0.12 * np.exp(-((t - 0.35) / 0.06) ** 2))[cas]
+        ao[cas] = 1.0
+    ao *= np.where((sd_n >= casing) & (sd_n < casing + 0.02),
+                   1.0 - 0.35 * np.exp(-np.clip(sd_n - casing, 0.0, None) / 0.006), 1.0)
     lw, lh = DOOR_LEAF
     leaf_r = (W / 2 - lw / 2, W / 2 + lw / 2, -1.0, lh)
     sd_leaf = _sd_rect(u, v, leaf_r)
@@ -907,19 +1263,14 @@ def paint_door_front(c, w, cache, kit):
     height[frame] = 0.012
     leaf = inside & (sd_leaf < 0.0)
     mid[leaf] = ID_DOOR
-    bu = np.mod(u - leaf_r[0], BOARD)
-    groove = np.minimum(bu, BOARD - bu) < 0.005
-    grain = _nz(c, cache, 51, 0.5, 25.0)[sy, sx]
-    shade[leaf] = (1.0 + 0.04 * grain[leaf]) * np.where(groove[leaf], 0.62, 1.0)
-    height[leaf] = np.where(groove[leaf], 0.006, 0.010) + 0.0003 * grain[leaf]
-    rough[leaf] = 0.04 * grain[leaf]
+    leaf_paint(c, cache, sy, sx, u, v, leaf_r, leaf, shade, height, rough)
     gap = inside & (np.abs(sd_leaf) < 0.005)
     mid[gap] = ID_SEAL
     shade[gap] = 1.0
     height[gap] = 0.004
     ao[gap] = 0.6
     if kit.door_glazed:
-        gw, gh, gv = DOOR_LIGHT
+        gw, gh, gv = light
         light = (W / 2 - gw / 2, W / 2 + gw / 2, gv, gv + gh)
         sd_l = _sd_rect(u, v, light)
         bead = leaf & (sd_l >= 0.0) & (sd_l < 0.035)
@@ -1026,11 +1377,80 @@ def paint_steps(c, w, cache):
               (ID_CAST,))
 
 
-def paint_garage(c, w, cache):
-    """The garage's front: its cast surround and base, and the sectional
-    door in the opening (white ribbed sections, a dark frame and bottom
-    seal, a handle). u across from the left, v up from the piece's foot."""
+def sectional_door(c, cache, sy, sx, u, v, door, panel, mid, shade, height, ao):
+    """A sectional door's leaf, GARAGE_SECTIONS ribbed sections with dark
+    joints, a bottom seal and a low handle: the first kit's garage door
+    (paint_garage(door=)). Paints the *panel* mask of the arrays in place;
+    *door* is the leaf's (u0, u1, v0, v1)."""
     import numpy as np
+    sf, oh = door[2], door[3]
+    sec_h = (oh - sf) / GARAGE_SECTIONS
+    sv = np.mod(v - sf, sec_h)
+    joint = np.minimum(sv, sec_h - sv) < 0.006
+    rib_p = sec_h / 4.0
+    rv = np.mod(sv, rib_p)
+    rib = np.minimum(rv, rib_p - rv) < 0.004
+    sheet = _nz(c, cache, 61, 40.0, 2.0)[sy, sx]
+    shade[panel] = (1.0 + 0.02 * sheet[panel]) * np.where(joint[panel], 0.55,
+                                                          np.where(rib[panel], 0.86, 1.0))
+    height[panel] = np.where(joint[panel], 0.002, np.where(rib[panel], 0.006, 0.008))
+    ao[panel] = np.where(joint[panel], 0.6, 1.0)
+    seal = panel & (v < sf + 0.03)
+    mid[seal] = ID_SEAL
+    shade[seal] = 1.0
+    handle = panel & (np.abs(u - GARAGE_W / 2) < 0.09) & (np.abs(v - (sf + 0.30)) < 0.02)
+    mid[handle] = ID_HW
+    height[handle] = 0.025
+    shade[handle] = 1.0
+
+
+UPOVER_RIB = 0.125               # an up-and-over leaf's vertical ribs
+UPOVER_HANDLE = 0.95             # its handle over the slab
+
+
+def upandover_door(c, cache, sy, sx, u, v, door, panel, mid, shade, height, ao):
+    """An up-and-over door's one pressed steel leaf, the 1970s garage's:
+    vertical V-ribs UPOVER_RIB apart, a rail across its top, a bottom seal,
+    a turn handle with its lock plate at mid width (paint_garage(door=), as
+    sectional_door())."""
+    import numpy as np
+    sf, oh = door[2], door[3]
+    ru = np.mod(u - door[0], UPOVER_RIB)
+    rib = np.minimum(ru, UPOVER_RIB - ru)
+    groove = rib < 0.007
+    lit = (ru > 0.007) & (ru < 0.016)              # the groove's sunlit flank
+    sheet = _nz(c, cache, 62, 3.0, 40.0)[sy, sx]
+    rail = v > oh - 0.10
+    shade[panel] = ((1.0 + 0.02 * sheet)
+                    * np.where(groove, 0.70, np.where(lit, 1.03, 1.0))
+                    * np.where(rail, 0.96, 1.0))[panel]
+    height[panel] = (np.where(groove, 0.004, 0.008) + np.where(rail, 0.002, 0.0))[panel]
+    ao[panel] = np.where(groove, 0.80, 1.0)[panel]
+    joint = panel & (np.abs(v - (oh - 0.10)) < 0.004)
+    shade[joint] *= 0.6
+    seal = panel & (v < sf + 0.03)
+    mid[seal] = ID_SEAL
+    shade[seal] = 1.0
+    hv = sf + UPOVER_HANDLE
+    plate = panel & (np.abs(u - GARAGE_W / 2) < 0.035) & (np.abs(v - hv) < 0.08)
+    grip = panel & (np.abs(u - GARAGE_W / 2) < 0.11) & (np.abs(v - hv) < 0.014)
+    for m, hh in ((plate, 0.012), (grip, 0.030)):
+        mid[m] = ID_HW
+        height[m] = hh
+        shade[m] = 1.0
+        ao[m] = 1.0
+
+
+def paint_garage(c, w, cache, kit=None, surround=None, door=None):
+    """The default Kit.garage. The garage's front: its surround and base,
+    and the door in the opening (a dark frame, the leaf, a bottom seal, a
+    handle). u across from the left, v up from the piece's foot.
+    *surround* as paint_door_front()'s (default _cast(), on ID_CAST);
+    *door* paints the leaf (default sectional_door(), white ribbed
+    sections; upandover_door() for a one-leaf up-and-over door)."""
+    import numpy as np
+    surround = surround or _cast
+    leaf_paint = door or sectional_door
     rect = REGIONS["garage"]
     sy, sx, u, v = _local(c, rect)
     W, H = GARAGE_W, GARAGE_H
@@ -1039,7 +1459,7 @@ def paint_garage(c, w, cache):
     opening = (W / 2 - ow / 2, W / 2 + ow / 2, GARAGE_SILL, oh)
     d = np.minimum(np.minimum(u, W - u), H - v)
     d = np.minimum(d, np.maximum(_sd_rect(u, v, opening), 0.0))
-    shade, height = _cast(c, cache, sy, sx, d)
+    shade, height = surround(c, cache, sy, sx, d)
     mid = np.full(u.shape, ID_CAST, np.uint8)
     ao = np.ones(u.shape, np.float32)
     rough = np.zeros(u.shape, np.float32)
@@ -1065,25 +1485,8 @@ def paint_garage(c, w, cache):
     shade[fr] = 1.0
     panel = inside & (sd <= -0.04)
     mid[panel] = ID_GDOOR
-    sec_h = (oh - sf) / GARAGE_SECTIONS
-    sv = np.mod(v - sf, sec_h)
-    joint = np.minimum(sv, sec_h - sv) < 0.006
-    rib_p = sec_h / 4.0
-    rv = np.mod(sv, rib_p)
-    rib = np.minimum(rv, rib_p - rv) < 0.004
-    sheet = _nz(c, cache, 61, 40.0, 2.0)[sy, sx]
-    shade[panel] = (1.0 + 0.02 * sheet[panel]) * np.where(joint[panel], 0.55,
-                                                          np.where(rib[panel], 0.86, 1.0))
-    height[panel] = np.where(joint[panel], 0.002, np.where(rib[panel], 0.006, 0.008))
-    ao[panel] = np.where(joint[panel], 0.6, 1.0)
-    seal = panel & (v < sf + 0.03)
-    mid[seal] = ID_SEAL
-    shade[seal] = 1.0
-    handle = panel & (np.abs(u - W / 2) < 0.09) & (np.abs(v - (sf + 0.30)) < 0.02)
-    mid[handle] = ID_HW
-    height[handle] = 0.025
-    shade[handle] = 1.0
-    ao[inside] *= 1.0 - 0.25 * np.exp(-np.maximum(-sd[inside], 0.0) / 0.06)
+    leaf_paint(c, cache, sy, sx, u, v, door, panel, mid, shade, height, ao)
+    ao[inside] *=1.0 - 0.25 * np.exp(-np.maximum(-sd[inside], 0.0) / 0.06)
     c.mid[sy, sx], c.shade[sy, sx], c.ao[sy, sx] = mid, shade, ao
     c.height[sy, sx], c.rough_var[sy, sx] = height, rough
     x, y, wd, hd = rect
@@ -1128,15 +1531,15 @@ def paint(kit, ss=None):
     cache = {}
     for reg in PANELS:
         kit.wall(Surface(c, reg))
-    paint_openings(c, w)
+    paint_openings(c, w, kit)
     paint_reveal(c, cache)
-    paint_post(c, w)
+    (kit.post or paint_post)(c, w, cache, kit)
     paint_lining(c, w)
     paint_sill(c, w)
-    paint_door_front(c, w, cache, kit)
+    (kit.door or paint_door_front)(c, w, cache, kit)
     paint_door_side(c, w, cache)
     paint_steps(c, w, cache)
-    paint_garage(c, w, cache)
+    (kit.garage or paint_garage)(c, w, cache, kit)
     floor = garage_floor()
     DF.paint(c, floor, ID_FLOOR, bleed=GUT)
     DF.grain(c, ID_FLOOR, atlas.noise(c, 71, 0.8))
@@ -1158,7 +1561,7 @@ def maps(kit, ss=None):
     import glazing
     c = paint(kit, ss)
     cav = atlas.cavity(c, radius_px=1.2, depth_m=0.004)
-    c.weather.dust(cav, (ID_WALL, ID_CAST), amount=0.12)
+    c.weather.dust(cav, kit.dust, amount=0.12)
     glass = atlas.coverage(c, ID_GLASS)
     out = {"orm": atlas.orm(c, kit.surface, c.rough_var, 0.5 * cav),
            "normal": atlas.normal_map(c, flat_ids=(ID_GLASS,)),

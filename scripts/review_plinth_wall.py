@@ -57,6 +57,7 @@ from window_emission import set_imported_state  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILDINGS = ("buildings/residential/rivitalo_two_storey",
+             "buildings/residential/rivitalo_brick_gable",
              "buildings/commercial/parturi_brick_pyramid",
              "buildings/commercial/kampaamo_tile_corner",
              "buildings/commercial/lippakioski_corner_glazed")
