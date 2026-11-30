@@ -373,7 +373,8 @@ position. Other building-only sections are left out, not filled with "n/a".
 an authored front. Inside a required section, an inapplicable field is
 marked "n/a" rather than dropped. A plinth piece uses this list, with
 `Glazing treatment` and `Night lighting` on its glazed pieces; it names its
-kit under `Construction` and the kit's shared atlas under `Texture set`.
+kit, and a glazed piece's openings as built (count, centre, size, sill and
+head), under `Construction`, and the kit's shared atlas under `Texture set`.
 
 **Vehicles — required, in order:** `Style brief`, `Body class` (the class
 and its box), `Dimensions` (target and built length, width with and without
@@ -905,6 +906,18 @@ orientation, budgets and variants differ:
     table's ceilings, no floors.
   - Closed shells, back and bottom faces included. Window reveals are
     modelled, their floor no nearer the mounting plane than `z = 0.02`.
+  - Openings keep to zones. The consumer lays a role by how much of the
+    band shows above the ground, never by reading its openings: a plain
+    wall under 1.2 m, `cellar_4` from 1.2 m to under 2.7 m, the full
+    windows from 2.7 m. A `cellar_4` opening lies wholly at `y >= 1.80`,
+    the panel's top 1.2 m; a `window_4` or `window_2` sill is at
+    `y >= 0.90`; nothing that must be seen lies in any panel's bottom
+    0.30 m. A kit may change how its openings look (louvres, glass block,
+    steel lights, other proportions), not where they may be; one that
+    cannot keep a role inside its zone paints that role as a plain wall
+    rather than moving the opening. `scripts/plinth_kit.py`'s layout check
+    holds the zones. No window facts go in the sidecar; a glazed piece's
+    `notes.md` states its openings as built (Notes.md & Catalog Template).
   - The door and the garage are laid over the wall panels at the
     pavement's height, anywhere in a band, and never scaled: their
     surrounds carry nothing that must line up with coursing behind them.
@@ -1487,7 +1500,8 @@ is exterior surface.
 - Variants 1–2 (boundary up to 3, plinth one per kit plus optional
   colours), or a documented exception.
 - Plinth pieces: one tier within the role's ceiling, bounds exact to the
-  table, a closed shell, and the facts sidecar passing.
+  table, openings inside their zones, a closed shell, and the facts
+  sidecar passing.
 - Plinth edges tile across and down, checked on a test wall render: bands
   of mixed panels on sloping ground lines, a door over a wall panel and
   over a window panel, a corner with posts, panels stretched 0.92 and 1.08.
