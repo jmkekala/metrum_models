@@ -3,7 +3,7 @@
   "version": 4,
   "name": "kivijalka_betoni_window_4",
   "path": "props/plinth/kivijalka_betoni_window_4",
-  "source": {"commit": "f2eaec38e1597f489520e6adcc267ef34b74140e", "dirty": true, "blender": "5.3.0"},
+  "source": {"commit": "93f4f9068f9a0dc200c11803cb3c9dc37657635f", "dirty": false, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-2.0, 0.0, 0.0], "max": [2.0, 3.0, 0.1]},
   "footprint": [
