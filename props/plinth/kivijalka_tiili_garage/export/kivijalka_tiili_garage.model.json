@@ -3,7 +3,7 @@
   "version": 4,
   "name": "kivijalka_tiili_garage",
   "path": "props/plinth/kivijalka_tiili_garage",
-  "source": {"commit": "8b3b2ffbd5185988018e993da6bb66601a126612", "dirty": true, "blender": "5.3.0"},
+  "source": {"commit": "7690fb087dc2891d9dd625e0c0270652a832fc48", "dirty": false, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.5, 0.0, 0.0], "max": [1.5, 2.7, 0.2]},
   "footprint": [
