@@ -43,8 +43,10 @@ read from the .glb files themselves, so the sidecar describes what ships.
 
 Pure Python, no bpy: scripts/validate_asset.py runs check() on what is on disk.
 
-Buildings and boundary props write version 4: version 1 with floor_y_m and
-storey in every door. Vehicles write version 3 with "kind": "vehicle"
+Buildings, boundary props and plinth pieces write version 4: version 1 with
+floor_y_m and storey in every door. A plinth piece (props/plinth/) states one
+tier, no storeys and no dwellings, and its garage's vehicle door is not main
+(check()). Vehicles write version 3 with "kind": "vehicle"
 (compose_vehicle(), the helpers under "vehicles" below). The versions are
 one sequence for the one schema (1 buildings, 2 and 3 vehicles, 4
 buildings), so a number names one document shape whatever its kind.
@@ -62,7 +64,7 @@ import struct
 import subprocess
 
 SCHEMA = "metrum-model-facts"
-VERSION = 4                      # buildings and boundary props; vehicles: VEHICLE_VERSION
+VERSION = 4                      # buildings, boundary props, plinth pieces; vehicles: VEHICLE_VERSION
 LICENSE = "CC-BY-4.0"
 DECIMALS = 4                     # 0.1 mm; the build's own weld is 0.01 mm
 DOOR_TOL = 0.05                  # a door's distance from a footprint edge, metres
@@ -478,7 +480,14 @@ def _crosses(a, b, c, d):
     return side(a, b, c) * side(a, b, d) < -1e-12 and side(c, d, a) * side(c, d, b) < -1e-12
 
 
-def check(doc, export_dir):
+def plinth_dir(export_dir):
+    """Whether *export_dir* is a plinth piece's, props/plinth/<name>/export:
+    where the asset stands on disk, not what its document says."""
+    parts = os.path.normpath(os.path.abspath(export_dir)).split(os.sep)
+    return len(parts) >= 4 and parts[-1] == "export" and parts[-4:-2] == ["props", "plinth"]
+
+
+def check(doc, export_dir, plinth=None):
     """Every problem with a sidecar document against the files beside it.
 
     Covers what a reader relies on: the schema's keys and nothing else, each
@@ -492,9 +501,18 @@ def check(doc, export_dir):
     floor is the mesh's is scripts/validate_asset.py's, on LOD0. Passages,
     when present, are checked by _passages().
     A vehicle document is checked by check_vehicle().
+
+    *plinth* says the document is a plinth storey piece's (CLAUDE.md, Props):
+    scripts/validate_asset.py states it from its class, prop_plinth; None
+    takes it from where *export_dir* stands (plinth_dir()), as write() does
+    for a build. A plinth piece ships one tier, lists no storeys and no
+    dwellings, and a garage piece, whose doors are all vehicle doors, has no
+    main door; every other document keeps the one-main-entrance rule.
     """
     if isinstance(doc, dict) and doc.get("kind") == VEHICLE_KIND:
         return check_vehicle(doc, export_dir)
+    if plinth is None:
+        plinth = plinth_dir(export_dir)
     problems = []
     if tuple(doc) != schema_keys(doc):
         problems.append("keys are %s, not the schema's %s"
@@ -601,9 +619,21 @@ def check(doc, export_dir):
     door_ids = [d["id"] for d in doc["doors"]]
     if len(set(door_ids)) != len(door_ids):
         problems.append("door ids repeat: %s" % door_ids)
-    if doc["doors"] and sum(1 for d in doc["doors"] if d["main"]) != 1:
+    garage = plinth and doc["doors"] and all(
+        isinstance(d, dict) and d.get("kind") == "vehicle" for d in doc["doors"])
+    if garage:
+        if any(d.get("main") for d in doc["doors"]):
+            problems.append("a plinth garage's vehicle doors are not main")
+    elif doc["doors"] and sum(1 for d in doc["doors"] if d["main"]) != 1:
         problems.append("exactly one door must be main, not %d"
                         % sum(1 for d in doc["doors"] if d["main"]))
+    if plinth:
+        if len(doc["lods"]) != 1:
+            problems.append("a plinth piece ships one tier, LOD0, not %d"
+                            % len(doc["lods"]))
+        if doc["storeys"] or doc["dwellings"] != 0:
+            problems.append("a plinth piece lists no storeys and no dwellings, "
+                            "not %d and %r" % (len(doc["storeys"]), doc["dwellings"]))
     for d in doc["doors"]:
         if tuple(d) != DOOR_KEYS:
             problems.append("door %r: keys %s" % (d.get("id"), list(d)))
@@ -695,7 +725,7 @@ def _passages(passages, lo, hi):
     return problems
 
 
-def check_file(path):
+def check_file(path, plinth=None):
     """check() on a sidecar on disk; a missing or unparsable file is a problem."""
     if not os.path.isfile(path):
         return ["%s is missing" % os.path.basename(path)]
@@ -704,7 +734,7 @@ def check_file(path):
             doc = json.load(fh)
     except ValueError as exc:
         return ["%s does not parse: %s" % (os.path.basename(path), exc)]
-    return check(doc, os.path.dirname(path))
+    return check(doc, os.path.dirname(path), plinth)
 
 
 # ================================================================= vehicles

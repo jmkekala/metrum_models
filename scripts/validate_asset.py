@@ -12,6 +12,11 @@ add the contract's ten vehicle checks from scripts/vehicle_checks.py, which
 read the exported accessors, the sidecar, the PNGs and glass_texels.png
 directly.
 
+The plinth class (prop_plinth, props/plinth/<kit>_<role>) checks one tier
+against its role in scripts/plinth_kit.py: the role's ceiling, its bounds
+within 1 mm (the door's height from its sidecar floor_y_m, its sill), the
+pivot on the mounting plane, nothing behind it, and the sidecar's doors.
+
 This validates what actually ships — the contents of ``export/`` — rather than
 the authoring scene, so a stale or hand-edited export cannot pass.
 
@@ -42,6 +47,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import asset_build  # noqa: E402
 import door_floor  # noqa: E402
 import model_facts  # noqa: E402
+import plinth_kit  # noqa: E402
 import vehicle_checks  # noqa: E402
 import vehicle_ids  # noqa: E402
 
@@ -61,11 +67,21 @@ BUDGETS = {
     # are seen as far as the buildings they enclose: four required tiers,
     # ceilings only, like buildings, and a facts sidecar.
     ("prop_boundary", False): ((None, 200), (None, 120), (None, 80), (None, 48)),
+    # plinth storey pieces (scripts/plinth_kit.py): one tier, LOD0, whose
+    # ceiling is the piece's role's; this entry, the table's largest, only
+    # stands in for a name with no role, which is itself a FAIL.
+    ("prop_plinth", False): ((None, max(r.ceiling for r in plinth_kit.ROLES.values())),),
 }
 TEX_MAX = {("building", False): 1024, ("building", True): 2048,
            ("prop_small", False): 256, ("prop_medium", False): 512,
-           ("prop_boundary", False): 512}
+           ("prop_boundary", False): 512, ("prop_plinth", False): 1024}
 FOUR_TIERS = ("building", "prop_boundary")     # every tier required, sidecar too
+# A plinth piece: LOD0 only, the role's ceiling and bounds, nothing behind
+# the mounting plane, a 512 or 1024 kit atlas and a version 4 sidecar whose
+# door entries match the role (CLAUDE.md, Props, Plinth storey pieces).
+PLINTH = "prop_plinth"
+PLINTH_TEX = (512, 1024)
+PLINTH_NIGHT = ("Glazing treatment", "Night lighting")   # a glazed role's notes
 # Vehicles: four required tiers with the class's ceilings and atlas size
 # (scripts/vehicle_ids.py), one material, a version 3 sidecar and the
 # vehicle checks; kind -> body class.
@@ -303,7 +319,45 @@ def glb_json(path):
     return js, {"header_ok": ok, "chunks": nchunks, "walk_ok": off == len(data)}
 
 
-def check_tier(results, asset, adir, level, kind, hero, facts=None):
+def check_plinth_mesh(results, tag, obj, plinth):
+    """A plinth piece's imported mesh against its role (scripts/plinth_kit.py),
+    in the exported glTF frame: nothing behind the mounting plane z = 0 (the
+    post's x = 0 too), the pivot on that plane at the bottom centre of the
+    width (the post's on its corner), and the role's bounds within
+    plinth_kit.TOL. Blender's imported (x, y, z) is glTF's (x, -z, y)."""
+    role = plinth_kit.role_of(plinth["role"])
+    pts = [(v.co.x, v.co.z, -v.co.y) for v in obj.data.vertices]
+    lo = [min(p[i] for p in pts) for i in range(3)]
+    hi = [max(p[i] for p in pts) for i in range(3)]
+    tol = plinth_kit.TOL
+    behind = {tuple(round(c, 5) for c in p) for p in pts      # positions, not seams
+              if p[2] < -tol or (role.corner and p[0] < -tol)}
+    planes = "x = 0 or z = 0" if role.corner else "z = 0"
+    results.append(("FAIL" if behind else "PASS", tag,
+                    "%d vertices behind the mounting plane %s (deepest x %.4f, z %.4f)"
+                    % (len(behind), planes, lo[0], lo[2]) if behind else
+                    "nothing behind the mounting plane %s" % planes))
+    if role.corner:
+        off, where = (lo[0], lo[2]), "corner of the mounting planes: x min %.4f, z min %.4f"
+    else:
+        off, where = ((lo[0] + hi[0]) / 2.0, lo[2]), \
+            "mounting plane at the bottom centre: x centre %.4f, z min %.4f"
+    ok = max(abs(off[0]), abs(off[1]), abs(lo[1])) <= tol
+    results.append(("PASS" if ok else "FAIL", tag, "pivot on the " + where % off))
+    problems = plinth_kit.bounds_problems(role, lo, hi, plinth["sill"])
+    span = "x %.3f..%.3f, y %.3f..%.3f, z %.3f..%.3f" % (lo[0], hi[0], lo[1], hi[1],
+                                                           lo[2], hi[2])
+    if problems:
+        for problem in problems:
+            results.append(("FAIL", tag, "bounds: %s" % problem))
+    else:
+        results.append(("PASS", tag, "bounds %s: the %s's within %.0f mm%s"
+                        % (span, role.name, tol * 1000.0,
+                           "" if plinth["sill"] is None else
+                           " (sill %.3f)" % plinth["sill"])))
+
+
+def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None):
     tag = "LOD{}".format(level)
     path = os.path.join(adir, "export", "{}_lod{}.glb".format(asset, level))
     if not os.path.exists(path):
@@ -415,6 +469,8 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None):
     obj.data.calc_loop_triangles()
     tris = len(obj.data.loop_triangles)
     band = BUDGETS[(kind, hero)][level]
+    if plinth and plinth["role"]:
+        band = (None, plinth_kit.role_of(plinth["role"]).ceiling)
     if band is None:
         results.append(("PASS", tag, "triangles: %d (no band for this tier)" % tris))
     elif tris > band[1]:
@@ -446,6 +502,8 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None):
         cx, cy = (min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0
         results.append((("PASS" if abs(cx) < 1e-2 and abs(cy) < 1e-2 else "FAIL"), tag,
                         "pivot centred on footprint: centre = (%.3f, %.3f)" % (cx, cy)))
+    if plinth and plinth["role"]:
+        check_plinth_mesh(results, tag, obj, plinth)
 
     hs = hidden_surface(obj)
     n, frac = hs["hidden_tris"], hs["hidden_tris"] / max(1, hs["total_tris"])
@@ -461,7 +519,7 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None):
                        hs["hidden_vertical_area_m2"],
                        [c for _, c in hs["largest_hidden"][:3]])))
 
-    if kind == "building" and (facts or {}).get("doors"):
+    if kind in ("building", PLINTH) and (facts or {}).get("doors"):
         bvh = asset_build.mesh_bvh(obj)
         check_door_floors(results, tag, bvh, facts)
         if level == 0:
@@ -498,6 +556,8 @@ def check_textures(results, asset, adir, kind, hero):
             issues.append("not power-of-two")
         if w > cap:
             issues.append("%d exceeds the %d cap" % (w, cap))
+        elif kind == PLINTH and w not in PLINTH_TEX:
+            issues.append("a plinth kit's sheet is 512 or 1024, not %d" % w)
         results.append((("PASS" if not issues else "FAIL"), "tex",
                         "%s: %dx%d %s%s" % (name, w, h, im.mode,
                                             "" if not issues else " -> " + "; ".join(issues))))
@@ -523,6 +583,9 @@ def check_normal(results, asset, edir, pngs, kind, Image):
         if kind == "building":
             results.append(("WARN", "tex", "no %s: CLAUDE.md requires a normal map "
                                            "for buildings" % name))
+        elif kind == PLINTH:
+            results.append(("FAIL", "tex", "no %s: a plinth piece ships its kit's "
+                                           "normal map" % name))
         return
     import numpy as np
     n = np.asarray(Image.open(os.path.join(edir, name)).convert("RGB"),
@@ -635,6 +698,15 @@ def check_notes(results, adir, kind):
               "vehicle" if kind in VEHICLE_KINDS else "prop")
     order = VEHICLE_NOTES_ORDER if family == "vehicle" else NOTES_ORDER
     required = NOTES_REQUIRED[family]
+    if kind == PLINTH:
+        # a glazed piece adds its glazing and night lighting, in their places
+        try:
+            glazed = plinth_kit.role_of(plinth_kit.split_name(
+                os.path.basename(os.path.abspath(adir).rstrip("/")))[1]).glazed
+        except ValueError:
+            glazed = False          # the name is reported by validate()
+        if glazed:
+            required = tuple(s for s in order if s in required or s in PLINTH_NIGHT)
     missing = [s for s in required if s not in found]
     if missing:
         results.append(("FAIL", "notes", "missing required section%s: %s"
@@ -669,7 +741,38 @@ def check_notes(results, adir, kind):
                                          "and in order"))
 
 
-def check_facts(results, asset, adir, hero):
+def check_plinth_doors(results, doc, role):
+    """A plinth piece's doors entries against its role's (plinth_kit.ROLES):
+    none, or one of the role's kind, main only on the street door, which
+    stands on a sill of at least plinth_kit.DOOR_SILL_MIN."""
+    r = plinth_kit.role_of(role)
+    doors = doc["doors"]
+    problems = []
+    if r.door is None:
+        if doors:
+            problems.append("the %s states %d doors, and has none" % (r.name, len(doors)))
+    elif len(doors) != 1:
+        problems.append("the %s states %d doors, not one %s door"
+                        % (r.name, len(doors), r.door))
+    else:
+        d = doors[0]
+        if d["kind"] != r.door or d["main"] != r.main:
+            problems.append("the %s's door %r is %s%s, not %s%s"
+                            % (r.name, d["id"], d["kind"], " main" if d["main"] else "",
+                               r.door, " main" if r.main else ""))
+        if r.name == "door" and d["floor_y_m"] < plinth_kit.DOOR_SILL_MIN - plinth_kit.TOL:
+            problems.append("the door's floor_y_m %.3f, its sill, is under the %.2f "
+                            "minimum" % (d["floor_y_m"], plinth_kit.DOOR_SILL_MIN))
+    for problem in problems:
+        results.append(("FAIL", "facts", problem))
+    if not problems:
+        results.append(("PASS", "facts", "doors match the %s: %s" % (r.name, (
+            "%s %s%s, floor_y_m %.3f" % (doors[0]["id"], doors[0]["kind"],
+                                         " main" if doors[0]["main"] else "",
+                                         doors[0]["floor_y_m"])) if doors else "none")))
+
+
+def check_facts(results, asset, adir, hero, kind=None, role=None):
     """The facts sidecar (scripts/model_facts.py) against the files it names.
 
     Decides only what a file can: the schema, the hashes, the tiers' triangle
@@ -684,7 +787,7 @@ def check_facts(results, asset, adir, hero):
     floor is the mesh's is check_door_thresholds()'.
     """
     path = model_facts.sidecar_path(adir, asset)
-    problems = model_facts.check_file(path)
+    problems = model_facts.check_file(path, plinth=(kind == PLINTH))
     if not problems:
         with open(path, encoding="utf-8") as fh:
             doc = json.load(fh)
@@ -723,6 +826,15 @@ def check_facts(results, asset, adir, hero):
             results.append(("WARN", "facts", "source.dirty is true: rewrite the "
                                              "sidecar from a committed tree "
                                              "(build.py -- facts)"))
+        if kind == PLINTH:
+            if role:
+                check_plinth_doors(results, doc, role)
+            results.append(("MANUAL", "facts", "%sthe footprint (the plan outline "
+                                               "at ground level) describe the "
+                                               "piece as built"
+                            % ("the door's position and size, " if doc["doors"]
+                               else "")))
+            return
         doors = ("doors and their kinds, the main door, " if doc["doors"]
                  else "no doors (so no main door), ")
         results.append(("MANUAL", "facts", "%s%sfootprint, storeys and "
@@ -758,6 +870,49 @@ def check_plan_bounds(results, asset, adir, kind):
                            "" if max(off) < 1e-3 else ", not LOD0's")))
 
 
+def plinth_piece(results, asset, adir, facts):
+    """{"role", "sill"} of a plinth piece for check_tier(), reporting its
+    name, any tier besides LOD0 and a glazed role's missing emission mask.
+    role is None for a name with no role (a FAIL); sill is the door's
+    floor_y_m from the sidecar, plinth_kit.DOOR_SILL where it is unreadable
+    (a WARN), and None for every other role."""
+    try:
+        kit, role = plinth_kit.split_name(asset)
+    except ValueError as exc:
+        results.append(("FAIL", "name", str(exc)))
+        return {"role": None, "sill": None}
+    results.append(("PASS", "name", "kit %r, role %r" % (kit, role)))
+    edir = os.path.join(adir, "export")
+    names = os.listdir(edir) if os.path.isdir(edir) else []
+    extra = sorted(n for n in names if n.startswith(asset + "_lod") and
+                   n.endswith(".glb") and n != asset + "_lod0.glb")
+    if extra:
+        results.append(("FAIL", "tiers", "a plinth piece ships LOD0 only; also "
+                                         "present: %s" % ", ".join(extra)))
+    r = plinth_kit.role_of(role)
+    lit = (asset + "_emission.png") in names
+    if r.glazed and not lit:
+        results.append(("WARN", "tex", "no %s_emission.png on the glazed %s: glazing "
+                                       "is night-lit by default, or notes.md "
+                                       "records the reason" % (asset, role)))
+    elif r.glazed is False and lit:
+        results.append(("WARN", "tex", "an emission mask on the %s, a role without "
+                                       "glass: its luminous regions belong in "
+                                       "notes.md" % role))
+    sill = None
+    if role == "door":
+        doors = (facts or {}).get("doors") or []
+        floor = doors[0].get("floor_y_m") if len(doors) == 1 else None
+        if isinstance(floor, (int, float)) and not isinstance(floor, bool):
+            sill = float(floor)
+        else:
+            sill = plinth_kit.DOOR_SILL
+            results.append(("WARN", "LOD0", "the door's sill is not readable from "
+                                            "the sidecar's one door: bounds are "
+                                            "checked against the default %.3f" % sill))
+    return {"role": role, "sill": sill}
+
+
 def validate(adir, kind="building", hero=False):
     if kind not in BUDGETS_KINDS:
         raise ValueError("kind must be one of %s, not %r" % (", ".join(BUDGETS_KINDS), kind))
@@ -774,19 +929,22 @@ def validate(adir, kind="building", hero=False):
                         "files", "%s present" % f))
     check_notes(results, adir, kind)
     facts = None
-    if kind == "building":
+    if kind in ("building", PLINTH):
         try:
             with open(model_facts.sidecar_path(adir, asset), encoding="utf-8") as fh:
                 facts = json.load(fh)
         except (OSError, ValueError):
             pass                    # reported by check_facts
+    plinth = plinth_piece(results, asset, adir, facts) if kind == PLINTH else None
     for level in range(len(BUDGETS[(kind, hero)])):
-        check_tier(results, asset, adir, level, kind, hero, facts)
-    if kind != "building" and kind not in VEHICLE_KINDS:
+        check_tier(results, asset, adir, level, kind, hero, facts, plinth)
+    if kind != "building" and kind not in VEHICLE_KINDS and kind != PLINTH:
         check_plan_bounds(results, asset, adir, kind)
     check_textures(results, asset, adir, kind, hero)
     if kind in FOUR_TIERS:
         check_facts(results, asset, adir, hero)
+    elif kind == PLINTH:
+        check_facts(results, asset, adir, hero, kind, plinth["role"])
     if kind in VEHICLE_KINDS:
         vehicle_checks.check(results, asset, adir, VEHICLE_KINDS[kind])
         notes = ("palette: muted, realistic trim; painted panels grey, no body colour "
@@ -804,6 +962,18 @@ def validate(adir, kind="building", hero=False):
                  "every opening recessed at grade that is not a sidecar door "
                  "(set-back glazing, a portal) stands on the door_floor.py slab "
                  "on every tier that keeps the recess")
+    elif kind == PLINTH:
+        notes = ("material palette within the muted/realistic range; no lettering, "
+                 "no perfect circles (the consumer stretches 0.92-1.08 in x)",
+                 "the kit's edges tile across and down on a test wall render: mixed "
+                 "panels on sloping ground lines, a door over a wall and a window "
+                 "panel, a corner with posts, panels stretched 0.92 and 1.08",
+                 "weathering follows nothing from the ground: noise on the panel's "
+                 "period, runs under sills and the top course",
+                 "window reveal floors no nearer the mounting plane than z = 0.02; "
+                 "nothing of a door visible behind z = 0.110",
+                 "the kit's pairing table in CATALOG.md, never in a sidecar",
+                 "not a reproduction of a specific real building or object")
     else:
         notes = ("material palette within the muted/realistic range",
                  "silhouette and identity hold across tiers at prop switch "
