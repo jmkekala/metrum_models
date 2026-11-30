@@ -1,0 +1,33 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "kivijalka_tiili_wall_4",
+  "path": "props/plinth/kivijalka_tiili_wall_4",
+  "source": {"commit": "8b3b2ffbd5185988018e993da6bb66601a126612", "dirty": true, "blender": "5.3.0"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-2.0, 0.0, 0.0], "max": [2.0, 3.0, 0.1]},
+  "footprint": [
+    [-2.0, 0.0],
+    [2.0, 0.0],
+    [2.0, 0.1],
+    [-2.0, 0.1]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "kivijalka_tiili_wall_4_lod0.glb", "triangles": 12, "sha256": "1d4e6b7224d7024f087ade8a46e51540f6bd072c028278ca16875f537b928afb"}
+  ],
+  "textures": {
+    "orm": {"file": "kivijalka_tiili_wall_4_orm.png", "sha256": "ff527d29943eda25fa54550879a9171f84cfb2377ee5ae3462ba1042d24b8d4a"},
+    "normal": {"file": "kivijalka_tiili_wall_4_normal.png", "sha256": "f714dcf6e39a16d899390ced2b37f0891eebeca49a966fbc4979b612e0955968"}
+  },
+  "variants": [
+    {"id": "red_brick", "albedo": "kivijalka_tiili_wall_4_albedo_red_brick.png", "sha256": "58c79935fe42d56e8c95ad24c2391991428486067b9bd45e9d9614e4bbb99136"},
+    {"id": "yellow_brick", "albedo": "kivijalka_tiili_wall_4_albedo_yellow_brick.png", "sha256": "0ad352dedc75927a6b66dd25b0a3f9ea2a580940a8318b750a3399c8ad8b8ac8"},
+    {"id": "brown_brick", "albedo": "kivijalka_tiili_wall_4_albedo_brown_brick.png", "sha256": "edcc6493e0b2a7a07e229f7f2a805af941c2528b66f4a0885bf8e4ad79247704"}
+  ],
+  "default_variant": "red_brick",
+  "preview": {"file": "../preview.png", "sha256": "eb148cefff74ddc19974e59022bad5fe7059f72f9f78c8f808377fab66248b3d"},
+  "hero": false
+}
