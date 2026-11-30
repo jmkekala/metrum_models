@@ -8,10 +8,10 @@ reference imagery, issues `bpy` operations, checks viewport renders, and
 iterates toward game-ready meshes.
 
 Output: exterior building shells (massing, roofline, facade texture), props
-(street furniture, lighting, boundary pieces) and road vehicles, with
-colour/material variants that share geometry where appropriate. No
-interiors, rigging or animation: a vehicle's wheels and lamps are moved and
-lit by the consumer from ids in its mesh (Vehicles).
+(street furniture, lighting, boundary pieces, plinth storey pieces) and road
+vehicles, with colour/material variants that share geometry where
+appropriate. No interiors, rigging or animation: a vehicle's wheels and
+lamps are moved and lit by the consumer from ids in its mesh (Vehicles).
 
 The repository has its own git history, licence and workflow, and depends on no
 other project's source, tooling, files or directory layout. Its primary
@@ -126,8 +126,10 @@ budgets; style ambition never raises a ceiling.
   (Vehicles).
 - **Props v1: street furniture and lighting** (benches, bins, bollards,
   mailboxes, planters, lamp posts) and **boundary pieces** (wall runs,
-  piers, gates) that the consumer assembles round a lot. Add signage,
-  kiosks, shelters etc. only when work on them starts.
+  piers, gates) that the consumer assembles round a lot, and **plinth
+  storey pieces** (flat base-storey panels, posts and street doors) that
+  the consumer hangs under a building raised above a climbing street. Add
+  signage, kiosks, shelters etc. only when work on them starts.
 - **Vehicles:** cars, vans, trucks and buses in `vehicles/`, with their own
   section. The animation scope is settled: no rig; the consumer spins and
   steers the wheels and lights the lamps from ids in the mesh. Trailers,
@@ -209,6 +211,8 @@ metrum_models/
       <asset_name>/           # same per-asset layout as street_furniture/
     boundary/
       <asset_name>/           # as street_furniture/, plus _lod2.glb, _lod3.glb and the facts sidecar
+    plinth/
+      <asset_name>/           # as street_furniture/ but _lod0.glb only, plus _normal.png, _emission.png on glazed pieces and the facts sidecar
   vehicles/
     car/
       <asset_name>/
@@ -244,10 +248,10 @@ metrum_models/
 ```
 
 **Categories:** `residential/`, `commercial/`, `industrial/`, `service/`,
-`agricultural/` under `buildings/`; `street_furniture/`, `lighting/` and
-`boundary/` under `props/`; the body classes `car/`, `van/`, `truck/` and
-`bus/` under `vehicles/`, fixed by the class boxes (Vehicles). Add
-categories when needed. A mixed-use building
+`agricultural/` under `buildings/`; `street_furniture/`, `lighting/`,
+`boundary/` and `plinth/` under `props/`; the body classes `car/`, `van/`,
+`truck/` and `bus/` under `vehicles/`, fixed by the class boxes (Vehicles).
+Add categories when needed. A mixed-use building
 goes under its primary category, with the secondary use recorded in
 `notes.md`.
 
@@ -278,8 +282,9 @@ to `vehicle_build.VehicleAsset`, its subclass).
 | `brickwork.py` | The catalog's facing brick on an `atlas.Canvas`: the module (0.25 m stretcher on a 0.078125 m course, 16 x 5 px at 64 texels/m), `bond()` (course, brick index and joint masks over sample grids, for a painter that tones its own bricks) and `paint()` (toned stretcher bond over a rect; `y_ref=` counts courses from another row such as a chimney's cap, the darker and mortar ids are each optional (joints then stay on the brick id), `tone=`, `joint_shade=`, and `arris=` for a rounded brick edge in the height channel). Called by texture generators and `boundary_wall.py`; a painter on another module stays with its asset. |
 | `asset_build.py` | The shared half of every `build.py`: `check_toolchain()`, the catalog preview constants, `open_stack()` (a chimney or stack open at the top round a sooted flue), `union()` (the exact boolean, which triangulates any keyhole face it returns round a hole before the build's weld can fold it; opt-in `snap=SNAP` first puts the operands on a 0.1 mm grid) and `difference()`, its subtracting twin, and an `Asset` (`night_lit=False` for one without lit regions; `pivot=` and `levels=` for a prop; `id_attribute`, set by `VehicleAsset`, exports a corner colour attribute as `COLOR_0`, compression off, rewritten as exact bytes) with `material()`, `build_all()`, `export_all()`, `render_preview()`, `render_variants()`, `write_facts()` (each door's floor measured on `LOD0`) and `main()`; and the door probes the facts and the validator share: `reveal_depth()`, `door_floor_state()` (the slab rule) and `threshold_floor()` (a door's `floor_y_m`). Runs inside Blender only. |
 | `shell_build.py` | The mesh kit a building's `build.py` builds its closed solids with: `Builder` (a bmesh with a position-keyed vertex cache, faces with UVs in atlas pixels and a double-precision area test; `digits`, `snap`, `uv_point`), `Frame`/`InwardFrame` (a wall plane), `fill_planar()`/`fill_region()` (regions with holes, slivers repaired), `recess()`, `prism()`/`box()`/`circle()`, `rim_loops()`/`cap()`/`close_solid()`, `uv_patch()`/`uv_region()`, `rect_poly()`, `dedupe()`, `overlap()`, `item_rects()`, and `render_views()` (the six working views plus `orbit()`/`look()` views and a 1.8 m `figure()`). Face and vertex order match the copies it replaced, so a migrated asset exports byte-identically. Runs inside Blender only. |
-| `model_facts.py` | The facts sidecar `export/<asset_name>.model.json`: its schema, the build-frame to glTF conversion, `wall_door()` (`floor=` and `storey=` override a door's measured floor and derived storey), `lane_passage()` and `roof_clear_width()` for a `build.py`'s `facts()`, `compose()` (its `floor_of` measures each door's floor, `storey_of()` derives its storey)/`write()`, and `check()`, which `validate_asset.py` runs on the file: version 4 for buildings and boundary props; version 3 (`kind: vehicle`) with `compose_vehicle()`, `wheel_part()`, `lamp_lens()`, `glass_group()`, `cargo_box()`, `side_doors()`, `rear_door()` and `interior_file()` for vehicles. Pure Python (numpy for vehicles). |
+| `model_facts.py` | The facts sidecar `export/<asset_name>.model.json`: its schema, the build-frame to glTF conversion, `wall_door()` (`floor=` and `storey=` override a door's measured floor and derived storey), `lane_passage()` and `roof_clear_width()` for a `build.py`'s `facts()`, `compose()` (its `floor_of` measures each door's floor, `storey_of()` derives its storey)/`write()`, and `check()`, which `validate_asset.py` runs on the file: version 4 for buildings, boundary props and plinth pieces; version 3 (`kind: vehicle`) with `compose_vehicle()`, `wheel_part()`, `lamp_lens()`, `glass_group()`, `cargo_box()`, `side_doors()`, `rear_door()` and `interior_file()` for vehicles. Pure Python (numpy for vehicles). |
 | `boundary_wall.py` | The brick perimeter wall pieces of `props/boundary/`: their shared 512 atlas (`export`, written into each piece's `export/`), the joint rule, `Run`/`Pier`/`Gate` and their four tiers, layout checks and facts; each piece's `build.py` names its piece and calls `piece_asset()`. |
+| `plinth_kit.py` | The plinth storey kits of `props/plinth/`: each kit's shared atlas (written into each piece's `export/`), the panel, post, door and garage solids, the tiling and bounds checks and the facts; each piece's `build.py` names its kit and role. |
 | `rintamamiestalo.py` | The four `buildings/residential/rintamamiestalo_*` houses' shared half: their atlas (`Layout`, each house's optional regions and band rows; `paint()`/`export()`, run by each house's `facade_atlas.py`) and, inside Blender, `Kit` (walls and openings from `Wall` tables, gable slabs, the open chimney, canopy, steps, `tier()` with the union and cleanup, the common layout checks, `door()` for `facts()`); the tier policy (`ITEM_MODES`, `CANOPY_LAST`, `RAMP_FROM`, `DISSOLVE_FROM`), the ORM table (`SURFACE`) and the night `TINT` live here once. Each house's `build.py` names its layout and keeps its own massing. |
 | `vehicle_ids.py` | The vehicle contract's numbers and the ids as they ship: class boxes, ceilings, atlas sizes, the part, lamp and glass tables, `encode()`/`decode()`, a GLB accessor reader (`tier()`), `convert_color0_to_ubyte()`, `steer()`, the lens axes, and `save_glass_texels()`/`load_glass_texels()`. numpy only; runs in Blender and in system Python. |
 | `vehicle_build.py` | The vehicle half of `asset_build`: `Builder` (faces with surface and paint ids), `patch_face()`, `wheel_solid()`, `conform()` (inserts T-junction vertices and removes the edges it leaves without faces), `to_object()`, `Piece`, the id attribute's writing and checks, the paint and lamp-gate preview nodes, and `VehicleAsset` (`build_all()`, `write_facts()`, `material(paint=, lamps=)`, `steer()`). Runs inside Blender only. |
@@ -366,7 +371,9 @@ position. Other building-only sections are left out, not filled with "n/a".
 `Footprint` gives width x depth x height against the 1.8 m standing figure;
 `Construction` gives the pivot's attachment point and whether the asset has
 an authored front. Inside a required section, an inapplicable field is
-marked "n/a" rather than dropped.
+marked "n/a" rather than dropped. A plinth piece uses this list, with
+`Glazing treatment` and `Night lighting` on its glazed pieces; it names its
+kit under `Construction` and the kit's shared atlas under `Texture set`.
 
 **Vehicles — required, in order:** `Style brief`, `Body class` (the class
 and its box), `Dimensions` (target and built length, width with and without
@@ -394,7 +401,10 @@ curve anti-aliasing method under `Texture set`).
 
 **`CATALOG.md`:** one line per asset with category/name, short description,
 variant count, per-tier triangle counts, and an embedded `preview.png`
-thumbnail, so the index is browsable without opening asset folders.
+thumbnail, so the index is browsable without opening asset folders. It
+also carries the plinth pairing table: for each catalog building, the
+plinth kit to put under it, a second choice, and the era and material
+behind the choice (Props).
 
 ## Output Contract — Buildings
 
@@ -441,8 +451,8 @@ thumbnail, so the index is browsable without opening asset folders.
   Target 64 texels/metre and record intentional local deviations.
 - **Facts sidecar:** every building ships `export/<asset_name>.model.json`,
   version 4, written by `asset_build`'s `write_facts()` from the `build.py`'s
-  `facts()` (`scripts/model_facts.py` holds the schema; vehicles write
-  version 3, Vehicles).
+  `facts()` (`scripts/model_facts.py` holds the schema; boundary and plinth
+  pieces write it too, Props; vehicles write version 3, Vehicles).
   - It is in the frame of the exported `.glb` files: metres, `+Y` up, `+Z`
     front, origin at the pivot.
   - It states the `LOD0` bounds, the outer wall outline at ground level
@@ -554,7 +564,9 @@ triangle cost and the tiers that keep it.
     step, landing, sill or plinth (that is its floor), opens off a lobby
     or porch already floored, or is a balcony door; nor in an open bay or
     a drivable lane (the sidecar's passages), whose floor is the
-    consumer's ground by design. A set-back that is not a door (a corner
+    consumer's ground by design. A plinth garage piece keeps its slab,
+    on its own sill, not at grade: top 0.02 m above it (sill 0.300, slab
+    top 0.320; Props). A set-back that is not a door (a corner
     recess, set-back glazing) may go without by the owner's decision,
     where the consumer's paving is meant to run into it; `notes.md`
     records the exception under Known simplifications.
@@ -700,8 +712,10 @@ loss of white corner boards, dark windows or another dominant colour.
 ## Texture Requirements
 
 - **Format:** lossless PNG, 8 bits per channel, square, power of two, no alpha.
-  Buildings 1024 (hero/landmark 2048); props 256–512 (Props); vehicles 1024
-  (Vehicles). The consumer owns GPU compression and shipping mipmaps;
+  Buildings 1024 (hero/landmark 2048); props 256–512 (Props), except plinth
+  pieces: the smallest square sheet that holds a kit at 64 texels/metre,
+  512 where it fits, else 1024; vehicles 1024 (Vehicles). The consumer owns
+  GPU compression and shipping mipmaps;
   authoring owns padding and filtering review.
 - **Painting:** rasterise atlases with `scripts/atlas.py`, supersampled
   `atlas.SS` = 4 samples per pixel per axis and box-filtered down in linear
@@ -815,8 +829,9 @@ Requirements, `Z`-up authoring with `+Y`-up export, and the
 orientation, budgets and variants differ:
 
 - **Categories:** `street_furniture/` (benches, bins, bollards, mailboxes,
-  planters), `lighting/` (lamp posts) and `boundary/` (wall runs, piers,
-  gates). Add more only when work starts.
+  planters), `lighting/` (lamp posts), `boundary/` (wall runs, piers,
+  gates) and `plinth/` (base-storey panels, posts, street doors). Add more
+  only when work starts.
 - **Pivot:** on the ground at the centre of the ground-contact footprint
   (a bench's feet, a lamp's base plate), or a mounted prop's attachment
   point; not the plan bounds' centre. Record it in `notes.md`. Every tier
@@ -827,20 +842,22 @@ orientation, budgets and variants differ:
   - Small (bench, bin, bollard, mailbox, planter): `LOD0` 50–300 triangles,
     `LOD1` 12–80, texture 256.
   - Medium (lamp post): `LOD0` 200–800, `LOD1` 40–200, texture 256–512.
-  - `LOD0`/`LOD1` required, `LOD2` optional with no numeric band yet: record
-    its cost and show a useful reduction that keeps identity.
+  - `LOD0`/`LOD1` required (plinth pieces: `LOD0` only, below), `LOD2`
+    optional with no numeric band yet: record its cost and show a useful
+    reduction that keeps identity.
   - Explain below-floor tiers; never pad.
   - Material slots: one, at most two.
   - Record intended switch/cull distances from projected size in
     representative views. Props usually need shorter ranges than buildings; the
     consumer implements culling.
 - **A family shares one atlas:** related props paint it once and write it
-  into each asset's `export/` under that asset's name (the boundary
-  pieces), so every asset ships self-contained; the sidecar hashes let a
-  consumer merge identical files.
+  into each asset's `export/` under that asset's name (the boundary and
+  plinth pieces), so every asset ships self-contained; the sidecar hashes
+  let a consumer merge identical files.
 - **Variants:** 1–2 named finishes by default (a single albedo is still a
-  named variant); boundary pieces up to three. Municipal furniture is
-  usually city-uniform. Record the reasoning in `notes.md`.
+  named variant); boundary pieces up to three; plinth pieces one per kit,
+  further colours optional. Municipal furniture is usually city-uniform.
+  Record the reasoning in `notes.md`.
 - **Glass on a prop** (e.g. a lamp cover) follows the building glass rules.
 - **Boundary pieces** fence a lot as a building's neighbours, seen as far:
   - All four tiers, `LOD0`–`LOD3`. Provisional ceilings, no floors: `LOD0`
@@ -858,6 +875,62 @@ orientation, budgets and variants differ:
   - They ship the buildings' facts sidecar, version 4, with no doors,
     storeys or dwellings; the
     footprint is the plan outline at ground level.
+- **Plinth storey pieces** are the flat panels of a base storey that the
+  consumer lays edge to edge under a building raised above a sloping
+  street: bands 3.000 m tall in 1 m modules, the ground hiding the lower
+  part. A kit is the pieces of one style sharing one texture set; it goes
+  under any building, so it reads as a retaining base storey, not as one
+  building's wall. Each piece is its own asset, `<kit>_<role>`, the kit
+  named in Finnish for its style and material (`kivijalka_betoni_wall_4`).
+  - Frame, as exported: `+Y` up, `+Z` out of the wall, `+X` to the right of
+    a viewer facing it. The mounting plane is `z = 0` and nothing lies
+    behind it (in Blender, front toward `-Y`: the plane `y = 0`, nothing at
+    `y > 0`). A panel's pivot is on that plane at the bottom centre of its
+    width; the post's is at the bottom on the corner where two mounting
+    planes meet, with nothing behind either.
+  - Seven pieces a kit, the garage optional; sizes exact to 1 mm:
+
+  | Role | Width x height (m) | Depth `z` (m) | Content | Triangles at most |
+  | --- | --- | --- | --- | ---: |
+  | `wall_4` | 4.000 x 3.000 | 0 to 0.100 | blank wall | 12 |
+  | `wall_1` | 1.000 x 3.000 | 0 to 0.100 | blank wall | 12 |
+  | `window_4` | 4.000 x 3.000 | 0 to 0.100 | two windows about 1.2 x 1.4 centred at `x = -1` and `+1`, sill 0.90, head 2.30 | 48 |
+  | `window_2` | 2.000 x 3.000 | 0 to 0.100 | one such window, centred | 32 |
+  | `cellar_4` | 4.000 x 3.000 | 0 to 0.100 | two low windows about 0.8 x 0.5 centred at `x = -1` and `+1`, head 2.70 | 48 |
+  | `door` | 1.600 x (sill + 2.400); sill at least 0.55, 0.600 by default, so 3.000 | 0 to 0.200, treads to 0.460 | a street door: a leaf about 1.0 x 2.1, nothing visible behind `z = 0.110`; a plain base from `y = 0` to the sill carrying two 0.15 m risers at its top | 100 |
+  | `post` | 0.120 x 0.120 in plan, 3.000 high | `x` and `z` from 0 to 0.120 | a plain corner post over the joint of two runs at an outside corner, symmetric about its diagonal | 12 |
+  | `garage` (optional) | 3.000 x 2.700 | 0 to 0.200 | a door about 2.5 x 2.1, not behind `z = 0.110`, over a 0.300 base, its floor slab on the sill (Openings) | 72 |
+
+  - One tier, `LOD0` only: a panel is already its simplest form. The
+    table's ceilings, no floors.
+  - Closed shells, back and bottom faces included. Window reveals are
+    modelled, their floor no nearer the mounting plane than `z = 0.02`.
+  - The door and the garage are laid over the wall panels at the
+    pavement's height, anywhere in a band, and never scaled: their
+    surrounds carry nothing that must line up with coursing behind them.
+  - Tiling: the left and right edges of a kit's 4 m, 2 m and 1 m panels
+    match in any order, and a panel's bottom edge meets the top edge of
+    any panel. A top course where the coursing needs it (brick: 37 courses
+    and a 0.109 m top course fill 3.000 m); no base course at the bottom.
+  - The consumer stretches all of a wall's panels by one factor, 0.92 to
+    1.08 in `x`: no perfect circles, no lettering.
+  - Weathering: the ground cuts a panel at any height, so nothing follows
+    height from the ground. Noise on the panel's period, and runs under
+    sills and the top course, are fine.
+  - Glass and night lighting follow the building rules (`scripts/glazing.py`;
+    the emission mask, default off; Output Contract).
+  - One texture set per kit, sized per Texture Requirements, written into
+    each piece's `export/` under the piece's name as a family's atlas is.
+    Kits that differ only in colour paint the same ORM and normal map.
+  - One named finish per kit (e.g. `grey_concrete`); further colours
+    optional.
+  - They ship the buildings' facts sidecar, version 4, one per piece, with
+    no storeys or dwellings. The door states one `doors` entry
+    (`entrance`, `main`) with `floor_y_m` at its sill, the garage one
+    (`vehicle`, no `main` door on its piece) with `floor_y_m` at its floor
+    slab's top, 0.320.
+  - Kits pair with buildings in `CATALOG.md`'s pairing table, never in a
+    sidecar.
 
 ## Vehicles
 
@@ -1089,8 +1162,8 @@ about 105 px long at 30 m, 32 at 100 m, 8 at 400 m.
 ### Facts sidecar
 
 `export/<asset_name>.model.json`, version 3 with `"kind": "vehicle"`
-(`scripts/model_facts.py`); buildings and boundary props write version 4,
-the next number in the one sequence. The
+(`scripts/model_facts.py`); buildings, boundary props and plinth pieces
+write version 4, the next number in the one sequence. The
 exported frame, geometry and files only. Version 3 is version 2 with the
 `doors` list added.
 
@@ -1274,6 +1347,7 @@ blender --background --python scripts/validate_asset.py -- buildings/service/bri
 blender --background --python scripts/validate_asset.py -- props/street_furniture/your_asset prop_small
 blender --background --python scripts/validate_asset.py -- props/lighting/your_asset prop_medium
 blender --background --python scripts/validate_asset.py -- props/boundary/tiilimuuri_run_10m prop_boundary
+blender --background --python scripts/validate_asset.py -- props/plinth/kivijalka_betoni_wall_4 prop_plinth
 blender --background --python scripts/validate_asset.py -- vehicles/car/your_asset vehicle_car
 ```
 
@@ -1281,8 +1355,9 @@ It checks required exports, GLB structure, image references, material count and
 transparency, triangle counts against the budgets, welded topology, pivot and
 bounds, PNG size and format, `notes.md` section order, the facts sidecar
 (schema, hashes, tier counts and bounds, door kinds, one `main` entrance
-where there are doors, doors on the footprint, each door's `floor_y_m` and
-`storey` well formed, passages within the bounds),
+where there are doors (none on a plinth garage), doors on the footprint,
+each door's `floor_y_m` and `storey` well formed, passages within the
+bounds),
 every prop tier's plan bounds against `LOD0`'s, and a sampled
 hidden-surface test. On a building it probes every sidecar door on every
 tier: the reveal's depth from rays across the leaf, and, where it is
@@ -1301,6 +1376,10 @@ default-off factor) and measures the albedo under the mask's neutral
 pixels against the glazing band; coloured pixels are reported as luminous
 fixtures. It does not check `variants.png` or variant naming. A `PASS`
 covers only its printed check.
+
+The plinth class (`prop_plinth`) takes one tier, the role's ceiling, the
+role's bounds within 1 mm, nothing behind the mounting plane, and the
+version 4 sidecar (Props).
 
 The vehicle classes (`vehicle_car`, `vehicle_van`, `vehicle_truck`,
 `vehicle_bus`) take the class's ceilings and atlas size, one material, the
@@ -1399,12 +1478,19 @@ is exterior surface.
 ### Props only
 
 - `LOD0`/`LOD1` present; optional `LOD2` cost and benefit recorded
-  (boundary pieces: all four tiers, plan bounds equal, facts sidecar).
+  (boundary pieces: all four tiers, plan bounds equal, facts sidecar;
+  plinth pieces: `LOD0` only).
 - Small/medium/boundary triangle bands met; below-floor counts explained.
 - Pivot and plan bounds unchanged across tiers; `-Y` front only for
   genuinely asymmetric props, verified on reimport.
 - Switch/cull distances and appearance reviewed at prop scale.
-- Variants 1–2 (boundary up to 3), or a documented exception.
+- Variants 1–2 (boundary up to 3, plinth one per kit plus optional
+  colours), or a documented exception.
+- Plinth pieces: one tier within the role's ceiling, bounds exact to the
+  table, a closed shell, and the facts sidecar passing.
+- Plinth edges tile across and down, checked on a test wall render: bands
+  of mixed panels on sloping ground lines, a door over a wall panel and
+  over a window panel, a corner with posts, panels stretched 0.92 and 1.08.
 
 ### Vehicles only
 
