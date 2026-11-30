@@ -3,7 +3,7 @@
   "version": 4,
   "name": "kivijalka_betoni_door",
   "path": "props/plinth/kivijalka_betoni_door",
-  "source": {"commit": "f2eaec38e1597f489520e6adcc267ef34b74140e", "dirty": true, "blender": "5.3.0"},
+  "source": {"commit": "69ad23eea7b2a1e31661309a9576668f3a408e91", "dirty": false, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-0.8, 0.0, 0.0], "max": [0.8, 3.0, 0.46]},
   "footprint": [
