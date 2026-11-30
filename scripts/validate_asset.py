@@ -744,7 +744,8 @@ def check_notes(results, adir, kind):
 def check_plinth_doors(results, doc, role):
     """A plinth piece's doors entries against its role's (plinth_kit.ROLES):
     none, or one of the role's kind, main only on the street door, which
-    stands on a sill of at least plinth_kit.DOOR_SILL_MIN."""
+    stands on a sill of at least plinth_kit.DOOR_SILL_MIN; the garage's
+    floor_y_m is its floor slab's top, plinth_kit.GARAGE_SLAB_TOP."""
     r = plinth_kit.role_of(role)
     doors = doc["doors"]
     problems = []
@@ -763,6 +764,10 @@ def check_plinth_doors(results, doc, role):
         if r.name == "door" and d["floor_y_m"] < plinth_kit.DOOR_SILL_MIN - plinth_kit.TOL:
             problems.append("the door's floor_y_m %.3f, its sill, is under the %.2f "
                             "minimum" % (d["floor_y_m"], plinth_kit.DOOR_SILL_MIN))
+        if r.name == "garage" and \
+                abs(d["floor_y_m"] - plinth_kit.GARAGE_SLAB_TOP) > plinth_kit.TOL:
+            problems.append("the garage's floor_y_m %.3f is not its floor slab's top, "
+                            "%.3f" % (d["floor_y_m"], plinth_kit.GARAGE_SLAB_TOP))
     for problem in problems:
         results.append(("FAIL", "facts", problem))
     if not problems:
