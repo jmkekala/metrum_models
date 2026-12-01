@@ -11,7 +11,8 @@ same meshes and UVs: what differs is its Kit (KITS), a panel finish painter,
 a palette per variant, its surface table and, where it departs from the
 first kit's, its window, door, garage and post painters (Kit's hooks).
 Kits: kivijalka_betoni (grey cast concrete), kivijalka_tiili (facing
-brick), kivijalka_graniitti (coursed rock-faced granite). Each piece's
+brick), kivijalka_graniitti (coursed rock-faced granite),
+kivijalka_pesubetoni (exposed-aggregate precast elements). Each piece's
 build.py names only itself:
 
     import plinth_kit
@@ -1782,6 +1783,680 @@ GR_SURFACE = {ID_WALL: (0.80, 0.0), ID_WALL2: (0.80, 0.0), ID_GR_DARK: (0.78, 0.
               ID_SILL: (0.76, 0.0), ID_DOOR: (0.62, 0.0), ID_GDOOR: (0.62, 0.0),
               ID_GFRAME: (0.62, 0.0), ID_HW: (0.55, 0.30)}
 
+# ----------------------------------------------------- kit 4: pesubetoni
+# Exposed-aggregate (washed) precast concrete elements, the Finnish base
+# storey of about 1965-1990: storey-high elements whose face was washed back
+# to its gravel (light grey and white stones with sparse dark grains)
+# between thin grey sealant joints, the field running to a square edge with
+# only a narrow smooth arris strip at each joint and opening; smooth cast
+# reveals. The era's brown timber windows, a fixed light beside a narrow
+# louvred vent panel, on a light galvanised sheet sill; cellar lights of
+# the same make; a glazed street door in a painted metal frame with a solid
+# kick panel and a vent grille over its light, a black pull bar, under a
+# canopy with a sheet fascia, in a washed surround on smooth precast steps;
+# a timber-boarded up-and-over garage door.
+#
+# Elements. Every panel edge is an element joint, painted half on each side
+# (so any two edges that meet make one joint), and so are the band's top
+# and foot: wall_4 is two elements, 1 m and 3 m (the joint at 1 m is
+# wall_1's right edge), window_4 and cellar_4 two of 2 m, window_2 one. The
+# post takes the other half of the joint on both its faces. The gravel
+# needs no blending at the joints: only the smooth arris strips meet there.
+PB_CELL = 0.010                  # the fine gravel's lattice: one stone a cell, metres
+PB_R = (0.36, 0.62)              # its stones' mean radius, in cells
+PB_COARSE = (0.050, 0.42, 0.11, 0.17)   # the sparse coarse layer: cell, share present, radii
+PB_ELONG = 0.55                  # a stone up to this much longer than wide
+PB_EXPOSE = 0.50                 # a stone stands this share of its radius over the matrix
+PB_MATRIX = -0.0035              # the washed matrix under the smooth faces, metres
+PB_SEAL = 0.015                  # the sealant joint, half on each element
+PB_SEAL_D = 0.006                # its face behind the smooth faces
+PB_CHAMFER = 0.009               # each element's smooth arris strip at a joint
+PB_MARGIN = 0.0                  # no smooth margin beyond it: the field runs to the arris
+PB_OCHAMFER = 0.007              # an opening's arris strip
+PB_OMARGIN = 0.0
+PB_EDGE = PB_SEAL / 2.0 + PB_CHAMFER + PB_MARGIN   # an element edge's smooth band
+(ID_PB_GREY, ID_PB_RED, ID_PB_DARK, ID_PB_WHITE, ID_PB_BROWN,
+ ID_PB_JOINT) = range(16, 22)
+# the fine gravel's mix by count; the coarse layer's
+PB_STONES = ((ID_PB_GREY, 0.42), (ID_PB_WHITE, 0.33), (ID_PB_BROWN, 0.11),
+             (ID_PB_RED, 0.04), (ID_PB_DARK, 0.10))
+PB_COARSE_STONES = ((ID_PB_DARK, 0.70), (ID_PB_GREY, 0.30))
+PB_AGG = (ID_WALL,) + tuple(i for i, _ in PB_STONES)     # the washed field's ids
+PB_FACE = PB_AGG + (ID_CAST, ID_PB_JOINT)                # everything on a panel face
+# the windows and cellar lights: a louvred vent panel at the left, its
+# width, the fixed post beside it; a fixed light filling the rest
+PB_VENT = {"window": (0.180, 0.050), "cellar": (0.130, 0.040)}
+PB_BLADE = 0.034                 # the vents' blade pitch
+# the street door: a painted metal-framed leaf, its light, a solid kick
+# panel under it, a vent grille over it, a black pull bar on its free stile
+PB_DOOR_LIGHT = (0.680, 1.300, 0.560)  # width, height, foot over the sill
+PB_KICK = (0.060, 0.500)         # the kick panel's foot and head over the sill
+PB_GRILLE = (1.930, 2.030)       # the vent grille's foot and head over the sill
+PB_PULL = (0.72, 1.42, 0.030)    # the pull bar: foot, head over the sill, diameter
+PB_LOCK = 0.62                   # the lock cylinder's height over the sill
+PB_FASCIA = 0.012                # the canopy fascia's folded drip edge
+# the garage: an up-and-over leaf clad in tongue-and-groove boards in a
+# chevron, meeting under a cover strip at the centre
+PB_GBOARD = 0.095
+PB_GHANDLE = 0.95
+
+
+def pesubetoni_problems():
+    """Kit 4's element joints, gravel and openings against the shared
+    layout, as sentences; [] when sound (Kit.check)."""
+    p = []
+    cells = [PB_CELL, PB_COARSE[0]]
+    for name, (W, joints) in PANELS.items():
+        for cell in cells:
+            if abs(W / cell - round(W / cell)) > 1e-9:
+                p.append("pesubetoni: the %s region is not whole %.3f m gravel cells wide"
+                         % (name, cell))
+        for u0, u1, v0, v1 in _region_openings(name):
+            room = min(min(abs(u0 - j), abs(u1 - j), abs(W - u1)) for j in joints)
+            if room < PB_EDGE + PB_OCHAMFER + 0.10:
+                p.append("pesubetoni: an opening in %s leaves under 0.10 m of washed field "
+                         "before a joint" % name)
+            if STOREY - v1 < PB_EDGE + PB_OCHAMFER + 0.10:
+                p.append("pesubetoni: an opening in %s leaves under 0.10 m of washed field "
+                         "under the band's top" % name)
+    for cell in cells:
+        if abs(STOREY / cell - round(STOREY / cell)) > 1e-9:
+            p.append("pesubetoni: the storey is not whole %.3f m gravel cells tall" % cell)
+    if not 0.0 < PB_R[0] < PB_R[1] <= 0.75 or not 0.0 < PB_COARSE[2] < PB_COARSE[3] <= 0.3:
+        p.append("pesubetoni: the stones' radii are out of range")
+    if PB_EDGE > JOIN_R0 + 1e-9:
+        p.append("pesubetoni: an element edge's smooth band is wider than JOIN_R0")
+    if PB_SEAL_D < PB_CHAMFER * 0.5 or PB_MATRIX > 0.0:
+        p.append("pesubetoni: the sealant or the matrix stands proud")
+    for mix in (PB_STONES, PB_COARSE_STONES):
+        if abs(sum(wt for _, wt in mix) - 1.0) > 1e-9:
+            p.append("pesubetoni: a gravel mix does not add to one")
+    for name, op in (("window", WINDOW), ("cellar", CELLAR)):
+        vw, pw = PB_VENT[name]
+        light = op.width - 2 * op.karmi - vw - pw
+        if not 0.10 <= vw <= 0.22 or light < 2 * vw:
+            p.append("pesubetoni: the %s's vent panel is not a narrow one beside a "
+                     "wider light" % name)
+    gw, gh, gv = PB_DOOR_LIGHT
+    lw, lh = DOOR_LEAF
+    if not PB_KICK[1] < gv - 0.035 or gv + gh + 0.035 > PB_GRILLE[0] or PB_GRILLE[1] > lh - 0.05:
+        p.append("pesubetoni: the door's kick panel, light and grille overlap")
+    hu = lw / 2.0 - 0.075               # the hardware stile, from the leaf's centre
+    if gw / 2.0 + 0.035 > hu - PB_PULL[2] / 2.0 - 0.005:
+        p.append("pesubetoni: the pull bar is not on the stile beside the light")
+    if not PB_PULL[0] < 1.05 < PB_PULL[1]:
+        p.append("pesubetoni: the pull bar does not span the hand's height")
+    return p
+
+
+def _pb_layer(U, V, seed, cell, radii, mix, present, cols, rows, best, kind, tone, rise):
+    """One layer of stones over samples at (U, V) metres, in place: a stone
+    in a *present* share of the cells of a *cell*-metre lattice (wrapped by
+    *cols* x *rows* cells where given), its centre jittered, its outline an
+    ellipse turned at random, *radii* (in cells), its kind drawn from *mix*
+    and its tone hashed from its cell; where it stands higher than *best*
+    it takes the sample."""
+    import numpy as np
+    from atlas import hash_unit
+    ci = np.floor(U / cell).astype(np.int64)
+    cj = np.floor(V / cell).astype(np.int64)
+    ids = np.array([i for i, _ in mix], np.uint8)
+    cum = np.cumsum([wt for _, wt in mix])
+    reach = 1 if radii[1] < 0.75 else 2
+    for di in range(-reach, reach + 1):
+        for dj in range(-reach, reach + 1):
+            i, j = ci + di, cj + dj
+            ki = np.mod(i, cols) if cols else i
+            kj = np.mod(j, rows) if rows else j
+            h = [hash_unit(ki, kj, seed + 7919 * n) for n in range(8)]
+            jit = 1.0 - 2.0 * radii[1]
+            cx = (i + 0.5 + jit * (h[0] - 0.5)) * cell if present < 1.0 else \
+                (i + 0.5 + 0.80 * (h[0] - 0.5)) * cell
+            cy = (j + 0.5 + jit * (h[1] - 0.5)) * cell if present < 1.0 else \
+                (j + 0.5 + 0.80 * (h[1] - 0.5)) * cell
+            r = cell * (radii[0] + (radii[1] - radii[0]) * h[2])
+            e = np.sqrt(1.0 + PB_ELONG * h[3])
+            th = np.pi * h[4]
+            dx, dy = U - cx, V - cy
+            x = dx * np.cos(th) + dy * np.sin(th)
+            y = dy * np.cos(th) - dx * np.sin(th)
+            q2 = (x / (r * e)) ** 2 + (y * e / r) ** 2
+            crown = np.sqrt(np.clip(1.0 - q2, 0.0, 1.0))
+            top = PB_MATRIX + PB_EXPOSE * r * crown
+            take = (q2 < 1.0) & (top > best) & (h[7] < present)
+            best[...] = np.where(take, top, best)
+            kind[...] = np.where(take, ids[np.minimum(np.searchsorted(cum, h[5]), len(ids) - 1)],
+                                 kind)
+            tone[...] = np.where(take, 0.86 + 0.28 * h[6], tone)
+            rise[...] = np.where(take, crown, rise)
+
+
+def _pb_stones(U, V, seed, width=None, wrap_v=True):
+    """The washed gravel over samples at (U, V) metres: a dense layer of
+    fine stones (PB_CELL, PB_STONES) and a sparse coarse one (PB_COARSE,
+    mostly dark), wrapped with a region *width* metres wide and the storey
+    (wrap_v) so a region tiles. Where stones overlap the higher shows.
+    Returns (stone, height, kind, tone, rise): the mask of samples on a
+    stone, metres over the smooth faces (the matrix, PB_MATRIX, where none),
+    the id, a shade, and 0..1 from a stone's edge to its crown."""
+    import numpy as np
+    best = np.full(U.shape, -np.inf, np.float32)
+    kind = np.full(U.shape, ID_WALL, np.uint8)
+    tone = np.ones(U.shape, np.float32)
+    rise = np.zeros(U.shape, np.float32)
+    for k, (cell, radii, mix, present) in enumerate((
+            (PB_CELL, PB_R, PB_STONES, 1.0),
+            (PB_COARSE[0], PB_COARSE[2:], PB_COARSE_STONES, PB_COARSE[1]))):
+        cols = int(round(width / cell)) if width else None
+        rows = int(round(STOREY / cell)) if wrap_v else None
+        _pb_layer(U, V, seed + 104729 * k, cell, radii, mix, present, cols, rows,
+                  best, kind, tone, rise)
+    stone = np.isfinite(best)
+    height = np.where(stone, best, PB_MATRIX).astype(np.float32)
+    return stone, height, kind, tone, rise
+
+
+def _pb_field(stones, grain, sand):
+    """The washed field's channels from _pb_stones()'s result and two unit
+    noises: (mid, shade, height, ao, rough). The matrix (ID_WALL) is the
+    cement and fine sand left between the stones, a little rough and
+    shadowed; each stone keeps its tone with a faint grain of its own."""
+    import numpy as np
+    from atlas import smoothstep
+    stone, height, kind, tone, rise = stones
+    fines = smoothstep(0.8, 2.2, sand)              # the sand grains in the matrix
+    mid = np.where(stone, kind, ID_WALL).astype(np.uint8)
+    shade = np.where(stone, tone * (1.0 + 0.04 * grain),
+                     (1.0 + 0.05 * grain) * (1.0 + 0.10 * fines - 0.05 * (1.0 - fines)))
+    height = np.where(stone, height, PB_MATRIX + 0.0005 * fines + 0.0002 * grain)
+    ao = np.where(stone, 0.88 + 0.12 * rise, 0.76 + 0.06 * fines)
+    rough = np.where(stone, -0.05 * rise, 0.02 * grain)
+    return (mid, shade.astype(np.float32), height.astype(np.float32), ao.astype(np.float32),
+            rough.astype(np.float32))
+
+
+def _pb_paint_element(d_joint, d_open, stones, nz):
+    """An element face over samples: the sealant within PB_SEAL / 2 of a
+    joint (*d_joint*, metres to the joint's centre line), the element's
+    smooth arris strip beside it, the opening's arris strip (*d_open*,
+    metres outside an opening, negative in it), the washed field elsewhere.
+    *nz(key, sx, sy=None)* gives the unit noises. Returns (mid, shade,
+    height, ao, rough, parts), parts the masks seal, smooth, field and hole."""
+    import numpy as np
+    grain, sand = nz("grain", 0.5), nz("sand", 0.22)
+    mid, shade, height, ao, rough = _pb_field(stones, grain, sand)
+    hole = d_open <= 0.0
+    seal = d_joint < PB_SEAL / 2.0
+    dj = d_joint - PB_SEAL / 2.0
+    jstrip = ~seal & (dj < PB_CHAMFER + PB_MARGIN)
+    ostrip = ~hole & (d_open < PB_OCHAMFER + PB_OMARGIN)
+    smooth = ~seal & ~hole & (jstrip | ostrip)
+    # the strip's face: level with the stones' crowns, its arris rounded
+    # down toward the joint or the opening over its first few millimetres
+    jh = -0.003 * (1.0 - np.clip(dj / 0.004, 0.0, 1.0))
+    oh = -0.003 * (1.0 - np.clip(d_open / 0.004, 0.0, 1.0))
+    s_shade = ((1.0 + 0.030 * nz("mottle", 9.0) + 0.020 * grain)
+               * (1.0 - 0.06 * np.exp(-np.minimum(np.abs(dj), np.abs(d_open)) / 0.003)))
+    mid = np.where(smooth | hole, ID_CAST, mid)
+    shade = np.where(smooth | hole, s_shade, shade)
+    height = np.where(smooth, np.where(jstrip, jh, 0.0) + np.where(ostrip, oh, 0.0)
+                      + 0.0002 * grain, height)
+    height = np.where(hole, 0.0, height)
+    # the field's edge: a step down from the strip to the matrix
+    edge = np.minimum(np.where(seal, 1.0, dj - PB_CHAMFER - PB_MARGIN),
+                      d_open - PB_OCHAMFER - PB_OMARGIN)
+    ao = np.where(smooth | hole, 1.0,
+                  ao * (1.0 - 0.10 * np.exp(-np.clip(edge, 0.0, None) / 0.004)))
+    rough = np.where(smooth | hole, -0.04 + 0.02 * grain, rough)
+    # the sealant: a grey elastic bead, slightly concave, shadowed at its lips
+    sv = np.clip(d_joint / (PB_SEAL / 2.0), 0.0, 1.0)
+    mid = np.where(seal, ID_PB_JOINT, mid)
+    shade = np.where(seal, (1.0 + 0.04 * grain) * (1.0 - 0.18 * sv ** 4), shade)
+    height = np.where(seal, -PB_SEAL_D - 0.0012 * (1.0 - sv ** 2), height)
+    ao = np.where(seal, 0.70 - 0.12 * sv ** 4, ao)
+    rough = np.where(seal, 0.0, rough)
+    field = ~seal & ~smooth & ~hole
+    return (mid.astype(np.uint8), shade.astype(np.float32), height.astype(np.float32),
+            ao.astype(np.float32), rough.astype(np.float32),
+            {"seal": seal, "smooth": smooth, "field": field, "hole": hole})
+
+
+def pesubetoni_wall(S):
+    """Kit 4's panel finish on (U, V) in metres: the elements' joints at
+    the region's panel joints and at the band's top and foot (half on each
+    side), each element's arris strip beside them and round the openings,
+    the washed gravel (_pb_stones(), wrapped with the region) between.
+    Weather: a film of dirt that lodges in the matrix more than on the
+    stones, runs from the top joint where water leaves the element above,
+    sparse algae in the field; the runs under the sills are the drip
+    part's."""
+    import numpy as np
+    from atlas import smoothstep
+    U, V, W = S.U, S.V, S.width
+    d_joint = np.full(U.shape, np.inf)
+    for j in PANELS[S.name][1] + (W,):
+        dd = np.abs(U - j)
+        d_joint = np.minimum(d_joint, np.minimum(dd, W - dd))
+    d_joint = np.minimum(d_joint, np.minimum(V, STOREY - V))
+    d_open = np.full(U.shape, np.inf)
+    for h in _region_openings(S.name):
+        d_open = np.minimum(d_open, _sd_rect(U, V, h))
+    stones = _pb_stones(U, V, _seed(S.name, "gravel") % 99991, width=W)
+
+    def nz(key, sx, sy=None):
+        return S.noise(key, sx, sy)
+    mid, shade, height, ao, rough, parts = _pb_paint_element(d_joint, d_open, stones, nz)
+    # the element's own cast: broad, faint differences in the wash and the mix
+    cloud = S.noise("cloud", 40.0, fade=True)
+    wash = S.noise("washdepth", 14.0, 10.0, fade=True)
+    field = parts["field"]
+    shade = np.where(field, shade * (1.0 + 0.025 * cloud) * (1.0 + 0.02 * wash), shade)
+    height = np.where(field, height + 0.0005 * wash, height)
+    S.put(mid, shade, ao, height, rough)
+    # weather, the catalog's moderate level: a film of dirt, thicker in the
+    # matrix; runs from the top joint; sparse algae; nothing that follows
+    # the ground
+    blotch = smoothstep(-1.5, 1.5, S.noise("blotch", 24.0, fade=True))
+    runs = smoothstep(0.2, 1.4, S.noise("runs", 0.8, 30.0))
+    long_ = smoothstep(0.4, 1.8, S.noise("longruns", 1.0, 70.0))
+    speck = smoothstep(1.3, 2.2, S.noise("speck", 1.2))
+    under = np.clip(STOREY - PB_EDGE - V, 0.0, None)
+    matrix = mid == ID_WALL
+    D = (0.05 + 0.06 * blotch + 0.06 * speck + np.where(matrix, 0.06, 0.0)
+         + 0.20 * runs * np.exp(-under / 0.40) + 0.08 * long_ * np.exp(-under / 1.2)
+         + 0.06 * np.exp(-under / 0.05))
+    D = np.where(parts["seal"], 0.06 + 0.05 * blotch, D)
+    G = np.where(field, 0.10 * smoothstep(1.4, 2.5, S.noise("algae", 5.0, 3.0))
+                 * (0.5 + 0.5 * blotch), 0.0)
+    Wf = 0.02 * S.noise("wash", 1.5, 40.0)
+    hole = parts["hole"]
+    S.weather("D", np.where(hole, 0.0, D).astype(np.float32))
+    S.weather("G", np.where(hole, 0.0, G).astype(np.float32))
+    S.weather("W", np.where(hole, 0.0, Wf).astype(np.float32))
+
+
+def _pb_vent(u, v, box_, mid, shade, height, ao):
+    """A louvred vent over the *box_* mask of the arrays: timber blades
+    (ID_FRAME) PB_BLADE apart, each leaning out at its foot, over dark
+    slots (ID_SEAL); a blade's face rises from its top edge down."""
+    import numpy as np
+    t = np.mod(v, PB_BLADE) / PB_BLADE
+    slot = box_ & (t < 0.30)
+    blade = box_ & ~slot
+    tb = np.clip((t - 0.30) / 0.70, 0.0, 1.0)
+    mid[blade] = ID_FRAME
+    height[blade] = (0.004 + 0.010 * (1.0 - tb))[blade]
+    shade[blade] = (0.94 + 0.06 * (1.0 - tb))[blade]
+    ao[blade] = (0.78 + 0.22 * (1.0 - tb))[blade]
+    mid[slot] = ID_SEAL
+    height[slot] = 0.0
+    shade[slot] = 0.60
+    ao[slot] = 0.45
+
+
+def pesubetoni_window(c, w, X0, Y0, op, kit=None):
+    """Kit 4's openings on their closing faces, in varnished brown timber
+    (ID_FRAME): a narrow louvred vent panel at the left (PB_VENT), a fixed
+    post beside it, and one glazed light in its sash over the rest; the
+    window and the cellar light are the same make at their own sizes."""
+    import numpy as np
+    Wm, Hm = op.width, op.height
+    sy, sx, Y, X = c.field(X0, X0 + Wm * PPM, Y0, Y0 + Hm * PPM)
+    u, v = (X - X0) / PPM, (Y - Y0) / PPM
+    k, s = op.karmi, op.sash
+    sd_k = np.minimum(np.minimum(u, Wm - u), np.minimum(v, Hm - v))
+    mid = np.full(u.shape, ID_FRAME, np.uint8)
+    height = np.where(sd_k < k, 0.016, 0.010).astype(np.float32)
+    height = np.where(sd_k < 0.6 / PPM, 0.016 * sd_k / (0.6 / PPM), height)
+    shade = np.ones(u.shape, np.float32)
+    ao = np.ones(u.shape, np.float32)
+    vw, pw = PB_VENT["cellar" if op is CELLAR else "window"]
+    post = (u >= k + vw) & (u < k + vw + pw)
+    height = np.where(post & (sd_k >= k), 0.016, height)
+    sash = (k + vw + pw, Wm - k, k, Hm - k)
+    gap = (np.abs(_sd_rect(u, v, sash)) < 0.004) & (sd_k >= k)
+    pane = (sash[0] + s, sash[1] - s, sash[2] + op.rail, sash[3] - s)
+    sd = _sd_rect(u, v, pane)
+    glass = sd < 0.0
+    mid[glass] = ID_GLASS
+    height[glass] = 0.0
+    ao[glass] = 0.92
+    bead = (sd >= 0.0) & (sd < 0.010)              # the glazing bead and putty line
+    height[bead] = np.minimum(height[bead], 0.004 + 0.5 * sd[bead])
+    shade[bead] *= 0.88
+    # the vent: blades in a slim frame of their own
+    vent = (u > k + 0.012) & (u < k + vw - 0.012) & (v > k + 0.012) & (v < Hm - k - 0.012)
+    _pb_vent(u, v - (k + 0.012), vent, mid, shade, height, ao)
+    shade[gap] *= 0.45
+    height[gap] -= 0.004
+    ao[gap] = np.minimum(ao[gap], 0.7)
+    ao *= 1.0 - 0.26 * np.exp(-sd_k / 0.05)
+    c.mid[sy, sx], c.shade[sy, sx] = mid, shade
+    c.ao[sy, sx], c.height[sy, sx] = ao, height
+    c.rough_var[sy, sx] = 0.0
+    w.add("D", X0, X0 + Wm * PPM, Y0, Y0 + (k + op.rail) * PPM,
+          lambda Yy, Xx, nz: 0.06 + 0.08 * nz("blotch"), (ID_FRAME,))
+    w.add("F", X0, X0 + Wm * PPM, Y0, Y0 + Hm * PPM,
+          lambda Yy, Xx, nz: 0.06 + 0.06 * nz("big"), (ID_FRAME,))
+
+
+def pesubetoni_drip(c, w, X0, Ys, Wpx):
+    """Under kit 4's openings: the sheet sill's nose and its runs
+    (paint_sill_drip()), on the washed field and the arris strips alike."""
+    paint_sill_drip(c, w, X0, Ys, Wpx, ids=PB_FACE)
+
+
+def _pb_local_element(c, cache, sy, sx, u, v, d_edge, seed, d_open=None):
+    """A washed-aggregate element on a slice of a region that does not tile
+    (a surround, a base): *d_edge* metres in from its arrises, which carry
+    its arris strip but no sealant; *d_open* as _pb_paint_element()'s.
+    Returns _pb_paint_element()'s."""
+    import numpy as np
+    stones = _pb_stones(u, v, seed, wrap_v=False)
+
+    def nz(key, sxp, syp=None):
+        return _nz(c, cache, _seed("pb", key) % 9973, sxp, syp)[sy, sx]
+    d_open = np.full(u.shape, np.inf) if d_open is None else d_open
+    return _pb_paint_element(d_edge + PB_SEAL / 2.0, d_open, stones, nz)
+
+
+def _pb_put(c, sy, sx, mask, e):
+    """Write _pb_paint_element()'s channels *e* into the canvas where *mask*."""
+    import numpy as np
+    for arr, val in zip((c.mid, c.shade, c.height, c.ao, c.rough_var), e[:5]):
+        arr[sy, sx] = np.where(mask, val, arr[sy, sx])
+
+
+def pesubetoni_lining(c, w):
+    """Kit 4's street door reveal: the surround's smooth cast return to the
+    frame, U the depth from its face, darker inward."""
+    sy, sx, u, v = _local(c, REGIONS["lining"])
+    shade, height = _cast(c, {}, sy, sx, u)
+    c.mid[sy, sx] = ID_CAST
+    c.shade[sy, sx] = shade * (1.0 - 1.6 * u)
+    c.ao[sy, sx] = 1.0 - 2.4 * u
+    c.height[sy, sx] = height
+    c.rough_var[sy, sx] = -0.04
+
+
+def pb_metal_leaf(c, cache, sy, sx, u, v, leaf_r, leaf, shade, height, rough):
+    """A painted metal-framed leaf (paint_door_front(leaf=)): stiles and
+    rails of one section, the leaf's edges rounded, a faint wave in the
+    paint; the light, kick panel and grille are pesubetoni_door()'s."""
+    import numpy as np
+    wave = _nz(c, cache, 91, 24.0, 3.0)[sy, sx]
+    fine = _nz(c, cache, 92, 0.6)[sy, sx]
+    edge = np.clip(-_sd_rect(u, v, leaf_r) / 0.010, 0.0, 1.0)
+    shade[leaf] = ((1.0 + 0.012 * wave + 0.008 * fine) * (0.90 + 0.10 * edge))[leaf]
+    height[leaf] = (0.008 + 0.004 * edge)[leaf]
+    rough[leaf] = (0.02 * wave)[leaf]
+
+
+def pesubetoni_door(c, w, cache, kit):
+    """Kit 4's street door: a painted metal-framed leaf (pb_metal_leaf())
+    with a tall light (PB_DOOR_LIGHT), a solid sheet kick panel under it
+    and a vent grille over it, a black pull bar and a lock cylinder on its
+    free stile (the first kit's lever and plate taken off), in a frame of
+    its own colour; a washed-aggregate surround with arris strips at its
+    edges and round the opening; the canopy's edge a sheet fascia."""
+    import numpy as np
+    paint_door_front(c, w, cache, kit, surround=_cast, casing=0.0, leaf=pb_metal_leaf,
+                     light=PB_DOOR_LIGHT)
+    rect = REGIONS["door_front"]
+    sy, sx, u, v = _local(c, rect)
+    W, H = DOOR_W, DOOR_LEAF_SPAN
+    ow, oh = DOOR_OPEN
+    lw, lh = DOOR_LEAF
+    notch = (W / 2 - ow / 2, W / 2 + ow / 2, -1.0, oh)
+    leaf_r = (W / 2 - lw / 2, W / 2 + lw / 2, -1.0, lh)
+    sd_n, sd_l = _sd_rect(u, v, notch), _sd_rect(u, v, leaf_r)
+    leaf = (sd_n < 0.0) & (sd_l < 0.0)
+    mid, shade, height = c.mid[sy, sx], c.shade[sy, sx], c.height[sy, sx]
+    ao, rough = c.ao[sy, sx], c.rough_var[sy, sx]
+    hu = leaf_r[1] - 0.075
+    # the frame in the leaf's paint: a metal door's frame is of a piece with it
+    mid[(sd_n < 0.0) & (mid == ID_FRAME)] = ID_DOOR
+    # take the first kit's lever and plate off the stile
+    hw = leaf & (mid == ID_HW)
+    mid[hw] = ID_DOOR
+    ao[hw] = 1.0
+    pb_metal_leaf(c, cache, sy, sx, u, v, leaf_r, hw, shade, height, rough)
+    # where the lever crossed the light, the light's bead and glass again
+    gw, gh, gv = PB_DOOR_LIGHT
+    sd_g = _sd_rect(u, v, (W / 2 - gw / 2, W / 2 + gw / 2, gv, gv + gh))
+    bead, glass = hw & (sd_g >= 0.0) & (sd_g < 0.035), hw & (sd_g < 0.0)
+    height[bead], shade[bead] = 0.016, 1.04
+    mid[glass], height[glass], shade[glass], ao[glass] = ID_GLASS, 0.006, 1.0, 0.9
+    # the kick panel: a flat sheet in a groove; the grille: slots in the top rail
+    gw = PB_DOOR_LIGHT[0]
+    inner = (np.abs(u - W / 2) < gw / 2 + 0.035)
+    kick = leaf & inner & (v > PB_KICK[0]) & (v < PB_KICK[1])
+    sd_k = -_sd_rect(u, v, (W / 2 - gw / 2 - 0.035, W / 2 + gw / 2 + 0.035, PB_KICK[0], PB_KICK[1]))
+    mid[kick] = ID_SILL
+    height[kick] = (0.006 + 0.002 * np.clip(sd_k / 0.006, 0.0, 1.0))[kick]
+    shade[kick] = (1.0 - 0.10 * np.exp(-np.clip(sd_k, 0.0, None) / 0.004))[kick]
+    grille = leaf & inner & (v > PB_GRILLE[0]) & (v < PB_GRILLE[1])
+    gt = np.mod(u - (W / 2 - gw / 2 - 0.035), 0.022) / 0.022
+    slot = grille & (gt < 0.45) & (v > PB_GRILLE[0] + 0.012) & (v < PB_GRILLE[1] - 0.012)
+    height[grille] = 0.010
+    shade[grille] = 0.96
+    mid[slot] = ID_SEAL
+    height[slot] = 0.004
+    shade[slot] = 0.8
+    ao[slot] = 0.5
+    # the pull bar on two stand-offs, the lock cylinder under it
+    f0, f1, dia = PB_PULL
+    bar = leaf & (np.abs(u - hu) < dia / 2.0) & (v > f0) & (v < f1)
+    feet = leaf & (np.abs(u - hu) < 0.015) & ((np.abs(v - f0 - 0.05) < 0.015)
+                                              | (np.abs(v - f1 + 0.05) < 0.015))
+    cyl = leaf & (np.hypot(u - hu, v - PB_LOCK) < 0.018)
+    for m, hh in ((feet, 0.030), (bar, 0.050), (cyl, 0.014)):
+        mid[m] = ID_HW
+        height[m] = hh
+        ao[m] = 1.0
+        rough[m] = 0.0
+    shade[bar] = (1.0 + 0.12 * np.cos((u - hu) / (dia / 2.0) * np.pi / 2.0))[bar]
+    shade[feet | cyl] = 0.95
+    # the canopy's front: a sheet fascia with a folded drip edge
+    cw, ct, _r = CANOPY
+    canopy = ((np.abs(u - W / 2) <= cw / 2 + 0.01) & (v >= CANOPY_FOOT - 0.01)
+              & (v <= CANOPY_FOOT + ct + 0.01))
+    mid[canopy] = ID_SILL
+    fold = canopy & (v < CANOPY_FOOT + PB_FASCIA)
+    shade[canopy] = 1.0
+    shade[fold] = 0.82
+    height[canopy] = 0.004
+    height[fold] = 0.006
+    rough[canopy] = 0.0
+    # the washed-aggregate surround: what the first kit cast, but the canopy
+    surr = (sd_n >= 0.0) & ~canopy
+    d_edge = np.minimum(np.minimum(u, W - u), H - v)
+    e = _pb_local_element(c, cache, sy, sx, u, v, d_edge, 4101, d_open=sd_n)
+    for arr, val in zip((mid, shade, height, ao, rough), e[:5]):
+        arr[surr] = val[surr]
+    x, y, wd, hd = rect
+    w.add("D", x - GUT, x + wd + GUT, y - GUT, y + hd + GUT,
+          lambda Y, X, nz: 0.04 + 0.05 * nz("blotch"), PB_AGG)
+    w.add("D", x, x + wd, y + (CANOPY_FOOT - 0.01) * PPM, y + (CANOPY_FOOT + ct) * PPM,
+          lambda Y, X, nz: 0.05 + 0.06 * nz("blotch"), (ID_SILL,))
+
+
+def pesubetoni_door_side(c, w, cache):
+    """Kit 4's street door sides: the surround's and the step blocks' smooth
+    cast returns (paint_door_side()), over a washed-aggregate base under the
+    lower step, a joint across its top, its front arris stripped smooth."""
+    import numpy as np
+    paint_door_side(c, w, cache)
+    sy, sx, u, v = _local(c, REGIONS["door_side"])
+    b0 = DOOR_SILL - 2 * RISER
+    d_edge = np.clip(np.minimum(b0 - PB_SEAL / 2.0 - v, ROLES["door"].reach - u), 0.0, None)
+    e = _pb_local_element(c, cache, sy, sx, u, v, d_edge, 4102)
+    _pb_put(c, sy, sx, v < b0 - PB_SEAL / 2.0, e)
+    _pb_joint(c, sy, sx, np.abs(v - b0) < PB_SEAL / 2.0)
+
+
+def _pb_joint(c, sy, sx, mask):
+    """A sealant joint over the *mask* of a slice (a base under its step)."""
+    import numpy as np
+    for arr, val in ((c.mid, ID_PB_JOINT), (c.height, -PB_SEAL_D), (c.ao, 0.62),
+                     (c.shade, 0.92), (c.rough_var, 0.0)):
+        arr[sy, sx] = np.where(mask, val, arr[sy, sx])
+
+
+def pesubetoni_steps(c, w, cache):
+    """Kit 4's street door base and steps unrolled (paint_steps()): smooth
+    precast step blocks on a washed-aggregate base, a joint across the
+    base's top under the lower riser."""
+    import numpy as np
+    paint_steps(c, w, cache)
+    rect = REGIONS["steps"]
+    sy, sx, u, v = _local(c, rect)
+    b0 = DOOR_SILL - 2 * RISER
+    d_edge = np.clip(np.minimum(b0 - PB_SEAL / 2.0 - v, np.minimum(u, DOOR_W - u)), 0.0, None)
+    e = _pb_local_element(c, cache, sy, sx, u, v, d_edge, 4103)
+    _pb_put(c, sy, sx, v < b0 - PB_SEAL / 2.0, e)
+    _pb_joint(c, sy, sx, np.abs(v - b0) < PB_SEAL / 2.0)
+    x, y, wd, hd = rect
+    w.add("D", x - GUT, x + wd + GUT, y - GUT, y + b0 * PPM,
+          lambda Y, X, nz: 0.06 + 0.06 * nz("blotch"), PB_AGG)
+
+
+def pb_garage_leaf(c, cache, sy, sx, u, v, door, panel, mid, shade, height, ao):
+    """Kit 4's garage door (paint_garage(door=)): an up-and-over leaf clad
+    in stained tongue-and-groove boards PB_GBOARD wide laid in a chevron,
+    each half's boards rising toward the centre at 45 degrees and meeting
+    under a vertical cover strip, each board its own tone; a turn handle
+    with its lock plate at mid width, a bottom seal."""
+    import numpy as np
+    from atlas import hash_unit
+    u0, u1, sf, oh = door
+    cx = (u0 + u1) / 2.0
+    a = (np.abs(u - cx) + (v - sf)) * np.sqrt(0.5)   # across the boards
+    k = np.floor(a / PB_GBOARD).astype(np.int64)
+    bu = a - k * PB_GBOARD
+    groove = np.minimum(bu, PB_GBOARD - bu) < 0.004
+    t = hash_unit(k, (u > cx).astype(np.int64), 6101)
+    grain = _nz(c, cache, 95, 0.5, 6.0)[sy, sx]
+    shade[panel] = ((0.90 + 0.18 * t) * (1.0 + 0.04 * grain)
+                    * np.where(groove, 0.60, 1.0))[panel]
+    height[panel] = (np.where(groove, 0.006, 0.010) + 0.0003 * grain)[panel]
+    ao[panel] = np.where(groove, 0.82, 1.0)[panel]
+    strip = panel & (np.abs(u - cx) < 0.030)
+    mid[strip] = ID_GFRAME
+    height[strip] = 0.015
+    shade[strip] = 1.0
+    ao[strip] = 1.0
+    hv = sf + PB_GHANDLE
+    plate = panel & (np.abs(u - cx) < 0.030) & (np.abs(v - hv) < 0.075)
+    grip = panel & (np.abs(u - cx) < 0.10) & (np.abs(v - hv) < 0.013)
+    for m, hh in ((plate, 0.020), (grip, 0.034)):
+        mid[m] = ID_HW
+        height[m] = hh
+        shade[m] = 1.0
+        ao[m] = 1.0
+    seal = panel & (v < sf + 0.03)
+    mid[seal] = ID_SEAL
+    shade[seal] = 1.0
+
+
+def pesubetoni_garage(c, w, cache, kit):
+    """Kit 4's garage: the chevron-boarded up-and-over door (pb_garage_leaf())
+    in its brown steel frame (paint_garage()); the surround a washed-
+    aggregate precast frame with arris strips at its edges and round the
+    opening, over a washed base under the sill, a joint across its top; the
+    floor slab on the sill is door_floor.py's."""
+    import numpy as np
+    paint_garage(c, w, cache, kit, surround=_cast, door=pb_garage_leaf)
+    rect = REGIONS["garage"]
+    sy, sx, u, v = _local(c, rect)
+    W, H = GARAGE_W, GARAGE_H
+    ow, oh = GARAGE_OPEN
+    surr = c.mid[sy, sx] == ID_CAST
+    sd_o = _sd_rect(u, v, (W / 2 - ow / 2 - GARAGE_FRAME, W / 2 + ow / 2 + GARAGE_FRAME,
+                           GARAGE_SILL, oh + GARAGE_FRAME))
+    base = v < GARAGE_SILL
+    d_edge = np.minimum(np.minimum(np.minimum(u, W - u), H - v),
+                        np.abs(v - GARAGE_SILL) - PB_SEAL / 2.0)
+    e = _pb_local_element(c, cache, sy, sx, u, v, np.clip(d_edge, 0.0, None), 4104,
+                          d_open=np.where(base, np.inf, sd_o))
+    _pb_put(c, sy, sx, surr, e)
+    _pb_joint(c, sy, sx, surr & (np.abs(v - GARAGE_SILL) < PB_SEAL / 2.0))
+    x, y, wd, hd = rect
+    w.add("D", x - GUT, x + wd + GUT, y - GUT, y + hd + GUT,
+          lambda Y, X, nz: 0.03 + 0.05 * nz("blotch"), PB_AGG)
+
+
+def pesubetoni_post(c, w, cache=None, kit=None):
+    """Kit 4's corner post: a washed-aggregate corner element, U across each
+    face from the mounting plane (0) to the corner (the post's width): the
+    other half of the panels' joint at U = 0 and of the bands' at its top
+    and foot, the arris strip beside each, the corner's arris rounded on a
+    strip of its own. Both faces sample the same texels, so the post is
+    symmetric about its diagonal."""
+    import numpy as np
+    from atlas import smoothstep
+    x, y, wd, hd = REGIONS["post"]
+    sy, sx, Y, X = c.field(x - GUT, x + wd + GUT, y - GUT, y + hd + GUT)
+    ss = c.ss
+    rows, cols = int(round(STOREY * PPM * ss)), 16 * ss
+    iv = np.floor(np.mod((Y - y) * ss, rows)).astype(np.int64)
+    iu = np.floor(np.mod((X - x) * ss, cols)).astype(np.int64)
+    V = (iv + 0.5) / (ss * PPM)
+    Wp = ROLES["post"].width
+    U = np.clip((X - x) / PPM, 0.0, Wp)
+
+    def nz(key, sxp, syp=None):
+        syp = sxp if syp is None else syp
+        return _periodic(_seed("pesubetoni_post", key), rows, cols, sxp * ss, syp * ss)[iv, iu]
+    d_joint = np.minimum(U, np.minimum(V, STOREY - V))
+    stones = _pb_stones(U, V, 4105)
+    mid, shade, height, ao, rough, parts = _pb_paint_element(d_joint, Wp - U, stones, nz)
+    # the corner is an arris (d_open 0 there), not an opening: no hole
+    corner = Wp - U < 1e-6
+    mid = np.where(corner, ID_CAST, mid)
+    c.mid[sy, sx], c.shade[sy, sx], c.height[sy, sx] = mid, shade, height
+    c.ao[sy, sx], c.rough_var[sy, sx] = ao, rough
+    under = np.clip(STOREY - PB_EDGE - V, 0.0, None)
+    streak = nz("streak", 0.8, 30.0)
+    D = (0.05 + 0.05 * smoothstep(-1.5, 1.5, nz("blotch", 24.0))
+         + np.where(mid == ID_WALL, 0.06, 0.0)
+         + 0.20 * smoothstep(0.3, 1.5, streak) * np.exp(-under / 0.45))
+    c.weather.f["D"][sy, sx] += np.where(parts["seal"], 0.06, D).astype(np.float32)
+    c.weather.f["W"][sy, sx] += (0.02 * streak).astype(np.float32)
+
+
+# The panes' base under glazing.rooms(): its BASE lifted a tenth. At BASE the
+# one big light per window drew a mean of sRGB (45, 48, 50), its red on the
+# glass band's floor; lifted, every channel sits inside the band.
+PB_GLASS = (55, 59, 63)
+# The gravel's colours by variant: light grey natural gravel (grey and
+# white granite and quartz, a little warm and pink stone, sparse dark
+# grains) in a light cement; and a brown sea-bed gravel on the same maps.
+# Fixed round them: varnished brown timber windows on a galvanised sheet
+# sill, a door frame in a muted blue-grey paint, a black pull bar, a
+# stained timber garage door, grey sealant.
+PB_FIXED = {
+    ID_BLANK: (52, 52, 52), ID_GLASS: PB_GLASS, ID_FRAME: (104, 68, 44),
+    ID_SILL: (150, 151, 148), ID_DOOR: (84, 100, 110), ID_HW: (40, 40, 40),
+    ID_GDOOR: (118, 84, 56), ID_GFRAME: (72, 58, 48), ID_SEAL: (34, 33, 32),
+    ID_FLOOR: (132, 130, 124), ID_PB_JOINT: (112, 112, 109),
+}
+PB_PALETTES = {
+    "grey_gravel": {**PB_FIXED,
+        ID_WALL: (176, 175, 170), ID_CAST: (180, 179, 174), ID_FLASH: (174, 173, 168),
+        ID_PB_GREY: (158, 158, 156), ID_PB_WHITE: (210, 209, 204), ID_PB_BROWN: (178, 170, 158),
+        ID_PB_RED: (172, 148, 138), ID_PB_DARK: (50, 50, 52)},
+    "brown_gravel": {**PB_FIXED,
+        ID_WALL: (156, 146, 132), ID_CAST: (168, 160, 148), ID_FLASH: (162, 154, 143),
+        ID_PB_GREY: (136, 126, 114), ID_PB_WHITE: (186, 176, 160), ID_PB_BROWN: (140, 112, 86),
+        ID_PB_RED: (150, 106, 84), ID_PB_DARK: (66, 58, 52)},
+}
+PB_SURFACE = {ID_WALL: (0.95, 0.0), ID_PB_GREY: (0.72, 0.0), ID_PB_RED: (0.70, 0.0),
+              ID_PB_DARK: (0.64, 0.0), ID_PB_WHITE: (0.58, 0.0), ID_PB_BROWN: (0.76, 0.0),
+              ID_CAST: (0.84, 0.0), ID_FLASH: (0.84, 0.0), ID_PB_JOINT: (0.72, 0.0),
+              ID_FRAME: (0.55, 0.0), ID_SILL: (0.42, 0.55), ID_DOOR: (0.45, 0.0),
+              ID_HW: (0.40, 0.0), ID_GDOOR: (0.72, 0.0), ID_GFRAME: (0.55, 0.0)}
+
 KITS = {k.name: k for k in (
     Kit("kivijalka_betoni", {"grey_concrete": BETONI_PALETTE}, "grey_concrete",
         betoni_wall, era="grey cast concrete with a slammed finish, 1940s to now"),
@@ -1798,6 +2473,14 @@ KITS = {k.name: k for k in (
                "drip": graniitti_drip, "door_side": graniitti_door_side,
                "steps": graniitti_steps},
         check=graniitti_problems, glass_base=GR_GLASS),
+    Kit("kivijalka_pesubetoni", PB_PALETTES, "grey_gravel", pesubetoni_wall,
+        surface=PB_SURFACE,
+        era="exposed-aggregate (washed) precast concrete elements, about 1965-1990",
+        window=pesubetoni_window, door=pesubetoni_door, garage=pesubetoni_garage,
+        post=pesubetoni_post, dust=PB_FACE,
+        parts={"lining": pesubetoni_lining, "drip": pesubetoni_drip,
+               "door_side": pesubetoni_door_side, "steps": pesubetoni_steps},
+        check=pesubetoni_problems, glass_base=PB_GLASS),
 )}
 
 
@@ -1896,12 +2579,13 @@ def paint_window(c, w, X0, Y0, op, kit=None):
           lambda Yy, Xx, nz: 0.04 + 0.06 * nz("big"), (ID_FRAME,))
 
 
-def paint_sill_drip(c, w, X0, Ys, Wpx):
+def paint_sill_drip(c, w, X0, Ys, Wpx, ids=(ID_WALL,)):
     """On the wall under an opening whose sloping sheet sill meets the
     panel's face at row *Ys*: the sill's folded nose turned down over the
     face (SILL_NOSE deep, SILL_EAR past each side, raised in the height
     channel with a lit fold), its shadow line, the dark run under its whole
-    length and the streaks from its ends."""
+    length and the streaks from its ends, which weather the wall's *ids*
+    (a kit whose wall is several ids names them all)."""
     import numpy as np
     ear, nose = SILL_EAR * PPM, SILL_NOSE * PPM
     xa, xb, yn = X0 - ear, X0 + Wpx + ear, Ys - nose
@@ -1916,14 +2600,15 @@ def paint_sill_drip(c, w, X0, Ys, Wpx):
     d = (yn - Y) / PPM
     c.shade[sy, sx] *= 1.0 - 0.38 * np.exp(-d / 0.014)
     c.ao[sy, sx] = np.minimum(c.ao[sy, sx], 1.0 - 0.40 * np.exp(-d / 0.014))
+    ids = tuple(ids)
     w.add("D", xa, xb, yn - 0.10 * PPM, yn,
-          lambda Y, X, nz: 0.14 * np.exp(-(yn - Y) / (0.04 * PPM)), (ID_WALL,))
-    w.runs(xa - 2, xb + 2, yn - 0.8 * PPM, yn, (ID_WALL,), 0.26, fall=0.35 * PPM, lo=0.1)
+          lambda Y, X, nz: 0.14 * np.exp(-(yn - Y) / (0.04 * PPM)), ids)
+    w.runs(xa - 2, xb + 2, yn - 0.8 * PPM, yn, ids, 0.26, fall=0.35 * PPM, lo=0.1)
     for ex in (xa + 0.012 * PPM, xb - 0.012 * PPM):
         w.add("D", ex - 4, ex + 4, yn - 0.9 * PPM, yn,
               (lambda ex: lambda Y, X, nz: 0.30 * np.exp(-((X - ex) / 1.4) ** 2)
                * np.exp(-(yn - Y) / (0.40 * PPM)) * (0.6 + 0.4 * nz("blotch")))(ex),
-              (ID_WALL,))
+              ids)
     w.add("D", xa, xb, yn, Ys, lambda Y, X, nz: 0.10 + 0.08 * nz("blotch"), (ID_SILL,))
 
 
