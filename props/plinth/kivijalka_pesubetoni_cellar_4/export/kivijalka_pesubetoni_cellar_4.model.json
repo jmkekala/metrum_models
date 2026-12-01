@@ -3,7 +3,7 @@
   "version": 4,
   "name": "kivijalka_pesubetoni_cellar_4",
   "path": "props/plinth/kivijalka_pesubetoni_cellar_4",
-  "source": {"commit": "802a703c757aa9fc75c7a175f128c55415d49b1d", "dirty": true, "blender": "5.3.0"},
+  "source": {"commit": "99962d1ab3ac83ce137f9dd290283df40e6afb45", "dirty": false, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-2.0, 0.0, 0.0], "max": [2.0, 3.0, 0.1]},
   "footprint": [
