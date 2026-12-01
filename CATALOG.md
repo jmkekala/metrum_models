@@ -98,7 +98,7 @@ The plinth storey kit to put under each catalog building when it stands raised a
 | [`rintamamiestalo_side_entry`](buildings/residential/rintamamiestalo_side_entry/) | `kivijalka_betoni` | `kivijalka_graniitti` | as `rintamamiestalo_porch` |
 | [`rintamamiestalo_balcony`](buildings/residential/rintamamiestalo_balcony/) | `kivijalka_betoni` | `kivijalka_graniitti` | as `rintamamiestalo_porch` |
 | [`rintamamiestalo_gable_entry`](buildings/residential/rintamamiestalo_gable_entry/) | `kivijalka_betoni` | `kivijalka_graniitti` | as `rintamamiestalo_porch` |
-| [`rivitalo_two_storey`](buildings/residential/rivitalo_two_storey/) | `kivijalka_pesubetoni` | `kivijalka_betoni` | late-1960s–80s board-clad terrace on a low concrete plinth; washed precast is the era's base |
+| [`rivitalo_two_storey`](buildings/residential/rivitalo_two_storey/) | `kivijalka_betoni` | `kivijalka_pesubetoni` | late-1960s–80s board-clad terrace on its own board-formed concrete plinth, which `grey_concrete` carries down; washed precast the era's alternative |
 | [`rivitalo_brick_gable`](buildings/residential/rivitalo_brick_gable/) | `kivijalka_tiili` | `kivijalka_pesubetoni` | late-1960s brick gables and piers with stained timber; `yellow_brick` under `ochre`, `red_brick` under the red-brick variants |
 | [`lahikauppa_corner`](buildings/commercial/lahikauppa_corner/) | `kivijalka_tiili` | `kivijalka_pesubetoni` | 1980s facing brick on a concrete plinth; `red_brick`, `brown_brick` and `yellow_brick` shared with the shop |
 | [`liikekeskus_pharmacy`](buildings/commercial/liikekeskus_pharmacy/) | `kivijalka_pesubetoni` | `kivijalka_betoni` | late-20th-c estate shop in grey split-face stone; a grey washed base sits under the stone, brick would fight it |
