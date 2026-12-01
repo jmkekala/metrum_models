@@ -11,7 +11,8 @@ same meshes and UVs: what differs is its Kit (KITS), a panel finish painter,
 a palette per variant, its surface table and, where it departs from the
 first kit's, its window, door, garage and post painters (Kit's hooks).
 Kits: kivijalka_betoni (grey cast concrete), kivijalka_tiili (facing
-brick). Each piece's build.py names only itself:
+brick), kivijalka_graniitti (coursed rock-faced granite). Each piece's
+build.py names only itself:
 
     import plinth_kit
     BUILD, build_all, facts = plinth_kit.piece_asset("kivijalka_betoni_wall_4", HERE)
@@ -426,6 +427,11 @@ def garage_floor():
 
 
 # ===================================================================== kits
+# The shared regions a kit may paint its own way (Kit.parts); the defaults
+# (PARTS) are bound once the painters below are defined.
+PART_NAMES = ("reveal", "lining", "sill", "drip", "door_side", "steps")
+
+
 class Kit:
     """One plinth kit: its name, its variants (name -> {id: sRGB}), the
     default, the panel finish painter wall(S) (S a Surface; it paints the
@@ -453,17 +459,44 @@ class Kit:
         post(c, w, cache, kit)
                   the corner post's region. Default paint_post().
 
-    *dust* names the ids that gather dust in their cavities (maps())."""
+    *dust* names the ids that gather dust in their cavities (maps()).
+
+    *parts* replaces the painters of the small shared regions, by name
+    (PARTS holds the defaults, the first kit's): "reveal" (c, cache), the
+    window and garage reveal strip; "lining" (c, w), the street door's
+    reveal; "sill" (c, w), the sloping window sill; "drip" (c, w, X0, Ys,
+    Wpx), what is painted on the panel under each opening (default
+    paint_sill_drip()); "door_side" (c, w, cache) and "steps" (c, w, cache),
+    the street door's sides and its base and steps. *check* is a callable
+    returning the kit's own layout problems as sentences, run with
+    check_layout() before painting and building. *glass_base* is the
+    base colour glazing.rooms() paints the panes from (None: its BASE)."""
 
     def __init__(self, name, variants, default_variant, wall, surface=None,
                  door_glazed=True, era="", window=None, door=None, garage=None,
-                 post=None, dust=(ID_WALL, ID_CAST)):
+                 post=None, dust=(ID_WALL, ID_CAST), parts=None, check=None,
+                 glass_base=None):
         self.name, self.variants = name, variants
         self.default_variant, self.wall = default_variant, wall
         self.surface = {**SURFACE, **(surface or {})}
         self.door_glazed, self.era = door_glazed, era
         self.window, self.door, self.garage, self.post = window, door, garage, post
         self.dust = tuple(dust)
+        self.parts = dict(parts or {})
+        unknown = set(self.parts) - set(PART_NAMES)
+        if unknown:
+            raise ValueError("%s: unknown parts %s" % (name, ", ".join(sorted(unknown))))
+        self.check = check
+        self.glass_base = glass_base
+
+    def part(self, name):
+        """The painter of shared region *name* (PART_NAMES): the kit's own
+        or the first kit's (PARTS)."""
+        return self.parts.get(name) or PARTS[name]
+
+    def problems(self):
+        """check_layout() and the kit's own check, as sentences."""
+        return check_layout() + (list(self.check()) if self.check else [])
 
     def lut(self, variant):
         import numpy as np
@@ -934,6 +967,821 @@ TIILI_PALETTES = {
 TIILI_SURFACE = {ID_WALL: (0.84, 0.0), ID_WALL2: (0.82, 0.0), ID_MORTAR: (0.94, 0.0),
                  ID_SILL: (0.45, 0.0), ID_DOOR: (0.45, 0.0)}
 
+# ------------------------------------------------------ kit 3: graniitti
+# Coursed rock-faced (lohkopinta) granite ashlar, the Finnish town base of
+# about 1880-1930: split blocks in regular courses, each face bulging from a
+# drafted margin, in wide flush light grey pointing; a dressed (bush-
+# hammered) cap course as the water table; openings with dressed lintel and
+# sill stones and dressed block ends for jambs, cream cross windows, iron-
+# barred cellar lights under the cap, a boarded door and boarded carriage
+# doors with strap hinges in dressed granite surrounds.
+#
+# Courses. The shared meshes fix the openings: a window's sill face at 0.870
+# and head at 2.300, a cellar light's head at 2.700. So bed joints lie at
+# each (GR_BEDS): two courses under the sill course, the sill course (its
+# stone under each window), five window courses, the lintel course (0.400:
+# the windows' lintels), and the 0.300 cap from 2.700 (the cellar lights'
+# lintels are cap stones).
+#
+# Joints. Every course has one stone across every panel joint (a
+# straddler: its ends a and b metres either side of the joint, the same at
+# every joint of every region, GR_JOINTS), so blocks run unbroken across any
+# panel edge; between the straddlers each region lays its own lengths. A
+# window cuts the straddlers of its courses at its jambs (they are 0.40 m
+# from the edge), so their ends either lie inside the opening or leave a
+# whole block before the jamb; the sill, lintel and cap courses take
+# shorter straddlers (wall_1 shows the stone between them). graniitti_
+# problems() holds all of this, the stagger between courses and the block
+# lengths.
+GR_BEDS = (0.000, 0.320, 0.620, 0.870, 1.160, 1.444, 1.740, 2.016, 2.300, 2.700)
+GR_CAP = len(GR_BEDS) - 1        # the dressed cap course, from 2.700 to the band's top
+GR_SILL_C, GR_CSILL_C, GR_LINTEL_C = 2, 7, 8
+# vertical joints per region and course, metres along the region (each
+# region wraps with its width: the last block runs on into the first)
+GR_JOINTS = {
+    "wall": ((0.68, 1.68, 2.86, 3.68), (0.50, 1.50, 2.30, 3.50),
+             (0.25, 0.75, 1.25, 2.10, 2.90, 3.75), (0.42, 1.42, 2.55, 3.42),
+             (0.59, 1.59, 2.75, 3.59), (0.10, 1.10, 2.25, 3.10), (0.90, 1.90, 2.75, 3.90),
+             (0.50, 1.50, 2.30, 3.50), (0.25, 0.75, 1.25, 2.05, 3.00, 3.75),
+             (0.45, 0.90, 1.45, 2.60, 3.90)),
+    "window": ((0.68, 1.68), (0.50, 1.50), (0.25, 1.75), (0.42, 1.42), (0.59, 1.59),
+               (0.10, 1.10), (0.90, 1.90), (0.50, 1.50), (0.25, 1.75), (0.45, 1.90)),
+    "cellar": ((0.68, 1.68), (0.50, 1.50), (0.25, 1.15, 1.75), (0.42, 1.42), (0.59, 1.59),
+               (0.10, 1.10), (0.90, 1.90), (0.50, 1.50), (0.25, 1.75), (0.45, 1.90)),
+}
+# courses whose stone over the region's centre (u = 1.0) is dressed: the
+# window's sill and lintel, the cellar light's sill stone (the light is cut
+# into its top); every cap stone is dressed, the cellar light's lintel too
+GR_DRESSED = {"window": (GR_SILL_C, GR_LINTEL_C), "cellar": (GR_CSILL_C,)}
+GR_JW = 0.018                    # the pointing's width
+GR_JAMB = 0.10                   # a block's dressed return beside an opening
+GR_MARGIN = (0.012, 0.030)       # a split face's drafted margin, its width range
+GR_FACE = 0.006                  # the margin's face over the pointing, metres of relief
+GR_BULGE = (0.014, 0.026)        # the split face's rise over the margin, by block
+GR_DRESS = 0.008                 # a dressed stone's face over the pointing
+GR_LEN = (0.38, 1.25)            # a whole split block's length
+GR_CUT_MIN = 0.25                # what an opening may leave of a block
+GR_CAP_LEN = (0.40, 1.60)        # a cap stone's
+GR_STAGGER = 0.15                # vertical joints of neighbouring courses at least this apart
+GR_EAR = 0.10                    # a sill or lintel stone past each jamb, at least
+GR_TONE = (0.88, 0.24)           # a block's shade: low + span * its hash
+GR_TONE_S = (0.95, 0.10)         # a straddler's, kept near the middle
+ID_GR_DARK = 15                  # the darker blue-grey blocks
+# The warm (ID_WALL2) and dark (ID_GR_DARK) blocks, by region, (course,
+# the block's first joint): placed, not hashed, and only in the 4 m wall
+# region's 1-4 m, never two touching. A 2 m region repeats under every
+# window and cellar light, so an odd stone there would make a row or a
+# column of them along a wall; and wall_1 (the first metre) stays plain.
+GR_KINDS = {"wall": {(1, 1.50): ID_WALL2, (4, 2.75): ID_WALL2, (7, 2.30): ID_WALL2,
+                     (2, 2.90): ID_GR_DARK, (5, 1.10): ID_GR_DARK}}
+# the windows: a cross window (a fixed post and transom, two casements
+# below, each with a glazing bar, two lights above); the cellar lights:
+# two lights with iron bars
+GR_MULLION, GR_TRANSOM, GR_TRANSOM_V = 0.070, 0.070, 0.980
+GR_BAR = 0.022
+GR_IRON, GR_IRONS = 0.016, 2
+# the doors: strap hinges (centre over the sill, length); boards of the carriage doors
+GR_STRAPS = ((0.32, 0.70), (1.80, 0.70))
+GR_GSTRAPS = ((0.30, 0.85), (1.05, 0.85), (1.83, 0.85))
+GR_GBOARD = 0.125
+GR_FINE = 0.014                  # a dressed surround's joints
+GR_CHAMFER = 0.025               # the chamfer on a door surround's inner arris
+GR_BASE_JOINT = 0.74             # the vertical joint in the door's split base
+GR_GBASE_JOINT = 1.32            # and in the garage's
+
+
+def _gr_block(js, width, u):
+    """(start, end, index) of the block under each u (an array) in a course
+    with vertical joints *js* in a region *width* wide that wraps: the last
+    block runs past the width into the first."""
+    import numpy as np
+    j = np.asarray(js, np.float64)
+    n = len(j)
+    i = np.searchsorted(j, u, side="right") - 1
+    wrap = i < 0
+    i = np.where(wrap, n - 1, i)
+    start = j[i] - np.where(wrap, width, 0.0)
+    end = np.where(i + 1 < n, j[np.minimum(i + 1, n - 1)], j[0] + width) - np.where(wrap, width, 0.0)
+    return start, end, i
+
+
+def graniitti_problems():
+    """Kit 3's coursing against the openings and the joint scheme, as
+    sentences; [] when sound (Kit.check)."""
+    p = []
+    beds = list(GR_BEDS) + [STOREY]
+    for want, what in ((WINDOW.sill - WINDOW.drop, "the windows' sill face"),
+                       (WINDOW.head, "the windows' head"), (CELLAR.head, "the cellar lights' head")):
+        if not any(abs(b - want) < 1e-9 for b in GR_BEDS):
+            p.append("graniitti: no bed joint at %s, %.3f" % (what, want))
+    if abs(GR_BEDS[GR_CAP] - CELLAR.head) > 1e-9:
+        p.append("graniitti: the cap does not start at the cellar lights' head")
+    for k in range(len(GR_BEDS)):
+        h = beds[k + 1] - beds[k]
+        if not 0.24 <= h <= 0.41:
+            p.append("graniitti: course %d is %.3f m tall" % (k, h))
+
+    def circ(x, y, w):
+        d = abs(x - y) % w
+        return min(d, w - d)
+    straddle = {}
+    for name, rows in GR_JOINTS.items():
+        W, edges = PANELS[name]
+        if len(rows) != len(GR_BEDS):
+            p.append("graniitti: %s has %d courses, not %d" % (name, len(rows), len(GR_BEDS)))
+            continue
+        holes = _region_openings(name)
+        seen = []
+        for k, js in enumerate(rows):
+            v0, v1 = beds[k], beds[k + 1]
+            if list(js) != sorted(js) or js[0] < 0.0 or js[-1] >= W:
+                p.append("graniitti: %s course %d's joints are not sorted in the region" % (name, k))
+                continue
+            for e in edges:
+                a = min((e - x) % W for x in js)
+                b = min((x - e) % W for x in js)
+                if min(a, b) < 0.05:
+                    p.append("graniitti: %s course %d has a joint at a panel edge" % (name, k))
+                ref = straddle.setdefault(k, (a, b))
+                if abs(ref[0] - a) > 1e-6 or abs(ref[1] - b) > 1e-6:
+                    p.append("graniitti: %s course %d's stone across the joint at %.2f is "
+                             "(%.2f, %.2f), not (%.2f, %.2f)" % (name, k, e, a, b, *ref))
+            dressed_c = k in GR_DRESSED.get(name, ())
+            vis = []
+            for i, s in enumerate(js):
+                e = js[i + 1] if i + 1 < len(js) else js[0] + W
+                full = [(u0, u1) for u0, u1, h0, h1 in holes if h0 <= v0 + 1e-9 and h1 >= v1 - 1e-9]
+                part = [(u0, u1) for u0, u1, h0, h1 in holes
+                        if h0 < v1 - 1e-9 and h1 > v0 + 1e-9 and (u0, u1) not in full]
+                holds = dressed_c and s < 1.0 < e
+                if k == GR_CAP or holds:
+                    lo, hi = (GR_CAP_LEN if k == GR_CAP else (0.4, 2.0))
+                    if not lo - 1e-9 <= e - s <= hi + 1e-9:
+                        p.append("graniitti: %s course %d's dressed stone %.2f-%.2f is %.2f m"
+                                 % (name, k, s, e, e - s))
+                    if holds and abs((s + e) / 2.0 - 1.0) > 1e-9:
+                        p.append("graniitti: %s course %d's dressed stone %.2f-%.2f is not "
+                                 "centred on its opening" % (name, k, s, e))
+                    for u0, u1, h0, h1 in holes:
+                        if holds and (u0 - s < GR_EAR - 1e-9 or e - u1 < GR_EAR - 1e-9):
+                            p.append("graniitti: %s course %d's dressed stone runs under %.2f m "
+                                     "past a jamb" % (name, k, GR_EAR))
+                    vis += [s % W]
+                    continue
+                for u0, u1 in part:
+                    if s < u1 and e > u0:
+                        p.append("graniitti: %s course %d's block %.2f-%.2f is notched by an "
+                                 "opening but not dressed" % (name, k, s, e))
+                pieces = [(s, e)]
+                for u0, u1 in full:
+                    nxt = []
+                    for a, b in pieces:
+                        if b <= u0 or a >= u1:
+                            nxt.append((a, b))
+                        else:
+                            if u0 - a > 1e-9:
+                                nxt.append((a, u0))
+                            if b - u1 > 1e-9:
+                                nxt.append((u1, b))
+                    pieces = nxt
+                cut = pieces != [(s, e)]
+                for a, b in pieces:
+                    if cut and b - a < GR_CUT_MIN - 1e-9:
+                        p.append("graniitti: %s course %d leaves a %.2f m sliver of %.2f-%.2f "
+                                 "at an opening" % (name, k, b - a, s, e))
+                if not cut and not GR_LEN[0] - 1e-9 <= e - s <= GR_LEN[1] + 1e-9:
+                    p.append("graniitti: %s course %d's block %.2f-%.2f is %.2f m"
+                             % (name, k, s, e, e - s))
+                hidden = any(u0 + 1e-9 < s % W < u1 - 1e-9 for u0, u1 in full)
+                if not hidden:
+                    vis.append(s % W)
+            seen.append(vis)
+        for k in range(len(seen) - 1):
+            for x in seen[k]:
+                for y in seen[k + 1]:
+                    if circ(x, y, W) < GR_STAGGER - 1e-9:
+                        p.append("graniitti: %s courses %d and %d have joints %.2f and %.2f "
+                                 "within %.2f" % (name, k, k + 1, x, y, GR_STAGGER))
+    # the placed warm and dark blocks: whole blocks of the wall region's
+    # 1-4 m, in courses under the cap, no two touching
+    spans = []
+    for name, kinds in GR_KINDS.items():
+        W = PANELS[name][0]
+        for (k, s), kid in kinds.items():
+            js = GR_JOINTS[name][k] if 0 <= k < len(GR_JOINTS[name]) else ()
+            i = [n for n, x in enumerate(js) if abs(x - s) < 1e-9]
+            if not i or i[0] + 1 >= len(js) or k == GR_CAP or kid not in (ID_WALL2, ID_GR_DARK):
+                p.append("graniitti: %s's placed block (%d, %.2f) is not a whole block of "
+                         "a course under the cap" % (name, k, s))
+                continue
+            e = js[i[0] + 1]
+            if name != "wall" or s < 1.0 - 1e-9 or e > W + 1e-9:
+                p.append("graniitti: the placed block (%d, %.2f-%.2f) is not in the wall "
+                         "region's 1-4 m" % (k, s, e))
+            spans.append((name, k, s, e))
+    for a in range(len(spans)):
+        for b in range(a + 1, len(spans)):
+            (na, ka, sa, ea), (nb, kb, sb, eb) = spans[a], spans[b]
+            if na == nb and abs(ka - kb) <= 1 and sa < eb + 1e-9 and sb < ea + 1e-9:
+                p.append("graniitti: the placed blocks (%d, %.2f) and (%d, %.2f) touch"
+                         % (ka, sa, kb, sb))
+    return p
+
+
+def _gr_grain(n_dark, n_light, mott, amp=1.0):
+    """A granite's shade from its unit noises: dark specks (mica and
+    hornblende), light specks (feldspar and quartz), a faint mottle."""
+    from atlas import smoothstep
+    return ((1.0 - 0.30 * amp * smoothstep(1.3, 2.3, n_dark))
+            * (1.0 + 0.12 * amp * smoothstep(1.5, 2.5, n_light)) * (1.0 + 0.035 * mott))
+
+
+def _gr_split(d, mw, bulge, lump):
+    """A split (rock) face's height: the drafted margin GR_FACE high out to
+    *mw* metres from the arris, then the face pitched up by *bulge* plus the
+    *lump* relief; *d* is metres to the stone's arris. Returns (height,
+    rise), rise 0 on the margin and 1 on the face."""
+    import numpy as np
+    from atlas import smoothstep
+    rise = smoothstep(mw, mw + 0.045, d) * (0.45 + 0.55 * smoothstep(mw, mw + 0.12, d))
+    arris = np.sqrt(np.clip(d / 0.005, 0.0, 1.0))
+    return GR_FACE * arris + rise * np.maximum(bulge + lump, 0.002), rise
+
+
+def graniitti_wall(S):
+    """Kit 3's panel finish: the courses of GR_BEDS, each laid in blocks
+    between GR_JOINTS on (U, V) in metres. A block across a panel joint
+    takes a tone hashed from its course alone, the same at every joint;
+    every other block's tone and its bulge are hashed from its index and
+    course, its stone is grey but where GR_KINDS places a warm or a dark
+    one. Split blocks bulge from drafted
+    margins and return dressed at an opening's jambs; the sill, lintel and
+    cellar sill stones and the cap are dressed. Weather: a soot film,
+    darker joints, sparse lichen, runs under the cap and the sill stones."""
+    import numpy as np
+    from atlas import smoothstep, hash_unit
+    U, V = S.U, S.V
+    W = S.width
+    beds = np.asarray(GR_BEDS + (STOREY,), np.float64)
+    r = np.clip(np.searchsorted(beds, V, side="right") - 1, 0, GR_CAP)
+    start, end = np.zeros(U.shape), np.zeros(U.shape)
+    idx = np.zeros(U.shape, np.int64)
+    for k, js in enumerate(GR_JOINTS[S.name]):
+        m = r == k
+        start[m], end[m], idx[m] = _gr_block(js, W, U[m])
+    v0, v1 = beds[r], beds[r + 1]
+    strad = np.zeros(U.shape, bool)
+    for e in PANELS[S.name][1] + (W,):
+        strad |= (start < e - 1e-9) & (end > e + 1e-9)
+    dressed = r == GR_CAP
+    for k in GR_DRESSED.get(S.name, ()):
+        dressed |= (r == k) & (start < 1.0) & (end > 1.0)
+    sd = np.full(U.shape, np.inf)
+    for h in _region_openings(S.name):
+        sd = np.minimum(sd, _sd_rect(U, V, h))
+    hole = sd <= 0.0
+    jw2 = GR_JW / 2.0
+    edge = np.minimum(np.minimum(U - start, end - U), np.minimum(V - v0, v1 - V)) - jw2
+    near = (edge < 0.0) & (sd <= GR_JW)           # no pointing along an opening's arris
+    joint = (edge < 0.0) & ~near & ~hole
+    d = np.where(near, sd, np.minimum(edge, sd))   # metres to the stone's arris
+    seed = _seed(S.name, "granite") % 9973
+    hb = np.where(strad, hash_unit(r, 7101), hash_unit(idx, r, seed))
+    hg = np.where(strad, hash_unit(r, 7103), hash_unit(idx, r, seed + 31))
+    jamb = ~dressed & (sd < GR_JAMB)
+    # the split faces
+    mw = GR_MARGIN[0] + (GR_MARGIN[1] - GR_MARGIN[0]) * smoothstep(-1.2, 1.2, S.noise("margin", 2.5))
+    lump = (0.0055 * S.noise("lump", 4.0) + 0.0020 * S.noise("lump2", 1.5)
+            + 0.0006 * S.noise("lump3", 0.4))
+    bulge = GR_BULGE[0] + (GR_BULGE[1] - GR_BULGE[0]) * hg
+    dr = np.minimum(d, sd - GR_JAMB)
+    h_split, rise = _gr_split(dr, mw, bulge, lump)
+    h_split = h_split + 0.0004 * S.noise("tool", 0.4) * (1.0 - rise)
+    stip = S.noise("stipple", 0.35)
+    h_dress = GR_DRESS * np.sqrt(np.clip(d / 0.006, 0.0, 1.0)) + 0.0003 * stip
+    # the cap's top arris rounded and weathered: a water table
+    top = np.clip(STOREY - V - jw2, 0.0, None)
+    h_dress = h_dress - np.where(r == GR_CAP, 0.004 * np.exp(-top / 0.015), 0.0)
+    h_jamb = GR_FACE * np.sqrt(np.clip(d / 0.005, 0.0, 1.0)) + 0.0003 * stip
+    # tone and grain
+    nd, nl = S.noise("spk_dark", 0.35), S.noise("spk_light", 0.4)
+    mott = S.noise("mottle", 6.0)
+    cloud = S.noise("cloud", 36.0, fade=True)
+    tone = np.where(strad, GR_TONE_S[0] + GR_TONE_S[1] * hb, GR_TONE[0] + GR_TONE[1] * hb)
+    split_shade = (tone * _gr_grain(nd, nl, mott, 0.7 + 0.6 * hg) * (1.0 + 0.025 * cloud)
+                   * (1.0 + 0.025 * (1.0 - rise)) * (1.0 + 2.0 * np.clip(lump, -0.01, 0.01)))
+    dress_shade = (1.0 + 0.03 * (hb - 0.5)) * _gr_grain(nd, nl, mott, 0.9) * (1.0 + 0.02 * cloud)
+    mortar = S.noise("mortar", 1.0)
+    kind = np.full(U.shape, ID_WALL, np.uint8)
+    for (k, s), kid in GR_KINDS.get(S.name, {}).items():
+        kind[(r == k) & (np.abs(start - s) < 1e-6)] = kid
+    mid =np.where(joint, ID_MORTAR, np.where(dressed | hole, ID_CAST, kind)).astype(np.uint8)
+    shade = np.where(joint, 0.95 * (1.0 + 0.05 * mortar),
+                     np.where(dressed | hole, dress_shade,
+                              np.where(jamb, split_shade / (1.0 + 0.025 * (1.0 - rise)) * 1.08,
+                                       split_shade)))
+    height = np.where(joint | hole, np.where(joint, 0.0015 + 0.0004 * mortar, 0.0),
+                      np.where(dressed, h_dress, np.where(jamb, h_jamb, h_split)))
+    ao = np.where(joint, 0.80, 1.0 - 0.16 * np.exp(-np.clip(d, 0.0, None) / 0.006))
+    ao = np.where(hole, 1.0, ao)
+    mica = smoothstep(2.0, 2.7, S.noise("mica", 0.3))
+    rough = np.where(joint | hole, 0.0, np.where(dressed | jamb, -0.04 - 0.15 * mica,
+                                                 0.03 * mott - 0.22 * mica))
+    S.put(mid, shade.astype(np.float32), ao.astype(np.float32), height.astype(np.float32),
+          rough.astype(np.float32))
+    # weather, the catalog's moderate level: a town's soot film and specks,
+    # darker joints with a little moss, sparse lichen on the split faces,
+    # runs under the cap and under the sill stones; nothing that follows
+    # the ground
+    blotch = smoothstep(-1.5, 1.5, S.noise("blotch", 24.0, fade=True))
+    runs = smoothstep(0.2, 1.4, S.noise("runs", 0.8, 30.0))
+    long_ = smoothstep(0.4, 1.8, S.noise("longruns", 1.0, 70.0))
+    stone = ~joint & ~hole
+    ub = np.clip(GR_BEDS[GR_CAP] - V, 0.0, None)
+    below = V < GR_BEDS[GR_CAP]
+    D = (0.05 + 0.06 * blotch + 0.08 * smoothstep(1.3, 2.2, S.noise("speck", 1.2))
+         + np.where(joint, 0.06, 0.0)
+         + np.where(below, 0.07 * np.exp(-ub / 0.05) + np.where(dressed, 0.08, 0.20) * runs
+                    * np.exp(-ub / 0.40) + 0.08 * long_ * np.exp(-ub / 1.1), 0.0))
+    D = np.where(r == GR_CAP, 0.04 + 0.05 * blotch, D)
+    # runs under each sill stone, from its whole length and its ends
+    for k in (GR_SILL_C, GR_CSILL_C):
+        if k not in GR_DRESSED.get(S.name, ()):
+            continue
+        js = GR_JOINTS[S.name][k]
+        u0 = max(x for x in js if x < 1.0)
+        u1 = min(x for x in js if x > 1.0)
+        us = np.clip(GR_BEDS[k] - V, 0.0, None)
+        inside = (V < GR_BEDS[k]) & (U > u0) & (U < u1)
+        D = D + np.where(inside, 0.08 * np.exp(-us / 0.04) + 0.22 * runs * np.exp(-us / 0.35), 0.0)
+        for ex in (u0 + 0.02, u1 - 0.02):
+            D = D + np.where(V < GR_BEDS[k], 0.22 * np.exp(-((U - ex) / 0.02) ** 2)
+                             * np.exp(-us / 0.45) * (0.6 + 0.4 * blotch), 0.0)
+    G = (np.where(stone & ~dressed, 0.30 * smoothstep(2.0, 2.7, S.noise("lichen", 1.4)) * rise, 0.0)
+         + np.where(joint, 0.12 * smoothstep(1.6, 2.6, S.noise("moss", 2.5, 0.8)), 0.0))
+    W_ = np.where(r == GR_CAP, 0.0, 0.02 * S.noise("wash", 1.5, 40.0))
+    S.weather("D", np.where(hole, 0.0, D).astype(np.float32))
+    S.weather("G", np.where(hole, 0.0, G).astype(np.float32))
+    S.weather("W", np.where(hole, 0.0, W_).astype(np.float32))
+
+
+def graniitti_window(c, w, X0, Y0, op, kit=None):
+    """Kit 3's openings on their closing faces: a window is a cross window
+    (a fixed post and transom; two casements below, each with a glazing
+    bar; two lights over the transom), a cellar light two lights either
+    side of its post behind iron bars; cream painted timber (ID_FRAME).
+    The stone round them is the wall's (graniitti_wall())."""
+    import numpy as np
+    Wm, Hm = op.width, op.height
+    sy, sx, Y, X = c.field(X0, X0 + Wm * PPM, Y0, Y0 + Hm * PPM)
+    u, v = (X - X0) / PPM, (Y - Y0) / PPM
+    k = op.karmi
+    sd_k = np.minimum(np.minimum(u, Wm - u), np.minimum(v, Hm - v))
+    mid = np.full(u.shape, ID_FRAME, np.uint8)
+    height = np.where(sd_k < k, 0.014, 0.008).astype(np.float32)
+    height = np.where(sd_k < 0.6 / PPM, 0.014 * sd_k / (0.6 / PPM), height)
+    shade = np.ones(u.shape, np.float32)
+    ao = np.ones(u.shape, np.float32)
+    cellar = op is CELLAR
+    if cellar:
+        sashes, panes = op.sashes(), op.panes()
+        fixed = np.abs(u - Wm / 2.0) < op.mullion / 2.0
+    else:
+        m2, t2, tv, s = GR_MULLION / 2.0, GR_TRANSOM / 2.0, GR_TRANSOM_V, op.sash
+        fixed = (np.abs(u - Wm / 2.0) < m2) | (np.abs(v - tv) < t2)
+        sashes = [(k, Wm / 2.0 - m2, k, tv - t2), (Wm / 2.0 + m2, Wm - k, k, tv - t2),
+                  (k, Wm / 2.0 - m2, tv + t2, Hm - k), (Wm / 2.0 + m2, Wm - k, tv + t2, Hm - k)]
+        panes = []
+        for a, b, c0, c1 in sashes[:2]:
+            g0, g1 = c0 + op.rail, c1 - s
+            gm = (g0 + g1) / 2.0
+            panes += [(a + s, b - s, g0, gm - GR_BAR / 2.0), (a + s, b - s, gm + GR_BAR / 2.0, g1)]
+        panes += [(a + 0.8 * s, b - 0.8 * s, c0 + 0.8 * s, c1 - 0.8 * s) for a, b, c0, c1 in sashes[2:]]
+    height = np.where(fixed & (sd_k >= k), 0.014, height)
+    gap = np.zeros(u.shape, bool)
+    for rr in sashes:
+        gap |= np.abs(_sd_rect(u, v, rr)) < 0.004
+    gap &= sd_k >= k
+    for rr in panes:
+        sd = _sd_rect(u, v, rr)
+        glass = sd < 0.0
+        mid[glass] = ID_GLASS
+        height[glass] = 0.0
+        ao[glass] = 0.92
+        bead = (sd >= 0.0) & (sd < 0.012)
+        height[bead] = np.minimum(height[bead], 0.005 + 0.25 * sd[bead])
+        shade[bead] *= 0.94
+    shade[gap] *= 0.45
+    height[gap] -= 0.004
+    ao[gap] = np.minimum(ao[gap], 0.7)
+    if cellar:
+        for a, b, p0, p1 in panes:
+            for i in range(GR_IRONS):
+                xb = a + (b - a) * (i + 1) / (GR_IRONS + 1)
+                bar = (np.abs(u - xb) < GR_IRON / 2.0) & (v > k * 0.4) & (v < Hm - k * 0.4)
+                mid[bar] = ID_HW
+                height[bar] = 0.022
+                shade[bar] = 1.0 + 0.10 * np.cos((u[bar] - xb) / GR_IRON * np.pi)
+                ao[bar] = 1.0
+    ao *= 1.0 - 0.28 * np.exp(-sd_k / 0.05)
+    c.mid[sy, sx], c.shade[sy, sx] = mid, shade
+    c.ao[sy, sx], c.height[sy, sx] = ao, height
+    c.rough_var[sy, sx] = 0.0
+    w.add("D", X0, X0 + Wm * PPM, Y0, Y0 + (k + op.rail) * PPM,
+          lambda Yy, Xx, nz: 0.06 + 0.08 * nz("blotch"), (ID_FRAME,))
+    w.add("F", X0, X0 + Wm * PPM, Y0, Y0 + Hm * PPM,
+          lambda Yy, Xx, nz: 0.04 + 0.06 * nz("big"), (ID_FRAME,))
+    if cellar:
+        w.add("R", X0, X0 + Wm * PPM, Y0, Y0 + Hm * PPM,
+              lambda Yy, Xx, nz: 0.10 + 0.20 * nz("blotch"), (ID_HW,))
+
+
+def graniitti_drip(c, w, X0, Ys, Wpx):
+    """Nothing under kit 3's openings: their sill stones and the runs under
+    them are the wall's (graniitti_wall())."""
+
+
+def _gr_dressed(c, cache, sy, sx, d):
+    """Dressed (bush-hammered) granite over a slice of a region that does
+    not tile: the grain, a fine stipple, a rounded arris where *d* (metres
+    to the nearest arris) is small; paint_door_front()'s and
+    paint_garage()'s surround=. Returns (shade, height)."""
+    import numpy as np
+    nd, nl = _nz(c, cache, 301, 0.35)[sy, sx], _nz(c, cache, 302, 0.4)[sy, sx]
+    mott, stip = _nz(c, cache, 303, 6.0)[sy, sx], _nz(c, cache, 304, 0.35)[sy, sx]
+    shade = _gr_grain(nd, nl, mott, 0.9)
+    height = 0.006 * np.sqrt(np.clip(d / 0.008, 0.0, 1.0)) + 0.0003 * stip
+    return shade.astype(np.float32), height.astype(np.float32)
+
+
+def _gr_split_local(c, cache, sy, sx, d, bulge=0.020):
+    """A split face over a slice of a region that does not tile, *d* metres
+    to the stone's arris or joint: (shade, height)."""
+    from atlas import smoothstep
+    mw = GR_MARGIN[0] + (GR_MARGIN[1] - GR_MARGIN[0]) * smoothstep(
+        -1.2, 1.2, _nz(c, cache, 311, 2.5)[sy, sx])
+    lump = (0.0055 * _nz(c, cache, 312, 4.0)[sy, sx] + 0.0020 * _nz(c, cache, 313, 1.5)[sy, sx]
+            + 0.0006 * _nz(c, cache, 314, 0.4)[sy, sx])
+    h, rise = _gr_split(d, mw, bulge, lump)
+    nd, nl = _nz(c, cache, 301, 0.35)[sy, sx], _nz(c, cache, 302, 0.4)[sy, sx]
+    shade = (_gr_grain(nd, nl, _nz(c, cache, 303, 6.0)[sy, sx])
+             * (1.0 + 0.05 * (1.0 - rise)) * (1.0 + 4.0 * lump.clip(-0.01, 0.01)))
+    return shade.astype(c.shade.dtype), h.astype(c.height.dtype)
+
+
+def graniitti_reveal(c, cache):
+    """Kit 3's window, cellar light and garage reveals: the dressed return of
+    the stone, U the depth from the face (an arris at U = 0), darker inward."""
+    sy, sx, u, v = _local(c, REGIONS["reveal"])
+    shade, height = _gr_dressed(c, cache, sy, sx, u)
+    c.mid[sy, sx] = ID_CAST
+    c.shade[sy, sx] = shade * (1.0 - 1.4 * u)
+    c.ao[sy, sx] = 1.0 - 2.2 * u
+    c.height[sy, sx] = height
+    c.rough_var[sy, sx] = -0.04
+
+
+def graniitti_lining(c, w):
+    """Kit 3's street door reveal: the surround's dressed stone returned to
+    the frame, U the depth from its face, darker inward."""
+    sy, sx, u, v = _local(c, REGIONS["lining"])
+    shade, height = _gr_dressed(c, {}, sy, sx, u)
+    c.mid[sy, sx] = ID_CAST
+    c.shade[sy, sx] = shade * (1.0 - 1.6 * u)
+    c.ao[sy, sx] = 1.0 - 2.4 * u
+    c.height[sy, sx] = height
+    c.rough_var[sy, sx] = -0.04
+
+
+def graniitti_sill(c, w):
+    """Kit 3's sill stones' sloping tops: dressed granite, U along, V back
+    from the arris at the panel's face (V = 0) to the frame."""
+    import numpy as np
+    rect = REGIONS["sill"]
+    sy, sx, u, v = _local(c, rect)
+    depth = PANEL_D - WINDOW.back
+    shade, height = _gr_dressed(c, {}, sy, sx, v)
+    c.mid[sy, sx] = ID_CAST
+    c.shade[sy, sx] = shade
+    c.ao[sy, sx] = np.where(v > depth - 0.012, 0.78, 1.0)
+    c.height[sy, sx] = height
+    c.rough_var[sy, sx] = -0.04
+    x, y, wd, hd = rect
+    w.add("D", x - GUT, x + wd + GUT, y - GUT, y + hd + GUT,
+          lambda Y, X, nz: 0.12 + 0.10 * nz("blotch"), (ID_CAST,))
+
+
+def graniitti_post(c, w, cache=None, kit=None):
+    """Kit 3's corner post: dressed quoin stones in the panels' courses
+    (GR_BEDS), the cap course over them; a joint up the edge where the
+    panels meet it, the corner arris rounded. Both faces sample the same
+    texels, so the post is symmetric about its diagonal."""
+    import numpy as np
+    from atlas import smoothstep, hash_unit
+    x, y, wd, hd = REGIONS["post"]
+    sy, sx, Y, X = c.field(x - GUT, x + wd + GUT, y - GUT, y + hd + GUT)
+    ss = c.ss
+    rows, cols = int(round(STOREY * PPM * ss)), 16 * ss
+    iv = np.floor(np.mod((Y - y) * ss, rows)).astype(np.int64)
+    iu = np.floor(np.mod((X - x) * ss, cols)).astype(np.int64)
+    V = (iv + 0.5) / (ss * PPM)
+    Wp = ROLES["post"].width
+    U = np.clip((X - x) / PPM, 0.0, Wp)
+
+    def nz(seed, sxp, syp):
+        return _periodic(_seed("graniitti_post", seed), rows, cols, sxp * ss, syp * ss)[iv, iu]
+    beds = np.asarray(GR_BEDS + (STOREY,), np.float64)
+    r = np.clip(np.searchsorted(beds, V, side="right") - 1, 0, GR_CAP)
+    jw2 = GR_JW / 2.0
+    corner = Wp - U
+    edge = np.minimum(np.minimum(V - beds[r], beds[r + 1] - V), U) - jw2
+    joint = edge < 0.0
+    d = np.minimum(np.clip(edge, 0.0, None), corner)
+    t = hash_unit(r, 7201)
+    shade = ((0.93 + 0.10 * t) * _gr_grain(nz(1, 0.35, 0.35), nz(2, 0.4, 0.4), nz(3, 6.0, 6.0), 0.6))
+    shade = np.where(r == GR_CAP, shade * 1.03, shade)
+    height = GR_DRESS * np.sqrt(np.clip(d / 0.006, 0.0, 1.0)) + 0.0003 * nz(4, 0.35, 0.35)
+    height = height - 0.002 * np.exp(-corner / 0.006)
+    top = np.clip(STOREY - V - jw2, 0.0, None)
+    height = height - np.where(r == GR_CAP, 0.004 * np.exp(-top / 0.015), 0.0)
+    ao = np.where(joint, 0.80, 1.0 - 0.16 * np.exp(-np.clip(edge, 0.0, None) / 0.006))
+    ao = ao * (1.0 - 0.08 * np.exp(-corner / 0.004))
+    mica = smoothstep(2.0, 2.7, nz(5, 0.3, 0.3))
+    c.mid[sy, sx] = np.where(joint, ID_MORTAR, ID_CAST).astype(np.uint8)
+    c.shade[sy, sx] = np.where(joint, 0.95, shade)
+    c.height[sy, sx] = np.where(joint, 0.0015, height)
+    c.ao[sy, sx] = ao
+    c.rough_var[sy, sx] = np.where(joint, 0.0, -0.04 - 0.15 * mica)
+    ub = np.clip(GR_BEDS[GR_CAP] - V, 0.0, None)
+    streak = nz(7, 0.8, 30.0)
+    D = (0.05 + 0.05 * smoothstep(-1.5, 1.5, nz(8, 24.0, 24.0)) + np.where(joint, 0.06, 0.0)
+         + np.where(r == GR_CAP, 0.0, 0.07 * np.exp(-ub / 0.05)
+                    + 0.20 * smoothstep(0.3, 1.5, streak) * np.exp(-ub / 0.45)))
+    c.weather.f["D"][sy, sx] += D.astype(np.float32)
+    c.weather.f["W"][sy, sx] += np.where(r == GR_CAP, 0.0, 0.02 * streak).astype(np.float32)
+
+
+def graniitti_door(c, w, cache, kit):
+    """Kit 3's street door: a boarded leaf (boarded_leaf()) in a cream frame,
+    with two strap hinges on its hinge side, in a dressed granite surround
+    of two jamb stones and a lintel stone (paint_door_front(surround=
+    _gr_dressed), no timber casing), a chamfer on its inner arris; the
+    canopy is a dressed stone hood over the lintel."""
+    import numpy as np
+    from atlas import smoothstep
+    paint_door_front(c, w, cache, kit, surround=_gr_dressed, casing=0.0, leaf=boarded_leaf)
+    rect = REGIONS["door_front"]
+    sy, sx, u, v = _local(c, rect)
+    W = DOOR_W
+    ow, oh = DOOR_OPEN
+    jw = (W - ow) / 2.0
+    notch = (W / 2 - ow / 2, W / 2 + ow / 2, -1.0, oh)
+    sd_n = _sd_rect(u, v, notch)
+    mid, shade, height = c.mid[sy, sx], c.shade[sy, sx], c.height[sy, sx]
+    ao, rough = c.ao[sy, sx], c.rough_var[sy, sx]
+    stone = mid == ID_CAST
+    cw, ct, _r = CANOPY
+    hood = (np.abs(u - W / 2) <= cw / 2 + 0.01) & (v >= CANOPY_FOOT - 0.01) & (v <= CANOPY_FOOT + ct + 0.01)
+    # the chamfer on the opening's arris
+    ch = stone & ~hood & (sd_n >= 0.0) & (sd_n < GR_CHAMFER)
+    height[ch] = (0.006 * sd_n / GR_CHAMFER)[ch]
+    shade[ch] *= 1.05
+    # the joints: each jamb stone's top under the lintel stone
+    j = stone & ~hood & (np.abs(v - oh) < GR_FINE / 2.0) & ((u < jw) | (u > W - jw))
+    mid[j] = ID_MORTAR
+    shade[j] = 0.70
+    height[j] = 0.0
+    ao[j] = 0.75
+    rough[j] = 0.0
+    # strap hinges on the hinge side (the lever is on the other)
+    lw, lh = DOOR_LEAF
+    u0 = W / 2 - lw / 2
+    for vc, L in GR_STRAPS:
+        t = np.clip((u - u0) / L, 0.0, 1.0)
+        half = 0.024 - 0.010 * t
+        tip = np.hypot((u - (u0 + L)) / 1.0, (v - vc)) < 0.016
+        strap = (((u >= u0) & (u <= u0 + L) & (np.abs(v - vc) < half)) | tip) & (mid == ID_DOOR)
+        pintle = (u > u0 - 0.05) & (u < u0) & (np.abs(v - vc) < 0.030)
+        nails = np.zeros(u.shape, bool)
+        for nu in (0.06, 0.20, 0.36, 0.52):
+            nails |= np.hypot(u - (u0 + nu * L / 0.70), v - vc) < 0.007
+        for m, hh in ((strap, 0.014), (pintle, 0.016)):
+            mid[m] = ID_HW
+            height[m] = hh
+            shade[m] = 1.0
+            ao[m] = 1.0
+            rough[m] = 0.0
+        nm = nails & strap
+        height[nm] = 0.017
+        shade[nm] = 1.15
+    x, y, wd, hd = rect
+    w.add("R", x, x + wd, y, y + hd, lambda Y, X, nz: 0.12 + 0.20 * nz("blotch"), (ID_HW,))
+    w.add("D", x - GUT, x + wd + GUT, y - GUT, y + hd + GUT,
+          lambda Y, X, nz: 0.03 + 0.03 * nz("blotch"), (ID_CAST, ID_MORTAR))
+
+
+def _gr_carriage_doors(c, cache, sy, sx, u, v, door, panel, mid, shade, height, ao):
+    """Kit 3's garage doors (paint_garage(door=)): a pair of side-hung
+    boarded leaves meeting at the centre under a cover strip, three strap
+    hinges each from the outer stiles, a drop handle and a bottom seal."""
+    import numpy as np
+    u0, u1, sf, oh = door
+    cx = (u0 + u1) / 2.0
+    bu = np.mod(u - (u0 + 0.04), GR_GBOARD)
+    groove = np.minimum(bu, GR_GBOARD - bu) < 0.005
+    grain = _nz(c, cache, 351, 0.5, 25.0)[sy, sx]
+    shade[panel] = ((1.0 + 0.04 * grain) * np.where(groove, 0.62, 1.0))[panel]
+    height[panel] = (np.where(groove, 0.006, 0.010) + 0.0003 * grain)[panel]
+    ao[panel] = np.where(groove, 0.85, 1.0)[panel]
+    strip = panel & (np.abs(u - (cx + 0.025)) < 0.035)
+    height[strip] = 0.015
+    shade[strip] = 1.02
+    meet = panel & (np.abs(u - (cx - 0.012)) < 0.004)
+    shade[meet] = 0.45
+    ao[meet] = 0.6
+    for vo, L in GR_GSTRAPS:
+        vc = sf + vo
+        for e, sgn in ((u0 + 0.04, 1.0), (u1 - 0.04, -1.0)):
+            t = np.clip((u - e) * sgn / L, 0.0, 1.0)
+            half = 0.028 - 0.012 * t
+            run = ((u - e) * sgn >= 0.0) & ((u - e) * sgn <= L)
+            tip = np.hypot(u - (e + sgn * L), v - vc) < 0.018
+            m = panel & ((run & (np.abs(v - vc) < half)) | tip)
+            mid[m] = ID_HW
+            height[m] = 0.016
+            shade[m] = 1.0
+            ao[m] = 1.0
+    handle = panel & (np.abs(u - (cx + 0.12)) < 0.016) & (np.abs(v - (sf + 1.05)) < 0.10)
+    plate = panel & (np.abs(u - (cx + 0.12)) < 0.035) & (np.abs(v - (sf + 1.12)) < 0.035)
+    for m, hh in ((plate, 0.014), (handle, 0.030)):
+        mid[m] = ID_HW
+        height[m] = hh
+        shade[m] = 1.0
+        ao[m] = 1.0
+    seal = panel & (v < sf + 0.03)
+    mid[seal] = ID_SEAL
+    shade[seal] = 1.0
+
+
+def graniitti_garage(c, w, cache, kit):
+    """Kit 3's garage: boarded carriage doors (_gr_carriage_doors()) in a
+    dressed granite surround (paint_garage(surround=_gr_dressed)): two jamb
+    stones on a split granite base, a lintel stone over them, drawn as
+    joints; the timber frame on the surround's face round the opening is
+    the doors' (ID_GFRAME); the floor slab on the sill is door_floor.py's."""
+    import numpy as np
+    paint_garage(c, w, cache, kit, surround=_gr_dressed, door=_gr_carriage_doors)
+    rect = REGIONS["garage"]
+    sy, sx, u, v = _local(c, rect)
+    W = GARAGE_W
+    ow, oh = GARAGE_OPEN
+    jw = (W - ow) / 2.0
+    mid, shade, height = c.mid[sy, sx], c.shade[sy, sx], c.height[sy, sx]
+    ao, rough = c.ao[sy, sx], c.rough_var[sy, sx]
+    # the base under the sill: split blocks, a joint across their tops at the sill
+    base = v < GARAGE_SILL
+    jw2 = GR_JW / 2.0
+    d = np.minimum(np.minimum(GARAGE_SILL - v, np.abs(u - GR_GBASE_JOINT)) - jw2,
+                   np.minimum(u, W - u))
+    s_sh, s_h = _gr_split_local(c, cache, sy, sx, np.clip(d, 0.0, None))
+    bj = base & ((np.abs(u - GR_GBASE_JOINT) < jw2) | (GARAGE_SILL - v < jw2))
+    sb = base & ~bj
+    mid[sb] = ID_WALL
+    shade[sb] = s_sh[sb]
+    height[sb] = s_h[sb]
+    rough[sb] = 0.0
+    # the jamb stones' feet and tops
+    jt = (~base & ((u < jw) | (u > W - jw)) & ((np.abs(v - oh) < GR_FINE / 2.0)
+                                               | (np.abs(v - GARAGE_SILL) < GR_FINE / 2.0)))
+    for m, sh in ((bj, 0.95), (jt, 0.80)):
+        mid[m] = ID_MORTAR
+        shade[m] = sh
+        height[m] = 0.0
+        ao[m] = 0.78
+        rough[m] = 0.0
+    x, y, wd, hd = rect
+    w.add("D", x - GUT, x + wd + GUT, y - GUT, y + GARAGE_SILL * PPM,
+          lambda Y, X, nz: 0.05 + 0.05 * nz("blotch"), (ID_WALL, ID_MORTAR))
+    w.add("R", x, x + wd, y, y + hd, lambda Y, X, nz: 0.12 + 0.20 * nz("blotch"), (ID_HW,))
+
+
+def graniitti_door_side(c, w, cache):
+    """Kit 3's street door sides: its split base, the two dressed step
+    blocks and the surround's jamb stone and lintel, U the depth z from
+    the mounting plane, V the height; joints where the stones meet."""
+    import numpy as np
+    rect = REGIONS["door_side"]
+    sy, sx, u, v = _local(c, rect)
+    s = DOOR_SILL
+    n1 = s - RISER
+    b0 = n1 - RISER                      # the base's top, under the lower step
+    reach, t1 = ROLES["door"].reach, SURROUND_Z + TREAD
+    zf = np.where(v < n1, reach, np.where(v < s, t1, SURROUND_Z))
+    top = DOOR_SILL + DOOR_LEAF_SPAN
+    d = np.minimum(np.abs(zf - u), top - v)
+    shade, height = _gr_dressed(c, cache, sy, sx, d)
+    jw2 = GR_JW / 2.0
+    base = v < b0
+    db = np.minimum(np.abs(zf - u), b0 - v - jw2)
+    s_sh, s_h = _gr_split_local(c, cache, sy, sx, np.clip(db, 0.0, None))
+    mid = np.where(base, ID_WALL, ID_CAST).astype(np.uint8)
+    shade = np.where(base, s_sh, shade)
+    height = np.where(base, s_h, height)
+    joint = ((np.abs(v - b0) < jw2)
+             | ((np.abs(v - n1) < GR_FINE / 2.0) & (u < t1))
+             | ((np.abs(v - s) < GR_FINE / 2.0) & (u < SURROUND_Z))
+             | ((np.abs(v - (s + DOOR_OPEN[1])) < GR_FINE / 2.0) & (u < SURROUND_Z)))
+    mid = np.where(joint, ID_MORTAR, mid).astype(np.uint8)
+    c.mid[sy, sx] = mid
+    c.shade[sy, sx] = np.where(joint, 0.85, shade)
+    c.height[sy, sx] = np.where(joint, 0.0, height)
+    c.ao[sy, sx] = np.where(joint, 0.78, 1.0)
+    c.rough_var[sy, sx] = np.where(joint | base, 0.0, -0.04)
+    x, y, wd, hd = rect
+    w.add("D", x - GUT, x + wd + GUT, y - GUT, y + hd + GUT,
+          lambda Y, X, nz: 0.04 + 0.05 * nz("blotch")
+          + 0.20 * np.exp(-np.clip(Y - y, 0, None) / (0.25 * PPM)), (ID_CAST, ID_WALL, ID_MORTAR))
+
+
+def graniitti_steps(c, w, cache):
+    """Kit 3's street door base and steps unrolled (as paint_steps()): a
+    split granite base of two blocks under two dressed step blocks, the
+    upper sitting on the lower's tread; nosings rounded and paler where
+    they are trodden, a worn path, dirt in the treads' back corners."""
+    import numpy as np
+    from atlas import smoothstep
+    rect = REGIONS["steps"]
+    sy, sx, u, v = _local(c, rect)
+    s = DOOR_SILL
+    n1 = s - RISER
+    t1 = n1 + TREAD
+    n2 = t1 + RISER
+    b0 = n1 - RISER
+    jw2 = GR_JW / 2.0
+    d = np.minimum(np.abs(v - n1), np.abs(v - n2))
+    d = np.minimum(d, np.minimum(u, DOOR_W - u))
+    shade, height = _gr_dressed(c, cache, sy, sx, d)
+    base = v < b0
+    db = np.minimum(np.minimum(b0 - v, np.abs(u - GR_BASE_JOINT)) - jw2, np.minimum(u, DOOR_W - u))
+    s_sh, s_h = _gr_split_local(c, cache, sy, sx, np.clip(db, 0.0, None))
+    tread = ((v > n1) & (v < t1)) | (v > n2)
+    path = np.exp(-((u - DOOR_W / 2) / 0.38) ** 2)
+    worn = smoothstep(-0.6, 1.2, _nz(c, cache, 81, 3.0)[sy, sx]) * path
+    shade = np.where(tread, shade * (1.0 + 0.08 * worn), shade)
+    nose = np.exp(-np.minimum(np.abs(v - n1), np.abs(v - n2)) / 0.012) * path
+    shade = shade * (1.0 + 0.06 * nose)
+    height = height - 0.002 * nose
+    shade = np.where(base, s_sh, shade)
+    height = np.where(base, s_h, height)
+    joint = (base & ((np.abs(u - GR_BASE_JOINT) < jw2)) | (np.abs(v - b0) < jw2)
+             | (np.abs(v - t1) < GR_FINE / 2.0))
+    ao = (np.where(v > n2 + TREAD, 0.85, 1.0)
+          * (1.0 - 0.15 * np.exp(-np.abs(v - t1) / 0.02)))
+    c.mid[sy, sx] = np.where(joint, ID_MORTAR, np.where(base, ID_WALL, ID_CAST)).astype(np.uint8)
+    c.shade[sy, sx] = np.where(joint, 0.85, shade)
+    c.height[sy, sx] = np.where(joint, 0.0, height)
+    c.ao[sy, sx] = np.where(joint, 0.78, ao).astype(np.float32)
+    c.rough_var[sy, sx] = np.where(tread, -0.08 * worn, 0.0)
+    x, y, wd, hd = rect
+    for a, b in ((n1, t1), (n2, STEPS_H)):
+        w.add("D", x - GUT, x + wd + GUT, y + a * PPM, y + b * PPM,
+              lambda Y, X, nz: 0.10 + 0.10 * nz("blotch"), (ID_CAST, ID_MORTAR))
+    w.add("D", x - GUT, x + wd + GUT, y - GUT, y + n1 * PPM,
+          lambda Y, X, nz: 0.06 + 0.06 * nz("blotch")
+          + 0.24 * np.exp(-np.clip(Y - y, 0, None) / (0.22 * PPM)), (ID_CAST, ID_WALL, ID_MORTAR))
+    for a in (t1, n2 + TREAD):
+        w.add("D", x - GUT, x + wd + GUT, y + (a - 0.04) * PPM, y + a * PPM,
+              (lambda a: lambda Y, X, nz: 0.16 * np.exp(-(y + a * PPM - Y) / (0.015 * PPM)))(a),
+              (ID_CAST, ID_MORTAR))
+
+
+# The panes' base under glazing.rooms(): its BASE lifted an eighth. The
+# cross windows' small lights draw darker room levels than the other kits'
+# two big panes, and at BASE their mean fell to sRGB 46 (red 44), under the
+# glass band's 45; lifted, it sits in the band like the other kits'.
+GR_GLASS = (56, 61, 64)
+# Grey granite, and a red-brown coastal granite on the same maps; cream
+# window paint (old linseed white), a brown-red oxide door and carriage
+# doors, black iron.
+GR_FIXED = {
+    ID_BLANK: (52, 52, 52), ID_GLASS: GR_GLASS, ID_FRAME: (198, 192, 176),
+    ID_SILL: (150, 148, 142), ID_DOOR: (96, 54, 44), ID_GDOOR: (96, 54, 44),
+    ID_GFRAME: (74, 46, 38), ID_HW: (42, 41, 40), ID_SEAL: (34, 33, 32),
+    ID_FLOOR: (132, 130, 124),
+}
+GR_PALETTES = {
+    "grey_granite": {**GR_FIXED,
+        ID_WALL: (122, 121, 118), ID_WALL2: (132, 124, 119), ID_GR_DARK: (97, 98, 100),
+        ID_CAST: (140, 138, 133), ID_FLASH: (132, 130, 126), ID_MORTAR: (166, 164, 158)},
+    "red_granite": {**GR_FIXED,
+        ID_WALL: (136, 102, 91), ID_WALL2: (148, 108, 94), ID_GR_DARK: (110, 92, 88),
+        ID_CAST: (152, 122, 111), ID_FLASH: (144, 116, 106), ID_MORTAR: (168, 162, 154)},
+}
+GR_SURFACE = {ID_WALL: (0.80, 0.0), ID_WALL2: (0.80, 0.0), ID_GR_DARK: (0.78, 0.0),
+              ID_MORTAR: (0.93, 0.0), ID_CAST: (0.76, 0.0), ID_FLASH: (0.78, 0.0),
+              ID_SILL: (0.76, 0.0), ID_DOOR: (0.62, 0.0), ID_GDOOR: (0.62, 0.0),
+              ID_GFRAME: (0.62, 0.0), ID_HW: (0.55, 0.30)}
+
 KITS = {k.name: k for k in (
     Kit("kivijalka_betoni", {"grey_concrete": BETONI_PALETTE}, "grey_concrete",
         betoni_wall, era="grey cast concrete with a slammed finish, 1940s to now"),
@@ -941,6 +1789,15 @@ KITS = {k.name: k for k in (
         era="facing brick in stretcher bond carried to the ground, 1950s-80s",
         window=tiili_window, door=tiili_door, garage=tiili_garage, post=tiili_post,
         dust=(ID_WALL, ID_WALL2, ID_MORTAR, ID_CAST)),
+    Kit("kivijalka_graniitti", GR_PALETTES, "grey_granite", graniitti_wall,
+        surface=GR_SURFACE, door_glazed=False,
+        era="coursed rock-faced granite ashlar, the town base of about 1880-1930",
+        window=graniitti_window, door=graniitti_door, garage=graniitti_garage,
+        post=graniitti_post, dust=(ID_WALL, ID_WALL2, ID_GR_DARK, ID_MORTAR, ID_CAST),
+        parts={"reveal": graniitti_reveal, "lining": graniitti_lining, "sill": graniitti_sill,
+               "drip": graniitti_drip, "door_side": graniitti_door_side,
+               "steps": graniitti_steps},
+        check=graniitti_problems, glass_base=GR_GLASS),
 )}
 
 
@@ -1073,13 +1930,15 @@ def paint_sill_drip(c, w, X0, Ys, Wpx):
 def paint_openings(c, w, kit):
     """The windows and cellar lights in their panel regions, each at its
     region's u = 1.0 (a 2 m half's centre), by the kit's window painter;
-    then each sheet sill's nose and drip."""
+    then under each its "drip" part (default the sheet sill's nose and
+    drip, paint_sill_drip())."""
     window = kit.window or paint_window
+    drip = kit.part("drip")
     for reg, op in (("window", WINDOW), ("cellar", CELLAR)):
         x, y, _, _ = REGIONS[reg]
         X0 = x + (1.0 - op.width / 2.0) * PPM
         window(c, w, X0, y + op.sill * PPM, op, kit)
-        paint_sill_drip(c, w, X0, y + (op.sill - op.drop) * PPM, op.width * PPM)
+        drip(c, w, X0, y + (op.sill - op.drop) * PPM, op.width * PPM)
 
 
 def paint_post(c, w, cache=None, kit=None):
@@ -1504,6 +2363,10 @@ def paint_garage(c, w, cache, kit=None, surround=None, door=None):
           lambda Y, X, nz: 0.12 * nz("blotch"), (ID_GFRAME,))
 
 
+PARTS = {"reveal": paint_reveal, "lining": paint_lining, "sill": paint_sill,
+         "drip": paint_sill_drip, "door_side": paint_door_side, "steps": paint_steps}
+
+
 def paint_patches(c, cache):
     import atlas
     atlas.paint_patches(c, REGIONS, {"blank": (ID_BLANK, 1.0, 1.0),
@@ -1522,7 +2385,7 @@ def paint(kit, ss=None):
     import atlas
     import door_floor as DF
     import weathering
-    problems = check_layout()
+    problems = kit.problems()
     if problems:
         raise ValueError("plinth layout: " + "; ".join(problems))
     c = atlas.Canvas(ATLAS, ss or atlas.SS, PPM)
@@ -1532,13 +2395,13 @@ def paint(kit, ss=None):
     for reg in PANELS:
         kit.wall(Surface(c, reg))
     paint_openings(c, w, kit)
-    paint_reveal(c, cache)
+    kit.part("reveal")(c, cache)
     (kit.post or paint_post)(c, w, cache, kit)
-    paint_lining(c, w)
-    paint_sill(c, w)
+    kit.part("lining")(c, w)
+    kit.part("sill")(c, w)
     (kit.door or paint_door_front)(c, w, cache, kit)
-    paint_door_side(c, w, cache)
-    paint_steps(c, w, cache)
+    kit.part("door_side")(c, w, cache)
+    kit.part("steps")(c, w, cache)
     (kit.garage or paint_garage)(c, w, cache, kit)
     floor = garage_floor()
     DF.paint(c, floor, ID_FLOOR, bleed=GUT)
@@ -1568,7 +2431,8 @@ def maps(kit, ss=None):
            "emission": glazing.night_rooms(glass > 0.0, atlas.emission(c, ID_GLASS))}
     for v in kit.variants:
         out["albedo_" + v] = glazing.rooms(glass >= 0.5, atlas.albedo(c, kit.lut(v),
-                                                                      grime=0.18 * cav))
+                                                                      grime=0.18 * cav),
+                                           base=kit.glass_base or glazing.BASE)
     return out
 
 
@@ -1893,7 +2757,7 @@ def piece_asset(name, here):
         return obj
 
     def build_all():
-        return A.build_all(check_layout, build_lod_checked)
+        return A.build_all(kit.problems, build_lod_checked)
     return A, build_all, (lambda: facts(role))
 
 

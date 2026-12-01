@@ -60,7 +60,9 @@ BUILDINGS = ("buildings/residential/rivitalo_two_storey",
              "buildings/residential/rivitalo_brick_gable",
              "buildings/commercial/parturi_brick_pyramid",
              "buildings/commercial/kampaamo_tile_corner",
-             "buildings/commercial/lippakioski_corner_glazed")
+             "buildings/commercial/lippakioski_corner_glazed",
+             "buildings/service/brick_clocktower_hall",
+             "buildings/residential/rintamamiestalo_side_entry")
 SLOTS = (4, 4, 2, 4, 1, 4, 2, 1, 4, 4, 2, 1)       # module widths along a wall, repeated
 MIX = ("window", "window", "wall", "window", "wall", "window", "wall")
 
