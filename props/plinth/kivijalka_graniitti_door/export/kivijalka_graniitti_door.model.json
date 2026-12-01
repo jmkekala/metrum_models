@@ -3,7 +3,7 @@
   "version": 4,
   "name": "kivijalka_graniitti_door",
   "path": "props/plinth/kivijalka_graniitti_door",
-  "source": {"commit": "7c291ff8503c936e272f27d168d08310fc9af3f0", "dirty": true, "blender": "5.3.0"},
+  "source": {"commit": "87a2b96bef8a43e10a97330cc16a5951c75ad664", "dirty": false, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-0.8, 0.0, 0.0], "max": [0.8, 3.0, 0.46]},
   "footprint": [
