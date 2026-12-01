@@ -3,7 +3,7 @@
   "version": 4,
   "name": "kivijalka_kuitusementti_door",
   "path": "props/plinth/kivijalka_kuitusementti_door",
-  "source": {"commit": "97ef23d536a2d6e67635b7ec8ab7cbd471813d93", "dirty": true, "blender": "5.3.0"},
+  "source": {"commit": "8f0f464ab1b7d66572d7757895fef2c142399ce2", "dirty": false, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-0.8, 0.0, 0.0], "max": [0.8, 3.0, 0.46]},
   "footprint": [
