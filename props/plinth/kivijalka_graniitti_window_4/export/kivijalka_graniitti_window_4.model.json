@@ -3,7 +3,7 @@
   "version": 4,
   "name": "kivijalka_graniitti_window_4",
   "path": "props/plinth/kivijalka_graniitti_window_4",
-  "source": {"commit": "7c291ff8503c936e272f27d168d08310fc9af3f0", "dirty": true, "blender": "5.3.0"},
+  "source": {"commit": "ac60ef36265b9df962bd2b8aff5a426b59f6a6ba", "dirty": false, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-2.0, 0.0, 0.0], "max": [2.0, 3.0, 0.1]},
   "footprint": [
