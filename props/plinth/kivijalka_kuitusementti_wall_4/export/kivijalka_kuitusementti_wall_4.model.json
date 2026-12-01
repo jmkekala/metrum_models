@@ -3,7 +3,7 @@
   "version": 4,
   "name": "kivijalka_kuitusementti_wall_4",
   "path": "props/plinth/kivijalka_kuitusementti_wall_4",
-  "source": {"commit": "97ef23d536a2d6e67635b7ec8ab7cbd471813d93", "dirty": true, "blender": "5.3.0"},
+  "source": {"commit": "b82847d3c57e0f50d941b4f2b4db9d25762c877f", "dirty": false, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-2.0, 0.0, 0.0], "max": [2.0, 3.0, 0.1]},
   "footprint": [
