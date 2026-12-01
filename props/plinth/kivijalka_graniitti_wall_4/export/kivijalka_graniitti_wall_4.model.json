@@ -3,7 +3,7 @@
   "version": 4,
   "name": "kivijalka_graniitti_wall_4",
   "path": "props/plinth/kivijalka_graniitti_wall_4",
-  "source": {"commit": "7c291ff8503c936e272f27d168d08310fc9af3f0", "dirty": true, "blender": "5.3.0"},
+  "source": {"commit": "cdc9f0e2371489fe0db8970de51ae2fdc58ec982", "dirty": false, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-2.0, 0.0, 0.0], "max": [2.0, 3.0, 0.1]},
   "footprint": [
