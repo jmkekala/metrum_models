@@ -1,0 +1,32 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "kivijalka_pesubetoni_post",
+  "path": "props/plinth/kivijalka_pesubetoni_post",
+  "source": {"commit": "802a703c757aa9fc75c7a175f128c55415d49b1d", "dirty": true, "blender": "5.3.0"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [0.0, 0.0, 0.0], "max": [0.12, 3.0, 0.12]},
+  "footprint": [
+    [0.0, 0.0],
+    [0.12, 0.0],
+    [0.12, 0.12],
+    [0.0, 0.12]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "kivijalka_pesubetoni_post_lod0.glb", "triangles": 12, "sha256": "f1244c7138c90154b66541bd3ba9b27110b440b642f9b39392378b3fa3bf4422"}
+  ],
+  "textures": {
+    "orm": {"file": "kivijalka_pesubetoni_post_orm.png", "sha256": "43ec21b446db59029ca6b357ba886a96ef2acd5e1abf120b7523de5add86e40d"},
+    "normal": {"file": "kivijalka_pesubetoni_post_normal.png", "sha256": "2c7f19f8dd4b1429c2a9ca7963ab1cd99907742a1e3ed4a0b7019c046ec2473a"}
+  },
+  "variants": [
+    {"id": "grey_gravel", "albedo": "kivijalka_pesubetoni_post_albedo_grey_gravel.png", "sha256": "0692a254449d4c653d72f0f6f0d9aee1ea76c8a5a5a57279026b367e65b54810"},
+    {"id": "brown_gravel", "albedo": "kivijalka_pesubetoni_post_albedo_brown_gravel.png", "sha256": "c13e5c04dd9f1417a566f8d209b8e1342a0039a9ac426bb6ef289da12f5d5aa1"}
+  ],
+  "default_variant": "grey_gravel",
+  "preview": {"file": "../preview.png", "sha256": "7f7c14b4437e82e2d498f653a3d7cdf6b618c8d6d8be96006c5a23b660d9e8a1"},
+  "hero": false
+}
