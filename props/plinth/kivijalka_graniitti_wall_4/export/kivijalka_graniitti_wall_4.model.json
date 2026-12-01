@@ -1,0 +1,32 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "kivijalka_graniitti_wall_4",
+  "path": "props/plinth/kivijalka_graniitti_wall_4",
+  "source": {"commit": "7c291ff8503c936e272f27d168d08310fc9af3f0", "dirty": true, "blender": "5.3.0"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-2.0, 0.0, 0.0], "max": [2.0, 3.0, 0.1]},
+  "footprint": [
+    [-2.0, 0.0],
+    [2.0, 0.0],
+    [2.0, 0.1],
+    [-2.0, 0.1]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "kivijalka_graniitti_wall_4_lod0.glb", "triangles": 12, "sha256": "d65c6815abfac0d95ac016bd3747d71826a02019f48a96bb2515aaa94a31ae18"}
+  ],
+  "textures": {
+    "orm": {"file": "kivijalka_graniitti_wall_4_orm.png", "sha256": "fa28d881eb27cd9eea2dd64c20c20a267b5e04b249748d8acdcf22a0610c2778"},
+    "normal": {"file": "kivijalka_graniitti_wall_4_normal.png", "sha256": "4b2a23c19ed1df72a6e65ed831021f183b80570e98e8e7553f4e5029d607f172"}
+  },
+  "variants": [
+    {"id": "grey_granite", "albedo": "kivijalka_graniitti_wall_4_albedo_grey_granite.png", "sha256": "8910d80bc25944f55f8abaa7f81e58b08feab2f39cd4810d0762a08e325f37db"},
+    {"id": "red_granite", "albedo": "kivijalka_graniitti_wall_4_albedo_red_granite.png", "sha256": "29ba7331e1327a1543efac5db00f2dcc0ead783d140442e1916b9d01e7cbe229"}
+  ],
+  "default_variant": "grey_granite",
+  "preview": {"file": "../preview.png", "sha256": "d884d5b26d3e5bc11c88cffe9656e4613fffc866ae804639c58774a088021545"},
+  "hero": false
+}

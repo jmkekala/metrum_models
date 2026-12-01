@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "kivijalka_graniitti_door",
+  "path": "props/plinth/kivijalka_graniitti_door",
+  "source": {"commit": "7c291ff8503c936e272f27d168d08310fc9af3f0", "dirty": true, "blender": "5.3.0"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-0.8, 0.0, 0.0], "max": [0.8, 3.0, 0.46]},
+  "footprint": [
+    [-0.8, 0.0],
+    [0.8, 0.0],
+    [0.8, 0.46],
+    [-0.8, 0.46]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [
+    {"id": "street", "kind": "entrance", "position": [0.0, 0.6, 0.2], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.11, "floor_y_m": 0.6, "storey": null, "main": true}
+  ],
+  "lods": [
+    {"file": "kivijalka_graniitti_door_lod0.glb", "triangles": 60, "sha256": "b83975a79c575e23637ce6c82d4233fa4a0b72e3c7928f6c594fc3bc41fb8ad6"}
+  ],
+  "textures": {
+    "orm": {"file": "kivijalka_graniitti_door_orm.png", "sha256": "fa28d881eb27cd9eea2dd64c20c20a267b5e04b249748d8acdcf22a0610c2778"},
+    "normal": {"file": "kivijalka_graniitti_door_normal.png", "sha256": "4b2a23c19ed1df72a6e65ed831021f183b80570e98e8e7553f4e5029d607f172"}
+  },
+  "variants": [
+    {"id": "grey_granite", "albedo": "kivijalka_graniitti_door_albedo_grey_granite.png", "sha256": "8910d80bc25944f55f8abaa7f81e58b08feab2f39cd4810d0762a08e325f37db"},
+    {"id": "red_granite", "albedo": "kivijalka_graniitti_door_albedo_red_granite.png", "sha256": "29ba7331e1327a1543efac5db00f2dcc0ead783d140442e1916b9d01e7cbe229"}
+  ],
+  "default_variant": "grey_granite",
+  "preview": {"file": "../preview.png", "sha256": "a17a4674c14a45ea5dccfa5758f15d7479378cb2547e77f415db54cb02b2fed9"},
+  "hero": false
+}

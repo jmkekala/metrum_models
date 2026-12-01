@@ -1,0 +1,33 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "kivijalka_graniitti_window_2",
+  "path": "props/plinth/kivijalka_graniitti_window_2",
+  "source": {"commit": "7c291ff8503c936e272f27d168d08310fc9af3f0", "dirty": true, "blender": "5.3.0"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.0, 0.0, 0.0], "max": [1.0, 3.0, 0.1]},
+  "footprint": [
+    [-1.0, 0.0],
+    [1.0, 0.0],
+    [1.0, 0.1],
+    [-1.0, 0.1]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "kivijalka_graniitti_window_2_lod0.glb", "triangles": 28, "sha256": "944ff2b8657124e0468d70a6a517ba8cb33de9d5620b40997165f87a76d22fa6"}
+  ],
+  "textures": {
+    "orm": {"file": "kivijalka_graniitti_window_2_orm.png", "sha256": "fa28d881eb27cd9eea2dd64c20c20a267b5e04b249748d8acdcf22a0610c2778"},
+    "normal": {"file": "kivijalka_graniitti_window_2_normal.png", "sha256": "4b2a23c19ed1df72a6e65ed831021f183b80570e98e8e7553f4e5029d607f172"},
+    "emission": {"file": "kivijalka_graniitti_window_2_emission.png", "sha256": "a12f1965e8a459bb9f9ce73c81d9f77627baaac6e21c704cae5b3164b77fade3"}
+  },
+  "variants": [
+    {"id": "grey_granite", "albedo": "kivijalka_graniitti_window_2_albedo_grey_granite.png", "sha256": "8910d80bc25944f55f8abaa7f81e58b08feab2f39cd4810d0762a08e325f37db"},
+    {"id": "red_granite", "albedo": "kivijalka_graniitti_window_2_albedo_red_granite.png", "sha256": "29ba7331e1327a1543efac5db00f2dcc0ead783d140442e1916b9d01e7cbe229"}
+  ],
+  "default_variant": "grey_granite",
+  "preview": {"file": "../preview.png", "sha256": "bb0775e389da70386bd28f43cf0d63fb29f8fbbf7eb238a01739c5d06db34e91"},
+  "hero": false
+}
