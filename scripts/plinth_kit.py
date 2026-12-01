@@ -12,7 +12,8 @@ a palette per variant, its surface table and, where it departs from the
 first kit's, its window, door, garage and post painters (Kit's hooks).
 Kits: kivijalka_betoni (grey cast concrete), kivijalka_tiili (facing
 brick), kivijalka_graniitti (coursed rock-faced granite),
-kivijalka_pesubetoni (exposed-aggregate precast elements). Each piece's
+kivijalka_pesubetoni (exposed-aggregate precast elements),
+kivijalka_kuitusementti (dark fibre-cement boards). Each piece's
 build.py names only itself:
 
     import plinth_kit
@@ -2160,8 +2161,10 @@ def _pb_local_element(c, cache, sy, sx, u, v, d_edge, seed, d_open=None):
     return _pb_paint_element(d_edge + PB_SEAL / 2.0, d_open, stones, nz)
 
 
-def _pb_put(c, sy, sx, mask, e):
-    """Write _pb_paint_element()'s channels *e* into the canvas where *mask*."""
+def _put_channels(c, sy, sx, mask, e):
+    """Write a painter's channels *e* (mid, shade, height, ao, rough, ...:
+    _pb_paint_element()'s or _ks_paint_boards()'s) into the canvas slice
+    where *mask*."""
     import numpy as np
     for arr, val in zip((c.mid, c.shade, c.height, c.ao, c.rough_var), e[:5]):
         arr[sy, sx] = np.where(mask, val, arr[sy, sx])
@@ -2291,7 +2294,7 @@ def pesubetoni_door_side(c, w, cache):
     b0 = DOOR_SILL - 2 * RISER
     d_edge = np.clip(np.minimum(b0 - PB_SEAL / 2.0 - v, ROLES["door"].reach - u), 0.0, None)
     e = _pb_local_element(c, cache, sy, sx, u, v, d_edge, 4102)
-    _pb_put(c, sy, sx, v < b0 - PB_SEAL / 2.0, e)
+    _put_channels(c, sy, sx, v < b0 - PB_SEAL / 2.0, e)
     _pb_joint(c, sy, sx, np.abs(v - b0) < PB_SEAL / 2.0)
 
 
@@ -2314,7 +2317,7 @@ def pesubetoni_steps(c, w, cache):
     b0 = DOOR_SILL - 2 * RISER
     d_edge = np.clip(np.minimum(b0 - PB_SEAL / 2.0 - v, np.minimum(u, DOOR_W - u)), 0.0, None)
     e = _pb_local_element(c, cache, sy, sx, u, v, d_edge, 4103)
-    _pb_put(c, sy, sx, v < b0 - PB_SEAL / 2.0, e)
+    _put_channels(c, sy, sx, v < b0 - PB_SEAL / 2.0, e)
     _pb_joint(c, sy, sx, np.abs(v - b0) < PB_SEAL / 2.0)
     x, y, wd, hd = rect
     w.add("D", x - GUT, x + wd + GUT, y - GUT, y + b0 * PPM,
@@ -2379,7 +2382,7 @@ def pesubetoni_garage(c, w, cache, kit):
                         np.abs(v - GARAGE_SILL) - PB_SEAL / 2.0)
     e = _pb_local_element(c, cache, sy, sx, u, v, np.clip(d_edge, 0.0, None), 4104,
                           d_open=np.where(base, np.inf, sd_o))
-    _pb_put(c, sy, sx, surr, e)
+    _put_channels(c, sy, sx, surr, e)
     _pb_joint(c, sy, sx, surr & (np.abs(v - GARAGE_SILL) < PB_SEAL / 2.0))
     x, y, wd, hd = rect
     w.add("D", x - GUT, x + wd + GUT, y - GUT, y + hd + GUT,
@@ -2457,6 +2460,724 @@ PB_SURFACE = {ID_WALL: (0.95, 0.0), ID_PB_GREY: (0.72, 0.0), ID_PB_RED: (0.70, 0
               ID_FRAME: (0.55, 0.0), ID_SILL: (0.42, 0.55), ID_DOOR: (0.45, 0.0),
               ID_HW: (0.40, 0.0), ID_GDOOR: (0.72, 0.0), ID_GFRAME: (0.55, 0.0)}
 
+# --------------------------------------------------- kit 5: kuitusementti
+# Through-coloured fibre-cement boards on a ventilated batten frame, the
+# Finnish dark base storey of about 2000 to now: storey-high boards in a
+# stack bond, open vertical joints with the black backing showing in them,
+# colour-matched rivets on the battens, a sheet Z-flashing in each band's
+# top joint; single-light aluminium-clad windows and cellar lights in dark
+# powder-coated frames, every opening trimmed in folded aluminium of the
+# same coat (reveal flashings with a narrow return on the face) over a
+# natural aluminium sheet sill; a fully glazed aluminium street door with a
+# long stainless pull bar in a board-clad portal under a slim steel canopy,
+# on precast steps; a sectional garage door of flush sections; sheet-metal
+# corner profiles on the posts.
+#
+# Boards. Every panel edge is an open joint, half on each board, and so is
+# the band's foot; its top carries the Z-flashing, so stacked bands meet on
+# one horizontal joint, the floor line. The vertical joints run on the
+# openings' jamb lines (KS_JOINTS): the boards over and under an opening
+# are as wide as it, wall_4 is four boards of 1 m, window_2 a 0.40 board
+# each side of the window's column, cellar_4 0.60 boards beside the 0.80
+# lights' columns. No board crosses a panel edge, so the boards need no
+# blending at the joints. The rivets sit on the battens behind each board's
+# edges (KS_RIVET_IN in) and on battens evenly between them at most KS_RAIL
+# apart (a 1 m board's middle), in rows at most KS_ROW apart; every full-height board has the same rows,
+# so the two boards at any panel edge show the same fixings.
+KS_JOINT = 0.010                 # an open joint's width, half on each board
+KS_JOINT_D = 0.020               # its depth to the black backing
+KS_JOINTS = {"wall": (0.0, 1.0, 2.0, 3.0), "window": (0.0, 0.4, 1.6),
+             "cellar": (0.0, 0.6, 1.4)}
+KS_ZFLASH = 0.022                # the Z-flashing's nose at a band's top
+KS_ZRELIEF = 0.006               # standing this proud of the boards
+KS_RIVET_IN = 0.040              # a rivet's centre in from a board's edge
+KS_RIVET_R = 0.0070              # its head's radius
+KS_RAIL = 0.62                   # a board wider than this has a middle batten
+KS_ROW = 0.55                    # rivet rows at most this apart
+KS_ROW_END = 0.070               # the end rows this far in from a board's ends
+KS_LIP = 0.022                   # a reveal flashing's return on the face round an opening
+KS_TONE = 0.04                   # boards' tone spread (batches)
+KS_EDGE = 0.020                  # a clad portal's sheet corner profile on its face
+(ID_KS_JOINT, ID_KS_RIVET, ID_KS_STEP) = range(22, 25)
+KS_BOARD_IDS = (ID_WALL, ID_KS_RIVET, ID_KS_JOINT)
+# the windows: an aluminium-clad frame, one sash (the cellar lights fixed),
+# a black gasket round the glass
+KS_FRAME = {"window": 0.060, "cellar": 0.050}
+KS_SASH = 0.052
+KS_GASKET = 0.006
+# the street door: an aluminium leaf, stiles and top rail KS_STILE, a deep
+# bottom rail; the glass between; a stainless pull bar on the free stile
+KS_STILE = 0.100
+KS_BOTTOM = 0.240
+KS_PULL = (0.78, 1.88, 0.032)    # foot, head over the sill, diameter
+KS_LOCK = 0.64
+# the garage: a sectional door of flush steel sections, each with one shallow
+# groove along its middle
+KS_GSECTIONS = 4
+
+
+def _ks_boards(name):
+    """The boards of panel region *name* as (u0, u1, v0, v1) in metres: one
+    between each pair of KS_JOINTS (the last runs to the region's width),
+    stopping at an opening's sill face and starting again over its head
+    where the column is the opening's."""
+    W = PANELS[name][0]
+    js = list(KS_JOINTS[name]) + [W]
+    holes = _region_openings(name)
+    out = []
+    for a, b in zip(js[:-1], js[1:]):
+        cut = [h for h in holes if abs(h[0] - a) < 1e-9 and abs(h[1] - b) < 1e-9]
+        if cut:
+            out += [(a, b, 0.0, cut[0][2]), (a, b, cut[0][3], STOREY)]
+        else:
+            out.append((a, b, 0.0, STOREY))
+    return out
+
+
+def _ks_rivets(board, top=STOREY - KS_ZFLASH):
+    """(columns, rows) of a board's rivets, metres: on the battens behind
+    its edges and, where those are more than KS_RAIL apart, evenly between
+    them (a 1 m board's middle); rows from KS_ROW_END
+    over its foot to KS_ROW_END under its top (or under *top*, the
+    Z-flashing, if lower), evenly, at most KS_ROW apart."""
+    import math
+    u0, u1, v0, v1 = board
+    a, b = u0 + KS_RIVET_IN, u1 - KS_RIVET_IN
+    m = max(1, int(math.ceil((b - a) / KS_RAIL - 1e-9)))
+    cols = [a + (b - a) * k / m for k in range(m + 1)]
+    lo, hi = v0 + KS_ROW_END, min(v1, top) - KS_ROW_END
+    n = max(1, int(math.ceil((hi - lo) / KS_ROW - 1e-9)))
+    return cols, [lo + (hi - lo) * k / n for k in range(n + 1)]
+
+
+def _ks_board_field(U, V, boards, holes, top=STOREY, foot=True, seed=0):
+    """Per sample of a board-clad face: (idx, d_joint, d_rivet, d_open):
+    the board under it (-1 none, an opening), metres to the nearest edge
+    of its board that is a joint (not one on an opening, nor *top*, the
+    flashing's; the face's foot only if *foot*), to the nearest rivet
+    centre, and the signed distance to the nearest opening (negative in
+    it)."""
+    import numpy as np
+    idx = np.full(U.shape, -1, np.int64)
+    d_joint = np.full(U.shape, np.inf)
+    d_rivet = np.full(U.shape, np.inf)
+    d_open = np.full(U.shape, np.inf)
+    for h in holes:
+        d_open = np.minimum(d_open, _sd_rect(U, V, h))
+    on_hole = lambda v: any(abs(v - h[2]) < 1e-9 or abs(v - h[3]) < 1e-9 for h in holes)  # noqa: E731
+    for i, b in enumerate(boards):
+        u0, u1, v0, v1 = b
+        m = (U >= u0 - 1e-9) & (U < u1) & (V >= v0 - 1e-9) & (V < v1)
+        if not m.any():
+            continue
+        idx[m] = i
+        dd = np.minimum(U - u0, u1 - U)
+        if not on_hole(v0) and (v0 > 1e-9 or foot):
+            dd = np.minimum(dd, V - v0)
+        if not on_hole(v1) and v1 < top - 1e-9:
+            dd = np.minimum(dd, v1 - V)
+        d_joint = np.where(m, dd, d_joint)
+        cols, rows = _ks_rivets(b, top=min(top, STOREY - KS_ZFLASH))
+        du = np.min([np.abs(U - x) for x in cols], axis=0)
+        dv = np.min([np.abs(V - y) for y in rows], axis=0)
+        d_rivet = np.where(m, np.hypot(du, dv), d_rivet)
+    return idx, d_joint, d_rivet, d_open
+
+
+def _ks_paint_boards(idx, d_joint, d_rivet, d_open, nz, tone_seed, lip=True):
+    """A board-clad face's channels from _ks_board_field()'s: the boards'
+    through-coloured face (a tone per board, faint clouding, fine fibre
+    streaks along the board), the open joints (black backing, deep), the
+    rivet heads, and round each opening the reveal flashing's return
+    (KS_LIP, in the frames' paint, ID_FRAME) where *lip*. *nz(key, sx, sy=None, fade=False)*
+    gives the unit noises. Returns (mid, shade, height, ao, rough, parts),
+    parts the masks board, joint, rivet, lip and hole."""
+    import numpy as np
+    from atlas import smoothstep, hash_unit
+    hole = d_open <= 0.0
+    t = hash_unit(np.maximum(idx, 0), tone_seed)
+    cloud = nz("cloud", 30.0, None, True)
+    mottle, grain = nz("mottle", 4.0), nz("grain", 0.45)
+    fibre = nz("fibre", 0.30, 8.0)
+    shade = ((1.0 + KS_TONE * (t - 0.5)) * (1.0 + 0.025 * cloud + 0.02 * mottle
+                                             + 0.008 * fibre + 0.02 * grain))
+    height = 0.00012 * grain + 0.00008 * fibre
+    rough = 0.03 * mottle + 0.02 * cloud
+    ao = np.ones(idx.shape, np.float32)
+    mid = np.full(idx.shape, ID_WALL, np.uint8)
+    # a cut edge's small arris into the joint
+    dj = d_joint - KS_JOINT / 2.0
+    height = height - 0.0006 * (1.0 - np.clip(dj / 0.0015, 0.0, 1.0))
+    joint = (d_joint < KS_JOINT / 2.0) & ~hole
+    sv = np.clip(d_joint / (KS_JOINT / 2.0), 0.0, 1.0)
+    mid = np.where(joint, ID_KS_JOINT, mid)
+    shade = np.where(joint, 0.85 + 0.15 * sv, shade)
+    height = np.where(joint, -KS_JOINT_D, height)
+    ao = np.where(joint, 0.35, ao * (1.0 - 0.18 * np.exp(-np.clip(dj, 0.0, None) / 0.003)))
+    rough = np.where(joint, 0.0, rough)
+    # the rivets: colour-matched domed heads
+    rv = (d_rivet < KS_RIVET_R) & ~joint & ~hole
+    dome = np.sqrt(np.clip(1.0 - (d_rivet / KS_RIVET_R) ** 2, 0.0, 1.0))
+    mid = np.where(rv, ID_KS_RIVET, mid)
+    height = np.where(rv, height + 0.0018 * dome, height)
+    shade = np.where(rv, 1.0, shade)
+    ao = np.where(rv, 1.0, ao * (1.0 - 0.15 * np.exp(-np.clip(d_rivet - KS_RIVET_R, 0.0, None)
+                                                       / 0.002)))
+    rough = np.where(rv, 0.0, rough)
+    lipm = np.zeros(idx.shape, bool)
+    if lip:
+        lipm = (d_open > 0.0) & (d_open < KS_LIP)
+        tl = d_open / KS_LIP
+        mid = np.where(lipm, ID_FRAME, mid)
+        shade = np.where(lipm, 1.0 - 0.10 * smoothstep(0.75, 1.0, tl), shade)
+        height = np.where(lipm, 0.0025 + 0.0010 * np.clip((KS_LIP - d_open) / 0.003, 0.0, 1.0)
+                          - 0.0010 * np.clip(1.0 - d_open / 0.002, 0.0, 1.0), height)
+        ao = np.where(lipm, 1.0, ao)
+        rough = np.where(lipm, 0.0, rough)
+        # the sheet edge's shadow on the board beside it
+        out = np.clip(d_open - KS_LIP, 0.0, None)
+        edge = ~lipm & ~hole & (out < 0.02)
+        ao = np.where(edge, ao * (1.0 - 0.30 * np.exp(-out / 0.004)), ao)
+        shade = np.where(edge, shade * (1.0 - 0.12 * np.exp(-out / 0.004)), shade)
+    board = ~joint & ~rv & ~hole & ~lipm
+    return (mid.astype(np.uint8), shade.astype(np.float32), height.astype(np.float32),
+            ao.astype(np.float32), rough.astype(np.float32),
+            {"board": board, "joint": joint, "rivet": rv, "lip": lipm, "hole": hole})
+
+
+def _ks_zflash(V, top, shade, height, ao, rough, mid, nz):
+    """The Z-flashing's nose over the face's top KS_ZFLASH under *top*, and
+    its shadow line on the boards under it, in place. Returns (flash
+    mask, metres under its drip)."""
+    import numpy as np
+    f0 = top - KS_ZFLASH
+    fl = (V >= f0) & (V < top + 1e-9)
+    under = np.clip(f0 - V, 0.0, None)
+    drip = np.clip((V - f0) / 0.004, 0.0, 1.0)
+    sheet = nz("sheet", 40.0, 1.0, True)
+    shadow = np.exp(-under / 0.010) * (V < f0)
+    mid[...] = np.where(fl, ID_FLASH, mid)
+    shade[...] = np.where(fl, (0.84 + 0.16 * drip) * (1.0 + 0.02 * sheet), shade * (1.0 - 0.40 * shadow))
+    ao[...] = np.where(fl, 1.0, ao * (1.0 - 0.45 * shadow))
+    height[...] = np.where(fl, KS_ZRELIEF * drip, height)
+    rough[...] = np.where(fl, 0.02 * sheet, rough)
+    return fl, under
+
+
+def kuitusementti_wall(S):
+    """Kit 5's panel finish on (U, V) in metres: the region's boards
+    (_ks_boards()), their open joints at every panel edge, on the jamb
+    lines and at the band's foot, the rivets, the reveal flashings'
+    returns round the openings, the Z-flashing at the band's top. Weather:
+    a thin dust film that reads lighter on the dark boards, runs from the
+    Z-flashing, faint fading in broad patches; the runs under the sills
+    are the drip part's."""
+    import numpy as np
+    from atlas import smoothstep
+    U, V = S.U, S.V
+    holes = _region_openings(S.name)
+    f = _ks_board_field(U, V, _ks_boards(S.name), holes)
+
+    def nz(key, sx, sy=None, fade=False):
+        return S.noise(key, sx, sy, fade=fade)
+    mid, shade, height, ao, rough, parts = _ks_paint_boards(
+        *f, nz, _seed(S.name, "board") % 9973)
+    fl, under = _ks_zflash(V, STOREY, shade, height, ao, rough, mid, nz)
+    S.put(mid, shade, ao, height, rough)
+    # weather, the catalog's moderate level: dust and specks, runs from the
+    # flashing, a faint patchy fading of the through-colour; nothing that
+    # follows the ground
+    blotch = smoothstep(-1.5, 1.5, S.noise("blotch", 24.0, fade=True))
+    runs = smoothstep(0.2, 1.4, S.noise("runs", 0.8, 30.0))
+    long_ = smoothstep(0.4, 1.8, S.noise("longruns", 1.0, 70.0))
+    speck = smoothstep(1.3, 2.2, S.noise("speck", 1.2))
+    # Dirt (soil's warm grey-brown) only as a thin film: on the dark board
+    # the rain's runs read as paler, neutral streaks of lime and dust, so
+    # they go in the wash (a lighter shade), not in the dirt.
+    D = (0.025 + 0.035 * blotch + 0.04 * speck + 0.05 * runs * np.exp(-under / 0.35)
+         + 0.03 * np.exp(-under / 0.03))
+    D = np.where(fl, 0.05 + 0.05 * blotch, D)
+    F = np.where(parts["board"], 0.10 * smoothstep(-0.2, 1.6, S.noise("fade", 22.0, 16.0,
+                                                                      fade=True)), 0.0)
+    Wf = (0.02 * S.noise("wash", 1.5, 40.0) + 0.07 * runs * np.exp(-under / 0.35)
+          + 0.03 * long_ * np.exp(-under / 1.1))
+    Wf = np.where(fl, 0.0, Wf)
+    hole = parts["hole"]
+    S.weather("D", np.where(hole | parts["joint"], 0.0, D).astype(np.float32))
+    S.weather("F", np.where(hole, 0.0, F).astype(np.float32))
+    S.weather("W", np.where(hole, 0.0, Wf).astype(np.float32))
+
+
+def kuitusementti_window(c, w, X0, Y0, op, kit=None):
+    """Kit 5's openings on their closing faces: an aluminium-clad frame
+    (ID_FRAME) KS_FRAME wide; in a window one side-hung sash of the same
+    cladding round one light, in a cellar light the light fixed in the
+    frame; a black gasket round the glass. The reveal flashings and their
+    returns are the reveal part's and the wall's."""
+    import numpy as np
+    Wm, Hm = op.width, op.height
+    sy, sx, Y, X = c.field(X0, X0 + Wm * PPM, Y0, Y0 + Hm * PPM)
+    u, v = (X - X0) / PPM, (Y - Y0) / PPM
+    cellar = op is CELLAR
+    k = KS_FRAME["cellar" if cellar else "window"]
+    sd_k = np.minimum(np.minimum(u, Wm - u), np.minimum(v, Hm - v))   # into the frame
+    mid = np.full(u.shape, ID_FRAME, np.uint8)
+    # the frame's face, its outer arris rounded; a sash steps 6 mm back
+    height = (0.016 * np.clip(sd_k / 0.003, 0.0, 1.0)).astype(np.float32)
+    shade = np.ones(u.shape, np.float32)
+    ao = np.ones(u.shape, np.float32)
+    if cellar:
+        glass_r = (k, Wm - k, k, Hm - k)
+    else:
+        sash = (k, Wm - k, k, Hm - k)
+        sd_s = _sd_rect(u, v, sash)
+        inner = sd_s < 0.0
+        height[inner] = 0.010 + 0.002 * np.clip(-sd_s[inner] / 0.003, 0.0, 1.0)
+        gap = np.abs(sd_s) < 0.003
+        shade[gap] *= 0.45
+        height[gap] = 0.004
+        ao[gap] = 0.65
+        glass_r = (k + KS_SASH, Wm - k - KS_SASH, k + KS_SASH, Hm - k - KS_SASH)
+    sd_g = _sd_rect(u, v, glass_r)
+    gasket = (sd_g >= 0.0) & (sd_g < KS_GASKET)
+    mid[gasket] = ID_SEAL
+    height[gasket] = 0.003
+    shade[gasket] = 1.0
+    glass = sd_g < 0.0
+    mid[glass] = ID_GLASS
+    height[glass] = 0.0
+    ao[glass] = 0.92
+    # the frame's inner arris toward the glass, lit
+    lit = (sd_g >= KS_GASKET) & (sd_g < KS_GASKET + 0.004)
+    shade[lit] *= 1.04
+    # the reveal's shade on the frame's edge
+    ao *= 1.0 - 0.26 * np.exp(-sd_k / 0.05)
+    c.mid[sy, sx], c.shade[sy, sx] = mid, shade
+    c.ao[sy, sx], c.height[sy, sx] = ao, height
+    c.rough_var[sy, sx] = 0.0
+    w.add("D", X0, X0 + Wm * PPM, Y0, Y0 + (k + KS_SASH) * PPM,
+          lambda Yy, Xx, nz: 0.05 + 0.06 * nz("blotch"), (ID_FRAME,))
+
+
+def kuitusementti_drip(c, w, X0, Ys, Wpx):
+    """Under kit 5's openings: the sheet sill's nose and its runs
+    (paint_sill_drip()), on the boards, rivets and joints alike."""
+    paint_sill_drip(c, w, X0, Ys, Wpx, ids=(ID_WALL, ID_KS_RIVET))
+
+
+def _ks_sheet(c, sy, sx, u, v, depth, mid=ID_FRAME, darken=0.9):
+    """A folded aluminium flashing in the frames' powder coat over a slice, U the depth from the face's
+    arris (rounded over its first 2 mm), darker and more shut in inward."""
+    import numpy as np
+    c.mid[sy, sx] = mid
+    c.shade[sy, sx] = (1.0 - darken * np.clip(u, 0.0, depth)).astype(np.float32)
+    c.ao[sy, sx] = (1.0 - 1.8 * np.clip(u, 0.0, depth)).astype(np.float32)
+    c.height[sy, sx] = (0.0015 * np.clip(u / 0.002, 0.0, 1.0)).astype(np.float32)
+    c.rough_var[sy, sx] = 0.0
+
+
+def kuitusementti_reveal(c, cache):
+    """Kit 5's window, cellar light and garage reveals: folded aluminium
+    reveal flashings, U the depth from the face (an arris at U = 0)."""
+    sy, sx, u, v = _local(c, REGIONS["reveal"])
+    _ks_sheet(c, sy, sx, u, v, SURROUND_Z - GARAGE_DOOR_Z)
+
+
+def kuitusementti_lining(c, w):
+    """Kit 5's street door reveal: the portal's lining to the frame in
+    natural aluminium (ID_SILL), lighter than the window flashings so the
+    entrance reads in the dark wall, U the depth from its face."""
+    sy, sx, u, v = _local(c, REGIONS["lining"])
+    _ks_sheet(c, sy, sx, u, v, SURROUND_Z - LEAF_Z, mid=ID_SILL)
+
+
+def kuitusementti_post(c, w, cache=None, kit=None):
+    """Kit 5's corner post: a folded sheet corner profile in the flashings'
+    paint (ID_FLASH), U across each face from the mounting plane (0) to the
+    corner (the post's width): the other half of the panels' open joint at
+    U = 0 and of the band's foot joint, the fold rounded at the corner, the
+    Z-flashing's nose wrapped over its top. Both faces sample the same
+    texels, so the post is symmetric about its diagonal."""
+    import numpy as np
+    from atlas import smoothstep
+    x, y, wd, hd = REGIONS["post"]
+    sy, sx, Y, X = c.field(x - GUT, x + wd + GUT, y - GUT, y + hd + GUT)
+    ss = c.ss
+    rows, cols = int(round(STOREY * PPM * ss)), 16 * ss
+    iv = np.floor(np.mod((Y - y) * ss, rows)).astype(np.int64)
+    iu = np.floor(np.mod((X - x) * ss, cols)).astype(np.int64)
+    V = (iv + 0.5) / (ss * PPM)
+    Wp = ROLES["post"].width
+    U = np.clip((X - x) / PPM, 0.0, Wp)
+
+    def nz(key, sxp, syp=None, fade=False):
+        syp = sxp if syp is None else syp
+        return _periodic(_seed("kuitusementti_post", key), rows, cols, sxp * ss, syp * ss)[iv, iu]
+    corner = Wp - U
+    sheet = nz("sheet", 40.0, 2.0)
+    mid = np.full(U.shape, ID_FLASH, np.uint8)
+    shade = ((1.0 + 0.02 * sheet) * (1.0 + 0.05 * np.exp(-corner / 0.003))).astype(np.float32)
+    height = (0.0015 - 0.0015 * np.exp(-corner / 0.0025)).astype(np.float32)
+    ao = np.ones(U.shape, np.float32)
+    rough = (0.02 * sheet).astype(np.float32)
+    # the open joints' other halves: up the mounting plane's edge and at the foot
+    joint = (U < KS_JOINT / 2.0) | (V < KS_JOINT / 2.0)
+    mid[joint] = ID_KS_JOINT
+    shade[joint] = 0.85
+    height[joint] = -KS_JOINT_D
+    ao[joint] = 0.35
+    rough[joint] = 0.0
+    fl, under = _ks_zflash(V, STOREY, shade, height, ao, rough, mid, nz)
+    c.mid[sy, sx], c.shade[sy, sx], c.height[sy, sx] = mid, shade, height
+    c.ao[sy, sx], c.rough_var[sy, sx] = ao, rough
+    streak = nz("streak", 0.8, 30.0)
+    D = (0.04 + 0.04 * smoothstep(-1.5, 1.5, nz("blotch", 24.0))
+         + 0.14 * smoothstep(0.3, 1.5, streak) * np.exp(-under / 0.45))
+    c.weather.f["D"][sy, sx] += np.where(joint, 0.0, D).astype(np.float32)
+    c.weather.f["W"][sy, sx] += (0.02 * streak).astype(np.float32)
+
+
+def _ks_local_nz(c, cache, sy, sx):
+    """nz(key, sx, sy=None, fade=False) for a slice of a region that does
+    not tile, from the canvas-wide noises (_nz())."""
+    def nz(key, sxp, syp=None, fade=False):
+        return _nz(c, cache, _seed("ks", key) % 9973, sxp, syp)[sy, sx]
+    return nz
+
+
+def kuitusementti_door(c, w, cache, kit):
+    """Kit 5's street door, u across from the portal's left, v up from the
+    sill: a board-clad portal (a board each side of the opening and one
+    over it, open joints on the jamb lines, rivets, a sheet corner profile
+    round its outer edges), the aluminium return round the opening; an
+    aluminium frame and a fully glazed aluminium leaf (stiles and top rail
+    KS_STILE, a deep bottom rail with a stainless kick plate), a long
+    stainless pull bar and a lock cylinder on its free stile; the canopy's
+    front a steel fascia. The return round the opening is natural
+    aluminium, as the lining (kuitusementti_lining())."""
+    import numpy as np
+    from atlas import smoothstep
+    rect = REGIONS["door_front"]
+    sy, sx, u, v = _local(c, rect)
+    W, H = DOOR_W, DOOR_LEAF_SPAN
+    ow, oh = DOOR_OPEN
+    lw, lh = DOOR_LEAF
+    a, b = W / 2 - ow / 2, W / 2 + ow / 2
+    nz = _ks_local_nz(c, cache, sy, sx)
+    boards = [(0.0, a, 0.0, H), (b, W, 0.0, H), (a, b, oh, H)]
+    notch = (a, b, -1.0, oh)
+    f = _ks_board_field(u, v, boards, [notch], top=H + 1.0, foot=False)
+    mid, shade, height, ao, rough, parts = _ks_paint_boards(*f, nz, 5101)
+    mid[parts["lip"]] = ID_SILL                    # the lining's return, as the lining
+    # the portal's outer edges: a folded sheet corner profile
+    outer = np.minimum(np.minimum(u, W - u), H - v)
+    edge = (outer < KS_EDGE) & ~parts["hole"]
+    mid[edge] = ID_FLASH
+    shade[edge] = (1.0 + 0.06 * np.exp(-outer / 0.003))[edge]
+    height[edge] = (0.002 - 0.0015 * np.exp(-outer / 0.0025))[edge]
+    ao[edge] = 1.0
+    rough[edge] = 0.0
+    eo = ~edge & (outer < KS_EDGE + 0.015)
+    ao[eo] *= (1.0 - 0.25 * np.exp(-(outer - KS_EDGE) / 0.004))[eo]
+    # in the opening: the frame, the leaf, its glass and hardware
+    sd_n = _sd_rect(u, v, notch)
+    inside = sd_n < 0.0
+    leaf_r = (W / 2 - lw / 2, W / 2 + lw / 2, -1.0, lh)
+    sd_l = _sd_rect(u, v, leaf_r)
+    frame = inside & (sd_l >= 0.0)
+    mid[frame] = ID_FRAME
+    shade[frame] = 1.0
+    height[frame] = (0.014 * np.clip(-sd_n / 0.003, 0.0, 1.0))[frame]
+    ao[frame] = 1.0
+    rough[frame] = 0.0
+    leaf = inside & (sd_l < 0.0)
+    mid[leaf] = ID_DOOR
+    shade[leaf] = (1.0 + 0.008 * nz("leaf", 0.6))[leaf]
+    height[leaf] = (0.010 + 0.002 * np.clip(-sd_l / 0.004, 0.0, 1.0))[leaf]
+    ao[leaf] = 1.0
+    rough[leaf] = 0.0
+    gap = inside & (np.abs(sd_l) < 0.004)
+    mid[gap] = ID_SEAL
+    shade[gap] = 1.0
+    height[gap] = 0.004
+    ao[gap] = 0.6
+    glass_r = (leaf_r[0] + KS_STILE, leaf_r[1] - KS_STILE, KS_BOTTOM, lh - KS_STILE)
+    sd_g = _sd_rect(u, v, glass_r)
+    bead = leaf & (sd_g >= 0.0) & (sd_g < 0.012)
+    height[bead] = 0.007
+    shade[bead] = 0.96
+    gasket = leaf & (sd_g >= 0.0) & (sd_g < KS_GASKET)
+    mid[gasket] = ID_SEAL
+    height[gasket] = 0.004
+    shade[gasket] = 1.0
+    glass = leaf & (sd_g < 0.0)
+    mid[glass] = ID_GLASS
+    height[glass] = 0.006
+    shade[glass] = 1.0
+    ao[glass] = 0.9
+    # a stainless kick plate over the bottom rail
+    kick = leaf & (v > 0.025) & (v < KS_BOTTOM - 0.035) & (np.abs(u - W / 2) < lw / 2 - 0.02)
+    mid[kick] = ID_HW
+    height[kick] = 0.013
+    shade[kick] = (1.0 + 0.04 * nz("brush", 6.0, 0.3))[kick]
+    # the pull bar on two stand-offs over the free stile, the lock cylinder under it
+    hu = leaf_r[1] - KS_STILE / 2.0
+    f0, f1, dia = KS_PULL
+    bar = leaf & (np.abs(u - hu) < dia / 2.0) & (v > f0) & (v < f1)
+    feet = leaf & (np.abs(u - hu) < 0.013) & ((np.abs(v - f0 - 0.06) < 0.013)
+                                              | (np.abs(v - f1 + 0.06) < 0.013))
+    cyl = leaf & (np.hypot(u - hu, v - KS_LOCK) < 0.017)
+    for m, hh in ((feet, 0.030), (bar, 0.055), (cyl, 0.016)):
+        mid[m] = ID_HW
+        height[m] = hh
+        ao[m] = 1.0
+        rough[m] = 0.0
+    shade[bar] = (0.92 + 0.16 * np.cos((u - hu) / (dia / 2.0) * np.pi / 2.0))[bar]
+    shade[feet | cyl] = 0.95
+    ao[inside] *= (1.0 - 0.25 * np.exp(-np.maximum(-sd_n, 0.0) / 0.06))[inside]
+    # the canopy's front: a steel fascia with a folded drip edge
+    cw, ct, _r = CANOPY
+    canopy = ((np.abs(u - W / 2) <= cw / 2 + 0.01) & (v >= CANOPY_FOOT - 0.01)
+              & (v <= CANOPY_FOOT + ct + 0.01))
+    fold = canopy & (v < CANOPY_FOOT + 0.010)
+    mid[canopy] = ID_FLASH
+    shade[canopy] = 1.0
+    shade[fold] = 0.80
+    height[canopy] = 0.003
+    height[fold] = 0.005
+    ao[canopy] = 1.0
+    rough[canopy] = 0.0
+    c.mid[sy, sx], c.shade[sy, sx], c.ao[sy, sx] = mid, shade, ao
+    c.height[sy, sx], c.rough_var[sy, sx] = height, rough
+    x, y, wd, hd = rect
+    w.add("D", x - GUT, x + wd + GUT, y - GUT, y + hd + GUT,
+          lambda Y, X, nz_: 0.03 + 0.04 * nz_("blotch"), (ID_WALL, ID_KS_RIVET, ID_FLASH))
+    w.add("D", x - GUT, x + wd + GUT, y - GUT, y + 0.4 * PPM,
+          lambda Y, X, nz_: 0.10 * np.exp(-(Y - y) / (0.15 * PPM)), (ID_FRAME, ID_DOOR, ID_HW))
+    w.runs(x + (W - cw) / 2 * PPM, x + (W + cw) / 2 * PPM, y + (CANOPY_FOOT - 0.5) * PPM,
+           y + CANOPY_FOOT * PPM, (ID_WALL, ID_KS_RIVET), 0.10, fall=0.20 * PPM)
+    w.door(x + leaf_r[0] * PPM, x + leaf_r[1] * PPM, y, y + lh * PPM, (ID_DOOR,),
+           handle=(x + hu * PPM, y + 1.05 * PPM))
+
+
+def _ks_base(c, cache, sy, sx, u, v, top, width, seed):
+    """The board-clad base under a door's steps over a
+    slice: boards of the slice's *width* (u from 0) up to *top*, a joint at
+    their top, rivets. Returns _ks_paint_boards()'s, unmasked (for _put_channels())."""
+    nz = _ks_local_nz(c, cache, sy, sx)
+    f = _ks_board_field(u, v, [(0.0, width, 0.0, top)], [], top=top + 1.0, foot=False)
+    import numpy as np
+    idx, dj, dr, do = f
+    dj = np.minimum(dj, np.abs(top - v))           # the joint across the base's top
+    return _ks_paint_boards(idx, dj, dr, do, nz, seed)
+
+
+def kuitusementti_door_side(c, w, cache):
+    """Kit 5's street door sides, U the depth z from the mounting plane, V
+    the height: the board-clad base under the lower step, the precast step
+    blocks' smooth returns (paint_door_side(), on ID_KS_STEP), and the
+    portal's board-clad side over the sill with its sheet corner profile
+    at the portal's face and top."""
+    import numpy as np
+    paint_door_side(c, w, cache)
+    sy, sx, u, v = _local(c, REGIONS["door_side"])
+    c.mid[sy, sx] = np.where(c.mid[sy, sx] == ID_CAST, ID_KS_STEP, c.mid[sy, sx])
+    s = DOOR_SILL
+    b0 = s - 2 * RISER
+    top = s + DOOR_LEAF_SPAN
+    nz = _ks_local_nz(c, cache, sy, sx)
+    boards = [(0.0, ROLES["door"].reach, 0.0, b0), (0.0, SURROUND_Z, s, top)]
+    idx, dj, dr, do = _ks_board_field(u, v, boards, [], top=top + 1.0, foot=False)
+    dj = np.minimum(dj, np.where(v < b0, np.abs(b0 - v), np.abs(v - s)))
+    e = _ks_paint_boards(idx, dj, dr, do, nz, 5102)
+    clad = (v < b0) | ((v >= s) & (u <= SURROUND_Z))
+    _put_channels(c, sy, sx, clad, e)
+    # the portal's corner profiles at its face (U = SURROUND_Z) and its top
+    out = np.where(v >= s, np.clip(np.minimum(SURROUND_Z - u, top - v), 0.0, None), np.inf)
+    edge = (v >= s) & (out < KS_EDGE) & (u <= SURROUND_Z)
+    for arr, val in ((c.mid, ID_FLASH), (c.shade, 1.0), (c.ao, 1.0), (c.rough_var, 0.0)):
+        arr[sy, sx] = np.where(edge, val, arr[sy, sx])
+    c.height[sy, sx] = np.where(edge, 0.002 - 0.0015 * np.exp(-out / 0.0025), c.height[sy, sx])
+    x, y, wd, hd = REGIONS["door_side"]
+    w.add("D", x - GUT, x + wd + GUT, y - GUT, y + hd + GUT,
+          lambda Y, X, nz_: 0.03 + 0.04 * nz_("blotch"), (ID_WALL, ID_KS_RIVET, ID_FLASH))
+
+
+def kuitusementti_steps(c, w, cache):
+    """Kit 5's street door base and steps unrolled (paint_steps(), on
+    ID_KS_STEP: smooth precast blocks, nosings worn paler where trodden),
+    over a board-clad base under the lower step, a joint across its top."""
+    import numpy as np
+    paint_steps(c, w, cache)
+    rect = REGIONS["steps"]
+    sy, sx, u, v = _local(c, rect)
+    c.mid[sy, sx] = np.where(c.mid[sy, sx] == ID_CAST, ID_KS_STEP, c.mid[sy, sx])
+    b0 = DOOR_SILL - 2 * RISER
+    e = _ks_base(c, cache, sy, sx, u, v, b0, DOOR_W, 5103)
+    _put_channels(c, sy, sx, v < b0 + KS_JOINT / 2.0, e)
+
+
+def kuitusementti_garage(c, w, cache, kit):
+    """Kit 5's garage, u across from the left, v up from the piece's foot:
+    a board-clad surround (a board each side of the opening running to the
+    foot, one over the opening and one under its sill, open joints on the
+    jamb lines and at the sill), rivets; the aluminium frame round the
+    opening on the face (ID_GFRAME); a sectional door of KS_GSECTIONS flush
+    steel sections, each with one shallow groove along its middle, a
+    bottom seal and a low handle; the floor slab on the sill is
+    door_floor.py's."""
+    import numpy as np
+    rect = REGIONS["garage"]
+    sy, sx, u, v = _local(c, rect)
+    W, H = GARAGE_W, GARAGE_H
+    ow, oh = GARAGE_OPEN
+    a, b = W / 2 - ow / 2, W / 2 + ow / 2
+    sf = GARAGE_SLAB_TOP
+    nz = _ks_local_nz(c, cache, sy, sx)
+    opening = (a - GARAGE_FRAME, b + GARAGE_FRAME, GARAGE_SILL, oh + GARAGE_FRAME)
+    boards = [(0.0, a, 0.0, H), (b, W, 0.0, H), (a, b, oh, H), (a, b, 0.0, GARAGE_SILL)]
+    f = _ks_board_field(u, v, boards, [opening], top=H + 1.0, foot=False)
+    mid, shade, height, ao, rough, parts = _ks_paint_boards(*f, nz, 5104, lip=False)
+    # the frame: an aluminium angle round the opening on the face
+    sd_o = _sd_rect(u, v, (a, b, -1.0, oh))
+    band = (sd_o >= 0.0) & (sd_o < GARAGE_FRAME) & (v >= GARAGE_SILL)
+    mid[band] = ID_GFRAME
+    shade[band] = 1.0
+    height[band] = (0.004 * np.clip((GARAGE_FRAME - sd_o) / 0.004, 0.0, 1.0))[band]
+    ao[band] = 1.0
+    rough[band] = 0.0
+    out = np.clip(sd_o - GARAGE_FRAME, 0.0, None)
+    near = ~band & (out < 0.02) & (v >= GARAGE_SILL)
+    ao[near] *= (1.0 - 0.30 * np.exp(-out / 0.004))[near]
+    # the door
+    door = (a, b, sf, oh)
+    sd = _sd_rect(u, v, door)
+    inside = sd < 0.0
+    fr = inside & (sd > -0.035)
+    mid[fr] = ID_GFRAME
+    height[fr] = 0.010
+    shade[fr] = 0.92
+    panel = inside & (sd <= -0.035)
+    mid[panel] = ID_GDOOR
+    sec_h = (oh - sf) / KS_GSECTIONS
+    sv = np.mod(v - sf, sec_h)
+    joint = np.minimum(sv, sec_h - sv) < 0.005
+    groove = np.abs(sv - sec_h / 2.0) < 0.012
+    gdepth = np.clip(1.0 - np.abs(sv - sec_h / 2.0) / 0.012, 0.0, 1.0)
+    skin = nz("skin", 30.0, 2.0)
+    shade[panel] = ((1.0 + 0.012 * skin) * np.where(joint, 0.50, np.where(groove, 1.0 - 0.10 * gdepth,
+                                                                         1.0)))[panel]
+    height[panel] = (np.where(joint, 0.002, 0.008 - np.where(groove, 0.003 * gdepth, 0.0)))[panel]
+    ao[panel] = np.where(joint, 0.55, 1.0)[panel]
+    rough[panel] = (0.02 * skin)[panel]
+    seal = panel & (v < sf + 0.03)
+    mid[seal] = ID_SEAL
+    shade[seal] = 1.0
+    handle = panel & (np.abs(u - W / 2) < 0.08) & (np.abs(v - (sf + 0.28)) < 0.016)
+    mid[handle] = ID_HW
+    height[handle] = 0.025
+    shade[handle] = 1.0
+    ao[inside] *= (1.0 - 0.25 * np.exp(-np.maximum(-sd, 0.0) / 0.06))[inside]
+    c.mid[sy, sx], c.shade[sy, sx], c.ao[sy, sx] = mid, shade, ao
+    c.height[sy, sx], c.rough_var[sy, sx] = height, rough
+    x, y, wd, hd = rect
+    X0, X1 = x + a * PPM, x + b * PPM
+    w.splash(X0, X1, y + sf * PPM, y + oh * PPM, (ID_GDOOR, ID_GFRAME, ID_SEAL),
+             amount=0.16, fall=0.22, specks=0.06)
+    w.add("D", x - GUT, x + wd + GUT, y - GUT, y + hd + GUT,
+          lambda Y, X, nz_: 0.03 + 0.04 * nz_("blotch"), (ID_WALL, ID_KS_RIVET))
+    w.runs(x - GUT, x + wd + GUT, y + hd - 0.6 * PPM, y + hd, (ID_WALL, ID_KS_RIVET), 0.08,
+           fall=0.25 * PPM)
+
+
+def kuitusementti_problems():
+    """Kit 5's boards, fixings and openings against the shared layout, as
+    sentences; [] when sound (Kit.check)."""
+    p = []
+    for name, (W, joints) in PANELS.items():
+        js = KS_JOINTS.get(name)
+        if js is None:
+            p.append("kuitusementti: no boards for the %s region" % name)
+            continue
+        if list(js) != sorted(js) or js[0] != 0.0 or js[-1] >= W:
+            p.append("kuitusementti: the %s region's joints are not sorted from 0" % name)
+        for j in joints:
+            if not any(abs(j - x) < 1e-9 for x in js):
+                p.append("kuitusementti: the %s region's panel edge at %.2f is not a board "
+                         "joint" % (name, j))
+        boards = _ks_boards(name)
+        for u0, u1, v0, v1 in boards:
+            if u1 - u0 < 0.30 - 1e-9 or v1 - v0 < 0.25 - 1e-9:
+                p.append("kuitusementti: a %s board %.2f x %.2f m is too small"
+                         % (name, u1 - u0, v1 - v0))
+            if u1 - u0 > 1.25 + 1e-9:
+                p.append("kuitusementti: a %s board is wider than a 1.25 m sheet" % name)
+            cols, rows = _ks_rivets((u0, u1, v0, v1))
+            gaps = [y - x for x, y in zip(cols, cols[1:])]
+            if gaps and max(gaps) > KS_RAIL + 1e-9:
+                p.append("kuitusementti: a %s board's battens are over %.2f m apart"
+                         % (name, KS_RAIL))
+            if len(rows) > 1 and max(y - x for x, y in zip(rows, rows[1:])) > KS_ROW + 1e-9:
+                p.append("kuitusementti: a %s board's rivet rows are over %.2f m apart"
+                         % (name, KS_ROW))
+        for u0, u1, v0, v1 in _region_openings(name):
+            if not (any(abs(u0 - x) < 1e-9 for x in js) and any(abs(u1 - x) < 1e-9 for x in js)):
+                p.append("kuitusementti: an opening in %s is not on its column's joints" % name)
+            if STOREY - v1 < KS_ZFLASH + 0.25 - 1e-9:
+                p.append("kuitusementti: an opening in %s leaves under a 0.25 m board under "
+                         "the flashing" % name)
+        # every full-height board's rivet rows are the same, so any two edges match
+        full = {tuple(round(r, 9) for r in _ks_rivets(bd)[1]) for bd in boards
+                if bd[2] == 0.0 and bd[3] == STOREY}
+        if len(full) > 1:
+            p.append("kuitusementti: the %s region's full-height boards differ in rivet rows"
+                     % name)
+    if KS_RIVET_IN - KS_RIVET_R < KS_JOINT / 2.0 + 0.015:
+        p.append("kuitusementti: the rivets crowd the joints")
+    if KS_JOINT / 2.0 > JOIN_R0:
+        p.append("kuitusementti: a half joint is wider than JOIN_R0")
+    lw, lh = DOOR_LEAF
+    gw = lw - 2 * KS_STILE
+    if gw < 0.6 or lh - KS_STILE - KS_BOTTOM < 1.5:
+        p.append("kuitusementti: the door's glass is not a full-height light")
+    if not KS_PULL[0] < 1.05 < KS_PULL[1] or KS_PULL[1] > lh - KS_STILE:
+        p.append("kuitusementti: the pull bar does not span the hand's height on the stile")
+    if abs(KS_LOCK - KS_PULL[0]) < 0.08:
+        p.append("kuitusementti: the lock cylinder is under the pull bar's foot")
+    if KS_LIP > SILL_EAR + 1e-9:
+        p.append("kuitusementti: the reveal flashing's return is wider than the sill's ears")
+    return p
+
+
+# The panes' base under glazing.rooms(); measured in the band (notes).
+KS_GLASS = (52, 56, 60)
+# Graphite through-coloured board, the colour-matched rivets a shade apart;
+# the black backing in the joints; anthracite sheet (Z-flashings, corner
+# profiles, the portal's and canopy's sheet, ID_CAST here). The period's
+# window and door frames are black or anthracite aluminium; black would
+# be darker than the glass band, so the frames and the reveal flashings
+# matched to them take graphite grey (about RAL 7024), the lightest dark
+# frame colour in use, which keeps the glass darker than its casing. The
+# sills natural aluminium, stainless hardware, a light grey aluminium
+# sectional door, light precast steps.
+KS_FIXED = {
+    ID_BLANK: (52, 52, 52), ID_GLASS: KS_GLASS, ID_SEAL: (30, 30, 30),
+    ID_KS_JOINT: (22, 22, 22), ID_FLASH: (56, 58, 61), ID_CAST: (56, 58, 61),
+    ID_SILL: (132, 135, 137), ID_FRAME: (86, 90, 94), ID_DOOR: (86, 90, 94),
+    ID_GFRAME: (86, 90, 94), ID_HW: (168, 168, 165), ID_GDOOR: (118, 121, 123),
+    ID_KS_STEP: (150, 149, 144), ID_FLOOR: (132, 130, 124),
+}
+# graphite (default) and a warm charcoal brown on the same maps
+KS_PALETTES = {
+    "graphite": {**KS_FIXED, ID_WALL: (64, 66, 68), ID_KS_RIVET: (70, 72, 74)},
+    "dark_brown": {**KS_FIXED, ID_WALL: (68, 61, 56), ID_KS_RIVET: (74, 67, 62)},
+}
+KS_SURFACE = {ID_WALL: (0.82, 0.0), ID_KS_RIVET: (0.55, 0.0), ID_KS_JOINT: (0.90, 0.0),
+              ID_FLASH: (0.48, 0.0), ID_CAST: (0.48, 0.0), ID_SILL: (0.40, 0.60),
+              ID_FRAME: (0.45, 0.0), ID_DOOR: (0.45, 0.0), ID_GFRAME: (0.45, 0.0),
+              ID_HW: (0.30, 0.85), ID_GDOOR: (0.42, 0.0), ID_KS_STEP: (0.86, 0.0),
+              ID_SEAL: (0.85, 0.0)}
+
 KITS = {k.name: k for k in (
     Kit("kivijalka_betoni", {"grey_concrete": BETONI_PALETTE}, "grey_concrete",
         betoni_wall, era="grey cast concrete with a slammed finish, 1940s to now"),
@@ -2481,6 +3202,15 @@ KITS = {k.name: k for k in (
         parts={"lining": pesubetoni_lining, "drip": pesubetoni_drip,
                "door_side": pesubetoni_door_side, "steps": pesubetoni_steps},
         check=pesubetoni_problems, glass_base=PB_GLASS),
+    Kit("kivijalka_kuitusementti", KS_PALETTES, "graphite", kuitusementti_wall,
+        surface=KS_SURFACE,
+        era="through-coloured fibre-cement boards on a ventilated frame, about 2000 to now",
+        window=kuitusementti_window, door=kuitusementti_door, garage=kuitusementti_garage,
+        post=kuitusementti_post, dust=(ID_WALL, ID_KS_STEP),
+        parts={"reveal": kuitusementti_reveal, "lining": kuitusementti_lining,
+               "drip": kuitusementti_drip, "door_side": kuitusementti_door_side,
+               "steps": kuitusementti_steps},
+        check=kuitusementti_problems, glass_base=KS_GLASS),
 )}
 
 
