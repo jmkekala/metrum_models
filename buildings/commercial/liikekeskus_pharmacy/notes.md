@@ -2,7 +2,7 @@
 
 ## Style brief
 
-A neighbourhood pharmacy of the kind that stands on its own in a car park at
+A 1990s neighbourhood pharmacy of the kind that stands on its own in a car park at
 the edge of a housing estate: one shop under one roof, behind one customer
 door in the middle of the street front. One tall retail storey in coursed
 split-face stone under a single broad gable whose ridge runs front to back, so
