@@ -1,0 +1,33 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "kivijalka_kuitusementti_window_4",
+  "path": "props/plinth/kivijalka_kuitusementti_window_4",
+  "source": {"commit": "97ef23d536a2d6e67635b7ec8ab7cbd471813d93", "dirty": true, "blender": "5.3.0"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-2.0, 0.0, 0.0], "max": [2.0, 3.0, 0.1]},
+  "footprint": [
+    [-2.0, 0.0],
+    [2.0, 0.0],
+    [2.0, 0.1],
+    [-2.0, 0.1]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "kivijalka_kuitusementti_window_4_lod0.glb", "triangles": 48, "sha256": "cd49f3e693d777614ba864f5ba51572476f7f49c83763099ee539280b7dfb750"}
+  ],
+  "textures": {
+    "orm": {"file": "kivijalka_kuitusementti_window_4_orm.png", "sha256": "70dcf7c98e899fae8fcc82395bcecd8dd6ecd80b33ed8ecfcd99621212e20b32"},
+    "normal": {"file": "kivijalka_kuitusementti_window_4_normal.png", "sha256": "165bfffc1e1893f2cc171b174459d45c827edc6334db8ce464f14add1431e2f5"},
+    "emission": {"file": "kivijalka_kuitusementti_window_4_emission.png", "sha256": "da1dbd113e0551c55853a9215908cd7dfd77253de9972f5876755c0d9306ec8d"}
+  },
+  "variants": [
+    {"id": "graphite", "albedo": "kivijalka_kuitusementti_window_4_albedo_graphite.png", "sha256": "629d0ed9a76f34d7bdfc91e9c554886a70ac2f2e7042d592c388ae2ed44b2105"},
+    {"id": "dark_brown", "albedo": "kivijalka_kuitusementti_window_4_albedo_dark_brown.png", "sha256": "a87a877a9b43604963d46061a515a5d42ba8204a9aa1228bba320951d9cbb301"}
+  ],
+  "default_variant": "graphite",
+  "preview": {"file": "../preview.png", "sha256": "65975e135654665d76661994c2d78896533961b07af951c16b111ceb8987535a"},
+  "hero": false
+}

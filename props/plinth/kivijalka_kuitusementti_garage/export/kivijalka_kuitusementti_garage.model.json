@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "kivijalka_kuitusementti_garage",
+  "path": "props/plinth/kivijalka_kuitusementti_garage",
+  "source": {"commit": "97ef23d536a2d6e67635b7ec8ab7cbd471813d93", "dirty": true, "blender": "5.3.0"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.5, 0.0, 0.0], "max": [1.5, 2.7, 0.2]},
+  "footprint": [
+    [-1.5, 0.0],
+    [1.5, 0.0],
+    [1.5, 0.2],
+    [-1.5, 0.2]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [
+    {"id": "garage", "kind": "vehicle", "position": [0.0, 0.3, 0.2], "facing": [0.0, 0.0, 1.0], "width_m": 2.5, "height_m": 2.13, "floor_y_m": 0.32, "storey": null, "main": false}
+  ],
+  "lods": [
+    {"file": "kivijalka_kuitusementti_garage_lod0.glb", "triangles": 32, "sha256": "c7c00c3015b94022fb573b26e7bc665484bbff71c9a6fe00684092a7a5d27f80"}
+  ],
+  "textures": {
+    "orm": {"file": "kivijalka_kuitusementti_garage_orm.png", "sha256": "70dcf7c98e899fae8fcc82395bcecd8dd6ecd80b33ed8ecfcd99621212e20b32"},
+    "normal": {"file": "kivijalka_kuitusementti_garage_normal.png", "sha256": "165bfffc1e1893f2cc171b174459d45c827edc6334db8ce464f14add1431e2f5"}
+  },
+  "variants": [
+    {"id": "graphite", "albedo": "kivijalka_kuitusementti_garage_albedo_graphite.png", "sha256": "629d0ed9a76f34d7bdfc91e9c554886a70ac2f2e7042d592c388ae2ed44b2105"},
+    {"id": "dark_brown", "albedo": "kivijalka_kuitusementti_garage_albedo_dark_brown.png", "sha256": "a87a877a9b43604963d46061a515a5d42ba8204a9aa1228bba320951d9cbb301"}
+  ],
+  "default_variant": "graphite",
+  "preview": {"file": "../preview.png", "sha256": "0d7a130a4c08d416114603abb70af458a24bd303b0b43b2a1816f92e7d183055"},
+  "hero": false
+}
