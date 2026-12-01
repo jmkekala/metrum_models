@@ -3,7 +3,7 @@
   "version": 4,
   "name": "kivijalka_pesubetoni_post",
   "path": "props/plinth/kivijalka_pesubetoni_post",
-  "source": {"commit": "802a703c757aa9fc75c7a175f128c55415d49b1d", "dirty": true, "blender": "5.3.0"},
+  "source": {"commit": "03229a880927611455061fe02fb3d4b9fab98673", "dirty": false, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [0.0, 0.0, 0.0], "max": [0.12, 3.0, 0.12]},
   "footprint": [
