@@ -3,7 +3,7 @@
   "version": 4,
   "name": "trampoliini",
   "path": "props/yard/trampoliini",
-  "source": {"commit": "2a373789a6edd00be68fe89a13e7eb4d2ea82cb1", "dirty": true, "blender": "5.3.0"},
+  "source": {"commit": "5f14e4eeb1d2b2cfd6e5c3dc67ca7e786f38f623", "dirty": false, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.86, 0.0, -1.86], "max": [1.86, 2.74, 1.86]},
   "footprint": [
