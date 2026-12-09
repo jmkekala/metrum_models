@@ -3,7 +3,7 @@
   "version": 4,
   "name": "leikkimokki",
   "path": "props/yard/leikkimokki",
-  "source": {"commit": "0041d046d0b74e49a4bf53d8b1319ac7d192fcbf", "dirty": true, "blender": "5.3.0"},
+  "source": {"commit": "96f0c4c6509f9959835d7a6558e1e40c02ad4d5d", "dirty": false, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.05, 0.0, -1.5], "max": [1.05, 2.4747, 1.5]},
   "footprint": [
