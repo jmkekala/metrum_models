@@ -3,7 +3,7 @@
   "version": 4,
   "name": "verkkoaita_panel",
   "path": "props/boundary/verkkoaita_panel",
-  "source": {"commit": "c1b4c7f91a8bc732497d003d2a3f734aca383f72", "dirty": false, "blender": "5.3.0"},
+  "source": {"commit": "d25b3cd0201932ef845acccb25d22668644f4c94", "dirty": false, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.25, 0.0, -0.0212], "max": [1.25, 2.0226, 0.0212]},
   "footprint": [
@@ -27,6 +27,7 @@
     "normal": {"file": "verkkoaita_panel_normal.png", "sha256": "6515d51b80cf683f65dd85f8d2bb40ed41d5bf6c5ecdef17c5beac6dfa43b153"},
     "cutout_orm": {"file": "verkkoaita_panel_cutout_orm.png", "sha256": "4bcbe9e3b7f18dae75c45aae8a908e68ae76bec2a1fa435191948883006dc2b5"}
   },
+  "cutout": {"file": "verkkoaita_panel_cutout_albedo_galvanised.png", "alpha_cutoff": 0.33, "coverage": 0.1797, "texels_per_m": [460.8, 460.8], "cell_px": [32, 32], "cell_m": [0.0694, 0.0694]},
   "variants": [
     {"id": "galvanised", "albedo": "verkkoaita_panel_albedo_galvanised.png", "sha256": "f86264803211d26cc146a2f234b357e7fdcf49ffc74d84bc1cb27a416a49ea4c", "cutout": {"file": "verkkoaita_panel_cutout_albedo_galvanised.png", "sha256": "5f70e9ceeabf36d73f543f4bbe1b5a73189cae73df0b839970de2bfeb4867241"}},
     {"id": "green", "albedo": "verkkoaita_panel_albedo_green.png", "sha256": "9bcac1ba3cdb741b3d5adfa6b20b03422d7860622b95c68128c54e76e08e0c89", "cutout": {"file": "verkkoaita_panel_cutout_albedo_green.png", "sha256": "dc4ec1175881ded58102a39dbda55dd4aea4dc4a857d9a1277df1340990c9300"}},
