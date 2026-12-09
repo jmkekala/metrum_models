@@ -4,13 +4,13 @@
 
 One bay of a chain-link steel fence (*verkkoaita*), 2.50 m between its joint axes, with no post: the posts are their own piece (`verkkoaita_post`), stood on every joint.
 
-A 1970s–90s Finnish works-yard fence that still reads current: woven 50 mm diamond mesh 2.0 m high in galvanised wire, a 42 mm tube top rail, round 60 mm galvanised posts set in concrete with only the tube showing above the ground. No barbed wire, no braces, no signs. It encloses the works and plant buildings (`tehdas_brick_gable`, `konepaja_element_monitors`) as the brick wall encloses the plant's lot. The consumer lays it along lot edges of any length at any angle: bays scaled 0.8–1.2 along their length to fit an edge, sheared to follow a slope, a post on every joint, corner and free end. A sliding cantilever gate (openings 4.5 m and 6 m) comes later; its atlas rows are kept.
+A 1970s–90s Finnish works-yard fence that still reads current: woven 50 mm diamond mesh 2.0 m high in galvanised wire, a 42 mm tube top rail, round 60 mm galvanised posts set in concrete with only the tube showing above the ground. No barbed wire, no braces, no signs. It encloses the works and plant buildings (`tehdas_brick_gable`, `konepaja_element_monitors`) as the brick wall encloses the plant's lot. The consumer lays it along lot edges of any length at any angle: bays scaled 0.8–1.2 along their length to fit an edge, sheared to follow a slope, a post on every joint, corner and free end. At openings the kit's cantilever sliding gates (`verkkoaita_gate_*`: 4.5 m and 6 m, both hands) stand parked open beside them.
 
 Generic: no lettering or recognisable real fence.
 
 ## Category and secondary use
 
-`props/boundary/`, the chain-link fence kit (`verkkoaita_*`): this full bay, the half bay `verkkoaita_panel_half` and the post `verkkoaita_post`. No secondary use.
+`props/boundary/`, the chain-link fence kit (`verkkoaita_*`): this full bay, the half bay `verkkoaita_panel_half` and the post `verkkoaita_post`, and the sliding gates `verkkoaita_gate_4_5m_left`, `_4_5m_right`, `_6m_left` and `_6m_right`. No secondary use.
 
 ## Footprint
 
@@ -44,7 +44,7 @@ All coordinates in these notes are in the exported glTF frame: metres, +Y up, +Z
 - **Free end.** A post on the open joint axis.
 - **Scale.** The consumer may scale a bay along x by 0.80–1.20 about its pivot to fit an edge: a full bay spans 2.00–3.00 m and a half 1.00–1.50 m, so one full and one half bay reach 3.00–4.50 m, and every edge of 1 m or more is reachable with whole bays. The diamonds stretch with it (at 0.8 and 1.2 they are 20 % narrower or wider), and nothing on the bay sits at a fixed spacing along it.
 - **Shear.** To follow a slope the consumer shears a bay vertically about its pivot, y += k x with |k| ≤ 0.15 (15 %), so both its ends land on the ground at their posts. Posts stay plumb and unscaled; the mesh and rail rake with the slope, as real chain link does on a slope. Applied after the x scale.
-- **Gate.** Later: a cantilever sliding leaf parked along the yard face, with a guide and catch post, for openings of 4.5 m and 6 m. Its atlas rows (200–510) are kept unpainted.
+- **Gate.** At an opening a regular post stands a post's radius outside each edge (the gate-side post and the catch post), and a `verkkoaita_gate_*` piece's leaf stands parked on the yard side beside the opening, behind the bays and posts that continue from the gate-side post, which run straight and level for its `park_x` (the gate's notes and sidecar `line.gate`).
 
 The sidecar states this in `line` (`model_facts.LINE_KEYS`): `role` `bay`, `pitch_m` 2.5, `joints_x` [−1.25, 1.25], `joint_rule` `post`, `post_diameter_m` 0.066, `scale_x` [0.8, 1.2], `shear_max` 0.15. `model_facts.check()` holds the bay's LOD0 bounds to its joints in x and within the post's radius in z.
 
@@ -99,7 +99,7 @@ One 512 × 512 atlas at 64 texels/m, shared by the kit (painted once by `scripts
 - rows 0–162, **POST** band, tiling in U, V = height from the ground (0–2.45 m): the post tube to 2.03 m, its cap above. U runs once round a post over the band's whole width, so the post has no seam: 512 texels round a 0.19 m tube, a density deviation of ×43 around and 64 texels/m up; its noise is stretched by the same factor to come out round.
 - rows 164–178, **RAIL** band, tiling in U along x, V round the tube from its underside (its 0.133 m circumference over 8.5 rows).
 - rows 182–196, patches: blank (dark, the ends inside the posts), soffit (the cap's underside), cap top.
-- rows 200–510: kept for the sliding gate (leaf frame bands, guide and catch posts, carriage, footing), unpainted until then.
+- rows 200–356: the sliding gates' (`verkkoaita_gate_*`): the GATE band (200–340, V = height) and the carriage's patches; unused by the bays and the post, whose rows are unchanged by them. Rows 360–510 are free.
 
 Relief heights for the normal map: the cap's rim 2 mm, zinc's faint mottle 0.15 mm. Weathering (`scripts/weathering.py`, moderate): soil splash and a little rust at the post's foot, light runs under the cap, dust on the rail's top side, grime and faded finish as noise.
 

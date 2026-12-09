@@ -17,6 +17,9 @@ joint, corner and end, not runs with piers:
     verkkoaita_panel       one bay, 2.50 m between its joint axes
     verkkoaita_panel_half  one bay, 1.25 m between its joint axes
     verkkoaita_post        a round post, the same from every side
+    verkkoaita_gate_<w>_<hand>  a cantilever sliding gate for an opening of
+                           4.5 or 6 m (w 4_5m, 6m), parked open, in both
+                           hands (left, right); see Gate and line()
 
 The joint rule. A bay's joint axes are the vertical lines x = -pitch/2 and
 +pitch/2 on its centre line (y = 0), its pivot midway between them on the
@@ -45,9 +48,9 @@ Z up, the pivot at the origin on the ground. Bays run along X; neither
 piece has a front (both are symmetric about y = 0). Blender (x, y, z) is
 glTF (x, z, -y).
 
-Two texture sets, the second only on the bays: the frame's opaque 512 atlas
-at 64 texels/m (posts, rail, caps; rows 200 and up are kept for the sliding
-gate), and the mesh's cutout tile, a 256 RGBA square of 8 x 8 diamonds at
+Two texture sets, the second only on the bays and gates: the frame's opaque 512 atlas
+at 64 texels/m (posts, rail, caps; rows 200 and up the sliding gates'),
+and the mesh's cutout tile, a 256 RGBA square of 8 x 8 diamonds at
 TPM texels/m that repeats in U and V across the mesh (CLAUDE.md, Texture
 Requirements, Cutouts). The mesh lies on a thin closed slab, its faces
 alpha-tested (glTF MASK) and seen each from its own side.
@@ -119,8 +122,8 @@ PAD = 2
 #                     once round a post (the band's whole width)
 #   rows 164 .. 178   RAIL  U = x, V round the tube from its underside
 #   rows 182 .. 196   unique: patches
-#   rows 200 .. 510   kept for the sliding gate (leaf frame bands, guide and
-#                     catch posts, carriage, footing), unpainted until then
+#   rows 200 .. 356   the sliding gates: GATE_BAND and GATE_PATCHES (below)
+#   rows 360 .. 510   free
 P_Y0 = 2.0
 R_Y0 = 166.0
 RAIL_C = 2.0 * math.pi * R_RAIL                 # the rail's circumference
@@ -168,7 +171,49 @@ VARIANTS = {
     "black": {"frame": (37, 38, 38), "cap": (32, 33, 33), "wire": (42, 43, 43)},
 }
 DEFAULT_VARIANT = "galvanised"
-FIXED = {ID_BLANK: (40, 40, 40)}
+
+# ------------------------------------------------------------ the sliding gate
+# A cantilever sliding gate, one piece per opening and hand, parked open:
+# the leaf stands slid back beside the opening on the yard side of the fence
+# line, on two roller carriages under its bottom beam, through a guide frame
+# at the opening's edge; nothing of it enters the opening or stands on the
+# fence line, whose posts and bays run on behind it. The leaf is a welded
+# tube frame, meshed over the part that closes the opening; the cantilever
+# tail behind it, TAIL of the opening, is an open triangle braced by a
+# diagonal from the top member's end down to the beam's. Neither scaled nor
+# sheared: it runs level on its carriages.
+GATE_KIND = "cantilever_slide"
+OPENINGS = {"4_5m": 4.50, "6m": 6.00}   # the clear opening, edge plane to edge plane
+TAIL = 0.40                 # the counterweight tail, a share of the opening
+NOSE = 0.02                 # the parked leaf's nose, from the opening's edge plane
+Y_CLEAR = 0.045             # nothing of a gate nearer the fence line (a post's R_CAP)
+G_GAP = 0.001               # between solids that must not touch
+G_DEPTH = 0.08              # the leaf frame's depth
+G_BEAM = (0.09, 0.17)       # the bottom beam's underside and top
+G_TOP = 2.00                # the leaf's top
+G_TOPW = 0.06               # the top member's height
+G_UP = 0.06                 # an upright's width, and the diagonal's
+G_PANEL = 2.50              # the most between the meshed part's uprights
+GUIDE_W = 0.06              # the guide frame's legs, square
+GUIDE_GAP = 0.015           # each leg's clearance to the leaf
+GUIDE_Z = (2.03, 2.09)      # the guide's top bar over the leaf
+LEAF_Y = (Y_CLEAR + GUIDE_W + GUIDE_GAP, Y_CLEAR + GUIDE_W + GUIDE_GAP + G_DEPTH)
+LEAF_YC = (LEAF_Y[0] + LEAF_Y[1]) / 2.0
+GUIDE_Y = (Y_CLEAR, LEAF_Y[1] + GUIDE_GAP + GUIDE_W)
+GUIDE_X = (D_POST + 0.024, D_POST + 0.024 + GUIDE_W)
+CARRIAGE = (0.30, 0.16)     # a roller carriage's length and width
+CARRIAGE_IN = (0.40, 0.25)  # the front carriage's centre from the edge plane; the
+#                             rear one's from the end of the tail's zone
+ROLLER = (0.08, 0.05, 0.035)  # a roller on a carriage's side: x off centre, z, radius
+
+# The gate's atlas rows: GATE_BAND, U = x + y and V = height from the ground
+# (every leaf and guide face projects onto it), then the carriage's patches.
+G_Y0 = 202.0
+GATE_BAND = (200, 340)
+GATE_PATCHES = {"carriage": (8, 348, 24, 8), "carriage_top": (40, 348, 8, 8)}
+ID_CARR, ID_ROLLER = 4, 5
+SURFACE.update({ID_CARR: (0.62, 0.0), ID_ROLLER: (0.75, 0.0)})
+FIXED = {ID_BLANK: (40, 40, 40), ID_CARR: (112, 115, 113), ID_ROLLER: (46, 46, 46)}
 
 
 def m(v):
@@ -194,7 +239,66 @@ class Post:
     pitch = 0.0
 
 
+class Gate:
+    """A cantilever sliding gate for a clear opening *width* wide, parked
+    open. *side* "right" stands on the opening's +X edge, its leaf parked
+    toward +X (the opening at x < 0); "left" mirrors it. The pivot is on the
+    fence line on the opening's edge plane; the yard is +Y."""
+
+    role = "gate"
+
+    def __init__(self, width, side):
+        if side not in ("left", "right"):
+            raise ValueError("side is left or right, not %r" % side)
+        self.width = float(width)
+        self.side = side
+        self.away = 1.0 if side == "right" else -1.0
+        self.tail = round(TAIL * self.width, 3)
+        self.leaf = self.width + self.tail
+        self.panels = int(math.ceil(self.width / G_PANEL - EPS))
+        self.end = round(NOSE + self.leaf, 6)          # the tail's end, from the edge
+        # carriages within NOSE .. NOSE + tail: under the beam open and shut
+        self.carriages = (CARRIAGE_IN[0], NOSE + self.tail - CARRIAGE_IN[1])
+        # LOD1 keeps the carriages where the ceiling leaves room (two panels)
+        self.carriage_tiers = (0, 1) if self.panels <= 2 else (0,)
+        self.pitch = self.width + D_POST               # joint axis to joint axis
+
+
+def has_cutout(piece):
+    return isinstance(piece, (Bay, Gate))
+
+
+def tail_hole(g):
+    """The open triangle of a gate's tail in (s, z), s along the leaf from
+    the opening's edge plane: the last upright's face at the beam (A), where
+    the diagonal's underside meets the beam (B) and that upright (C). The
+    diagonal's top runs from the top member's end down to the beam's end."""
+    sW, sE = NOSE + g.width, g.end
+    P, Q = (sW, G_TOP), (sE, G_BEAM[1])
+    ln = math.hypot(Q[0] - P[0], Q[1] - P[1])
+    d = ((Q[0] - P[0]) / ln, (Q[1] - P[1]) / ln)
+    n = (d[1], -d[0])                       # down and back, into the triangle
+    o = (P[0] + n[0] * G_UP, P[1] + n[1] * G_UP)
+    C = (sW, o[1] + (sW - o[0]) / d[0] * d[1])
+    B = (o[0] + (G_BEAM[1] - o[1]) / d[1] * d[0], G_BEAM[1])
+    return (sW, G_BEAM[1]), B, C
+
+
+def gate_panels(g, panels):
+    """The meshed panels' (s0, s1) between the uprights: one at the nose,
+    one at the tail's start, and *panels* - 1 between, evenly."""
+    sN, sW = NOSE, NOSE + g.width
+    ups = [(sN, sN + G_UP)]
+    ups += [(sN + g.width * i / panels - G_UP / 2.0, sN + g.width * i / panels + G_UP / 2.0)
+            for i in range(1, panels)]
+    ups.append((sW - G_UP, sW))
+    return [(a[1], b[0]) for a, b in zip(ups, ups[1:])]
+
+
 ROLES = {"panel": Bay(PITCH), "panel_half": Bay(HALF), "post": Post()}
+for _w, _width in OPENINGS.items():
+    for _side in ("left", "right"):
+        ROLES["gate_%s_%s" % (_w, _side)] = Gate(_width, _side)
 
 
 def asset_name(role):
@@ -232,6 +336,36 @@ def check_layout(piece=None):
           if ay + ah + PAD > GATE_ROWS[0]]
     if abs(TILE / CELL - TILE_N) > EPS or CELL % 2:
         p.append("the tile does not hold whole diamonds on whole pixels")
+    # the gate: its atlas rows, and its parts clear of the fence line (a post
+    # stands anywhere along it), of each other and of the opening
+    if not (GATE_ROWS[0] <= GATE_BAND[0] and G_Y0 - PAD >= GATE_BAND[0]
+            and G_Y0 + m(GUIDE_Z[1]) + PAD <= GATE_BAND[1]):
+        p.append("the gate band runs off its rows")
+    p += atlas.region_problems(GATE_PATCHES, ATLAS, edge=PAD, bands_top=GATE_BAND[1],
+                               band_gap=PAD)
+    p += ["%s runs off the gate's rows" % a for a, (_, ay, _, ah) in sorted(GATE_PATCHES.items())
+          if ay + ah + PAD > GATE_ROWS[1]]
+    if not Y_CLEAR > R_CAP + 0.01:
+        p.append("a gate stands within 10 mm of the fence line's posts")
+    if not (GUIDE_Y[0] >= Y_CLEAR and LEAF_Y[0] - GUIDE_GAP >= GUIDE_Y[0] + GUIDE_W
+            and LEAF_Y[1] + GUIDE_GAP <= GUIDE_Y[1] - GUIDE_W):
+        p.append("the guide's legs do not straddle the leaf clear of it")
+    if not (G_TOP + 0.01 < GUIDE_Z[0] < GUIDE_Z[1]):
+        p.append("the guide's top bar does not clear the leaf")
+    if not (0.0 < NOSE < GUIDE_X[0] and GUIDE_X[0] > R_CAP + 0.01):
+        p.append("the nose or the guide reaches the opening or its post")
+    if not (CARRIAGE[1] / 2.0 < LEAF_YC - Y_CLEAR and G_BEAM[0] > G_GAP * 2):
+        p.append("a carriage reaches the fence line or the ground")
+    for piece in [piece] if isinstance(piece, Gate) else []:
+        a, b = piece.carriages
+        if not (GUIDE_X[1] + 0.02 < a - CARRIAGE[0] / 2.0 and b + CARRIAGE[0] / 2.0
+                < NOSE + piece.tail and b - a > CARRIAGE[0] + 0.3):
+            p.append("the carriages are not under the beam both open and shut")
+        if not piece.width / piece.panels <= G_PANEL + EPS:
+            p.append("a meshed panel is wider than G_PANEL")
+        A, B, C = tail_hole(piece)
+        if not (B[0] - A[0] > 0.3 and C[1] - A[1] > 0.3):
+            p.append("the tail's triangle closes up")
     return p
 
 
@@ -254,10 +388,22 @@ def paint_frame(ss=atlas.SS):
     sy, sx, Y, _ = c.field(0, ATLAS, r0, r1)
     s = np.clip((Y - R_Y0) / m(RAIL_C), 0.0, 1.0)
     c.ao[sy, sx] = np.minimum(c.ao[sy, sx], 0.86 + 0.14 * np.sin(np.pi * s))
-    c.check_bands({k: (v, {ID_FRAME, ID_CAP}) for k, v in BAND_ROWS.items()})
+    # the gate: the leaf's and guide's tube, V = height; the carriage's
+    # side, its two rollers and its foot, and its top
+    g0, g1 = GATE_BAND
+    c.paint(0, ATLAS, g0, g1, ID_FRAME, 1.0, 1.0, height=0.0)
+    bands = dict(BAND_ROWS, GATE=GATE_BAND)
+    c.check_bands({k: (v, {ID_FRAME, ID_CAP}) for k, v in bands.items()})
     spec = {"blank": (ID_BLANK, 1.0, 1.0), "soffit": (ID_CAP, 0.78, 0.70),
             "cap": (ID_CAP, 1.0, 1.0)}
     atlas.paint_patches(c, PATCHES, spec)
+    atlas.paint_patches(c, GATE_PATCHES, {"carriage": (ID_CARR, 1.0, 1.0),
+                                          "carriage_top": (ID_CARR, 0.80, 0.85)})
+    x, y, w, h = GATE_PATCHES["carriage"]
+    for sgn in (-1.0, 1.0):
+        c.disc(x + w / 2.0 + sgn * m(ROLLER[0]), y + m(ROLLER[1]), m(ROLLER[2]),
+               ID_ROLLER, 1.0, 0.80)
+    c.mul(x - PAD, x + w + PAD, y - PAD, y + 1.0, 0.80, ao=0.75)
     x, y, w, h = PATCHES["cap"]
     sy, sx, Y, X = c.field(x - PAD, x + w + PAD, y - PAD, y + h + PAD)
     c.ao[sy, sx] = np.minimum(c.ao[sy, sx], 0.94)
@@ -282,6 +428,8 @@ def paint_frame(ss=atlas.SS):
     w.add("R", 0, ATLAS, y0, P_Y0 + m(0.10), lambda Y, X, nz: 0.10 * np.exp(
         -np.clip(Y - P_Y0, 0, None) / m(0.03)) * (0.5 + 0.5 * nz("blotch")), (ID_FRAME,))
     w.runs(0, ATLAS, P_Y0 + m(Z_POST) - m(0.5), P_Y0 + m(Z_POST), (ID_FRAME,), 0.06, fall=14.0)
+    # the gate's leaf and guide: soil splash up from the ground, on V = height
+    w.splash(0, ATLAS, G_Y0, G_Y0 + m(0.8), (ID_FRAME,), amount=0.16, fall=0.12)
     # dust settles on the rail's top side
     w.add("D", 0, ATLAS, r0, r1, lambda Y, X, nz: 0.10 * np.sin(np.pi * np.clip(
         (Y - R_Y0) / m(RAIL_C), 0, 1)) ** 4 * (0.6 + 0.4 * nz("blotch")), (ID_FRAME,))
@@ -361,7 +509,7 @@ def export(asset_dirs, ss=atlas.SS):
             raise ValueError("%s is not a %s piece (%s)" % (d, FAMILY, ", ".join(ROLES)))
         out = os.path.join(d, "export")
         os.makedirs(out, exist_ok=True)
-        maps = dict(frame, **tile) if isinstance(ROLES[role], Bay) else frame
+        maps = dict(frame, **tile) if has_cutout(ROLES[role]) else frame
         for key, arr in maps.items():
             written.append(atlas.save(arr, os.path.join(out, "%s_%s.png" % (name, key))))
     return written
@@ -439,7 +587,7 @@ def hole(co):
 
 
 def patch(name):
-    x, y, w, h = PATCHES[name]
+    x, y, w, h = PATCHES[name] if name in PATCHES else GATE_PATCHES[name]
     return lambda co: (x + w / 2.0, y + h / 2.0)
 
 
@@ -541,13 +689,144 @@ def post(S, level):
             S.face(quad, uv, 0, group="ring%d" % i)
 
 
+def g_uv(co):
+    """Every leaf and guide face on the gate band: U = x + y, V = height."""
+    return ((co.x + co.y) * PPM, G_Y0 + co.z * PPM)
+
+
+def tess(loops):
+    """An (a, b) region, an outline and its holes, as triangles."""
+    from mathutils import Vector, geometry
+    import shell_build
+    flat = [p for lp in loops for p in lp]
+    tris = geometry.tessellate_polygon([[Vector((a, b, 0.0)) for a, b in lp] for lp in loops])
+    return [(flat[i], flat[j], flat[k]) for i, j, k in shell_build.flip_slivers(flat, tris)]
+
+
+def plate(S, regions, rims, y0, y1):
+    """A closed solid from y0 to y1 of (s, z) regions: each region (loops,
+    uv, material, given) is laid on both faces, triangulated unless *given*
+    lists its triangles already; *rims* (loops, uv, material) close the
+    sides along every edge of their loops."""
+    for y in (y0, y1):
+        for loops, uv, mat, given in regions:
+            for tri in (loops if given else tess(loops)):
+                S.face([(a, y, b) for a, b in tri], uv, mat)
+    for loops, uv, mat in rims:
+        for lp in loops:
+            for (a0, b0), (a1, b1) in zip(lp, lp[1:] + lp[:1]):
+                S.face([(a0, y0, b0), (a1, y0, b1), (a1, y1, b1), (a0, y1, b0)], uv, mat)
+
+
+def prism_x(S, loop, x0, x1, uv, mat=0):
+    """A closed solid from x0 to x1 of a (y, z) outline."""
+    for x in (x0, x1):
+        for tri in tess([loop]):
+            S.face([(x, a, b) for a, b in tri], uv, mat)
+    for (a0, b0), (a1, b1) in zip(loop, loop[1:] + loop[:1]):
+        S.face([(x0, a0, b0), (x0, a1, b1), (x1, a1, b1), (x1, a0, b0)], uv, mat)
+
+
+def rect(s0, s1, z0, z1):
+    return [(s0, z0), (s1, z0), (s1, z1), (s0, z1)]
+
+
+def guide(S, level):
+    """The guide frame at the opening's edge: two square legs straddling
+    the leaf under a top bar over it, where the guide rollers ride; the far
+    tier's box from the nose (the leaf starts behind it)."""
+    (y0, y1), (z0, z1), w = GUIDE_Y, GUIDE_Z, GUIDE_W
+    if level == 3:
+        prism_x(S, rect(y0, y1, 0.0, z1), NOSE, GUIDE_X[1], g_uv)
+        return
+    loop = [(y0, 0.0), (y0 + w, 0.0), (y0 + w, z0), (y1 - w, z0), (y1 - w, 0.0), (y1, 0.0),
+            (y1, z1), (y0, z1)]
+    prism_x(S, loop, GUIDE_X[0], GUIDE_X[1], g_uv)
+
+
+def carriage(S, cx):
+    """A roller carriage on the ground under the beam: a box, its sides on
+    the carriage patch (rollers painted), its top and foot on another."""
+    x, y, w, h = GATE_PATCHES["carriage"]
+    u0 = x + w / 2.0
+    hx, hy = CARRIAGE[0] / 2.0, CARRIAGE[1] / 2.0
+    x0, x1, y0, y1 = cx - hx, cx + hx, LEAF_YC - hy, LEAF_YC + hy
+    z0, z1 = 0.0, G_BEAM[0] - G_GAP
+
+    def side(co):
+        return (u0 + (co.x - cx) * PPM, y + co.z * PPM)
+
+    def end(co):
+        return (u0 + (co.y - LEAF_YC) * PPM, y + co.z * PPM)
+    S.face([(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)], side)
+    S.face([(x1, y1, z0), (x0, y1, z0), (x0, y1, z1), (x1, y1, z1)], side)
+    S.face([(x0, y1, z0), (x0, y0, z0), (x0, y0, z1), (x0, y1, z1)], end)
+    S.face([(x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1)], end)
+    S.face([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], patch("carriage_top"))
+    S.face([(x0, y1, z0), (x1, y1, z0), (x1, y0, z0), (x0, y0, z0)], patch("carriage_top"))
+
+
+def leaf(S, g, level):
+    """The leaf, parked, in (s, z) with s = x (the right hand; build_lod
+    mirrors the left). LOD0: the welded frame as one solid with the panels
+    and the tail open through it, and a meshed slab in each panel. LOD1 and
+    LOD2: one solid the frame's depth, its faces carrying the frame, the
+    mesh (the cutout) and the tail (a hole texel), LOD2 without the middle
+    uprights. LOD3: one slab of the beam, the diagonal and the meshed part
+    up to the top, starting behind the guide's box (no uprights or top
+    member: the top's rim carries the frame)."""
+    sN, sW, sE = NOSE, NOSE + g.width, g.end
+    (zb0, zb1), zt, zm = G_BEAM, G_TOP, G_TOP - G_TOPW
+    mesh = tile_uv(NOSE)
+    y0, y1 = LEAF_Y
+    if level == 3:
+        x0 = GUIDE_X[1] + G_GAP
+        A, B, C = tail_hole(g)
+        P, Q = (sW, zt), (sE, zb1)
+        frame = [[(x0, zb0), (sE, zb0), Q], [(x0, zb0), Q, B], [(x0, zb0), B, A],
+                 [(x0, zb0), A, (x0, zb1)], [P, C, B], [P, B, Q]]
+        meshed = [[(x0, zb1), A, C], [(x0, zb1), C, P], [(x0, zb1), P, (x0, zt)]]
+        outline = [(x0, zb0), (sE, zb0), Q, P, (x0, zt), (x0, zb1)]
+        plate(S, [(frame, g_uv, 0, True), (meshed, mesh, 1, True), ([[A, B, C]], hole, 1, True)],
+              [([outline], g_uv, 0)], y0, y1)
+        return
+    outline = [(sN, zb0), (sE, zb0), (sE, zb1), (sW, zt), (sN, zt)]
+    panels = [rect(a, b, zb1, zm) for a, b in gate_panels(g, 1 if level == 2 else g.panels)]
+    tail = list(tail_hole(g))
+    if level == 0:
+        plate(S, [([outline] + panels + [tail], g_uv, 0, False)],
+              [([outline] + panels + [tail], g_uv, 0)], y0, y1)
+        for p in panels:
+            (a, z0), (b, z1) = p[0], p[2]
+            r = rect(a + G_GAP, b - G_GAP, z0 + G_GAP, z1 - G_GAP)
+            plate(S, [([r], mesh, 1, False)], [([r], hole, 1)], LEAF_YC - HT, LEAF_YC + HT)
+        return
+    plate(S, [([outline] + panels + [tail], g_uv, 0, False)]
+          + [([p], mesh, 1, False) for p in panels] + [([tail], hole, 1, False)],
+          [([outline], g_uv, 0)], y0, y1)
+
+
+def gate(S, g, level):
+    leaf(S, g, level)
+    guide(S, level)
+    if level in g.carriage_tiers:
+        for cx in g.carriages:
+            carriage(S, cx)
+
+
 def build_lod(name, piece, level):
     """One tier as an unlinked object: its closed solids, which touch
-    nothing, triangulated and checked closed with no zero-area face."""
+    nothing, triangulated and checked closed with no zero-area face. A left
+    gate is the right one mirrored in x."""
     import bmesh
     from asset_build import to_object
     S = Solids()
-    if isinstance(piece, Post):
+    if isinstance(piece, Gate):
+        gate(S, piece, level)
+        if piece.away < 0:
+            for v in S.B.bm.verts:
+                v.co.x = -v.co.x
+    elif isinstance(piece, Post):
         post(S, level)
     elif RAIL_SIDES[level] == "box":
         slab(S, piece, 0.0, Z_BAY, R_RAIL, mesh_to=Z_MESH)
@@ -571,7 +850,13 @@ def build_lod(name, piece, level):
 # ==================================================================== facts
 def footprint(piece):
     """The plan outline at ground level, build frame: a bay's slab, the
-    post's tube (LOD0)."""
+    post's tube (LOD0); a gate's, the rectangle round what stands on the
+    ground (the guide's legs and the carriages; the leaf rides above it)."""
+    if isinstance(piece, Gate):
+        hx = CARRIAGE[0] / 2.0
+        x0, x1 = GUIDE_X[0], piece.carriages[1] + hx
+        pts = [(x0, GUIDE_Y[0]), (x1, GUIDE_Y[0]), (x1, GUIDE_Y[1]), (x0, GUIDE_Y[1])]
+        return [(piece.away * x, y) for x, y in pts]
     if isinstance(piece, Post):
         n = POST_SIDES[0]
         return [(R_POST * math.cos(2 * math.pi * k / n), R_POST * math.sin(2 * math.pi * k / n))
@@ -580,7 +865,17 @@ def footprint(piece):
 
 
 def line(piece):
-    """The sidecar's line (scripts/model_facts.py, LINE_KEYS)."""
+    """The sidecar's line (scripts/model_facts.py, LINE_KEYS; a gate adds
+    GATE_KEYS), in the exported frame's x (the build frame's)."""
+    if isinstance(piece, Gate):
+        s, w = piece.away, piece.width
+        return {"role": "gate", "pitch_m": piece.pitch,
+                "joints_x": [s * R_CAP, -s * (w + R_CAP)], "joint_rule": "post",
+                "post_diameter_m": D_POST, "scale_x": [1.0, 1.0], "shear_max": 0.0,
+                "gate": {"kind": GATE_KIND, "opening_m": w, "edges_x": [0.0, -s * w],
+                         "leaf_side": "+x" if s > 0 else "-x", "inner_side": "-z",
+                         "state": "open", "leaf_m": piece.leaf, "leaf_top_m": G_TOP,
+                         "park_x": sorted([0.0, s * piece.end])}}
     if isinstance(piece, Post):
         return {"role": "post", "pitch_m": 0.0, "joints_x": [0.0], "joint_rule": "post",
                 "post_diameter_m": D_POST, "scale_x": [1.0, 1.0], "shear_max": 0.0}
@@ -591,7 +886,7 @@ def line(piece):
 
 def facts(piece):
     """The facts sidecar's per-piece half: no storeys, dwellings or doors;
-    the line."""
+    the line (a gate's with its gate block)."""
     return {"hero": False, "dwellings": 0, "footprint": footprint(piece), "storeys": [],
             "doors": [], "line": line(piece)}
 
@@ -600,14 +895,15 @@ def facts(piece):
 def piece_asset(here, role):
     """(Asset, build_all, facts) for the piece of *role* (ROLES); the pivot
     is authored at the origin (asset_build.Asset's pivot=), which is also
-    the plan's centre. The bays carry the cutout."""
+    the plan's centre for a bay or post, and on the opening's edge plane,
+    outside the piece, for a gate. The bays and gates carry the cutout."""
     import asset_build
     asset_build.check_toolchain()
     piece = ROLES[role]
     name = asset_name(role)
     A = asset_build.Asset(name, here, VARIANTS, DEFAULT_VARIANT, night_lit=False,
                           pivot=(0.0, 0.0, 0.0),
-                          cutout=CUTOFF if isinstance(piece, Bay) else False)
+                          cutout=CUTOFF if has_cutout(piece) else False)
 
     def build_all():
         return A.build_all(lambda: check_layout(piece),

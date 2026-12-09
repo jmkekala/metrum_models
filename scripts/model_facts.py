@@ -37,7 +37,8 @@ either for a door the measurement cannot decide. A structure with no door (a chi
 so has no main door; one with no occupied floor lists no storeys. A building
 with a drivable lane through it lists it under passages; without one, it
 leaves the key out, and so does the sidecar. A fence piece also states its
-line (LINE_KEYS: how bays and posts join, scale and shear), and an approved
+line (LINE_KEYS: how bays and posts join, scale and shear; a gate adds
+GATE_KEYS: its opening, edges, sides and parked leaf), and an approved
 cutout's texture set is listed beside the opaque one (cutout_orm, and each
 variant's cutout albedo), with the cutout block (CUTOUT_KEYS) that
 cutout_facts() measures from the shipped files.
@@ -113,9 +114,27 @@ PASSAGE_TOL = 1e-3               # a mouth's distance outside the LOD0 plan boun
 # [1, 1] and 0).
 LINE_KEYS = ("role", "pitch_m", "joints_x", "joint_rule", "post_diameter_m",
              "scale_x", "shear_max")
-LINE_ROLES = ("bay", "post")
+LINE_ROLES = ("bay", "post", "gate")
 JOINT_RULES = ("post",)
 LINE_TOL = 1e-3
+# A gate (role "gate") is laid in the line at an opening, which it leaves
+# clear; it adds one more key after LINE_KEYS, "gate" (GATE_KEYS): kind, one
+# of GATE_KINDS ("cantilever_slide": a sliding leaf on carriages beside the
+# opening); opening_m, the clear opening's width; edges_x, the opening's two
+# edge planes, the pivot's (0) first; leaf_side, "+x" or "-x", the side of
+# the pivot the leaf stands on, away from the opening; inner_side, "+z" or
+# "-z", the side of the line (the yard) everything of the piece stands on,
+# beyond the post's radius; state, as built ("open"); leaf_m, the leaf's
+# length; leaf_top_m, its top over the ground; park_x, the stretch of the
+# line from the pivot to the piece's far end, which the line must run
+# straight and level along, behind the parked leaf. Its joints_x are the
+# posts on either side of the opening, each centred a post's radius outside
+# its edge, the pivot's first; pitch_m is the distance between them. A gate
+# takes no scale or shear.
+GATE_KEYS = ("kind", "opening_m", "edges_x", "leaf_side", "inner_side", "state", "leaf_m",
+             "leaf_top_m", "park_x")
+GATE_KINDS = ("cantilever_slide",)
+GATE_STATES = ("open",)
 # An approved cutout (CLAUDE.md, Texture Requirements, Cutouts) adds its
 # texture set: textures.cutout_orm, and per variant a cutout albedo.
 CUTOUT_ALBEDO = "_cutout_albedo_"
@@ -545,14 +564,22 @@ def compose(name, here, variants, default_variant, levels, pivot, facts, blender
     line = None
     if facts.get("line") is not None:
         ln = facts["line"]
-        if tuple(ln) != LINE_KEYS:
-            raise ValueError("line: keys %s, not %s" % (list(ln), list(LINE_KEYS)))
+        if tuple(ln) not in (LINE_KEYS, LINE_KEYS + ("gate",)):
+            raise ValueError("line: keys %s, not %s (and a gate's gate)"
+                             % (list(ln), list(LINE_KEYS)))
         line = {"role": ln["role"], "pitch_m": _r(ln["pitch_m"]),
                 "joints_x": [_r(x) for x in ln["joints_x"]],
                 "joint_rule": ln["joint_rule"],
                 "post_diameter_m": _r(ln["post_diameter_m"]),
                 "scale_x": [_r(s) for s in ln["scale_x"]],
                 "shear_max": _r(ln["shear_max"])}
+        if "gate" in ln:
+            g = ln["gate"]
+            if tuple(g) != GATE_KEYS:
+                raise ValueError("line.gate: keys %s, not %s" % (list(g), list(GATE_KEYS)))
+            line["gate"] = {k: ([_r(x) for x in g[k]] if k in ("edges_x", "park_x")
+                                else _r(g[k]) if k in ("opening_m", "leaf_m", "leaf_top_m")
+                                else g[k]) for k in GATE_KEYS}
 
     def variant(v):
         e = {"id": v, "albedo": "%s_albedo_%s.png" % (name, v),
@@ -915,10 +942,11 @@ def _line(line, lo, hi):
     both and its section within the post's radius of the centre line, so
     its ends lie inside the post that stands on each joint; a post's pitch
     0, one joint at 0, no scale or shear, and its plan bounds the stated
-    diameter, centred on the pivot."""
-    if not isinstance(line, dict) or tuple(line) != LINE_KEYS:
+    diameter, centred on the pivot; a gate's checks are _gate()'s."""
+    gate = isinstance(line, dict) and line.get("role") == "gate"
+    if not isinstance(line, dict) or tuple(line) != LINE_KEYS + (("gate",) if gate else ()):
         return ["line: keys %s, not %s" % (list(line) if isinstance(line, dict) else line,
-                                           list(LINE_KEYS))]
+                                           list(LINE_KEYS) + (["gate"] if gate else []))]
     problems = []
     role, pitch, joints = line["role"], line["pitch_m"], line["joints_x"]
     d, sc, shear = line["post_diameter_m"], line["scale_x"], line["shear_max"]
@@ -958,6 +986,68 @@ def _line(line, lo, hi):
             problems.append("line: LOD0 plan bounds x %.4f..%.4f, z %.4f..%.4f are not "
                             "the post's diameter %.4f round the pivot"
                             % (lo[0], hi[0], lo[2], hi[2], d))
+    elif role == "gate":
+        problems += _gate(line, lo, hi)
+    return problems
+
+
+def _gate(line, lo, hi):
+    """Problems with a gate's line (GATE_KEYS): a known kind and state; the
+    opening's edges at the pivot (0) and opening_m from it, on the side away
+    from leaf_side; a post centred a radius outside each edge (joints_x, the
+    pivot's first) and pitch_m between them; no scale or shear; LOD0's
+    bounds wholly on leaf_side of the pivot (nothing enters the opening)
+    and on inner_side beyond the post's radius (nothing on the line); park_x
+    from the pivot to the bounds' far end; a leaf at least the opening long
+    and within park_x, its top within the bounds."""
+    g = line["gate"]
+    if not isinstance(g, dict) or tuple(g) != GATE_KEYS:
+        return ["line.gate: keys %s, not %s" % (list(g) if isinstance(g, dict) else g,
+                                                list(GATE_KEYS))]
+    problems = []
+    if g["kind"] not in GATE_KINDS:
+        problems.append("line.gate: kind %r is not one of %s" % (g["kind"], list(GATE_KINDS)))
+    if g["state"] not in GATE_STATES:
+        problems.append("line.gate: state %r is not one of %s"
+                        % (g["state"], list(GATE_STATES)))
+    if g["leaf_side"] not in ("+x", "-x") or g["inner_side"] not in ("+z", "-z"):
+        return problems + ["line.gate: leaf_side is +x or -x and inner_side +z or -z"]
+    w, edges, park = g["opening_m"], g["edges_x"], g["park_x"]
+    if not (_number(w) and w > 0 and _number(g["leaf_m"]) and _number(g["leaf_top_m"])
+            and isinstance(edges, list) and len(edges) == 2 and all(map(_number, edges))
+            and isinstance(park, list) and len(park) == 2 and all(map(_number, park))):
+        return problems + ["line.gate: opening_m, leaf_m and leaf_top_m must be numbers, "
+                           "edges_x and park_x two each, opening_m positive"]
+    s = 1.0 if g["leaf_side"] == "+x" else -1.0
+    r, joints, pitch = line["post_diameter_m"] / 2.0, line["joints_x"], line["pitch_m"]
+    if abs(edges[0]) > LINE_TOL or abs(edges[1] + s * w) > LINE_TOL:
+        problems.append("line.gate: edges_x %s are not [0, %.3f]: the pivot's edge, then "
+                        "the opening away from leaf_side" % (edges, -s * w))
+    if len(joints) != 2 or abs(joints[0] - s * r) > LINE_TOL \
+            or abs(joints[1] - (edges[1] - s * r)) > LINE_TOL:
+        problems.append("line: a gate's joints_x %s are not a post's radius outside each "
+                        "edge" % joints)
+    if abs(pitch - (w + 2.0 * r)) > LINE_TOL:
+        problems.append("line: a gate's pitch_m %s is not the opening and a post" % pitch)
+    if line["scale_x"] != [1.0, 1.0] or line["shear_max"] != 0:
+        problems.append("line: a gate takes no scale or shear (scale_x [1, 1], shear_max 0)")
+    if (lo[0] if s > 0 else -hi[0]) < -LINE_TOL:
+        problems.append("line.gate: LOD0 bounds x %.4f..%.4f enter the opening"
+                        % (lo[0], hi[0]))
+    if (hi[2] if g["inner_side"] == "-z" else -lo[2]) > -r + LINE_TOL:
+        problems.append("line.gate: LOD0 bounds z %.4f..%.4f reach the line's posts (radius "
+                        "%.4f) or its %s side" % (lo[2], hi[2], r,
+                                                  "+z" if g["inner_side"] == "-z" else "-z"))
+    far = hi[0] if s > 0 else lo[0]
+    if abs(min(park) - min(0.0, far)) > LINE_TOL or abs(max(park) - max(0.0, far)) > LINE_TOL:
+        problems.append("line.gate: park_x %s does not run from the pivot to the bounds' "
+                        "far end %.4f" % (park, far))
+    if not w - LINE_TOL <= g["leaf_m"] <= abs(far) + LINE_TOL:
+        problems.append("line.gate: leaf_m %s is shorter than the opening or longer than "
+                        "park_x" % g["leaf_m"])
+    if not 0 < g["leaf_top_m"] <= hi[1] + LINE_TOL:
+        problems.append("line.gate: leaf_top_m %s is not within the bounds' height"
+                        % g["leaf_top_m"])
     return problems
 
 

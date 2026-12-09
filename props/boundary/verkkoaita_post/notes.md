@@ -8,7 +8,7 @@ A 1970s–90s Finnish works-yard fence that still reads current: woven 50 mm dia
 
 ## Category and secondary use
 
-`props/boundary/`, the chain-link fence kit (`verkkoaita_*`): this post, the full bay `verkkoaita_panel` and the half bay `verkkoaita_panel_half`. No secondary use.
+`props/boundary/`, the chain-link fence kit (`verkkoaita_*`): this post, the full bay `verkkoaita_panel` and the half bay `verkkoaita_panel_half`, and the sliding gates `verkkoaita_gate_4_5m_left`, `_4_5m_right`, `_6m_left` and `_6m_right`. No secondary use.
 
 ## Footprint
 
@@ -38,7 +38,7 @@ All coordinates in these notes are in the exported glTF frame: metres, +Y up, or
 - A post stands centred on every joint axis of the bays, at the ground there, plumb and unscaled, at any yaw: on a straight joint, on a corner of any angle and at a free end.
 - The bays' mesh and rail end on the joint axis, their section within 0.0212 m of their centre line; the narrowest tier's inscribed radius is 0.023 m (`LOD3`, 4 sides at 0.033 m), so every bay end stays inside every tier of the post at every angle.
 - Bays may be scaled 0.8–1.2 along their length and sheared up to 15 % to follow a slope; the post never is: its sidecar `line` states `scale_x` [1, 1] and `shear_max` 0.
-- The coming sliding gate's guide and catch posts may reuse the post's band; the gate's own rows in the atlas are kept.
+- At an opening a post stands a post's radius outside each edge: the gate-side post, where the fence beside the parked gate starts, and the catch post on the far edge. Both are this plain post; the sliding gates (`verkkoaita_gate_*`) carry their own guide frame and need no distinct catch post, since the consumer keeps the openings open.
 
 The sidecar states this in `line` (`model_facts.LINE_KEYS`): `role` `post`, `pitch_m` 0, `joints_x` [0], `joint_rule` `post`, `post_diameter_m` 0.066, `scale_x` [1, 1], `shear_max` 0. `model_facts.check()` holds its plan bounds to ±0.033.
 

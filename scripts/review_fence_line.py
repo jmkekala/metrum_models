@@ -28,6 +28,21 @@ first run, grazing), corner (3 m off the corner, outside), inside (the
 corner from the yard), slope (6 m off the sloping run), oblique (15 m),
 far40 and far80 (40 and 80 m off the corner, 10 degrees up).
 
+--layout gate lays the gate test instead, on level ground: a straight
+line with two openings, 4.5 m with verkkoaita_gate_4_5m_right on its far
+edge and 6.0 m with verkkoaita_gate_6m_left on its near edge, both leaves
+parked on the 15 m of fence between them; a regular post on every joint,
+the catch posts and the gate-side posts on the openings' joint axes (the
+sidecar's line.gate); one bay past the second opening, an outside corner of
+127 degrees and a run beyond. --hands mirror mirrors the whole line in x, so
+the other two hands stand in it (gate_4_5m_left, gate_6m_right). Views:
+street and yard (eye level, 6 m off the parked leaves), opening (through
+the 6 m opening from the street), corner (3 m off the corner, outside),
+yard_oblique (15 m up and back in the yard), far40 and far80 (from the
+street, 10 degrees up), and sw1, sw2, sw3: the 6 m gate from the street, 30
+degrees off face-on, at its LOD1, LOD2 and LOD3 switch distances (render
+each with --tier N-1 and --tier N to compare the pair).
+
 --variant NAME renders another finish; --texture-dir DIR renders with the
 namesake PNGs in DIR (scripts/review_atlas_mips.py run on each piece into
 one DIR) for a mip stress test; --tag names the run.
@@ -47,6 +62,9 @@ from review_asset import LIGHTS, aim, direction, use_device  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 FAMILY = "verkkoaita"
 ROLES = ("panel", "panel_half", "post")
+GATES = ("gate_4_5m_left", "gate_4_5m_right", "gate_6m_left", "gate_6m_right")
+GATE_VIEWS = ("street", "yard", "opening", "corner", "yard_oblique", "far40", "far80",
+              "sw1", "sw2", "sw3")
 SWITCH = (1.8, 4.0, 8.0)          # LOD1, LOD2, LOD3 from these times the largest dimension
 CORNER_DEG = 127.0                # the outside corner's interior angle
 SLOPE = 0.15
@@ -131,7 +149,7 @@ class Kit:
 
     def __init__(self):
         self.mesh = {}
-        for role in ROLES:
+        for role in ROLES + GATES:
             name = f'{FAMILY}_{role}'
             for lv in range(4):
                 p = ROOT / 'props' / 'boundary' / name / 'export' / f'{name}_lod{lv}.glb'
@@ -165,9 +183,9 @@ class Kit:
 
 
 # ----------------------------------------------------------------- layout
-def ground_z(p, corner, dir_b):
-    """Level ground, folding up at SLOPE beyond the corner along run B."""
-    return SLOPE * max(0.0, (Vector((p[0], p[1])) - corner).dot(dir_b))
+def ground_z(p, corner, dir_b, slope=SLOPE):
+    """Level ground, folding up at *slope* beyond the corner along run B."""
+    return slope * max(0.0, (Vector((p[0], p[1])) - corner).dot(dir_b))
 
 
 def layout():
@@ -202,7 +220,7 @@ def layout():
     return out, corner, dir_a, dir_b
 
 
-def ground_mesh(col, corner, dir_b):
+def ground_mesh(col, corner, dir_b, slope=SLOPE):
     """Two planar regions meeting on the fold line through the corner."""
     R = 400.0
     square = [Vector((-R, -R)), Vector((R, -R)), Vector((R, R)), Vector((-R, R))]
@@ -221,12 +239,111 @@ def ground_mesh(col, corner, dir_b):
     for sign in (-1.0, 1.0):
         poly = clip(square, sign)
         faces.append(tuple(range(len(verts), len(verts) + len(poly))))
-        verts += [(p.x, p.y, ground_z(p, corner, dir_b)) for p in poly]
+        verts += [(p.x, p.y, ground_z(p, corner, dir_b, slope)) for p in poly]
     me = bpy.data.meshes.new('ground')
     me.from_pydata(verts, [], faces)
     me.materials.append(material('ground', (0.17, 0.18, 0.15)))
     ob = bpy.data.objects.new('ground', me)
     col.objects.link(ob)
+
+
+# ------------------------------------------------------------ gate layout
+GATE_RUN = (("panel", 1.2), ("panel", 1.0), ("panel", 0.8), ("panel", 1.0), ("panel", 0.8),
+            ("panel", 1.0), ("panel_half", 1.2))            # 15.0 m between the openings
+POST_R = 0.033
+
+
+def gate_facts(role):
+    import json
+    p = ROOT / 'props' / 'boundary' / f'{FAMILY}_{role}' / 'export' / f'{FAMILY}_{role}.model.json'
+    return json.loads(p.read_text())['line']
+
+
+def layout_gate(mirror=False):
+    """[(role, matrix, centre, size)] for the gate test, every gate placed by
+    its sidecar's joints: three bays, the 4.5 m opening (its catch post
+    the run's end), the right-hand gate on its far edge; GATE_RUN; the 6 m
+    opening with the left-hand gate on its near edge; one bay, the corner,
+    three bays. *mirror* mirrors it all in x and swaps every gate's hand."""
+    turn = math.radians(180.0 - CORNER_DEG)
+    out, joints, gates = [], [], []
+
+    def bays(a, d, run):
+        rot = Matrix.Rotation(math.atan2(d.y, d.x), 4, 'Z')
+        joints.append(a.copy())
+        for role, s in run:
+            w = (2.5 if role == "panel" else 1.25) * s
+            mid = a + d * (w / 2.0)
+            m = Matrix.Translation((mid.x, mid.y, 0.0)) @ rot @ Matrix.Diagonal((s, 1, 1, 1))
+            out.append((role, m, Vector((mid.x, mid.y, 1.0)), max(w, 2.02)))
+            a = a + d * w
+            joints.append(a.copy())
+        return a
+    ex = Vector((1.0, 0.0))
+    a = bays(Vector((-7.5, 0.0)), ex, (("panel", 1.0),) * 3)
+    for role in ("gate_4_5m_right", "gate_6m_left"):
+        ln = gate_facts(role)
+        if role.endswith("right"):           # its far joint is the run's end post
+            pivot = a.x - ln['joints_x'][1]
+            a = Vector((pivot + ln['joints_x'][0], 0.0))
+            a = bays(a, ex, GATE_RUN)
+        else:                                # its near joint ends the run
+            pivot = a.x - ln['joints_x'][0]
+            a = Vector((pivot + ln['joints_x'][1], 0.0))
+        g = ln['gate']
+        lo, hi = g['park_x']
+        gates.append((role, pivot, Vector((pivot + (lo + hi) / 2.0, 0.2, 1.0)), hi - lo))
+    a = bays(a, ex, (("panel", 1.0),))
+    corner = a.copy()
+    dir_b = Vector((math.cos(turn), math.sin(turn)))
+    bays(corner, dir_b, (("panel", 1.0), ("panel_half", 1.0), ("panel", 1.2)))
+    for j in joints:
+        out.append(("post", Matrix.Translation((j.x, j.y, 0.0)), Vector((j.x, j.y, 1.0)), 2.06))
+    for role, pivot, centre, size in gates:
+        out.append((role, Matrix.Translation((pivot, 0.0, 0.0)), centre, size))
+    if mirror:
+        S = Matrix.Diagonal((-1.0, 1.0, 1.0, 1.0))
+        swap = {"left": "right", "right": "left"}
+
+        def hand(role):
+            if not role.startswith("gate"):
+                return role
+            base, side = role.rsplit("_", 1)
+            return base + "_" + swap[side]
+        out = [(hand(r), S @ m @ S, Vector((-c.x, c.y, c.z)), sz) for r, m, c, sz in out]
+        corner, dir_b = Vector((-corner.x, corner.y)), Vector((-dir_b.x, dir_b.y))
+    return out, corner, dir_b
+
+
+def gate_cameras(pieces, corner, dir_b, mirror):
+    """{view: (camera position, target)} for the gate test; the street is -Y."""
+    sx = -1.0 if mirror else 1.0
+    big = [(c, sz) for r, m, c, sz in pieces if r.startswith("gate_6m")][0]
+    small = [(c, sz) for r, m, c, sz in pieces if r.startswith("gate_4_5m")][0]
+    park = (big[0] + small[0]) * 0.5
+    opening = [m.translation.x for r, m, c, sz in pieces if r.startswith("gate_6m")][0] \
+        + sx * 3.0
+    bis = (Vector((-sx, 0.0)) + dir_b).normalized()
+
+    def v(x, y, z):
+        return Vector((x, y, z))
+
+    def sw(k):
+        c, size = big
+        d = k * size
+        off = Vector((math.sin(math.radians(30)) * sx, -math.cos(math.radians(30)), 0.0))
+        p = c + off * d
+        return v(p.x, p.y, 1.6), c
+    return {
+        "street": (v(park.x, -6.0, 1.6), v(park.x, 0.0, 1.0)),
+        "yard": (v(park.x, 6.0, 1.6), v(park.x, 0.0, 1.0)),
+        "opening": (v(opening, -8.0, 1.6), v(opening, 4.0, 1.0)),
+        "corner": (v(corner.x - bis.x * 3.0, corner.y - bis.y * 3.0, 1.6), v(corner.x, corner.y, 1.0)),
+        "yard_oblique": (v(park.x - sx * 6.0, 15.0, 6.0), v(park.x, 0.0, 1.0)),
+        "far40": (v(park.x, -40.0, 40.0 * math.tan(math.radians(10)) + 1.0), v(park.x, 0.0, 1.0)),
+        "far80": (v(park.x, -80.0, 80.0 * math.tan(math.radians(10)) + 1.0), v(park.x, 0.0, 1.0)),
+        "sw1": sw(SWITCH[0]), "sw2": sw(SWITCH[1]), "sw3": sw(SWITCH[2]),
+    }
 
 
 def figure(col, loc):
@@ -291,15 +408,27 @@ def main(args):
     K = Kit()
     if args.texture_dir or args.variant:
         K.substitute(args.texture_dir, args.variant)
-    pieces, corner, dir_a, dir_b = layout()
     static = bpy.data.collections.new('static')
     scene.collection.children.link(static)
-    ground_mesh(static, corner, dir_b)
-    figure(static, (corner.x - 1.2, corner.y - 1.4, 0.0))
+    if args.layout == 'gate':
+        mirror = args.hands == 'mirror'
+        pieces, corner, dir_b = layout_gate(mirror)
+        ground_mesh(static, corner, dir_b, 0.0)
+        views = gate_cameras(pieces, corner, dir_b, mirror)
+        fx = [c.x for r, m, c, sz in pieces if r.startswith("gate_4_5m")][0]
+        figure(static, (fx, -1.0, 0.0))
+    else:
+        pieces, corner, dir_a, dir_b = layout()
+        ground_mesh(static, corner, dir_b)
+        views = cameras(corner, dir_a, dir_b)
+        figure(static, (corner.x - 1.2, corner.y - 1.4, 0.0))
+    bad = [v for v in args.views if v not in views]
+    if bad:
+        raise SystemExit(f'views {bad} are not in the {args.layout} layout')
     args.out.mkdir(parents=True, exist_ok=True)
     tag = f'_{args.tag}' if args.tag else ''
     for view in args.views:
-        pos, target = cameras(corner, dir_a, dir_b)[view]
+        pos, target = views[view]
         col = bpy.data.collections.new(view)
         scene.collection.children.link(col)
         counts = [0, 0, 0, 0]
@@ -326,7 +455,9 @@ def parse():
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     p = argparse.ArgumentParser()
     p.add_argument('--out', type=Path, required=True)
-    p.add_argument('--views', nargs='+', choices=VIEWS, default=list(VIEWS))
+    p.add_argument('--layout', choices=['line', 'gate'], default='line')
+    p.add_argument('--hands', choices=['canonical', 'mirror'], default='canonical')
+    p.add_argument('--views', nargs='+', choices=sorted(set(VIEWS + GATE_VIEWS)))
     p.add_argument('--lights', nargs='+', choices=LIGHTS, default=['noon'])
     p.add_argument('--tier', type=int, choices=range(4))
     p.add_argument('--variant')
@@ -334,7 +465,10 @@ def parse():
     p.add_argument('--tag', default='')
     p.add_argument('--samples', type=int, default=32)
     p.add_argument('--device', choices=['cpu', 'gpu'], default='gpu')
-    return p.parse_args(argv)
+    args = p.parse_args(argv)
+    if args.views is None:
+        args.views = list(GATE_VIEWS if args.layout == 'gate' else VIEWS)
+    return args
 
 
 if __name__ == '__main__':
