@@ -148,7 +148,7 @@ blender --background --python props/boundary/verkkoaita_panel/build.py
 blender --background --python props/boundary/verkkoaita_panel/build.py -- facts
 ```
 
-Facts sidecar `export/verkkoaita_panel.model.json`: version 4, hero false, dwellings 0, no doors or storeys, the footprint above, the `line` block, `textures.cutout_orm` and each variant's `cutout` albedo, bounds from `LOD0`.
+Facts sidecar `export/verkkoaita_panel.model.json`: version 4, hero false, dwellings 0, no doors or storeys, the footprint above, the `line` block, `textures.cutout_orm` and each variant's `cutout` albedo, bounds from `LOD0`, and the `cutout` block measured from the shipped files: `alpha_cutoff` 0.33, `coverage` 0.1797 (texels at or over the cutoff, mip 0), `texels_per_m` [460.8, 460.8], `cell_px` [32, 32] and `cell_m` [0.0694, 0.0694] (one diamond).
 
 ## Review status
 

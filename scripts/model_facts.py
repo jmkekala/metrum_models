@@ -39,7 +39,8 @@ with a drivable lane through it lists it under passages; without one, it
 leaves the key out, and so does the sidecar. A fence piece also states its
 line (LINE_KEYS: how bays and posts join, scale and shear), and an approved
 cutout's texture set is listed beside the opaque one (cutout_orm, and each
-variant's cutout albedo).
+variant's cutout albedo), with the cutout block (CUTOUT_KEYS) that
+cutout_facts() measures from the shipped files.
 asset_build.Asset.write_facts() adds everything that is
 read from the build and the exported files. Triangle counts and bounds are
 read from the .glb files themselves, so the sidecar describes what ships.
@@ -118,11 +119,23 @@ LINE_TOL = 1e-3
 # An approved cutout (CLAUDE.md, Texture Requirements, Cutouts) adds its
 # texture set: textures.cutout_orm, and per variant a cutout albedo.
 CUTOUT_ALBEDO = "_cutout_albedo_"
+# ... and, after textures, the cutout block, measured by cutout_facts() from
+# the shipped files, never stated by a build.py: file, the default variant's
+# cutout albedo (every variant has its alpha); alpha_cutoff, LOD0's
+# alphaCutoff (glTF's 0.5 where the file leaves it out); coverage, the share
+# of that albedo's texels whose alpha is the cutoff or more (mip 0);
+# texels_per_m, the cutout mapping's texel density along U and V on LOD0's
+# cutout faces (area-weighted, as built: before any scale the piece takes);
+# cell_px, the alpha's repeating cell along U and V in texels (the smallest
+# shift that maps the alpha onto itself; the whole texture where none
+# does), and cell_m, that cell in metres at texels_per_m.
+CUTOUT_KEYS = ("file", "alpha_cutoff", "coverage", "texels_per_m", "cell_px", "cell_m")
+CUTOUT_PERIOD_TOL = 1.5 / 255    # alpha difference still counted as the same cell
 
 
 def schema_keys(doc):
-    """KEYS in order, with passages after doors and the line after them
-    when *doc* has them."""
+    """KEYS in order, with passages after doors and the line after them,
+    and the cutout after textures, when *doc* has them."""
     keys = list(KEYS)
     after = "doors"
     if "passages" in doc:
@@ -130,6 +143,8 @@ def schema_keys(doc):
         after = "passages"
     if "line" in doc:
         keys.insert(keys.index(after) + 1, "line")
+    if "cutout" in doc:
+        keys.insert(keys.index("textures") + 1, "cutout")
     return tuple(keys)
 
 
@@ -271,6 +286,124 @@ def glb_stats(path):
     return {"triangles": tris, "min": lo, "max": hi,
             "uris": [i.get("uri") for i in js.get("images", [])]}
 
+
+
+# ------------------------------------------------------------------ cutout
+def png_rgba(path):
+    """An 8-bit RGBA PNG (non-interlaced, as atlas.save() writes) as a
+    (rows, columns, 4) uint8 array, rows top-down; zlib and numpy only, so
+    a Blender without Pillow reads it too."""
+    import zlib
+    import numpy as np
+    with open(path, "rb") as fh:
+        data = fh.read()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("%s is not a PNG" % path)
+    off, idat, head = 8, [], None
+    while off < len(data):
+        n, kind = struct.unpack_from(">I4s", data, off)
+        body = data[off + 8:off + 8 + n]
+        if kind == b"IHDR":
+            head = struct.unpack(">IIBBBBB", body)
+        elif kind == b"IDAT":
+            idat.append(body)
+        off += 12 + n
+    w, h, depth, ctype, _c, _f, interlace = head
+    if depth != 8 or ctype != 6 or interlace:
+        raise ValueError("%s: not an 8-bit non-interlaced RGBA PNG" % path)
+    raw = np.frombuffer(zlib.decompress(b"".join(idat)), np.uint8).reshape(h, 1 + 4 * w)
+    out = np.zeros((h, 4 * w), np.int32)
+    prev = np.zeros(4 * w, np.int32)
+    for r in range(h):
+        f, line = raw[r, 0], raw[r, 1:].astype(np.int32)
+        if f == 0:
+            cur = line
+        elif f == 2:
+            cur = (line + prev) & 255
+        elif f in (1, 3, 4):
+            cur = line.copy()
+            for i in range(4 * w):
+                a = cur[i - 4] if i >= 4 else 0
+                if f == 1:
+                    cur[i] = (cur[i] + a) & 255
+                elif f == 3:
+                    cur[i] = (cur[i] + ((a + prev[i]) >> 1)) & 255
+                else:
+                    b, c = prev[i], prev[i - 4] if i >= 4 else 0
+                    pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                    cur[i] = (cur[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        else:
+            raise ValueError("%s: unknown PNG filter %d" % (path, f))
+        out[r] = cur
+        prev = cur
+    return out.reshape(h, w, 4).astype(np.uint8)
+
+
+def _period(a, axis):
+    """The smallest shift along *axis* that maps *a* onto itself within
+    CUTOUT_PERIOD_TOL, among the divisors of its size; the size itself
+    where none does."""
+    import numpy as np
+    n = a.shape[axis]
+    for p in range(1, n):
+        if n % p == 0 and np.abs(a - np.roll(a, p, axis=axis)).max() <= CUTOUT_PERIOD_TOL:
+            return p
+    return n
+
+
+def cutout_facts(export_dir, name, default_variant, lod0_file):
+    """The sidecar's cutout block (CUTOUT_KEYS), measured from the default
+    variant's cutout albedo and LOD0's cutout material and faces."""
+    import numpy as np
+    import vehicle_ids as vi
+    fn = name + CUTOUT_ALBEDO + default_variant + ".png"
+    rgba = png_rgba(os.path.join(export_dir, fn))
+    alpha = rgba[..., 3].astype(np.float64) / 255.0
+    h, w = alpha.shape
+    js, bin_ = vi.read_glb(os.path.join(export_dir, lod0_file))
+    images = js.get("images", [])
+    textures = js.get("textures", [])
+    mats = set()
+    cutoff = None
+    for i, m in enumerate(js.get("materials", [])):
+        t = m.get("pbrMetallicRoughness", {}).get("baseColorTexture")
+        if t is not None and images[textures[t["index"]]["source"]].get("uri") == fn:
+            mats.add(i)
+            if m.get("alphaMode") != "MASK":
+                raise ValueError("%s: %s is not sampled through an alphaMode MASK material"
+                                 % (lod0_file, fn))
+            cutoff = float(m.get("alphaCutoff", 0.5))
+    if cutoff is None:
+        raise ValueError("%s has no material on %s" % (lod0_file, fn))
+    su = sv = wt = 0.0
+    for mesh in js["meshes"]:
+        for prim in mesh["primitives"]:
+            if prim.get("material") not in mats:
+                continue
+            p = vi.accessor(js, bin_, prim["attributes"]["POSITION"]).astype(np.float64)
+            uv = vi.accessor(js, bin_, prim["attributes"]["TEXCOORD_0"]).astype(np.float64)
+            ix = vi.accessor(js, bin_, prim["indices"], False).reshape(-1, 3)
+            e1, e2 = p[ix[:, 1]] - p[ix[:, 0]], p[ix[:, 2]] - p[ix[:, 0]]
+            t = uv * (w, h)
+            d1, d2 = t[ix[:, 1]] - t[ix[:, 0]], t[ix[:, 2]] - t[ix[:, 0]]
+            det = d1[:, 0] * d2[:, 1] - d2[:, 0] * d1[:, 1]
+            area = 0.5 * np.linalg.norm(np.cross(e1, e2), axis=1)
+            ok = (np.abs(det) > 1e-9) & (area > 1e-12)    # the slab's edges sample one point
+            e1, e2, d1, d2, det, area = e1[ok], e2[ok], d1[ok], d2[ok], det[ok], area[ok]
+            # metres per texel along U and V: [e1 e2] = [dP/du dP/dv] [[du1 du2] [dv1 dv2]]
+            pu = (e1 * d2[:, 1:2] - e2 * d1[:, 1:2]) / det[:, None]
+            pv = (e2 * d1[:, 0:1] - e1 * d2[:, 0:1]) / det[:, None]
+            su += float((area / np.linalg.norm(pu, axis=1)).sum())
+            sv += float((area / np.linalg.norm(pv, axis=1)).sum())
+            wt += float(area.sum())
+    if wt <= 0.0:
+        raise ValueError("%s: no faces map %s" % (lod0_file, fn))
+    tpm = [round(su / wt, 1), round(sv / wt, 1)]
+    cell = [_period(alpha, 1), _period(alpha, 0)]
+    return {"file": fn, "alpha_cutoff": round(cutoff, 4),
+            "coverage": round(float((alpha >= cutoff - 1e-6).mean()), 4),
+            "texels_per_m": tpm, "cell_px": cell,
+            "cell_m": [_r(cell[0] / tpm[0]), _r(cell[1] / tpm[1])]}
 
 # ------------------------------------------------------------------ source
 def repo_root(here):
@@ -454,6 +587,8 @@ def compose(name, here, variants, default_variant, levels, pivot, facts, blender
         doc["passages"] = passages
     if line is not None:
         doc["line"] = line
+    if cutout:
+        doc["cutout"] = cutout_facts(edir, name, default_variant, lods[0]["file"])
     return {k: doc[k] for k in schema_keys(doc)}
 
 
@@ -631,6 +766,11 @@ def check(doc, export_dir, plinth=None):
     cutout = "cutout_orm" in doc["textures"]
     if cutout != os.path.isfile(os.path.join(export_dir, name + "_cutout_orm.png")):
         problems.append("textures.cutout_orm disagrees with the cutout ORM's presence")
+    if cutout != ("cutout" in doc):
+        problems.append("the cutout block disagrees with textures.cutout_orm")
+    elif cutout:
+        problems += _cutout(doc["cutout"], export_dir, name, doc["default_variant"],
+                            doc["lods"][0]["file"] if doc["lods"] else None)
     for v in doc["variants"]:
         keys = ("id", "albedo", "sha256") + (("cutout",) if cutout else ())
         if tuple(v) != keys:
@@ -731,6 +871,36 @@ def check(doc, export_dir, plinth=None):
         problems += _passages(doc["passages"], lo, hi)
     if "line" in doc:
         problems += _line(doc["line"], lo, hi)
+    return problems
+
+
+def _cutout(block, export_dir, name, default_variant, lod0_file):
+    """Problems with the cutout block (CUTOUT_KEYS): its keys, and every
+    value against cutout_facts()'s measure of the files beside it."""
+    if not isinstance(block, dict) or tuple(block) != CUTOUT_KEYS:
+        return ["cutout: keys %s, not %s" % (list(block) if isinstance(block, dict)
+                                             else block, list(CUTOUT_KEYS))]
+    try:
+        want = cutout_facts(export_dir, name, default_variant, lod0_file)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return ["cutout: cannot measure the files: %s" % exc]
+    tol = {"alpha_cutoff": 1e-4, "coverage": 1e-3, "texels_per_m": 0.15, "cell_px": 0,
+           "cell_m": 1e-3}
+    problems = []
+    if block["file"] != want["file"]:
+        problems.append("cutout.file is %r, not %r" % (block["file"], want["file"]))
+    for key, t in tol.items():
+        got, exp = block[key], want[key]
+        pairs = list(zip(got, exp)) if isinstance(exp, list) and isinstance(got, list) \
+            and len(got) == len(exp) else None
+        if pairs is None and isinstance(exp, list):
+            bad = True
+        elif pairs is not None:
+            bad = any(not _number(a) or abs(a - b) > t for a, b in pairs)
+        else:
+            bad = not _number(got) or abs(got - exp) > t
+        if bad:
+            problems.append("cutout.%s is %r; the files measure %r" % (key, got, exp))
     return problems
 
 
