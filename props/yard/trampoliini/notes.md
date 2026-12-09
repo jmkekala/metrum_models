@@ -188,8 +188,8 @@ hidden or buried surface.
     zip and its pull, 1.45 m high.
 - **Alpha cutoff 0.28**, chosen from the coverage per mip, where 0.5 lost
   the net from mip 2. Area kept by the alpha test, sampled bilinearly
-  (validator, whole texture): mip 0 40 %, mip 1 47 %, mip 2 53 %, mip 3
-  48 %, mip 4 40 %, mip 5 42 %. Mean alpha 0.34; the sidecar's `cutout`
+  (validator, whole texture): mip 0 41 %, mip 1 47 %, mip 2 55 %, mip 3
+  52 %, mip 4 54 %, mip 5 47 %. Mean alpha 0.34; the sidecar's `cutout`
   block states it.
 - **Unique textures:** 7 PNGs at 512, all external:
   - `trampoliini_albedo_green_pad.png`
