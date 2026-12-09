@@ -104,6 +104,17 @@ for _kind, _cls in VEHICLE_KINDS.items():
     TEX_MAX[(_kind, False)] = vehicle_ids.CLASSES[_cls]["texture"]
 BUDGETS_KINDS = tuple(dict.fromkeys(k for k, _ in BUDGETS))
 
+# Alpha cutouts (CLAUDE.md, Texture Requirements, Cutouts): every asset is
+# opaque, but for the owner's approvals listed there, one per asset or
+# family, keyed here by the start of the repository path. Only these may
+# ship alphaMode MASK (at asset_build.CUTOFF, never BLEND), and only on a
+# material whose base colour is <name>_cutout_albedo_<variant>.png, the one
+# RGBA PNG an asset may carry. Add an entry only with the CLAUDE.md line.
+CUTOUT_APPROVED = {
+    "props/boundary/verkkoaita_": "the chain-link fence's mesh (owner, 2026-12-09)",
+}
+CUTOUT_MIPS = 5            # alpha-tested coverage reported down to this mip
+
 # Hidden-surface thresholds. A watertight shell must close somewhere — a
 # wall-ring cap, a roof underside, a shaft through the roof, the buried back of
 # a quoin block — so the floor is never zero, and on a low-poly tier that
@@ -315,6 +326,62 @@ def check_door_thresholds(results, tag, bvh, facts):
                         % ", ".join(good)))
 
 
+def cutout_approval(adir):
+    """The CUTOUT_APPROVED reason for the asset in *adir*, or None."""
+    try:
+        rel = os.path.relpath(os.path.abspath(adir), model_facts.repo_root(adir))
+    except RuntimeError:
+        return None
+    rel = rel.replace(os.sep, "/")
+    return next((why for start, why in CUTOUT_APPROVED.items() if rel.startswith(start)),
+                None)
+
+
+def _image_uri(js, binding):
+    """The image uri a material's texture binding samples, or None."""
+    try:
+        return js["images"][js["textures"][binding["index"]]["source"]].get("uri")
+    except (KeyError, IndexError, TypeError):
+        return None
+
+
+def check_alpha(results, tag, js, asset, cutout):
+    """Every material opaque, or, for an approved cutout asset (*cutout*,
+    the CUTOUT_APPROVED reason), alpha-tested where it samples its cutout
+    albedo: alphaMode MASK at a cutoff strictly between 0 and 1 (the
+    asset's, chosen from its mip coverage; asset_build.CUTOFF, glTF's 0.5,
+    by default), the cutout ORM bound as metallicRoughness and occlusion.
+    BLEND never passes."""
+    prefix = asset + model_facts.CUTOUT_ALBEDO
+    for mm in js.get("materials", []):
+        mode = mm.get("alphaMode", "OPAQUE")
+        pbr = mm.get("pbrMetallicRoughness", {})
+        base = _image_uri(js, pbr.get("baseColorTexture"))
+        is_cut = bool(base) and base.startswith(prefix)
+        if mode == "OPAQUE" and not is_cut:
+            continue
+        if not cutout:
+            results.append(("FAIL", tag, "material %r alphaMode=%s: no cutout approval for "
+                                         "this asset in CLAUDE.md (CUTOUT_APPROVED)"
+                            % (mm.get("name"), mode)))
+            continue
+        if mode != "MASK" or not is_cut:
+            results.append(("FAIL", tag, "material %r alphaMode=%s on %s: only the cutout "
+                                         "albedo is alpha-tested, as MASK"
+                            % (mm.get("name"), mode, base)))
+            continue
+        cutoff = mm.get("alphaCutoff", 0.5)
+        orm = asset + "_cutout_orm.png"
+        bound = (_image_uri(js, pbr.get("metallicRoughnessTexture")) == orm
+                 and _image_uri(js, mm.get("occlusionTexture")) == orm)
+        ok = 0.0 < cutoff < 1.0 and bound
+        results.append(("PASS" if ok else "FAIL", tag,
+                        "cutout material %r: MASK at %.2f on %s, %s bound%s"
+                        % (mm.get("name"), cutoff, base, orm, "" if ok else
+                           " -> want a cutoff between 0 and 1 and %s as "
+                           "metallicRoughness and occlusion" % orm)))
+
+
 def glb_json(path):
     with open(path, "rb") as fh:
         data = fh.read()
@@ -370,7 +437,8 @@ def check_plinth_mesh(results, tag, obj, plinth):
                            " (sill %.3f)" % plinth["sill"])))
 
 
-def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None):
+def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None,
+               cutout=None):
     tag = "LOD{}".format(level)
     path = os.path.join(adir, "export", "{}_lod{}.glb".format(asset, level))
     if not os.path.exists(path):
@@ -414,8 +482,13 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None)
     normal_name = asset + "_normal.png"
     if os.path.isfile(os.path.join(adir, "export", normal_name)):
         # Every material carries the shared normal map: external, on a UV set
-        # its primitives have, at scale 1 (strength lives in the texture).
+        # its primitives have, at scale 1 (strength lives in the texture). An
+        # approved cutout's material has its own texture set and no normal.
         for index, material in enumerate(js.get("materials", [])):
+            base = _image_uri(js, material.get("pbrMetallicRoughness", {})
+                              .get("baseColorTexture"))
+            if cutout and base and base.startswith(asset + model_facts.CUTOUT_ALBEDO):
+                continue
             binding = material.get("normalTexture")
             try:
                 texture = js["textures"][binding["index"]]
@@ -460,9 +533,7 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None)
     for mm in mats:
         if mm.get("doubleSided", False):
             results.append(("FAIL", tag, "material %r is doubleSided" % mm.get("name")))
-        if mm.get("alphaMode", "OPAQUE") != "OPAQUE":
-            results.append(("FAIL", tag, "material %r alphaMode=%s"
-                            % (mm.get("name"), mm.get("alphaMode"))))
+    check_alpha(results, tag, js, asset, cutout)
 
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=path)
@@ -544,7 +615,7 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None)
         bpy.data.meshes.remove(d)
 
 
-def check_textures(results, asset, adir, kind, hero):
+def check_textures(results, asset, adir, kind, hero, cutout=None):
     try:
         from PIL import Image
     except ImportError:
@@ -561,7 +632,10 @@ def check_textures(results, asset, adir, kind, hero):
         im = Image.open(os.path.join(edir, name))
         w, h = im.size
         issues = []
-        if im.mode not in ("RGB", "L"):
+        if cutout and name.startswith(asset + model_facts.CUTOUT_ALBEDO):
+            if im.mode != "RGBA":
+                issues.append("mode=%s: a cutout albedo is RGBA" % im.mode)
+        elif im.mode not in ("RGB", "L"):
             issues.append("mode=%s (alpha or non-8-bit)" % im.mode)
         if w != h:
             issues.append("not square (%dx%d)" % (w, h))
@@ -576,12 +650,93 @@ def check_textures(results, asset, adir, kind, hero):
                                             "" if not issues else " -> " + "; ".join(issues))))
     if not any(("_orm" in p) for p in pngs):
         results.append(("FAIL", "tex", "no ORM texture present"))
+    if cutout:
+        check_cutout(results, asset, edir, pngs, Image)
     check_normal(results, asset, edir, pngs, kind, Image)
     if kind not in VEHICLE_KINDS:       # a vehicle's emission holds lamps too:
         check_glazing(results, asset, edir, pngs, Image)   # vehicle_checks measures its glass
     results.append(("MANUAL", "tex", "colour space (albedo sRGB, ORM/normal "
                                      "linear) is set in Blender, not readable "
                                      "from the PNG"))
+
+
+def _bilinear(m, f):
+    """*m*, a tiling texture, sampled bilinearly (wrapping) at *f* points per
+    texel and axis, as a GPU samples one mip level."""
+    import numpy as np
+    n, w = m.shape
+    out = []
+    for size in (n, w):
+        c = (np.arange(size * f) + 0.5) / f - 0.5
+        i0 = np.floor(c).astype(int)
+        out.append((i0 % size, (i0 + 1) % size, c - i0))
+    (r0, r1, ty), (c0, c1, tx) = out
+    ty, tx = ty[:, None], tx[None, :]
+    return (m[r0][:, c0] * (1 - ty) * (1 - tx) + m[r1][:, c0] * ty * (1 - tx)
+            + m[r0][:, c1] * (1 - ty) * tx + m[r1][:, c1] * ty * tx)
+
+
+def check_cutout(results, asset, edir, pngs, Image):
+    """An approved cutout's texture set: its ORM present, every cutout
+    albedo with one alpha (variants change colour, not the pattern), the
+    colour under the holes padded from what stays (no dark fringe where a
+    filter mixes the two), and the alpha-tested coverage at mips 0 to
+    CUTOUT_MIPS of a box-filtered chain, each level sampled bilinearly as
+    a consumer's plain alpha test samples it, printed for the mip review
+    CLAUDE.md asks for."""
+    import numpy as np
+    prefix = asset + model_facts.CUTOUT_ALBEDO
+    names = [p for p in pngs if p.startswith(prefix)]
+    if not names:
+        # the approval permits a cutout, it does not require one (a fence's
+        # post is opaque); a tier sampling a missing file fails its image check
+        results.append(("PASS", "cutout", "no %s*.png: the asset is opaque" % prefix))
+        return
+    if asset + "_cutout_orm.png" not in pngs:
+        results.append(("FAIL", "cutout", "no %s_cutout_orm.png" % asset))
+    alphas = []
+    for name in names:
+        im = np.asarray(Image.open(os.path.join(edir, name)).convert("RGBA"), np.float64) / 255
+        a = im[..., 3]
+        alphas.append(a)
+        lum = im[..., :3] @ np.array([0.2126, 0.7152, 0.0722])
+        kept, holes = a >= 0.5, a < 0.5
+        if not kept.any() or not holes.any():
+            results.append(("FAIL", "cutout", "%s: alpha keeps %s" % (
+                name, "nothing" if not kept.any() else "everything")))
+            continue
+        k, h = float(lum[kept].mean()), float(lum[holes].mean())
+        ok = abs(h - k) <= 0.25 * max(k, 0.02)
+        results.append(("PASS" if ok else "WARN", "cutout",
+                         "%s: colour under the holes %.3f, kept %.3f%s"
+                         % (name, h, k, "" if ok else
+                            " -> pad the holes from the kept texels")))
+    if any(a.shape != alphas[0].shape or np.abs(a - alphas[0]).max() > 1.5 / 255
+           for a in alphas[1:]):
+        results.append(("FAIL", "cutout", "the cutout albedos' alpha differs between "
+                                          "variants"))
+    a = alphas[0]
+    # the cutoff LOD0 exports (glTF's 0.5 when the file leaves it out)
+    cutoff = asset_build.CUTOFF
+    lod0 = os.path.join(edir, "%s_lod0.glb" % asset)
+    if os.path.isfile(lod0):
+        for mm in (model_facts.glb_json(lod0) or {}).get("materials", []):
+            if mm.get("alphaMode") == "MASK":
+                cutoff = mm.get("alphaCutoff", 0.5)
+    cov = []
+    for level in range(CUTOUT_MIPS + 1):
+        b = 2 ** level
+        if a.shape[0] % b or a.shape[1] % b:
+            break
+        m = a.reshape(a.shape[0] // b, b, a.shape[1] // b, b).mean(axis=(1, 3))
+        cov.append("mip %d %.0f%%" % (level, 100.0 * float(
+            (_bilinear(m, 4) >= cutoff).mean())))
+    results.append(("PASS", "cutout", "mean alpha %.3f; area kept by the alpha test at "
+                    "%.2f, each mip sampled bilinearly: %s"
+                    % (float(a.mean()), cutoff, ", ".join(cov))))
+    results.append(("MANUAL", "cutout", "mip coverage reviewed at the switch distances, "
+                                        "face-on and grazing (review_atlas_mips.py), "
+                                        "and recorded in notes.md"))
 
 
 def check_normal(results, asset, edir, pngs, kind, Image):
@@ -963,11 +1118,14 @@ def validate(adir, kind="building", hero=False):
         except (OSError, ValueError):
             pass                    # reported by check_facts
     plinth = plinth_piece(results, asset, adir, facts) if kind == PLINTH else None
+    cutout = cutout_approval(adir)
+    if cutout:
+        results.append(("PASS", "cutout", "alpha cutout approved: %s" % cutout))
     for level in range(len(BUDGETS[(kind, hero)])):
-        check_tier(results, asset, adir, level, kind, hero, facts, plinth)
+        check_tier(results, asset, adir, level, kind, hero, facts, plinth, cutout)
     if kind != "building" and kind not in VEHICLE_KINDS and kind != PLINTH:
         check_plan_bounds(results, asset, adir, kind)
-    check_textures(results, asset, adir, kind, hero)
+    check_textures(results, asset, adir, kind, hero, cutout)
     if kind in FOUR_TIERS:
         check_facts(results, asset, adir, hero)
     elif kind == YARD:

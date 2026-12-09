@@ -263,6 +263,8 @@ def substitute_variant(asset, variant):
         current = Path(bpy.path.abspath(im.filepath)).name
         if current.startswith(f'{name}_albedo_'):
             replacement = albedo
+        elif current.startswith(f'{name}_cutout_albedo_'):
+            replacement = export / f'{name}_cutout_albedo_{variant}.png'
         elif current in (f'{name}_orm.png', f'{name}_normal.png'):
             replacement = export / current.replace('.png', f'_{variant}.png')
             if not replacement.is_file():

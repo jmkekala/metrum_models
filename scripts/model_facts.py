@@ -36,7 +36,10 @@ the storey from it (storey_of()); wall_door(..., floor=, storey=) states
 either for a door the measurement cannot decide. A structure with no door (a chimney stack) lists none and
 so has no main door; one with no occupied floor lists no storeys. A building
 with a drivable lane through it lists it under passages; without one, it
-leaves the key out, and so does the sidecar.
+leaves the key out, and so does the sidecar. A fence piece also states its
+line (LINE_KEYS: how bays and posts join, scale and shear), and an approved
+cutout's texture set is listed beside the opaque one (cutout_orm, and each
+variant's cutout albedo).
 asset_build.Asset.write_facts() adds everything that is
 read from the build and the exported files. Triangle counts and bounds are
 read from the .glb files themselves, so the sidecar describes what ships.
@@ -96,13 +99,37 @@ PASSAGES_AFTER = "doors"
 PASSAGE_KEYS = ("id", "position", "forward", "width_m", "length_m",
                 "clear_height_m", "through")
 PASSAGE_TOL = 1e-3               # a mouth's distance outside the LOD0 plan bounds
+# Optional: present only when the build.py's facts() states a line, and then
+# after doors (and passages). A piece laid in a line of pieces along its X
+# axis, joined at vertical joint axes on its centre line (CLAUDE.md, Props,
+# the chain-link fence): its role, a bay between two joint axes or the post
+# that stands on one; pitch_m, the distance between a bay's joint axes (0
+# for a post); joints_x, their x; joint_rule, what stands on a joint axis
+# ("post": a post piece, centred on it, at every joint, corner and end; the
+# bays carry none); post_diameter_m, that post's plan size; scale_x, the
+# range of x scale the piece is made to take, and shear_max, the largest
+# |dy/dx| of a vertical shear y += k * x it takes, about its pivot (a post:
+# [1, 1] and 0).
+LINE_KEYS = ("role", "pitch_m", "joints_x", "joint_rule", "post_diameter_m",
+             "scale_x", "shear_max")
+LINE_ROLES = ("bay", "post")
+JOINT_RULES = ("post",)
+LINE_TOL = 1e-3
+# An approved cutout (CLAUDE.md, Texture Requirements, Cutouts) adds its
+# texture set: textures.cutout_orm, and per variant a cutout albedo.
+CUTOUT_ALBEDO = "_cutout_albedo_"
 
 
 def schema_keys(doc):
-    """KEYS in order, with passages after doors when *doc* has them."""
+    """KEYS in order, with passages after doors and the line after them
+    when *doc* has them."""
     keys = list(KEYS)
+    after = "doors"
     if "passages" in doc:
         keys.insert(keys.index(PASSAGES_AFTER) + 1, "passages")
+        after = "passages"
+    if "line" in doc:
+        keys.insert(keys.index(after) + 1, "line")
     return tuple(keys)
 
 
@@ -318,7 +345,7 @@ def compose(name, here, variants, default_variant, levels, pivot, facts, blender
         return {key: fn, "sha256": sha256(os.path.join(edir, fn))}
 
     unknown = set(facts) - {"hero", "dwellings", "footprint", "storeys", "doors",
-                            "passages"}
+                            "passages", "line"}
     if unknown:
         raise ValueError("facts() has unknown keys: %s" % sorted(unknown))
 
@@ -379,6 +406,27 @@ def compose(name, here, variants, default_variant, levels, pivot, facts, blender
     textures = {"orm": entry(name + "_orm.png"), "normal": entry(name + "_normal.png")}
     if os.path.isfile(os.path.join(edir, name + "_emission.png")):
         textures["emission"] = entry(name + "_emission.png")
+    cutout = os.path.isfile(os.path.join(edir, name + "_cutout_orm.png"))
+    if cutout:
+        textures["cutout_orm"] = entry(name + "_cutout_orm.png")
+    line = None
+    if facts.get("line") is not None:
+        ln = facts["line"]
+        if tuple(ln) != LINE_KEYS:
+            raise ValueError("line: keys %s, not %s" % (list(ln), list(LINE_KEYS)))
+        line = {"role": ln["role"], "pitch_m": _r(ln["pitch_m"]),
+                "joints_x": [_r(x) for x in ln["joints_x"]],
+                "joint_rule": ln["joint_rule"],
+                "post_diameter_m": _r(ln["post_diameter_m"]),
+                "scale_x": [_r(s) for s in ln["scale_x"]],
+                "shear_max": _r(ln["shear_max"])}
+
+    def variant(v):
+        e = {"id": v, "albedo": "%s_albedo_%s.png" % (name, v),
+             "sha256": sha256(os.path.join(edir, "%s_albedo_%s.png" % (name, v)))}
+        if cutout:
+            e["cutout"] = entry(name + CUTOUT_ALBEDO + v + ".png")
+        return e
 
     rel, src = source(here, name, blender)
     doc = {
@@ -396,10 +444,7 @@ def compose(name, here, variants, default_variant, levels, pivot, facts, blender
         "doors": doors,
         "lods": lods,
         "textures": textures,
-        "variants": [{"id": v, "albedo": "%s_albedo_%s.png" % (name, v),
-                      "sha256": sha256(os.path.join(
-                          edir, "%s_albedo_%s.png" % (name, v)))}
-                     for v in variants],
+        "variants": [variant(v) for v in variants],
         "default_variant": default_variant,
         "preview": {"file": "../preview.png",
                     "sha256": sha256(os.path.join(here, "preview.png"))},
@@ -407,6 +452,8 @@ def compose(name, here, variants, default_variant, levels, pivot, facts, blender
     }
     if passages:
         doc["passages"] = passages
+    if line is not None:
+        doc["line"] = line
     return {k: doc[k] for k in schema_keys(doc)}
 
 
@@ -560,13 +607,18 @@ def check(doc, export_dir, plinth=None):
                 if albedo not in stats["uris"]:
                     problems.append("%s references %s, not the default variant's %s"
                                     % (fn, stats["uris"], albedo))
+                cut = name + CUTOUT_ALBEDO + str(doc["default_variant"]) + ".png"
+                if "cutout_orm" in doc["textures"] and cut not in stats["uris"]:
+                    problems.append("%s references %s, not the default variant's "
+                                    "cutout %s" % (fn, stats["uris"], cut))
     if not doc["lods"]:
         problems.append("no lods")
     if abs(doc["bounds"]["min"][1]) > 1e-3:
         problems.append("bounds.min.y is %s, not 0" % doc["bounds"]["min"][1])
 
     for key, tex in doc["textures"].items():
-        if key not in ("orm", "normal", "emission") or tex["file"] != "%s_%s.png" % (name, key):
+        if key not in ("orm", "normal", "emission", "cutout_orm") or \
+                tex["file"] != "%s_%s.png" % (name, key):
             problems.append("textures.%s is %r" % (key, tex.get("file")))
         hashed("textures." + key, tex["file"], tex["sha256"])
     for key in ("orm", "normal"):
@@ -576,14 +628,31 @@ def check(doc, export_dir, plinth=None):
             os.path.join(export_dir, name + "_emission.png")):
         problems.append("textures.emission disagrees with the emission PNG's presence")
     ids = [v["id"] for v in doc["variants"]]
+    cutout = "cutout_orm" in doc["textures"]
+    if cutout != os.path.isfile(os.path.join(export_dir, name + "_cutout_orm.png")):
+        problems.append("textures.cutout_orm disagrees with the cutout ORM's presence")
     for v in doc["variants"]:
+        keys = ("id", "albedo", "sha256") + (("cutout",) if cutout else ())
+        if tuple(v) != keys:
+            problems.append("variant %r: keys %s, not %s" % (v.get("id"), list(v), list(keys)))
+            continue
         if v["albedo"] != "%s_albedo_%s.png" % (name, v["id"]):
             problems.append("variant %r names %r" % (v["id"], v["albedo"]))
         hashed("variants", v["albedo"], v["sha256"])
+        if cutout:
+            if v["cutout"].get("file") != name + CUTOUT_ALBEDO + v["id"] + ".png":
+                problems.append("variant %r's cutout is %r" % (v["id"], v["cutout"].get("file")))
+            else:
+                hashed("variants", v["cutout"]["file"], v["cutout"]["sha256"])
     on_disk = sorted(f[len(name) + 8:-4] for f in os.listdir(export_dir)
                      if f.startswith(name + "_albedo_") and f.endswith(".png"))
     if sorted(ids) != on_disk or len(set(ids)) != len(ids):
         problems.append("variants %s are not the albedo files %s" % (ids, on_disk))
+    cut_disk = sorted(f[len(name) + len(CUTOUT_ALBEDO):-4] for f in os.listdir(export_dir)
+                      if f.startswith(name + CUTOUT_ALBEDO) and f.endswith(".png"))
+    if cut_disk != (sorted(ids) if cutout else []):
+        problems.append("variants %s are not the cutout albedo files %s" % (
+            ids if cutout else [], cut_disk))
     if doc["default_variant"] not in ids:
         problems.append("default_variant %r is not a variant" % doc["default_variant"])
     if doc["preview"]["file"] != "../preview.png":
@@ -660,11 +729,66 @@ def check(doc, export_dir, plinth=None):
                             "storeys" % (d["id"], s, len(doc["storeys"])))
     if "passages" in doc:
         problems += _passages(doc["passages"], lo, hi)
+    if "line" in doc:
+        problems += _line(doc["line"], lo, hi)
     return problems
 
 
 def _number(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def _line(line, lo, hi):
+    """Problems with the optional line (LINE_KEYS): a known role and joint
+    rule, a positive post diameter, a scale range round 1 and a shear under
+    1; a bay's joint axes at -pitch/2 and +pitch/2, its LOD0 bounds reaching
+    both and its section within the post's radius of the centre line, so
+    its ends lie inside the post that stands on each joint; a post's pitch
+    0, one joint at 0, no scale or shear, and its plan bounds the stated
+    diameter, centred on the pivot."""
+    if not isinstance(line, dict) or tuple(line) != LINE_KEYS:
+        return ["line: keys %s, not %s" % (list(line) if isinstance(line, dict) else line,
+                                           list(LINE_KEYS))]
+    problems = []
+    role, pitch, joints = line["role"], line["pitch_m"], line["joints_x"]
+    d, sc, shear = line["post_diameter_m"], line["scale_x"], line["shear_max"]
+    if role not in LINE_ROLES:
+        problems.append("line: role %r is not one of %s" % (role, list(LINE_ROLES)))
+    if line["joint_rule"] not in JOINT_RULES:
+        problems.append("line: joint_rule %r is not one of %s"
+                        % (line["joint_rule"], list(JOINT_RULES)))
+    if not (_number(pitch) and pitch >= 0 and _number(d) and d > 0
+            and isinstance(joints, list) and all(map(_number, joints))
+            and isinstance(sc, list) and len(sc) == 2 and all(map(_number, sc))
+            and _number(shear)):
+        return problems + ["line: pitch_m, joints_x, post_diameter_m, scale_x and "
+                           "shear_max must be numbers (scale_x two)"]
+    if not 0 < sc[0] <= 1 <= sc[1]:
+        problems.append("line: scale_x %s does not run from 1 or under to 1 or over" % sc)
+    if not 0 <= shear < 1:
+        problems.append("line: shear_max %s is not 0 or more and under 1" % shear)
+    r = d / 2.0
+    if role == "bay":
+        if not pitch > 0:
+            problems.append("line: a bay's pitch_m must be positive")
+        elif len(joints) != 2 or abs(joints[0] + pitch / 2) > LINE_TOL \
+                or abs(joints[1] - pitch / 2) > LINE_TOL:
+            problems.append("line: a bay's joints_x %s are not -/+ pitch/2" % joints)
+        elif abs(lo[0] + pitch / 2) > LINE_TOL or abs(hi[0] - pitch / 2) > LINE_TOL:
+            problems.append("line: LOD0 bounds x %.4f..%.4f do not run joint to joint"
+                            % (lo[0], hi[0]))
+        if lo[2] < -r - LINE_TOL or hi[2] > r + LINE_TOL:
+            problems.append("line: LOD0 bounds z %.4f..%.4f leave the post's radius %.4f"
+                            % (lo[2], hi[2], r))
+    elif role == "post":
+        if pitch != 0 or joints != [0.0] or sc != [1.0, 1.0] or shear != 0:
+            problems.append("line: a post states pitch_m 0, joints_x [0], scale_x [1, 1] "
+                            "and shear_max 0")
+        if any(abs(v) > LINE_TOL for v in (lo[0] + r, hi[0] - r, lo[2] + r, hi[2] - r)):
+            problems.append("line: LOD0 plan bounds x %.4f..%.4f, z %.4f..%.4f are not "
+                            "the post's diameter %.4f round the pivot"
+                            % (lo[0], hi[0], lo[2], hi[2], d))
+    return problems
 
 
 def _passages(passages, lo, hi):

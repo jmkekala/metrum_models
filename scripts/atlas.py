@@ -458,13 +458,24 @@ def emission_colours(c, table):
     return linear_to_srgb(box(srgb_to_linear(lut).astype(np.float32)[c.mid], c.ss))
 
 
+def cutout(rgb, alpha):
+    """An approved cutout's albedo (CLAUDE.md, Texture Requirements,
+    Cutouts): sRGB floats *rgb* (albedo()) with straight alpha *alpha*, 0..1
+    per pixel (coverage() of the ids that stay), as RGBA floats 0-255. Paint
+    only what stays and pad() last, so the colour under the holes is the
+    nearest kept texel's and a filtered edge never fringes dark."""
+    return np.concatenate([rgb, np.clip(alpha, 0.0, 1.0)[..., None] * 255.0], axis=-1)
+
+
 def to_u8(a):
     return np.clip(np.round(a), 0, 255).astype(np.uint8)
 
 
 def save(arr, path):
     """Write an RGB atlas authored with V = 0 at the bottom (PNG rows run
-    top-down, so it is flipped on the way out)."""
+    top-down, so it is flipped on the way out); four channels (cutout())
+    write RGBA, which only an approved cutout's albedo is."""
     from PIL import Image
-    Image.fromarray(np.flipud(to_u8(arr)), mode="RGB").save(path, optimize=True)
+    mode = "RGBA" if np.shape(arr)[-1] == 4 else "RGB"
+    Image.fromarray(np.flipud(to_u8(arr)), mode=mode).save(path, optimize=True)
     return path

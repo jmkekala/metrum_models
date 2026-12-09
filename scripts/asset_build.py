@@ -4,10 +4,11 @@
 
 Each build.py keeps its massing, UVs and layout checks; this module owns the
 parts that must be the same for every asset: the toolchain check, the one
-material slot and its bindings, the export and its image/emission repairs,
-the catalog's fixed preview setup, the day/night sheet, the tier bookkeeping
-in build_all(), the facts sidecar and the headless entry point. A change to any of those is made
-here once instead of in every asset.
+material slot (two with an approved cutout's) and its bindings, the export
+and its image/emission repairs, the catalog's fixed preview setup, the
+day/night sheet, the tier bookkeeping in build_all(), the facts sidecar and
+the headless entry point. A change to any of those is made here once instead
+of in every asset.
 
     import asset_build
     asset_build.check_toolchain()
@@ -59,6 +60,11 @@ GLTF_EXPORT_FLAGS = (
     "export_meshopt_compression_enable",
 )
 LEVELS = (0, 1, 2, 3)
+# An approved cutout's alpha test (CLAUDE.md, Texture Requirements, Cutouts):
+# glTF alphaMode MASK, never BLEND, at this cutoff unless the asset chooses
+# its own from its mip coverage (Asset(cutout=<cutoff>)). 0.5 is glTF's
+# default, which the exporter leaves out of the file.
+CUTOFF = 0.5
 
 # ---------------------------------------------------- the catalog preview
 # One fixed camera orientation, lens, sun and backdrop for every preview.png,
@@ -545,12 +551,22 @@ class Asset:
     truncates floats to bytes needs. None, the default and every
     building's and prop's, exports exactly as before: a subclass sets it
     (scripts/vehicle_build.py's VehicleAsset).
+
+    cutout=True, or a cutoff between 0 and 1, is for an asset the owner
+    approved an alpha cutout for (CLAUDE.md, Texture Requirements, Cutouts;
+    validate_asset.py's CUTOUT_APPROVED): a second material, <name>_cutout,
+    in slot 1, on export/<name>_cutout_albedo_<variant>.png (RGBA, its alpha
+    tested at that cutoff, CUTOFF for True, and exported as alphaMode MASK
+    with alphaCutoff) and <name>_cutout_orm.png, with no normal map. The build_lod() gives the faces that take it material
+    index 1; everything else stays on the opaque slot 0. False, the default,
+    builds exactly as before.
     """
 
     id_attribute = None
 
     def __init__(self, name, here, variants, default_variant, tint=None,
-                 levels=LEVELS, camera_location=None, night_lit=True, pivot=None):
+                 levels=LEVELS, camera_location=None, night_lit=True, pivot=None,
+                 cutout=False):
         self.name, self.here = name, here
         self.export_dir = os.path.join(here, "export")
         self.variants = list(variants)
@@ -561,6 +577,10 @@ class Asset:
         self.night_lit = bool(night_lit)
         self.pivot = None               # set by build_all(): LOD0's pivot offset
         self.authored_pivot = None if pivot is None else tuple(pivot)
+        self.cutout = bool(cutout)
+        self.cutoff = CUTOFF if cutout is True else (float(cutout) if cutout else None)
+        if self.cutout and not 0.0 < self.cutoff < 1.0:
+            raise ValueError("a cutout's cutoff lies between 0 and 1, not %s" % cutout)
 
     def lod(self, level):
         return bpy.data.objects["{}_LOD{}".format(self.name, level)]
@@ -644,6 +664,55 @@ class Asset:
         if self.night_lit:
             attach(mat, self.export_dir, self.name, self.tint)
         mat.use_backface_culling = True               # closed opaque shell
+        if self.cutout:
+            self.cutout_material(variant)
+        return mat
+
+    def cutout_material(self, variant=None):
+        """Slot 1 of a cutout=True asset: <name>_cutout, alpha-tested.
+
+        The albedo's colour to Base Color and its alpha through
+        1 - (alpha < cutoff) to the BSDF's Alpha, the node pattern the glTF
+        exporter writes as alphaMode MASK at that cutoff; the cutout's own
+        ORM as material() binds the opaque one. Back faces culled: the
+        cutout lies on a thin closed slab, each face seen from its own
+        side, never doubleSided. material() calls it, so a variant switch
+        changes both slots."""
+        variant = variant or self.default_variant
+        name = self.name + "_cutout"
+        mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+        if mat.node_tree is None:        # use_nodes is deprecated in 5.x, gone in 6.0
+            mat.use_nodes = True
+        nt = mat.node_tree
+        nt.nodes.clear()
+        out = nt.nodes.new("ShaderNodeOutputMaterial"); out.location = (620, 0)
+        bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled"); bsdf.location = (300, 0)
+        t_alb = nt.nodes.new("ShaderNodeTexImage"); t_alb.location = (-380, 160)
+        t_orm = nt.nodes.new("ShaderNodeTexImage"); t_orm.location = (-380, -200)
+        sep = nt.nodes.new("ShaderNodeSeparateColor"); sep.location = (-70, -200)
+        below = nt.nodes.new("ShaderNodeMath"); below.location = (-70, 40)
+        below.operation = 'LESS_THAN'
+        below.inputs[1].default_value = self.cutoff
+        keep = nt.nodes.new("ShaderNodeMath"); keep.location = (100, 40)
+        keep.operation = 'SUBTRACT'
+        keep.inputs[0].default_value = 1.0
+        self._image(t_alb, "{}_cutout_albedo_{}.png".format(self.name, variant), 'sRGB')
+        t_alb.image.alpha_mode = 'STRAIGHT'
+        self._image(t_orm, "{}_cutout_orm.png".format(self.name), 'Non-Color')
+        nt.links.new(t_alb.outputs["Color"], bsdf.inputs["Base Color"])
+        nt.links.new(t_alb.outputs["Alpha"], below.inputs[0])
+        nt.links.new(below.outputs["Value"], keep.inputs[1])
+        nt.links.new(keep.outputs["Value"], bsdf.inputs["Alpha"])
+        nt.links.new(t_orm.outputs["Color"], sep.inputs["Color"])
+        nt.links.new(sep.outputs["Green"], bsdf.inputs["Roughness"])
+        nt.links.new(sep.outputs["Blue"], bsdf.inputs["Metallic"])
+        nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+        grp = bpy.data.node_groups["glTF Material Output"]   # material() made it
+        gnode = nt.nodes.new("ShaderNodeGroup"); gnode.location = (300, -380)
+        gnode.node_tree = grp
+        nt.links.new(sep.outputs["Red"], gnode.inputs["Occlusion"])
+        mat.use_backface_culling = True
+        mat.surface_render_method = 'DITHERED'        # clipped, never blended
         return mat
 
     # --------------------------------------------------------------- tiers
@@ -691,8 +760,15 @@ class Asset:
             if centre.length > 1e-3:
                 raise ValueError("LOD%d's extents differ from LOD0's (centre off "
                                  "by %s)" % (level, tuple(round(c, 4) for c in centre)))
+            # clear() resets every face's slot to 0, so a cutout asset's
+            # slots (set by its build_lod()) are read first and put back
+            slots = [p.material_index for p in obj.data.polygons] if self.cutout else None
             obj.data.materials.clear()
             obj.data.materials.append(mat)
+            if self.cutout:
+                obj.data.materials.append(bpy.data.materials[self.name + "_cutout"])
+                obj.data.polygons.foreach_set("material_index", slots)
+                obj.data.update()
             col.objects.link(obj)
             obj.data.calc_loop_triangles()
             stats["LOD{}".format(level)] = len(obj.data.loop_triangles)
