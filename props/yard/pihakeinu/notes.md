@@ -57,7 +57,7 @@ through the frame, as on a real swing.
 | X-braces, 22 × 95 | from the beam at x ∓0.62, z 1.975 to the legs at z 1.40; lap at z 1.73 |
 | Cradle | x ±0.95 (backs' tops), y ±0.62, z 0.095 … 1.05 |
 | Floor top / seat top / armrest top | 0.19 / 0.60 / 0.83 |
-| Seat | 1.15 wide, 0.445 deep; seat fronts 0.58 apart |
+| Seat | 1.15 wide, 0.445 deep; seat fronts 0.58 apart (knee room, below) |
 | Backs | 17° from vertical, 0.47 along the lean, tops at 1.05 |
 
 ## Construction
@@ -117,6 +117,13 @@ bolts lie over the beam and the leg.
 - Three back slats, 22 × 95, are modelled with real 55 mm gaps.
 - Two armrests sit on the posts, cut on the stile's front line.
 
+### Knee room
+
+The seat fronts are 0.58 m apart, so two people facing each other share
+the knee room between them, as on a compact swing of this kind. The owner
+accepted it as built; widening it would lengthen the cradle and the frame
+past 2.60 m.
+
 The lower pivots (0.25 m) are painted bolts through the hanger into the
 side piece's panel under the seat. A modelled lower axle would cross the
 floor at shin height.
@@ -127,7 +134,6 @@ floor at shin height.
 | --- | --- | --- |
 | `LOD0` | 524 | 800 |
 | `LOD1` | 180 | 200 |
-| `LOD2` | 172 | none yet (recommended tier) |
 
 Where the triangles go:
 
@@ -143,14 +149,17 @@ Where the triangles go:
   - The cradle is one 12-point side profile swept across its width (44):
     the back gaps are painted, and the armrests and the posts under them
     go.
-- **`LOD2`:** as LOD1, with the beams triangular too. It saves only 8
-  triangles on LOD1 (below). Cost recorded as the yard rule asks.
+- **No `LOD2`.** The yard rule recommends one; this piece ships two tiers
+  by the owner's decision. A `LOD2` that kept the X-braces (their loss
+  reads at its 10.4 m switch) could only make the beams triangular: 172
+  triangles, 8 fewer than LOD1, not worth a third file.
 
 ## LOD review
 
 The consumer switches by screen size, at about 1.8×, 4× and 8× the largest
-dimension (2.6 m): LOD1 from about 4.7 m and LOD2 from about 10.4 m. The
-table's distances do not apply to so small a piece.
+dimension (2.6 m): LOD1 from about 4.7 m. LOD1 is the last tier and is
+seen from there out to the consumer's cull distance. The table's distances
+do not apply to so small a piece.
 
 Review settings:
 
@@ -170,13 +179,10 @@ Findings:
     200 ceiling allows; they were judged less important than the X-brace.
   - Seen end-on, the open space under the seats is a painted shade, not the
     floor seen through.
-- **`LOD1`/`LOD2` at 10.4 m:**
-  - The beams' back edges go; no change is visible.
-  - An earlier LOD2 with one diagonal per side lost the X visibly at this
-    distance and was rejected. LOD2 therefore keeps both braces and saves
-    little.
-- **At 30 m:** all three read alike: white frame, red cradle, X-braces,
-  hangers.
+- **`LOD1` beyond, at 10.4 and 30 m:** it holds the white frame, the red
+  cradle, the X-braces and the hangers. An earlier LOD2 with one diagonal
+  per side lost the X visibly at 10.4 m and was rejected; one keeping
+  both braces saved 8 triangles, so the owner dropped the tier.
 
 No distance overrides and no geometry exceptions. Cull distance is the
 consumer's.
@@ -195,7 +201,7 @@ that rest on one another:
 - the armrests' feet on the posts.
 
 There are no partitions or duplicate surfaces. Hidden: LOD1 4 of 180 (the
-leg tops under the beams), LOD2 none.
+leg tops under the beams).
 
 ## Known simplifications
 
@@ -294,7 +300,7 @@ python3 props/yard/pihakeinu/pihakeinu_atlas.py export
 blender --background --python props/yard/pihakeinu/build.py
 ```
 
-The second step builds and exports LOD0–LOD2, renders `preview.png` and
+The second step builds and exports LOD0 and LOD1, renders `preview.png` and
 `variants.png`, saves `source.blend` and writes the sidecar. Two alternative
 arguments after `build.py`:
 
@@ -336,6 +342,9 @@ asset.
 
 ## Revision log
 
+- 2026-12-09: `LOD2` dropped by the owner's decision (it saved 8
+  triangles on `LOD1`); the 0.58 m knee room between the seat fronts
+  accepted and recorded.
 - 2026-12-09: the way in opened up. The low tie went and no ground sill
   replaced it; the X-brace moved up under the beam (lower ends at 1.40 m,
   not 0.82); the bearers went to 45 × 95 flush with the floor. The

@@ -3,7 +3,7 @@
   "version": 4,
   "name": "pihakeinu",
   "path": "props/yard/pihakeinu",
-  "source": {"commit": "bca33ef5691d0f976c5853d1083af8818ef6c66c", "dirty": false, "blender": "5.3.0"},
+  "source": {"commit": "591c2675de82fc18ba16bfcfa4b2b08e4a84645f", "dirty": true, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.3, 0.0, -0.85], "max": [1.3, 2.05, 0.85]},
   "footprint": [
@@ -17,8 +17,7 @@
   "doors": [],
   "lods": [
     {"file": "pihakeinu_lod0.glb", "triangles": 524, "sha256": "51747fa1d01381a5b1946b2325fb675bad2b1dd86558646ed0636ccccc28de22"},
-    {"file": "pihakeinu_lod1.glb", "triangles": 180, "sha256": "c15d646e657dc428e1fa1f160191f01971d791c9dbb999c0a5f08fdf180423d2"},
-    {"file": "pihakeinu_lod2.glb", "triangles": 172, "sha256": "962470732c265812361dca0da62c485af2ad03df65d248e35ad86b285d2a4513"}
+    {"file": "pihakeinu_lod1.glb", "triangles": 180, "sha256": "c15d646e657dc428e1fa1f160191f01971d791c9dbb999c0a5f08fdf180423d2"}
   ],
   "textures": {
     "orm": {"file": "pihakeinu_orm.png", "sha256": "38246e5d2fa15608e064a259426370ca42b1aae0173367f62fb7c5b91ebffa01"},
@@ -29,6 +28,6 @@
     {"id": "green", "albedo": "pihakeinu_albedo_green.png", "sha256": "d0d4aa0c0241e263535abf64d3cab18811c15754ac67c5295e00d330016ab770"}
   ],
   "default_variant": "red",
-  "preview": {"file": "../preview.png", "sha256": "de74303b94821d4250a619eab9d0e5261e55077879eb05ec692fe9059aee1386"},
+  "preview": {"file": "../preview.png", "sha256": "92cb47b78087ba34a3321e145a256da5f894827d46abfbf235ce94798eaa5480"},
   "hero": false
 }

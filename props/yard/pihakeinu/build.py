@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Deterministic rebuild of pihakeinu, LOD0 to LOD2.
+"""Deterministic rebuild of pihakeinu, LOD0 and LOD1.
 
 A painted timber face-to-face garden swing of the 1950s-70s, no roof: two
 leaning trapezoid side frames with X-braces, two steel axles across the
@@ -12,7 +12,7 @@ Python with scipy and Pillow), then the tiers in Blender:
     python3 props/yard/pihakeinu/pihakeinu_atlas.py export
     blender --background --python props/yard/pihakeinu/build.py
 
-The Blender step builds the three tiers, exports them, renders preview.png
+The Blender step builds the two tiers, exports them, renders preview.png
 and the day-only variants.png, saves source.blend and writes the facts
 sidecar. `-- facts` rewrites the sidecar alone against the files in export/.
 
@@ -30,9 +30,10 @@ beams like bolts in their holes.
           its outer face), the beams as boxes, the axles gone; the cradle
           one side profile across its width, the back slats' gaps painted,
           the armrests and the posts under them gone.
-    LOD2  LOD1 with the beams triangular too; the
-          X-braces stay, since a consumer switching by screen size shows
-          LOD2 from about 10 m, where a lost diagonal still reads.
+
+No LOD2: LOD1 is the last tier. A consumer switching by screen size shows
+it from about 4.7 m, and a further tier that keeps the X-braces (whose
+loss reads at 10 m) saved only 8 triangles.
 
 Pivot: on the ground at the centre of the four feet, which is the centre
 of LOD0's plan bounds (asset_build's default). No front: the swing is
@@ -60,7 +61,7 @@ import shell_build as SB  # noqa: E402
 
 asset_build.check_toolchain()
 ASSET = L.ASSET
-LEVELS = (0, 1, 2)
+LEVELS = (0, 1)
 A = asset_build.Asset(ASSET, HERE, L.VARIANTS, L.DEFAULT_VARIANT,
                       levels=LEVELS, night_lit=False)
 BUILD = A
@@ -356,12 +357,11 @@ def parts(level):
     """The tier's solids."""
     out = []
     leg_s = BOX if level == 0 else TRI
-    beam_s = TRI if level == 2 else BOX
     brace_s = BOX if level == 0 else TRI
     hang_s = BOX if level == 0 else TRI
     for side in (-1, 1):
         out += [leg(side, sx, leg_s) for sx in (-1, 1)]
-        out.append(beam(side, beam_s))
+        out.append(beam(side, BOX))
         out += braces(side, brace_s)
     out += [hanger(sx, sy, hang_s) for sx in (-1, 1) for sy in (-1, 1)]
     if level == 0:
