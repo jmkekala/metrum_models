@@ -965,6 +965,9 @@ orientation, budgets and variants differ:
   - What a roofed piece has follows the building rules for it: a hollow
     chimney, glazing, roof overhangs. No interior is modelled beyond what
     an open side shows.
+  - A playhouse's door is child-scale, about 1.2–1.6 m, outside the
+    2.0–2.4 m band: the sidecar states no door, so no consumer scales by
+    it. Check it against the 1.8 m figure and a 1.1 m child.
   - They ship the buildings' facts sidecar, version 4, with no storeys or
     dwellings and no doors; the footprint is the ground-contact plan
     outline, so the consumer can place them.

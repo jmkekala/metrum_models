@@ -1,0 +1,38 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "leikkimokki",
+  "path": "props/yard/leikkimokki",
+  "source": {"commit": "0041d046d0b74e49a4bf53d8b1319ac7d192fcbf", "dirty": true, "blender": "5.3.0"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.05, 0.0, -1.5], "max": [1.05, 2.4747, 1.5]},
+  "footprint": [
+    [-0.9, -1.35],
+    [0.9, -1.35],
+    [0.9, 1.25],
+    [0.35, 1.25],
+    [0.35, 1.5],
+    [-0.35, 1.5],
+    [-0.35, 1.25],
+    [-0.9, 1.25]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "leikkimokki_lod0.glb", "triangles": 306, "sha256": "c5e019e24254e3912abf297ea336163a9a6204841f2d5b10a52d277646311d93"},
+    {"file": "leikkimokki_lod1.glb", "triangles": 196, "sha256": "bd9d7fe49f22058f7a7c26d332ec675820c6d094f0792a76f3b6fdafa8dc807d"},
+    {"file": "leikkimokki_lod2.glb", "triangles": 148, "sha256": "9ad4274f36f960c4355763b8db122eec1d37d79a9d3dde826709aeb9f027a4e3"}
+  ],
+  "textures": {
+    "orm": {"file": "leikkimokki_orm.png", "sha256": "4e3f201da1b4a071fadd99299a08cc7116359129ad9ebe98a709e6b4b639bc0d"},
+    "normal": {"file": "leikkimokki_normal.png", "sha256": "ec5dc790732de44c71fe06e8aac0f500d743adcb6355730406e18ad23574ff23"}
+  },
+  "variants": [
+    {"id": "red", "albedo": "leikkimokki_albedo_red.png", "sha256": "8680fe56b1602e3cf19144d86a69d2b1f7deb1b05efde9364b13bd033852bd62"},
+    {"id": "yellow", "albedo": "leikkimokki_albedo_yellow.png", "sha256": "b2a77648f5d812f84493fda6cc6faac8bd028c10790f0bfd95de9a5c002bcb6a"}
+  ],
+  "default_variant": "red",
+  "preview": {"file": "../preview.png", "sha256": "3d1e787317f1cb8320fc7d8da4ec5254ab105010e692c1460ecf7fa669fb6631"},
+  "hero": false
+}
