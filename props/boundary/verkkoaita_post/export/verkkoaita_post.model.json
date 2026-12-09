@@ -1,0 +1,45 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "verkkoaita_post",
+  "path": "props/boundary/verkkoaita_post",
+  "source": {"commit": "0041d046d0b74e49a4bf53d8b1319ac7d192fcbf", "dirty": true, "blender": "5.3.0"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-0.033, 0.0, -0.033], "max": [0.033, 2.06, 0.033]},
+  "footprint": [
+    [0.026, 0.015],
+    [0.015, 0.026],
+    [0.0, 0.03],
+    [-0.015, 0.026],
+    [-0.026, 0.015],
+    [-0.03, 0.0],
+    [-0.026, -0.015],
+    [-0.015, -0.026],
+    [0.0, -0.03],
+    [0.015, -0.026],
+    [0.026, -0.015],
+    [0.03, 0.0]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "line": {"role": "post", "pitch_m": 0.0, "joints_x": [0.0], "joint_rule": "post", "post_diameter_m": 0.066, "scale_x": [1.0, 1.0], "shear_max": 0.0},
+  "lods": [
+    {"file": "verkkoaita_post_lod0.glb", "triangles": 118, "sha256": "a8d5eba72eee718e42a1adf9e11d01acbc731588b906bb3a51e580ddcdb44cac"},
+    {"file": "verkkoaita_post_lod1.glb", "triangles": 62, "sha256": "615a5e51825f247b7780320d434dc2492bd457febe55d56c2992d7ee487e07e0"},
+    {"file": "verkkoaita_post_lod2.glb", "triangles": 28, "sha256": "1411066909d9dbbc879692753a14c492b72376e2418403f737f67784c57d6ca4"},
+    {"file": "verkkoaita_post_lod3.glb", "triangles": 12, "sha256": "223dfa62185e2df49b752ebd7d1dd7489a08841375ef34dbe029f5388b43f0a8"}
+  ],
+  "textures": {
+    "orm": {"file": "verkkoaita_post_orm.png", "sha256": "cce1a7aec915a24e1fec730def5a9dabf76b532743c525b228f645b149889503"},
+    "normal": {"file": "verkkoaita_post_normal.png", "sha256": "6515d51b80cf683f65dd85f8d2bb40ed41d5bf6c5ecdef17c5beac6dfa43b153"}
+  },
+  "variants": [
+    {"id": "galvanised", "albedo": "verkkoaita_post_albedo_galvanised.png", "sha256": "f86264803211d26cc146a2f234b357e7fdcf49ffc74d84bc1cb27a416a49ea4c"},
+    {"id": "green", "albedo": "verkkoaita_post_albedo_green.png", "sha256": "9bcac1ba3cdb741b3d5adfa6b20b03422d7860622b95c68128c54e76e08e0c89"},
+    {"id": "black", "albedo": "verkkoaita_post_albedo_black.png", "sha256": "2bc120afd392fdd4aafcfa6a461b515f9c3a1205c677a035cd813e9a266b7e56"}
+  ],
+  "default_variant": "galvanised",
+  "preview": {"file": "../preview.png", "sha256": "4a683b0cb9096daf7f13873b1b391dfcd6f58bc8a1aeb43a431dd03be672ac32"},
+  "hero": false
+}
