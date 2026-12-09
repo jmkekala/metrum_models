@@ -17,6 +17,11 @@ against its role in scripts/plinth_kit.py: the role's ceiling, its bounds
 within 1 mm (the door's height from its sidecar floor_y_m, its sill), the
 pivot on the mounting plane, nothing behind it, and the sidecar's doors.
 
+The yard class (prop_yard, props/yard/<name>) checks a back-yard piece
+against the yard ceilings with an optional LOD2 and a version 4 sidecar: its
+pivot on the ground at the centre of LOD0's plan bounds, every tier's plan
+bounds LOD0's, and no storeys or dwellings in the sidecar.
+
 This validates what actually ships — the contents of ``export/`` — rather than
 the authoring scene, so a stale or hand-edited export cannot pass.
 
@@ -71,10 +76,15 @@ BUDGETS = {
     # ceiling is the piece's role's; this entry, the table's largest, only
     # stands in for a name with no role, which is itself a FAIL.
     ("prop_plinth", False): ((None, max(r.ceiling for r in plinth_kit.ROLES.values())),),
+    # yard pieces (a grill shelter, a playhouse) stand behind houses and are
+    # seen at house distances: ceilings only for LOD0 and LOD1, an optional
+    # (recommended) LOD2 with no band yet, and a facts sidecar.
+    ("prop_yard", False): ((None, 800), (None, 200), None),
 }
 TEX_MAX = {("building", False): 1024, ("building", True): 2048,
            ("prop_small", False): 256, ("prop_medium", False): 512,
-           ("prop_boundary", False): 512, ("prop_plinth", False): 1024}
+           ("prop_boundary", False): 512, ("prop_plinth", False): 1024,
+           ("prop_yard", False): 512}
 FOUR_TIERS = ("building", "prop_boundary")     # every tier required, sidecar too
 # A plinth piece: LOD0 only, the role's ceiling and bounds, nothing behind
 # the mounting plane, a 512 or 1024 kit atlas and a version 4 sidecar whose
@@ -82,6 +92,9 @@ FOUR_TIERS = ("building", "prop_boundary")     # every tier required, sidecar to
 PLINTH = "prop_plinth"
 PLINTH_TEX = (512, 1024)
 PLINTH_NIGHT = ("Glazing treatment", "Night lighting")   # a glazed role's notes
+# A yard piece: pivoted like a building, on the plan bounds' centre, and a
+# version 4 sidecar with no storeys or dwellings (CLAUDE.md, Props, Yard).
+YARD = "prop_yard"
 # Vehicles: four required tiers with the class's ceilings and atlas size
 # (scripts/vehicle_ids.py), one material, a version 3 sidecar and the
 # vehicle checks; kind -> body class.
@@ -498,7 +511,7 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None)
     ys = [v.co.y for v in obj.data.vertices]
     results.append((("PASS" if abs(min(zs)) < 1e-3 else "FAIL"), tag,
                     "pivot at ground: min z = %.4f" % min(zs)))
-    if kind == "building":
+    if kind in ("building", YARD):
         cx, cy = (min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0
         results.append((("PASS" if abs(cx) < 1e-2 and abs(cy) < 1e-2 else "FAIL"), tag,
                         "pivot centred on footprint: centre = (%.3f, %.3f)" % (cx, cy)))
@@ -831,6 +844,15 @@ def check_facts(results, asset, adir, hero, kind=None, role=None):
             results.append(("WARN", "facts", "source.dirty is true: rewrite the "
                                              "sidecar from a committed tree "
                                              "(build.py -- facts)"))
+        if kind == YARD:
+            if doc["storeys"] or doc["dwellings"] != 0:
+                results.append(("FAIL", "facts", "a yard piece lists no storeys and no "
+                                                 "dwellings, not %d and %r"
+                                % (len(doc["storeys"]), doc["dwellings"])))
+            results.append(("MANUAL", "facts", "%sthe footprint (the ground-contact "
+                                               "outline) describe the piece as built"
+                            % ("the doors, " if doc["doors"] else "")))
+            return
         if kind == PLINTH:
             if role:
                 check_plinth_doors(results, doc, role)
@@ -948,6 +970,8 @@ def validate(adir, kind="building", hero=False):
     check_textures(results, asset, adir, kind, hero)
     if kind in FOUR_TIERS:
         check_facts(results, asset, adir, hero)
+    elif kind == YARD:
+        check_facts(results, asset, adir, hero, kind)
     elif kind == PLINTH:
         check_facts(results, asset, adir, hero, kind, plinth["role"])
     if kind in VEHICLE_KINDS:

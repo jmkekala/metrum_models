@@ -128,8 +128,9 @@ budgets; style ambition never raises a ceiling.
   mailboxes, planters, lamp posts) and **boundary pieces** (wall runs,
   piers, gates) that the consumer assembles round a lot, and **plinth
   storey pieces** (flat base-storey panels, posts and street doors) that
-  the consumer hangs under a building raised above a climbing street. Add
-  signage, kiosks, shelters etc. only when work on them starts.
+  the consumer hangs under a building raised above a climbing street, and
+  **yard pieces** (a grill shelter, a playhouse) that stand behind a
+  house. Add signage, kiosks, shelters etc. only when work on them starts.
 - **Vehicles:** cars, vans, trucks and buses in `vehicles/`, with their own
   section. The animation scope is settled: no rig; the consumer spins and
   steers the wheels and lights the lamps from ids in the mesh. Trailers,
@@ -213,6 +214,8 @@ metrum_models/
       <asset_name>/           # as street_furniture/, plus _lod2.glb, _lod3.glb and the facts sidecar
     plinth/
       <asset_name>/           # as street_furniture/ but _lod0.glb only, plus _normal.png, _emission.png on glazed pieces and the facts sidecar
+    yard/
+      <asset_name>/           # as street_furniture/, plus the recommended _lod2.glb, a required _normal.png and the facts sidecar
   vehicles/
     car/
       <asset_name>/
@@ -249,7 +252,7 @@ metrum_models/
 
 **Categories:** `residential/`, `commercial/`, `industrial/`, `service/`,
 `agricultural/` under `buildings/`; `street_furniture/`, `lighting/`,
-`boundary/` and `plinth/` under `props/`; the body classes `car/`, `van/`,
+`boundary/`, `plinth/` and `yard/` under `props/`; the body classes `car/`, `van/`,
 `truck/` and `bus/` under `vehicles/`, fixed by the class boxes (Vehicles).
 Add categories when needed. A mixed-use building
 goes under its primary category, with the secondary use recorded in
@@ -452,8 +455,8 @@ behind the choice (Props).
   Target 64 texels/metre and record intentional local deviations.
 - **Facts sidecar:** every building ships `export/<asset_name>.model.json`,
   version 4, written by `asset_build`'s `write_facts()` from the `build.py`'s
-  `facts()` (`scripts/model_facts.py` holds the schema; boundary and plinth
-  pieces write it too, Props; vehicles write version 3, Vehicles).
+  `facts()` (`scripts/model_facts.py` holds the schema; boundary, plinth
+  and yard pieces write it too, Props; vehicles write version 3, Vehicles).
   - It is in the frame of the exported `.glb` files: metres, `+Y` up, `+Z`
     front, origin at the pivot.
   - It states the `LOD0` bounds, the outer wall outline at ground level
@@ -831,11 +834,13 @@ orientation, budgets and variants differ:
 
 - **Categories:** `street_furniture/` (benches, bins, bollards, mailboxes,
   planters), `lighting/` (lamp posts), `boundary/` (wall runs, piers,
-  gates) and `plinth/` (base-storey panels, posts, street doors). Add more
+  gates), `plinth/` (base-storey panels, posts, street doors) and `yard/`
+  (back-yard pieces: a grill shelter, a playhouse, a trampoline). Add more
   only when work starts.
 - **Pivot:** on the ground at the centre of the ground-contact footprint
   (a bench's feet, a lamp's base plate), or a mounted prop's attachment
-  point; not the plan bounds' centre. Record it in `notes.md`. Every tier
+  point; not the plan bounds' centre (yard pieces excepted, below).
+  Record it in `notes.md`. Every tier
   keeps `LOD0`'s pivot and plan bounds, the consumer's obstacle.
 - **Orientation:** front toward Blender `-Y` only for a genuinely asymmetric
   front (e.g. a backed bench). No invented front for bollards, bins or planters.
@@ -944,6 +949,25 @@ orientation, budgets and variants differ:
     slab's top, 0.320.
   - Kits pair with buildings in `CATALOG.md`'s pairing table, never in a
     sidecar.
+- **Yard pieces** stand in a house's back yard, seen past the house from
+  the street and so at a house's distances:
+  - Provisional ceilings, no floors: `LOD0` 800, `LOD1` 200. `LOD2`
+    recommended, with no band yet: record its cost and what it drops,
+    reviewed at the screen-size switches. Texture 512; the normal map is
+    required, as the sidecar names it.
+  - Pivot on the ground at the centre of `LOD0`'s plan bounds, roof and
+    overhangs included, as a building's: a yard piece rests on the lawn
+    along its whole outline rather than on feet, and its plan bounds are
+    the consumer's obstacle. Every tier keeps that pivot and those bounds.
+  - Front toward Blender `-Y` where the piece has one (a shelter's open
+    side, a playhouse's door); none is invented for a trampoline.
+  - 1–2 named variants, in the paints of the houses they stand behind.
+  - What a roofed piece has follows the building rules for it: a hollow
+    chimney, glazing, roof overhangs. No interior is modelled beyond what
+    an open side shows.
+  - They ship the buildings' facts sidecar, version 4, with no storeys or
+    dwellings and no doors; the footprint is the ground-contact plan
+    outline, so the consumer can place them.
 
 ## Vehicles
 
@@ -1361,6 +1385,7 @@ blender --background --python scripts/validate_asset.py -- props/street_furnitur
 blender --background --python scripts/validate_asset.py -- props/lighting/your_asset prop_medium
 blender --background --python scripts/validate_asset.py -- props/boundary/tiilimuuri_run_10m prop_boundary
 blender --background --python scripts/validate_asset.py -- props/plinth/kivijalka_betoni_wall_4 prop_plinth
+blender --background --python scripts/validate_asset.py -- props/yard/grillikatos prop_yard
 blender --background --python scripts/validate_asset.py -- vehicles/car/your_asset vehicle_car
 ```
 
@@ -1393,6 +1418,11 @@ covers only its printed check.
 The plinth class (`prop_plinth`) takes one tier, the role's ceiling, the
 role's bounds within 1 mm, nothing behind the mounting plane, and the
 version 4 sidecar (Props).
+
+The yard class (`prop_yard`) takes the yard ceilings with an optional
+`LOD2`, the pivot on the centre of `LOD0`'s plan bounds, every tier's plan
+bounds `LOD0`'s, and the version 4 sidecar with no storeys or dwellings
+(Props).
 
 The vehicle classes (`vehicle_car`, `vehicle_van`, `vehicle_truck`,
 `vehicle_bus`) take the class's ceilings and atlas size, one material, the
@@ -1492,10 +1522,12 @@ is exterior surface.
 
 - `LOD0`/`LOD1` present; optional `LOD2` cost and benefit recorded
   (boundary pieces: all four tiers, plan bounds equal, facts sidecar;
-  plinth pieces: `LOD0` only).
+  plinth pieces: `LOD0` only; yard pieces: `LOD2` recommended, facts
+  sidecar).
 - Small/medium/boundary triangle bands met; below-floor counts explained.
-- Pivot and plan bounds unchanged across tiers; `-Y` front only for
-  genuinely asymmetric props, verified on reimport.
+- Pivot and plan bounds unchanged across tiers (a yard piece's pivot on
+  the plan bounds' centre); `-Y` front only for genuinely asymmetric
+  props, verified on reimport.
 - Switch/cull distances and appearance reviewed at prop scale.
 - Variants 1–2 (boundary up to 3, plinth one per kit plus optional
   colours), or a documented exception.
