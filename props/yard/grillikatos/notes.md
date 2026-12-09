@@ -102,8 +102,8 @@ On `LOD1` and `LOD2` these are the contact faces of the disjoint solids. Each is
 
 ## Known simplifications
 
-- **No floor or paving.** The consumer's lawn runs in under the shelter. A gravel or slab floor is an open question for the owner.
-- **No smoke hood:** the grill's mouth opens straight under the stack.
+- **No floor or paving** (owner's decision, 2026-12-09): the consumer's ground or paving runs in under the shelter.
+- **No smoke hood and no fire box** (owner's decision, 2026-12-09): the grill's mouth opens straight under the stack.
 - **No firewood and no loose items.**
 - **Painted, not modelled:** the grate, lintel, ash door, the battens on the felt, board-and-batten joints and the fascia's felt drip are painted, with relief in the normal map.
 - **Lower tiers:** on `LOD1` and `LOD2` the fire opening, rafters, fascia and caps are painted. `LOD1`'s seat stands on two legs, and on `LOD2` the bench is one box.
@@ -211,7 +211,7 @@ Done here:
 - **Brown variant:** checked by day.
 - **Preview sheets:** the catalog `preview.png` and the day-only `variants.png`.
 
-Pending in the consumer: switch and cull distances, its own mip generation and anisotropic filtering, shadow-map treatment of the open sides, and how the lawn meets the wall feet without a floor.
+Pending in the consumer: switch and cull distances, its own mip generation and anisotropic filtering, shadow-map treatment of the open sides, and how its ground or paving meets the wall feet under the shelter.
 
 ## Tooling versions
 
