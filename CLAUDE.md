@@ -215,7 +215,7 @@ metrum_models/
     plinth/
       <asset_name>/           # as street_furniture/ but _lod0.glb only, plus _normal.png, _emission.png on glazed pieces and the facts sidecar
     yard/
-      <asset_name>/           # as street_furniture/, plus the recommended _lod2.glb, a required _normal.png and the facts sidecar
+      <asset_name>/           # as street_furniture/, plus the recommended _lod2.glb, a required _normal.png and the facts sidecar; a trampoline's net adds _cutout_albedo_<variant>.png and _cutout_orm.png
   vehicles/
     car/
       <asset_name>/

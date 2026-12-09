@@ -112,6 +112,7 @@ BUDGETS_KINDS = tuple(dict.fromkeys(k for k, _ in BUDGETS))
 # RGBA PNG an asset may carry. Add an entry only with the CLAUDE.md line.
 CUTOUT_APPROVED = {
     "props/boundary/verkkoaita_": "the chain-link fence's mesh (owner, 2026-12-09)",
+    "props/yard/trampoliini": "the trampoline's safety net (owner, 2026-12-09)",
 }
 CUTOUT_MIPS = 5            # alpha-tested coverage reported down to this mip
 

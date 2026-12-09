@@ -1,0 +1,39 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "trampoliini",
+  "path": "props/yard/trampoliini",
+  "source": {"commit": "3e5cb2032b5f313bb8800583d75316302fa8602a", "dirty": true, "blender": "5.3.0"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.86, 0.0, -1.86], "max": [1.86, 2.74, 1.86]},
+  "footprint": [
+    [1.7411, 0.7212],
+    [0.7212, 1.7411],
+    [-0.7212, 1.7411],
+    [-1.7411, 0.7212],
+    [-1.7411, -0.7212],
+    [-0.7212, -1.7411],
+    [0.7212, -1.7411],
+    [1.7411, -0.7212]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "trampoliini_lod0.glb", "triangles": 620, "sha256": "c7d4869dec05b2d4191a0b0f96eb0b1981b57badf076e330b21da8012a4fd234"},
+    {"file": "trampoliini_lod1.glb", "triangles": 188, "sha256": "6440cc4efee01ff12e036464ba7dd22ae6cf10996cc742f06420af5bd6b8ffed"}
+  ],
+  "textures": {
+    "orm": {"file": "trampoliini_orm.png", "sha256": "aec6df33978d58259e8e8b5f596cfe60887d99335d7fa2c7ea8ae42587710aae"},
+    "normal": {"file": "trampoliini_normal.png", "sha256": "6067ae73942db6726eea8a9f38a521dbe8b28d37ec9c7560d144c4856e2f4948"},
+    "cutout_orm": {"file": "trampoliini_cutout_orm.png", "sha256": "899c4eb65afacbd64b9dccaf6b2ec77f6ace4dfbb17a624ae8fdb5e24b2bb4ef"}
+  },
+  "cutout": {"file": "trampoliini_cutout_albedo_green_pad.png", "alpha_cutoff": 0.28, "coverage": 0.3847, "texels_per_m": [180.3, 278.9], "cell_px": [512, 512], "cell_m": [2.8397, 1.8358]},
+  "variants": [
+    {"id": "green_pad", "albedo": "trampoliini_albedo_green_pad.png", "sha256": "2d14aaa3cbffa9861b8cc38e37157a33fdf4cb101619d53912907800fc848cb1", "cutout": {"file": "trampoliini_cutout_albedo_green_pad.png", "sha256": "b77f171a9781173f35c385532fce8148d4488be913ea90f2f53ff05691ccafc1"}},
+    {"id": "blue_pad", "albedo": "trampoliini_albedo_blue_pad.png", "sha256": "39fb44cf85d97a3a84f0f621e35b2562f830c09d6c935fc2632e70228f0124ce", "cutout": {"file": "trampoliini_cutout_albedo_blue_pad.png", "sha256": "6f0ab138c60a1b89ad830968da9114c88b02f2a5a3fa6612212e8cb624ac172b"}}
+  ],
+  "default_variant": "green_pad",
+  "preview": {"file": "../preview.png", "sha256": "dcc6e40db5cf0defc25f1b978143c5d569986a99e57b20fbd6dd57897aa4b4ab"},
+  "hero": false
+}
