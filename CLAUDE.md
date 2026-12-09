@@ -211,7 +211,7 @@ metrum_models/
     lighting/
       <asset_name>/           # same per-asset layout as street_furniture/
     boundary/
-      <asset_name>/           # as street_furniture/, plus _lod2.glb, _lod3.glb and the facts sidecar
+      <asset_name>/           # as street_furniture/, plus _lod2.glb, _lod3.glb and the facts sidecar; a fence bay adds _cutout_albedo_<variant>.png and _cutout_orm.png
     plinth/
       <asset_name>/           # as street_furniture/ but _lod0.glb only, plus _normal.png, _emission.png on glazed pieces and the facts sidecar
     yard/
@@ -279,14 +279,15 @@ to `vehicle_build.VehicleAsset`, its subclass).
 
 | Script | Role |
 | --- | --- |
-| `atlas.py` | Rasterises every atlas: a supersampled `Canvas` with id, shade, AO and height channels, rect, bevel and shape primitives (stroke, disc, rounded rect), and `pad()`; periodic `noise()`; `cavity()`; and resolvers for albedo, ORM, normal map and emission (Texture Requirements); and the layout bookkeeping every generator shares: `region_problems()` for a `check_regions()`, `paint_patches()` for flat cells, `pad_periodic()` for a band that wraps in V. |
+| `atlas.py` | Rasterises every atlas: a supersampled `Canvas` with id, shade, AO and height channels, rect, bevel and shape primitives (stroke, disc, rounded rect), and `pad()`; periodic `noise()`; `cavity()`; and resolvers for albedo, ORM, normal map and emission (Texture Requirements), with `cutout()` for an approved cutout's RGBA albedo; and the layout bookkeeping every generator shares: `region_problems()` for a `check_regions()`, `paint_patches()` for flat cells, `pad_periodic()` for a band that wraps in V. |
 | `lettering.py` | The catalog's one sign alphabet: stroked-centreline capitals and figures (`GLYPHS`) on a unit em, `text()`, `text_width()`, `centred_text()` (ink-gap tracking at any weight, opt-in `join=` ligatures) and `arc()`. A new sign adds its missing letters here; no asset keeps its own glyphs. numpy only. |
 | `weathering.py` | Weathering as per-sample fields (dirt, algae, rust, faded paint, rain runs, coal dust) that the canvas carries through `pad()` and `atlas.albedo()`/`orm()` resolve per variant, with helpers for a plinth, splash-back, a sheltered eave, runs under a drip, a roof band, a window and a door. Each atlas's `weather()` places them. |
 | `brickwork.py` | The catalog's facing brick on an `atlas.Canvas`: the module (0.25 m stretcher on a 0.078125 m course, 16 x 5 px at 64 texels/m), `bond()` (course, brick index and joint masks over sample grids, for a painter that tones its own bricks) and `paint()` (toned stretcher bond over a rect; `y_ref=` counts courses from another row such as a chimney's cap, the darker and mortar ids are each optional (joints then stay on the brick id), `tone=`, `joint_shade=`, and `arris=` for a rounded brick edge in the height channel). Called by texture generators and `boundary_wall.py`; a painter on another module stays with its asset. |
-| `asset_build.py` | The shared half of every `build.py`: `check_toolchain()`, the catalog preview constants, `open_stack()` (a chimney or stack open at the top round a sooted flue), `union()` (the exact boolean, which triangulates any keyhole face it returns round a hole before the build's weld can fold it; opt-in `snap=SNAP` first puts the operands on a 0.1 mm grid) and `difference()`, its subtracting twin, and an `Asset` (`night_lit=False` for one without lit regions; `pivot=` and `levels=` for a prop; `id_attribute`, set by `VehicleAsset`, exports a corner colour attribute as `COLOR_0`, compression off, rewritten as exact bytes) with `material()`, `build_all()`, `export_all()`, `render_preview()`, `render_variants()`, `write_facts()` (each door's floor measured on `LOD0`) and `main()`; and the door probes the facts and the validator share: `reveal_depth()`, `door_floor_state()` (the slab rule) and `threshold_floor()` (a door's `floor_y_m`). Runs inside Blender only. |
+| `asset_build.py` | The shared half of every `build.py`: `check_toolchain()`, the catalog preview constants, `open_stack()` (a chimney or stack open at the top round a sooted flue), `union()` (the exact boolean, which triangulates any keyhole face it returns round a hole before the build's weld can fold it; opt-in `snap=SNAP` first puts the operands on a 0.1 mm grid) and `difference()`, its subtracting twin, and an `Asset` (`night_lit=False` for one without lit regions; `pivot=` and `levels=` for a prop; `cutout=` (`True`, or its own cutoff) for an approved cutout's second material slot, alpha-tested at `CUTOFF` or that cutoff; `id_attribute`, set by `VehicleAsset`, exports a corner colour attribute as `COLOR_0`, compression off, rewritten as exact bytes) with `material()`, `build_all()`, `export_all()`, `render_preview()`, `render_variants()`, `write_facts()` (each door's floor measured on `LOD0`) and `main()`; and the door probes the facts and the validator share: `reveal_depth()`, `door_floor_state()` (the slab rule) and `threshold_floor()` (a door's `floor_y_m`). Runs inside Blender only. |
 | `shell_build.py` | The mesh kit a building's `build.py` builds its closed solids with: `Builder` (a bmesh with a position-keyed vertex cache, faces with UVs in atlas pixels and a double-precision area test; `digits`, `snap`, `uv_point`), `Frame`/`InwardFrame` (a wall plane), `fill_planar()`/`fill_region()` (regions with holes, slivers repaired), `recess()`, `prism()`/`box()`/`circle()`, `rim_loops()`/`cap()`/`close_solid()`, `uv_patch()`/`uv_region()`, `rect_poly()`, `dedupe()`, `overlap()`, `item_rects()`, and `render_views()` (the six working views plus `orbit()`/`look()` views and a 1.8 m `figure()`). Face and vertex order match the copies it replaced, so a migrated asset exports byte-identically. Runs inside Blender only. |
-| `model_facts.py` | The facts sidecar `export/<asset_name>.model.json`: its schema, the build-frame to glTF conversion, `wall_door()` (`floor=` and `storey=` override a door's measured floor and derived storey), `lane_passage()` and `roof_clear_width()` for a `build.py`'s `facts()`, `compose()` (its `floor_of` measures each door's floor, `storey_of()` derives its storey)/`write()`, and `check()`, which `validate_asset.py` runs on the file: version 4 for buildings, boundary props and plinth pieces; version 3 (`kind: vehicle`) with `compose_vehicle()`, `wheel_part()`, `lamp_lens()`, `glass_group()`, `cargo_box()`, `side_doors()`, `rear_door()` and `interior_file()` for vehicles. Pure Python (numpy for vehicles). |
+| `model_facts.py` | The facts sidecar `export/<asset_name>.model.json`: its schema, the build-frame to glTF conversion, `wall_door()` (`floor=` and `storey=` override a door's measured floor and derived storey), `lane_passage()` and `roof_clear_width()` for a `build.py`'s `facts()`, `compose()` (its `floor_of` measures each door's floor, `storey_of()` derives its storey)/`write()`, and `check()`, which `validate_asset.py` runs on the file: version 4 for buildings, boundary props and plinth pieces (with a cutout's texture set, and a fence piece's `line`, `LINE_KEYS`); version 3 (`kind: vehicle`) with `compose_vehicle()`, `wheel_part()`, `lamp_lens()`, `glass_group()`, `cargo_box()`, `side_doors()`, `rear_door()` and `interior_file()` for vehicles. Pure Python (numpy for vehicles). |
 | `boundary_wall.py` | The brick perimeter wall pieces of `props/boundary/`: their shared 512 atlas (`export`, written into each piece's `export/`), the joint rule, `Run`/`Pier`/`Gate` and their four tiers, layout checks and facts; each piece's `build.py` names its piece and calls `piece_asset()`. |
+| `verkkoaita.py` | The chain-link fence kit of `props/boundary/`: the frame's 512 atlas (rows from 200 kept for the sliding gate) and the mesh's 256 cutout tile (`export`; `coverage` prints the tile's alpha-tested coverage per mip), the bays and the post and their four tiers, the joint rule, layout checks and facts with the `line` block; each piece's `build.py` names its role and calls `piece_asset()`. |
 | `plinth_kit.py` | The plinth storey kits of `props/plinth/`: each kit's shared atlas (written into each piece's `export/`), the panel, post, door and garage solids, the tiling and bounds checks and the facts; each piece's `build.py` names its kit and role. |
 | `rintamamiestalo.py` | The four `buildings/residential/rintamamiestalo_*` houses' shared half: their atlas (`Layout`, each house's optional regions and band rows; `paint()`/`export()`, run by each house's `facade_atlas.py`) and, inside Blender, `Kit` (walls and openings from `Wall` tables, gable slabs, the open chimney, canopy, steps, `tier()` with the union and cleanup, the common layout checks, `door()` for `facts()`); the tier policy (`ITEM_MODES`, `CANOPY_LAST`, `RAMP_FROM`, `DISSOLVE_FROM`), the ORM table (`SURFACE`) and the night `TINT` live here once. Each house's `build.py` names its layout and keeps its own massing. |
 | `vehicle_ids.py` | The vehicle contract's numbers and the ids as they ship: class boxes, ceilings, atlas sizes, the part, lamp and glass tables, `encode()`/`decode()`, a GLB accessor reader (`tier()`), `convert_color0_to_ubyte()`, `steer()`, the lens axes, and `save_glass_texels()`/`load_glass_texels()`. numpy only; runs in Blender and in system Python. |
@@ -299,10 +300,11 @@ to `vehicle_build.VehicleAsset`, its subclass).
 | `window_emission.py` | Wires the emission mask into the material (`attach`, `set_state`), rewrites an exported GLB's emission factor (`rewrite_glb_emission`, which `asset_build` uses to ship it default-off), holds the reference `LIT_FACTOR`. |
 | `glb_images.py` | `strip_embedded_images()`: removes the `bufferView` the exporter leaves beside each image `uri`; `asset_build`'s export runs it on every tier (Texture Requirements). |
 | `variant_previews.py` | `render_sheet()`: the day/night (or, for unlit assets, day-only) `variants.png`, called by `asset_build`. |
-| `validate_asset.py` | Mechanical export checks (Validation Checklist), a building's door floors probed on every tier and each door's `floor_y_m` against `LOD0` among them; the vehicle classes add `vehicle_checks.py`. |
+| `validate_asset.py` | Mechanical export checks (Validation Checklist), a building's door floors probed on every tier and each door's `floor_y_m` against `LOD0` among them; alpha only on an approved cutout (`CUTOUT_APPROVED`), its coverage printed per mip; the vehicle classes add `vehicle_checks.py`. |
 | `vehicle_checks.py` | The vehicle checks on the exported files, for `validate_asset.py`: accessors, sidecar, PNGs and `glass_texels.png`, with exact point-to-triangle distances for steer clearance. numpy and Pillow. |
 | `review_asset.py` | Renders exported tiers in a disposable scene: day cycle, LOD distance pairs, views, light states, optional mip textures, another colour by `--variant`. Run in a separate background Blender. |
-| `review_atlas_mips.py` | Writes temporary atlas mips for filtering stress renders (`review_asset.py --texture-dir`). |
+| `review_atlas_mips.py` | Writes temporary atlas mips for filtering stress renders (`review_asset.py --texture-dir`); a cutout's alpha is box-filtered with it. |
+| `review_fence_line.py` | Lays the chain-link fence's exported pieces as a test line (full and half bays scaled 0.8–1.2, an odd-angle corner, a sheared run up a 15 % slope, free end) and renders it at the consumer's 75° FOV, each piece's tier by screen size, with `--tier`, `--variant` and `--texture-dir`. Run in a separate background Blender. |
 | `review_gallery.py` | Contact sheets and an HTML gallery from `review_asset.py` output. |
 | `review_compare.py` | Before/after sheets and an HTML page from two `review_asset.py` runs with identical settings; `--ignore-distance` pairs by view where the fitted distance changed, `--pad` centres differing sizes. |
 | `review_vehicle.py` | The vehicle review sheet (Vehicles) from the exported accessors, frames and a contact sheet. Run in a separate background Blender. |
@@ -715,7 +717,8 @@ loss of white corner boards, dark windows or another dominant colour.
 
 ## Texture Requirements
 
-- **Format:** lossless PNG, 8 bits per channel, square, power of two, no alpha.
+- **Format:** lossless PNG, 8 bits per channel, square, power of two, no
+  alpha but an approved cutout's albedo (Cutouts, below).
   Buildings 1024 (hero/landmark 2048); props 256–512 (Props), except plinth
   pieces: the smallest square sheet that holds a kit at 64 texels/metre,
   512 where it fits, else 1024; vehicles 1024 (Vehicles). The consumer owns
@@ -763,10 +766,37 @@ loss of white corner boards, dark windows or another dominant colour.
 - **Normals:** OpenGL tangent space (`+Y`/green up), as glTF and Blender use;
   `atlas.normal_map()` writes it. Flip green from DirectX-convention bake
   tools.
-- **Fully opaque:** no alpha or masked transparency, glass included. A future
-  prop cutout (e.g. ornate metalwork) needs a per-asset decision.
+- **Fully opaque:** no alpha or masked transparency, glass included, except
+  an approved cutout.
+- **Cutouts** (an alpha-tested see-through surface) need the owner's
+  approval per asset, recorded in `notes.md` and in `validate_asset.py`'s
+  `CUTOUT_APPROVED`: so far the chain-link fence's mesh
+  (`props/boundary/verkkoaita_*`) and a trampoline's net (2026-12-09).
+  Everything else on such an asset stays opaque.
+  - glTF `alphaMode` `MASK`, never `BLEND`: no sorting, and depth and
+    shadows as an opaque surface. Its `alphaCutoff` is chosen from the
+    mip coverage below (`Asset(cutout=<cutoff>)`; glTF's 0.5,
+    `asset_build.CUTOFF`, by default; the fence's 0.33) and recorded in
+    `notes.md`.
+  - A second material slot, `<asset_name>_cutout`, with its own texture
+    set: an RGBA albedo per variant, `<asset_name>_cutout_albedo_<variant>.png`
+    (alpha is coverage and the same in every variant; colour under the
+    holes padded from what stays, `atlas.cutout()`), and
+    `<asset_name>_cutout_orm.png`; no normal map.
+  - A tiling tile at the density its pattern needs (the fence's 460.8
+    texels/m), recorded in `notes.md` as a density deviation.
+  - Seen from both sides through geometry (a thin closed slab, each face
+    culled from behind), never `doubleSided`.
+  - Mip coverage reviewed: a plain alpha test on a box-filtered mip chain
+    thins a fine pattern and then loses it. Choose the pattern's weight
+    and its phase on the mip grid to hold it as far down the chain as
+    possible; `validate_asset.py` prints the kept fraction per mip, and
+    `review_atlas_mips.py` filters the alpha for stress renders. Beyond
+    that the look is the consumer's (alpha to coverage, coverage-preserving
+    mips), recorded as pending.
 - **Consistent texel density** across the catalog, 64 texels/metre for
-  buildings and props (vehicles: their 1024 atlas, Vehicles): an asset
+  buildings and props (vehicles: their 1024 atlas, Vehicles; a cutout's
+  tile: its pattern's, Cutouts): an asset
   visibly sharper or blurrier than its neighbours is wrong even if it looks
   fine alone.
 - **Seamless tiling:** repeating regions (brick, siding) tile at their edges;
@@ -852,7 +882,7 @@ orientation, budgets and variants differ:
     optional with no numeric band yet: record its cost and show a useful
     reduction that keeps identity.
   - Explain below-floor tiers; never pad.
-  - Material slots: one, at most two.
+  - Material slots: one, at most two (an approved cutout's is the second).
   - Record intended switch/cull distances from projected size in
     representative views. Props usually need shorter ranges than buildings; the
     consumer implements culling.
@@ -881,6 +911,18 @@ orientation, budgets and variants differ:
   - They ship the buildings' facts sidecar, version 4, with no doors,
     storeys or dwellings; the
     footprint is the plan outline at ground level.
+  - **The chain-link fence** (`verkkoaita_*`, `scripts/verkkoaita.py`) is
+    a kit of postless bays and a post instead of runs with piers, for
+    edges of any length at any angle. A bay (`panel` 2.50 m, `panel_half`
+    1.25 m) runs between joint axes at `x = ±pitch/2` on its centre line,
+    its mesh and rail stopping on them; the round `post` (0.066 m) stands
+    centred on every joint axis, corner and free end, at any angle. The
+    consumer may scale a bay 0.8–1.2 in `x` and shear it (`y += k x`,
+    `|k| <= 0.15`) about its pivot to follow a slope; posts stay plumb
+    and unscaled. Neither piece has a front. The sidecar states it in
+    `line` (`model_facts.LINE_KEYS`): `role` (`bay` or `post`), `pitch_m`,
+    `joints_x`, `joint_rule` (`post`), `post_diameter_m`, `scale_x` and
+    `shear_max`. A bay's mesh is an approved cutout (Texture Requirements).
 - **Plinth storey pieces** are the flat panels of a base storey that the
   consumer lays edge to edge under a building raised above a sloping
   street: bands 3.000 m tall in 1 m modules, the ground hiding the lower
@@ -1415,8 +1457,13 @@ storey is printed. Where a normal or emission PNG exists, on any class,
 it checks the binding on every tier (emission: its UV attribute and
 default-off factor) and measures the albedo under the mask's neutral
 pixels against the glazing band; coloured pixels are reported as luminous
-fixtures. It does not check `variants.png` or variant naming. A `PASS`
-covers only its printed check.
+fixtures. On an approved cutout it allows `MASK` only on the cutout
+material, with its ORM bound; checks the RGBA albedos (one alpha across
+variants, colour padded under the holes) and prints the area the exported
+cutoff keeps at each mip, sampled bilinearly, the mip review staying
+`MANUAL`; a fence
+piece's `line` against its bounds. It does not check `variants.png` or
+variant naming. A `PASS` covers only its printed check.
 
 The plinth class (`prop_plinth`) takes one tier, the role's ceiling, the
 role's bounds within 1 mm, nothing behind the mounting plane, and the
@@ -1469,7 +1516,8 @@ is exterior surface.
 - Material slots within budget; every tier uses the intended variant's
   materials with correct bindings and factors.
 - PNGs lossless, 8-bit, square, power of two, within size limits; colour
-  spaces correct; normals OpenGL `+Y`; no alpha.
+  spaces correct; normals OpenGL `+Y`; no alpha but an approved cutout's,
+  its mip coverage reviewed.
 - ORM present and bound on every tier; the normal map too for buildings (for
   props and vehicles when used), at scale 1;
   emission binding checked when used; image URIs resolve to external files
