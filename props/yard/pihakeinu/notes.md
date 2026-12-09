@@ -8,8 +8,10 @@ cradle that swings along the long axis. The cradle hangs on four rigid
 wooden hangers from two steel axles. The axles cross between the top beams
 of two trapezoid side frames.
 
-- **Side frames:** each has two splayed legs under a top beam, an X-brace on
-  its outer face and a low tie on its inner face. The two frames lean in
+- **Side frames:** each has two splayed legs under a top beam and an
+  X-brace on its outer face that fills only the frame's top, under the
+  beam. Below it the side is open between the legs, with no tie or sill,
+  so one walks in over nothing but the 0.19 m floor. The two frames lean in
   toward each other across the width.
 - **Cradle:** a slatted floor and two two-seat benches. Each bench has a
   three-slat back leaning outward, side pieces with a front post, and
@@ -39,7 +41,11 @@ So the swing is **2.60 × 1.70 m in plan and 2.05 m high**, the long axis
 along X, the direction the cradle swings.
 
 Against the 1.8 m standing figure (working views): the top beams are just
-over its head, the seats at its knee and the backs' tops at its hip.
+over its head, the seats at its knee and the backs' tops at its hip. The
+way in is through a side frame, between the hangers: the step up is the
+floor's 0.19 m, and the X-brace's underside is 1.68 m over the ground at
+the lap and about 1.51 m at the hangers, so an adult stoops a little
+through the frame, as on a real swing.
 
 | Part | Build frame (m) |
 | --- | --- |
@@ -48,7 +54,8 @@ over its head, the seats at its knee and the backs' tops at its hip.
 | Top beams, 45 × 145 | x ±0.72, z 1.905 … 2.050 |
 | Axles, 25 mm | x ±0.53, z 1.95, y ±0.70 (ends in the beams) |
 | Hangers, 45 × 95, plumb | x ±0.53, y ±0.632 … ±0.677, z 0.19 … 2.00; pivots at 0.25 and 1.95 (1.70 apart) |
-| Cradle | x ±0.95 (backs' tops), y ±0.62, z 0.14 … 1.05 |
+| X-braces, 22 × 95 | from the beam at x ∓0.62, z 1.975 to the legs at z 1.40; lap at z 1.73 |
+| Cradle | x ±0.95 (backs' tops), y ±0.62, z 0.095 … 1.05 |
 | Floor top / seat top / armrest top | 0.19 / 0.60 / 0.83 |
 | Seat | 1.15 wide, 0.445 deep; seat fronts 0.58 apart |
 | Backs | 17° from vertical, 0.47 along the lean, tops at 1.05 |
@@ -64,7 +71,6 @@ union. The boards meet face to face, as a joiner's boards do:
 
 - the leg tops under the beams;
 - the braces on the legs' and beams' outer faces;
-- the tie on the legs' inner faces;
 - the side pieces on the bearers, the seat and back slats between the side
   pieces, the floor between the bearers, the armrests on the posts.
 
@@ -81,16 +87,27 @@ dimensions are in `pihakeinu_atlas.py`, beside the atlas that paints them.
 
 ### X-brace
 
-Brace A runs from the beam's −X half (centre 1.975 m up) down to the +X leg
-at 0.82 m; brace B mirrors it. Both lie on the frame's outer face, 22 mm
-proud. B is built as two halves whose ends lie on A's long faces, so the
-pair reads as one half-lapped X without the two boards intersecting. The
-low tie (0.30 … 0.395 m) is on the inner face, clear of the hangers above.
+Brace A runs from the beam over the −X leg's top (x −0.62, centre 1.975 m
+up) down to the +X leg's centre line at 1.40 m; brace B mirrors it. The X
+fills only the frame's top, under the beam, leaving the side open between
+the legs to walk in. Both lie on the frame's outer face, 22 mm proud. B is
+built as two halves whose ends lie on A's long faces, so the pair reads as
+one half-lapped X without the two boards intersecting. There is no tie or
+sill: the legs stand on their own feet, braced by the X and the beam.
+
+The X-brace's bolts are painted only where a board is bolted: one at the
+crossing (the lap), one over the beam at each upper end and one over the
+leg at each lower end, carriage-bolt heads 24 mm across in dark
+galvanised steel. Their positions are derived from the geometry
+(`BRACE_LAP`, `BRACE_BOLTS`), and `check_layout()` checks the lap bolt is
+on the crossing of the two boards' centre lines within 1 mm and the end
+bolts lie over the beam and the leg.
 
 ### Cradle
 
-- Two side bearers, 45 × 145, run along X. Their ends are cut on the
-  stiles' back line.
+- Two side bearers, 45 × 95 (z 0.095 … 0.19), run along X, their tops
+  flush with the floor so the side has no step above it. Their ends are
+  cut on the stiles' back line.
 - The floor slab (top 0.19) lies between them. Its 70 mm boards span
   bearer to bearer and are painted, 20 mm apart.
 - Each bench has two side pieces, one extruded 8-point profile each: a
@@ -100,34 +117,34 @@ low tie (0.30 … 0.395 m) is on the inner face, clear of the hangers above.
 - Three back slats, 22 × 95, are modelled with real 55 mm gaps.
 - Two armrests sit on the posts, cut on the stile's front line.
 
-The lower pivots are painted bolts through hanger and bearer. A modelled
-lower axle would cross the floor at shin height.
+The lower pivots (0.25 m) are painted bolts through the hanger into the
+side piece's panel under the seat. A modelled lower axle would cross the
+floor at shin height.
 
 ## Per-tier triangle counts
 
 | Tier | Triangles | Ceiling (yard) |
 | --- | --- | --- |
-| `LOD0` | 548 | 800 |
-| `LOD1` | 196 | 200 |
+| `LOD0` | 524 | 800 |
+| `LOD1` | 180 | 200 |
 | `LOD2` | 172 | none yet (recommended tier) |
 
 Where the triangles go:
 
-- **`LOD0`:** the frames take 168: legs 48, beams 24, X-braces 72 and ties
-  24. The hangers take 48 and the two hexagonal axles 40. The cradle takes
+- **`LOD0`:** the frames take 144: legs 48, beams 24 and X-braces 72. The
+  hangers take 48 and the two hexagonal axles 40. The cradle takes
   292: bearers 24, floor 12, side pieces 112, seats 24, back slats 72 and
   armrests 48.
 - **`LOD1`:**
-  - The legs, braces, ties and hangers become triangular prisms (8 each).
+  - The legs, braces and hangers become triangular prisms (8 each).
     Each keeps its outer wide face and its plan corners; the apex runs along
     the middle of the inner face.
   - The beams stay boxes. The axles go.
   - The cradle is one 12-point side profile swept across its width (44):
-    the floor is raised to the bearers' top, the back gaps are painted, and
-    the armrests and the posts under them go.
-- **`LOD2`:** as LOD1, with the beams triangular too and the ties gone. It
-  saves only 24 triangles on LOD1 (below). Cost recorded as the yard rule
-  asks.
+    the back gaps are painted, and the armrests and the posts under them
+    go.
+- **`LOD2`:** as LOD1, with the beams triangular too. It saves only 8
+  triangles on LOD1 (below). Cost recorded as the yard rule asks.
 
 ## LOD review
 
@@ -141,23 +158,20 @@ Review settings:
   perspective.
 - Views: side (along Y), end (along X), oblique, and an elevated oblique,
   with a noon sun.
-- Renders in `review/review_2026_12_09_pihakeinu/pairs4/`.
+- Renders in `review/review_2026_12_09_pihakeinu/entry/pairs/` (pairs at
+  4.7 and 10.4 m) and `pairs4/` (30 m, before the entry change).
 
 Findings:
 
 - **`LOD0`/`LOD1` at 4.7 m:**
-  - Frames, X-braces, tie, hangers and the cradle's outline hold.
-  - The armrests and front posts go (a 22 mm board at 0.83 m), and the floor
-    rises 0.095 m. These are the visible losses. Keeping the arms would cost
-    32–48 triangles more than the 200 ceiling allows; they were judged less
-    important than the X-brace and the tie.
+  - Frames, X-braces, hangers and the cradle's outline hold.
+  - The armrests and front posts go (a 22 mm board at 0.83 m). That is the
+    visible loss. Keeping the arms would cost 32–48 triangles more than the
+    200 ceiling allows; they were judged less important than the X-brace.
   - Seen end-on, the open space under the seats is a painted shade, not the
     floor seen through.
-  - A first pass dropped the tie and a pair of ground sills at LOD1, which
-    popped clearly. The sills were removed from the design and the tie kept
-    on LOD1.
 - **`LOD1`/`LOD2` at 10.4 m:**
-  - The tie goes (6–7 px); otherwise no change is visible.
+  - The beams' back edges go; no change is visible.
   - An earlier LOD2 with one diagonal per side lost the X visibly at this
     distance and was rejected. LOD2 therefore keeps both braces and saves
     little.
@@ -169,18 +183,18 @@ consumer's.
 
 ## Interior geometry
 
-The validator's hidden-surface test finds 96 of 548 LOD0 triangles hidden
-(17.5 %, PASS; 0.3 m² vertical). All are kept contact faces between boards
+The validator's hidden-surface test finds 92 of 524 LOD0 triangles hidden
+(17.6 %, PASS; 0.1 m² vertical). All are kept contact faces between boards
 that rest on one another:
 
 - the floor slab's sides against the bearers;
-- the tie's and the braces' backs where they lie on the legs and beams;
+- the braces' backs where they lie on the legs and beams;
 - the leg tops under the beams;
 - the side pieces' feet on the bearers;
 - the seat and slat ends against the side pieces;
 - the armrests' feet on the posts.
 
-There are no partitions or duplicate surfaces. Hidden: LOD1 4 of 196 (the
+There are no partitions or duplicate surfaces. Hidden: LOD1 4 of 180 (the
 leg tops under the beams), LOD2 none.
 
 ## Known simplifications
@@ -208,7 +222,7 @@ That is four unique 512 PNGs, with no emission.
 Layout (`pihakeinu_atlas.py`, shelf-packed, checked by
 `atlas.region_problems()` with 6 px between regions):
 
-- **Board strips:** one strip per board kind (leg, beam, tie, brace,
+- **Board strips:** one strip per board kind (leg, beam, brace,
   hanger, bearer, three back slats, arm), shared by the members of that
   kind. U runs along the board from its foot or first end; V runs round its
   section: outer wide face, edge, inner wide face, edge.
@@ -235,10 +249,10 @@ Relief in the height channel:
 - grain 0.3 mm;
 - paint worn to the timber 0.4 mm lower;
 - painted slat gaps −6 mm;
-- nuts and washers 5–11 mm.
+- nuts and washers 5–11 mm, the X-brace's bolt heads 5–11 mm.
 
 Mip review: `review_atlas_mips.py` mips 2 and 3, rendered with
-`review_asset.py` at 8 and 20 m on every tier. No colour leaks between the
+`review_asset.py` on every tier (mip 3 at 10 m after the entry change). No colour leaks between the
 red and white regions, and no dark seams.
 
 ## Variant list
@@ -301,6 +315,11 @@ Done here:
   leaning frames.
 - **LOD pairs and mips:** the pairs at 4.7, 10.4 and 30 m, and the mip
   review (Texture set).
+- **Entry change:** a before/after comparison of front and oblique views
+  at 5 and 10 m on every tier
+  (`review/review_2026_12_09_pihakeinu/entry/compare/index.html`), a close
+  view of the X-brace's bolts at 2.5 m, and eye-level and inside views with
+  the figure (`entry/views/`).
 - **Preview sheets:** the catalog `preview.png` and the day-only
   `variants.png`.
 
@@ -314,3 +333,12 @@ Pending in the consumer:
 
 Blender 5.3.0 (headless, `--background`); no MCP session was used for this
 asset.
+
+## Revision log
+
+- 2026-12-09: the way in opened up. The low tie went and no ground sill
+  replaced it; the X-brace moved up under the beam (lower ends at 1.40 m,
+  not 0.82); the bearers went to 45 × 95 flush with the floor. The
+  X-brace's painted bolts now sit only at the crossing and the ends,
+  derived from the geometry (one stray bolt had been painted 0.28 m off
+  the crossing). Triangles 548/196/172 to 524/180/172.

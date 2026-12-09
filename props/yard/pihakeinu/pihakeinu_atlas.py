@@ -17,8 +17,9 @@ symmetric about both vertical planes.
 
 The swing: a painted timber face-to-face garden swing of the 1950s-70s, no
 roof. A trapezoid side frame at each end of the width (+-Y): two splayed
-legs under a top beam, a half-lapped X-brace on its outer face and a low
-tie on its inner face, the two frames leaning in toward each other. Two steel axles cross between
+legs under a top beam and a half-lapped X-brace on its outer face, filling
+only the frame's top so that the side between the legs is open to walk in;
+the two frames lean in toward each other. Two steel axles cross between
 the top beams; four rigid timber hangers hang plumb from them and carry the
 cradle on a lower pivot each: two side bearers, a slatted floor and two
 two-seat benches facing each other, each with a three-slat back leaning
@@ -82,12 +83,14 @@ def leg_mid(z):
     return leg_out(z) - LEG_HW / 2.0
 
 
-BR_T, BR_W = 0.022, 0.095     # X-brace and tie boards, 22 x 95
-BRACE_HI = (-0.56, 1.975)     # brace A's upper end, on the beam (centre line)
-BRACE_LO_Z = 0.82             # ... its lower end on the +X leg
+BR_T, BR_W = 0.022, 0.095     # X-brace boards, 22 x 95
+# The X-brace fills only the frame's top, under the beam, so the open
+# side between the legs is a walk-in opening with nothing to step over.
+BRACE_HI = (-0.62, 1.975)     # brace A's upper end, over the -X leg's top
+BRACE_LO_Z = 1.40             # ... its lower end on the +X leg
 BRACE_LO = (leg_mid(BRACE_LO_Z), BRACE_LO_Z)
-TIE_Z = (0.30, 0.395)         # the low tie, on the frame's inner face
-TIE_X = leg_out(TIE_Z[1]) - 0.006
+BRACE_LEN = math.hypot(BRACE_LO[0] - BRACE_HI[0], BRACE_LO[1] - BRACE_HI[1])
+BRACE_LAP = -BRACE_HI[0] / (BRACE_LO[0] - BRACE_HI[0]) * BRACE_LEN   # u of the lap, x = 0
 
 # --- the mechanism
 Z_PIVOT = (0.25, 1.95)        # lower and upper pivots: hangers 1.70 between
@@ -103,7 +106,7 @@ AXLE_Y = 0.70                 # into the beams, whose inner face is at 0.686
 CRADLE_Y = 0.62               # the bearers' and side pieces' outer faces
 SIDE_T = 0.045
 CRADLE_IN = CRADLE_Y - SIDE_T # 0.575: seat, slats and floor between
-BEARER_Z = (0.14, 0.285)      # side bearers 45 x 145 along X
+BEARER_Z = (0.095, 0.19)      # side bearers 45 x 95 along X, flush with the floor
 FLOOR_X = 0.78
 FLOOR_Z = (0.168, 0.19)       # the slatted floor's top at 0.19
 SEAT_TOP, SEAT_T = 0.60, 0.022
@@ -188,8 +191,7 @@ def lean_len(z0, z1):
 BOARDS = {
     "leg": (2.06, LEG_W, FT, "A"),
     "beam": (1.46, BEAM_H, FT, "A"),
-    "tie": (2.36, BR_W, BR_T, "A"),
-    "brace": (1.96, BR_W, BR_T, "B"),
+    "brace": (1.60, BR_W, BR_T, "B"),
     "hanger": (1.83, HANGER_W, HANGER_T, "C"),
     "bearer": (1.62, BEARER_Z[1] - BEARER_Z[0], SIDE_T, "C"),
     "back0": (1.16, 0.095, BACK_SLAT_T, "C"),
@@ -206,11 +208,11 @@ ID_STEEL, ID_GAP = 10, 11
 
 # Faces with no board of their own.
 FACES = {
-    "side": ((0.26, 0.97), (0.28, 1.06)),       # side piece face: x, z ranges
+    "side": ((0.26, 0.97), (0.18, 1.06)),       # side piece face: x, z ranges
     "floor": (2 * CRADLE_IN, 2 * FLOOR_X),      # U = y, V = x
     "seat": (2 * CRADLE_IN, SEAT_BACK - SEAT_FRONT + 0.01),
     # the far tiers' cradle
-    "cr_side": ((-0.97, 0.97), (0.13, 1.06)),   # elevation: x, z
+    "cr_side": ((-0.97, 0.97), (0.085, 1.06)),   # elevation: x, z
     "cr_back_f": (2 * CRADLE_Y, lean_len(SEAT_TOP, BACK_TOP_Z) + 0.01),
     "cr_back_r": (2 * CRADLE_Y, lean_len(BEARER_Z[0], BACK_TOP_Z) + 0.01),
     "cr_front": (2 * CRADLE_Y, SEAT_TOP - BEARER_Z[1] + 0.01),
@@ -340,6 +342,8 @@ GAP_SHADE = 0.42              # the far tiers' painted gaps: the cradle in shado
 ARRIS_H = 0.003               # the rounded arris of a painted board
 GRAIN_H = 0.0003
 BOLT_R = 0.018                # washer under a nut, metres
+BRACE_BOLT_R = 0.012          # the X-brace's carriage bolt heads
+BRACE_BOLTS = (0.06, BRACE_LAP, BRACE_LEN - 0.03)   # u along a brace: beam, lap, leg
 
 
 def face_rows(name):
@@ -390,13 +394,13 @@ def bolt(c, name, u, face, across=0.5, r=BOLT_R):
 
 def paint_bolts(c):
     """Where the boards are bolted: the brace ends and their lap, the
-    tie's ends, the hangers' pivots (a sleeve round the axle at the top),
+    hangers' pivots (a sleeve round the axle at the top),
     the axle ends on the beams' outer faces."""
-    Lb = BOARDS["brace"][0]
-    for u in (0.06, Lb / 2.0, Lb - 0.06):
-        bolt(c, "brace", u, "outer")
-    for u in (0.06, BOARDS["tie"][0] - 0.06):
-        bolt(c, "tie", u, "outer")
+    # the X-brace: one carriage bolt at the crossing (U runs from the
+    # brace's upper end, so BRACE_LAP is the crossing on both boards) and
+    # one where each end lies on the beam or the leg; nothing else
+    for u in BRACE_BOLTS:
+        bolt(c, "brace", u, "outer", r=BRACE_BOLT_R)
     for u in (Z_PIVOT[0] - HANGER_Z[0], Z_PIVOT[1] - HANGER_Z[0]):
         for face in ("outer", "inner"):
             bolt(c, "hanger", u, face, r=0.026 if u > 1.0 else BOLT_R)
@@ -450,7 +454,7 @@ def paint_side(c):
     c.shade[sy, sx][inside] = 1.0
     c.height[sy, sx][inside] = (ARRIS_H * np.clip(d / 0.6, 0.0, 1.0))[inside]
     # the panel under the seat is boards on edge: two joints
-    for zj in (0.39, 0.495):
+    for zj in (0.295, 0.40, 0.50):
         vy = side_uv(0.0, zj)[1]
         c.shape(rx, rx + rw, vy - 0.35, vy + 0.35,
                 lambda X, Y: _poly_inside(X, Y, poly) & (X < side_uv(stile_front(zj), 0)[0]),
@@ -558,13 +562,8 @@ def weather(c):
           + 0.18 * nz("speck") * np.exp(-((X - x) / PPM) / 0.30), paints + worn)
     w.add("G", x - 2, x + wd + 2, y - 2, y + h + 2, lambda Y, X, nz:
           0.14 * np.exp(-((X - x) / PPM) / 0.08) * nz("blotch"), paints + worn)
-    # the tie, 0.3 m up: splash specks
-    x, y, wd, h = REGIONS["tie"]
-    w.add("D", x - 2, x + wd + 2, y - 2, y + h + 2, lambda Y, X, nz:
-          0.06 + 0.12 * nz("speck"), paints + worn)
     # upward faces: the beam's and the bearer's top edges, the arm's top
-    for name, face in (("beam", "edge1"), ("bearer", "edge1"), ("arm", "outer"),
-                       ("tie", "edge1")):
+    for name, face in (("beam", "edge1"), ("bearer", "edge1"), ("arm", "outer")):
         rows = dict((f, (a, b)) for f, a, b in face_rows(name))
         a, b = rows[face]
         x, _, wd, _ = REGIONS[name]

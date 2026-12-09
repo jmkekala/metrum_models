@@ -21,17 +21,16 @@ boards meet face to face, as a bench's slats rest on its frames, and no
 two solids share a vertex (check_contacts()). The axles' ends sit in the
 beams like bolts in their holes.
 
-    LOD0  per side frame two legs, the top beam, the X-brace (one board and
-          the two halves of the other, lapped round it), the low tie; four
-          hangers, two hexagonal axles; the cradle: two bearers, the floor
+    LOD0  per side frame two legs, the top beam and the X-brace under it
+          (one board and the two halves of the other, lapped round it);
+          four hangers, two hexagonal axles; the cradle: two bearers, the floor
           slab (its boards painted), and per bench two side pieces, the
           seat slab, three back slats with real gaps and two armrests.
-    LOD1  the legs, braces, ties and hangers as triangular prisms (each
-          keeps its outer face), the beams as boxes, the axles gone; the
-          cradle one side profile across its width, the floor raised to
-          the bearers' top, the back slats' gaps painted, the armrests and
-          the posts under them gone.
-    LOD2  LOD1 with the beams triangular too and the ties gone; the
+    LOD1  the legs, braces and hangers as triangular prisms (each keeps
+          its outer face), the beams as boxes, the axles gone; the cradle
+          one side profile across its width, the back slats' gaps painted,
+          the armrests and the posts under them gone.
+    LOD2  LOD1 with the beams triangular too; the
           X-braces stay, since a consumer switching by screen size shows
           LOD2 from about 10 m, where a lost diagonal still reads.
 
@@ -227,14 +226,6 @@ def braces(side, section, whole=True):
     return out
 
 
-def tie(side, section):
-    """The low tie on the frame's inner face, its exposed face outer."""
-    o = (-L.TIE_X, -L.FT / 2.0, L.TIE_Z[0])
-    ends = [((-L.TIE_X, 0, 0), (1.0, 0.0, 0.0)), ((L.TIE_X, 0, 0), (1.0, 0.0, 0.0))]
-    return board("tie", o, (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0), ends,
-                 frame_map(side), section)
-
-
 # ============================================================= the mechanism
 def hanger(sx, sy, section):
     o = (sx * L.HANGER_X - L.HANGER_W / 2.0, sy * L.HANGER_Y[0], L.HANGER_Z[0])
@@ -372,8 +363,6 @@ def parts(level):
         out += [leg(side, sx, leg_s) for sx in (-1, 1)]
         out.append(beam(side, beam_s))
         out += braces(side, brace_s)
-        if level < 2:
-            out.append(tie(side, BOX if level == 0 else TRI))
     out += [hanger(sx, sy, hang_s) for sx in (-1, 1) for sy in (-1, 1)]
     if level == 0:
         out += [axle(sx) for sx in (-1, 1)]
@@ -404,19 +393,41 @@ def check_layout():
         problems.append("the axles do not pass through the beams")
     if abs(L.Z_PIVOT[1] - L.Z_PIVOT[0] - 1.70) > 0.03:
         problems.append("the hangers' pivots are not about 1.70 m apart")
-    if not (L.BEARER_Z[0] + 0.02 < L.Z_PIVOT[0] < L.BEARER_Z[1] - 0.02):
-        problems.append("the lower pivots miss the bearers")
+    # the lower pivots bolt through the bench side pieces' panels
+    if not (L.BEARER_Z[1] + 0.03 < L.Z_PIVOT[0] < L.SEAT_TOP - 0.03):
+        problems.append("the lower pivots miss the side pieces' panels")
+    if not (L.POST_X[0] < L.HANGER_X - L.HANGER_W / 2.0
+            and L.HANGER_X + L.HANGER_W / 2.0 < L.stile_front(L.BEARER_Z[1])):
+        problems.append("the hangers do not lie along the side pieces' panels")
+    # the walk-in sides: nothing between the legs lower than the head
+    # room under the X-brace's lap
+    lap_low = (L.BRACE_HI[1] + (L.BRACE_LO[1] - L.BRACE_HI[1]) * L.BRACE_LAP / L.BRACE_LEN
+               - L.BR_W / 2.0 / math.cos(math.atan2(L.BRACE_HI[1] - L.BRACE_LO[1],
+                                                    L.BRACE_LO[0] - L.BRACE_HI[0])))
+    if lap_low < 1.6:
+        problems.append("the X-brace's lap hangs %.2f m over the ground" % lap_low)
+    if L.BEARER_Z[1] > L.FLOOR_Z[1] + 1e-6:
+        problems.append("the bearers stand proud of the floor: a step in at the side")
     if abs(L.HANGER_X) - L.HANGER_W / 2.0 < L.SEAT_FRONT - 0.3:
         problems.append("the hangers stand in front of the seats")
-    # the inner brace layer and the tie keep clear of the hangers
-    if L.yc(L.TIE_Z[1]) - L.FT / 2.0 - L.BR_T <= L.HANGER_Y[1]:
-        problems.append("the tie runs into the hangers")
-    for z in (L.TIE_Z[0], L.TIE_Z[1]):
-        if not (L.leg_out(z) - L.LEG_HW < L.TIE_X < L.leg_out(z)):
-            problems.append("the tie's end leaves the leg at z %.3f" % z)
     # the outer brace layer stays inside the plan at the ground's width
     if L.yc(L.BRACE_LO_Z - 0.05) + L.FT / 2.0 + L.BR_T > L.HALF_Y:
         problems.append("the X-brace stands outside the plan bounds")
+    # the X-brace's painted bolts: the middle one on the crossing of the
+    # two boards' centre lines, the end ones over the beam and the leg
+    oA, eLA, eWA, _, _ = brace_axes(1)
+    hiA = add(oA, mul(eWA, L.BR_W / 2.0), (0.0, -L.FT / 2.0, 0.0))
+    t = -hiA[0] / eLA[0]                       # brace B mirrors A: they cross at x = 0
+    if abs(t - L.BRACE_BOLTS[1]) > 0.001:
+        problems.append("the lap bolt lies %.3f m off the braces' crossing"
+                        % (L.BRACE_BOLTS[1] - t))
+    top = add(hiA, mul(eLA, L.BRACE_BOLTS[0]))
+    if not (L.Z_BEAM + 0.02 < top[2] < L.Z_BEAM + L.BEAM_H - 0.02
+            and abs(top[0]) < L.BEAM_HALF - 0.02):
+        problems.append("the brace's top bolt misses the beam")
+    foot = add(hiA, mul(eLA, L.BRACE_BOLTS[2]))
+    if abs(foot[0] - L.leg_mid(foot[2])) > L.LEG_HW / 2.0 - 0.02:
+        problems.append("the brace's foot bolt misses the leg")
     if L.SEAT_BACK - L.SEAT_FRONT < 0.43:
         problems.append("the seat is %.3f deep" % (L.SEAT_BACK - L.SEAT_FRONT))
     if abs(L.back_point(L.BACK_SLATS[-1][1], 0.0)[1] - L.BACK_TOP_Z) > 0.02:
