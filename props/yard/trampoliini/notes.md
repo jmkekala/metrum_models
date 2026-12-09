@@ -18,8 +18,8 @@ name, logo or label.
   foam caps (crown 2.74 m).
 - **Net:** black PE mesh in eight straight runs between the poles, an
   octagon from above. It has a dark top hem 0.06 m deep that sags 0.05 m
-  between the poles, a 0.12 m skirt where it meets the pad, and a zip door
-  strip beside one pole.
+  between the poles, a 0.12 m skirt where it meets the pad, and a slim zip
+  seam beside one pole.
 - **Finish:** the pad and the sleeves are muted, sun-faded PVC, in green or
   blue. The legs are dull galvanised and the net is black. Weathering is at
   the catalog's moderate level:
@@ -29,7 +29,7 @@ name, logo or label.
   - a faint fade on the pad's crown.
 
 The net is an **approved alpha cutout** (owner, 2026-12-09), drawn as a
-coarser dark veil rather than true 4 cm cells: see Texture set.
+coarser, even diamond mesh rather than true 4 cm cells: see Texture set.
 
 ## Category and secondary use
 
@@ -83,7 +83,7 @@ face and its lowest point at z = 0.
   bounds (asset_build's default; the yard rule).
 - **Front:** none authored, as CLAUDE.md says for a trampoline. The zip door
   lies in the run facing Blender −Y (glTF +Z), from the pole at 247.5° to
-  the one at 292.5°. It is 0.14 m from that run's +X pole.
+  the one at 292.5°. Its zip is 0.10 m from that run's +X pole.
 
 ## Per-tier triangle counts
 
@@ -117,15 +117,27 @@ silhouette at a 30 m switch.
 - **Net through the mips:** the mips were written with
   `review_atlas_mips.py` and the mip used at each distance (face-on, about
   279 texels/m up the net) was approximated:
-  - **Mips 0–1, near (under 7 m):** a diamond net with cords and gentle
-    vertical folds.
-  - **Mip 2–3, about 15 m:** a fine dark stipple and streaking. The poles,
+  - **Mips 0–1, near (under 7 m):** an even diamond mesh, its cords
+    swelling and thinning slightly in soft patches. The zip reads as a
+    seam beside its pole.
+  - **Mip 2, about 15 m:** a regular stipple of the diamonds. The poles,
     the hem and the pad all read through it.
-  - **Mips 4–5, 30–60 m:** the cords merge into the folds, so the net reads
-    as dark vertical streaks between the poles. It is still see-through
-    with the hem on top, never a solid drum and never gone.
-  - The first pass had weaker, irregular folds and lost the net to an empty
-    frame at mips 4–5. The folds were reworked to four main streaks per run.
+  - **Mip 3, from about 20 m:** the diamonds no longer resolve. The dither
+    shows as a small, regular puzzle-like pattern of kept texels, the
+    weakest stage. Rendered at 15 m it is pessimistic: there the GPU
+    blends mips 2 and 3.
+  - **Mips 4–5, 30–60 m:** a fine, even dark lace, about half kept. It is
+    see-through, with the hem and the poles on top, with no streaks and
+    neither solid nor gone.
+- **Earlier versions of the net:**
+  - The first export warped the lattice into folds. Near, it read as a
+    tangle of crossing cords; far, as vertical streaks.
+  - It was replaced by the even lattice with dithered cord widths (owner,
+    2026-12-09).
+  - Two alternatives were rendered and rejected. Banded widths gave a
+    cage of bars from mip 3; a random width gave camouflage blotches.
+  - Before and after sheets are in
+    `review/review_2026_12_09_trampoliini/compare/`.
 
 ## Interior geometry
 
@@ -147,7 +159,7 @@ hidden or buried surface.
     the real 4 cm mesh of 2 mm cord, which no 512 texture or alpha test
     holds past a few metres.
   - The runs are flat chords with no slack or billow.
-  - The hem's sag and the zip door are painted on the flat run.
+  - The hem's sag and the zip seam are painted on the flat run.
 - **No ladder**, no anchor kit, no labels.
 
 ## Texture set
@@ -179,18 +191,35 @@ hidden or buried surface.
   nothing). This is a density deviation from 64 texels/m, needed to hold
   the cords at all.
 - **Pattern:**
-  - a diamond lattice of 16 x 32 texels (8.9 x 11.5 cm) with 2-texel cords;
-  - the lattice warped by four main vertical folds per run, with two weaker
-    harmonics, so that box-filtered mips gather the cords into streaks;
+  - an even diamond lattice of 16 x 32 texels (8.9 x 11.5 cm). Its straight
+    cords are 2 texels wide, with their crossings on the mip grid's coarse
+    texels.
+  - **Cord width** (`DITHER`, `FOLDS`): ±50 % from an 8 x 8 ordered-dither
+    (Bayer) matrix on 16-texel cells, interpolated bilinearly so that no
+    cord steps, plus ±6 % in four soft bands a run.
+    - Near, this is only a slight swelling and thinning of the cords.
+    - Down the mip chain the box-filtered alpha is the cords' local
+      density. The dither keeps it either side of the cutoff at every
+      level's own texel scale, so the net turns to an even fine stipple
+      instead of vanishing, filling in or banding.
   - the hem, following its sag, with nothing above it;
   - the skirt with bungee tabs;
-  - in panel 1 the zip door: black webbing piped in the pad's colour, a grey
-    zip and its pull, 1.45 m high.
-- **Alpha cutoff 0.28**, chosen from the coverage per mip, where 0.5 lost
-  the net from mip 2. Area kept by the alpha test, sampled bilinearly
-  (validator, whole texture): mip 0 41 %, mip 1 47 %, mip 2 55 %, mip 3
-  52 %, mip 4 54 %, mip 5 47 %. Mean alpha 0.34; the sidecar's `cutout`
-  block states it.
+  - in panel 1 the zip seam: a 28 mm black webbing tape with the zip's
+    grey teeth (6 mm) and a small pull, 1.45 m high, centred 0.10 m from
+    the pole.
+- **Alpha cutoff 0.265**, chosen from the coverage per mip; 0.5 lost the
+  net from mip 2.
+  - The validator, which prints the cutoff to two places as 0.26, gives the
+    area kept by the alpha test, sampled bilinearly, over the whole
+    texture: mip 0 40 %, mip 1 48 %, mip 2 56 %, mip 3 48 %, mip 4 51 %,
+    mip 5 50 %.
+  - Over the mesh rows alone: 35, 43, 51, 40, 42, 40 % and mip 6 43 %.
+  - Mean alpha is 0.33.
+  - The sidecar's `cutout` block: file
+    `trampoliini_cutout_albedo_green_pad.png`, `alpha_cutoff` 0.265,
+    `coverage` 0.3752, `texels_per_m` [180.3, 278.9], `cell_px` [512, 512],
+    `cell_m` [2.8397, 1.8358]. The cell is the whole two-panel texture,
+    because the dither and the panels do not repeat inside it.
 - **Unique textures:** 7 PNGs at 512, all external:
   - `trampoliini_albedo_green_pad.png`
   - `trampoliini_albedo_blue_pad.png`
@@ -200,7 +229,7 @@ hidden or buried surface.
   - `trampoliini_cutout_albedo_blue_pad.png`
   - `trampoliini_cutout_orm.png`
 - **Mip review:** face-on, grazing and raised at 15, 30 and 60 m on mips 2
-  to 5 (LOD review). Consumer filtering, alpha to coverage and
+  to 5, and near at 3–7 m (LOD review). Consumer filtering, alpha to coverage and
   coverage-preserving mips are pending.
 
 ## Variant list
@@ -217,7 +246,7 @@ black in both:
   - slot 0, opaque, binds albedo (the variant), ORM as `metallicRoughness`
     and occlusion, and the normal map at scale 1;
   - slot 1 is `trampoliini_cutout` with `alphaMode` `MASK`, `alphaCutoff`
-    0.28, the cutout albedo and the cutout ORM, and no normal map. It is
+    0.265, the cutout albedo and the cutout ORM, and no normal map. It is
     not double-sided.
 - **Export options:** `asset_build.Asset.export_all()`'s glTF export: +Y up,
   external images with no `bufferView` (`strip_embedded_images()`) and no
@@ -244,6 +273,11 @@ Completed here:
   raised.
 - Mip stress renders of the net at mips 1–5, and both variants on
   `variants.png`.
+- The net's rework (an even mesh and a slim zip seam):
+  - before and after sets with `review_asset.py` at 4, 7, 15, 30 and
+    60 m, front and oblique, on both tiers;
+  - compared with `review_compare.py` in
+    `review/review_2026_12_09_trampoliini/compare/`.
 
 Pending in the consumer:
 

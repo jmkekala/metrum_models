@@ -3,7 +3,7 @@
   "version": 4,
   "name": "trampoliini",
   "path": "props/yard/trampoliini",
-  "source": {"commit": "63daaa24d37e02faf5eb7627a7d7dae6796f59ca", "dirty": false, "blender": "5.3.0"},
+  "source": {"commit": "2a373789a6edd00be68fe89a13e7eb4d2ea82cb1", "dirty": true, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.86, 0.0, -1.86], "max": [1.86, 2.74, 1.86]},
   "footprint": [
@@ -20,20 +20,20 @@
   "dwellings": 0,
   "doors": [],
   "lods": [
-    {"file": "trampoliini_lod0.glb", "triangles": 620, "sha256": "c7d4869dec05b2d4191a0b0f96eb0b1981b57badf076e330b21da8012a4fd234"},
-    {"file": "trampoliini_lod1.glb", "triangles": 188, "sha256": "6440cc4efee01ff12e036464ba7dd22ae6cf10996cc742f06420af5bd6b8ffed"}
+    {"file": "trampoliini_lod0.glb", "triangles": 620, "sha256": "b996f3a74be81a3f1d4aa494a7cd6303c533f063c4be4145714f1eaa58789592"},
+    {"file": "trampoliini_lod1.glb", "triangles": 188, "sha256": "65fa123f2621e2b4ce60479e74fdc5690269cedf88d6800cb0b82bcac7a19319"}
   ],
   "textures": {
     "orm": {"file": "trampoliini_orm.png", "sha256": "aec6df33978d58259e8e8b5f596cfe60887d99335d7fa2c7ea8ae42587710aae"},
     "normal": {"file": "trampoliini_normal.png", "sha256": "6067ae73942db6726eea8a9f38a521dbe8b28d37ec9c7560d144c4856e2f4948"},
-    "cutout_orm": {"file": "trampoliini_cutout_orm.png", "sha256": "899c4eb65afacbd64b9dccaf6b2ec77f6ace4dfbb17a624ae8fdb5e24b2bb4ef"}
+    "cutout_orm": {"file": "trampoliini_cutout_orm.png", "sha256": "7c46bf946857200e89bead96fda2ed27bfef689ec6ebe7e2136c6de9f380a34d"}
   },
-  "cutout": {"file": "trampoliini_cutout_albedo_green_pad.png", "alpha_cutoff": 0.28, "coverage": 0.3847, "texels_per_m": [180.3, 278.9], "cell_px": [512, 512], "cell_m": [2.8397, 1.8358]},
+  "cutout": {"file": "trampoliini_cutout_albedo_green_pad.png", "alpha_cutoff": 0.265, "coverage": 0.3752, "texels_per_m": [180.3, 278.9], "cell_px": [512, 512], "cell_m": [2.8397, 1.8358]},
   "variants": [
-    {"id": "green_pad", "albedo": "trampoliini_albedo_green_pad.png", "sha256": "2d14aaa3cbffa9861b8cc38e37157a33fdf4cb101619d53912907800fc848cb1", "cutout": {"file": "trampoliini_cutout_albedo_green_pad.png", "sha256": "b77f171a9781173f35c385532fce8148d4488be913ea90f2f53ff05691ccafc1"}},
-    {"id": "blue_pad", "albedo": "trampoliini_albedo_blue_pad.png", "sha256": "39fb44cf85d97a3a84f0f621e35b2562f830c09d6c935fc2632e70228f0124ce", "cutout": {"file": "trampoliini_cutout_albedo_blue_pad.png", "sha256": "6f0ab138c60a1b89ad830968da9114c88b02f2a5a3fa6612212e8cb624ac172b"}}
+    {"id": "green_pad", "albedo": "trampoliini_albedo_green_pad.png", "sha256": "2d14aaa3cbffa9861b8cc38e37157a33fdf4cb101619d53912907800fc848cb1", "cutout": {"file": "trampoliini_cutout_albedo_green_pad.png", "sha256": "61a5ee0a3d6e40c59f5c8cf34606c0f36e649983919279fc3b2e38eb0199c238"}},
+    {"id": "blue_pad", "albedo": "trampoliini_albedo_blue_pad.png", "sha256": "39fb44cf85d97a3a84f0f621e35b2562f830c09d6c935fc2632e70228f0124ce", "cutout": {"file": "trampoliini_cutout_albedo_blue_pad.png", "sha256": "61a5ee0a3d6e40c59f5c8cf34606c0f36e649983919279fc3b2e38eb0199c238"}}
   ],
   "default_variant": "green_pad",
-  "preview": {"file": "../preview.png", "sha256": "dcc6e40db5cf0defc25f1b978143c5d569986a99e57b20fbd6dd57897aa4b4ab"},
+  "preview": {"file": "../preview.png", "sha256": "2fe54b9fb2cbce3fc3540b88bb7c466acb56ff74a535cc53b7b3413053a5305b"},
   "hero": false
 }

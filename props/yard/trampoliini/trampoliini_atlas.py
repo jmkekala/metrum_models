@@ -92,8 +92,8 @@ HEM = 0.06                    # the top hem ribbon
 NET_SKIRT = 0.12              # the skirt where the net meets the pad
 CHORD = 2.0 * R_NC * math.sin(math.pi / POLES)     # one run, pole to pole: 1.4198
 DOOR_RUN = 5                  # the run from pole 5 (247.5 deg) to pole 6 (292.5 deg): faces -Y
-DOOR_FROM_POLE = 0.14         # the zip's centre, from the run's +X corner
-DOOR_W = 0.08                 # the zip strip: two webbing borders and the zip
+DOOR_FROM_POLE = 0.10         # the zip's centre, from the run's +X corner
+DOOR_W = 0.028                # the zip seam: a narrow webbing tape and the zip
 DOOR_H = 1.45                 # the zip's top, over the net's foot
 
 
@@ -208,19 +208,27 @@ NPX_U = PANEL / CHORD         # 180.3 texels/m along the run
 # finds the clear rows and not the skirt at row 0.
 CLEAR = 6
 NPX_V = (NET - CLEAR) / NET_H           # 278.9 texels/m up it
-# The mesh: a diamond lattice, its diagonals P_U texels along the run and
-# P_V up it (8.9 x 11.3 cm, a hung net's diamond stretched a little by its
-# weight), cords CORD_PX across, every column of diamonds compressed or
-# stretched by FOLDS (harmonics of the panel's width: (count, strength,
-# phase)), so the net gathers in soft vertical folds and is drawn in toward
-# the poles. Crossings fall on the mip grid's coarse texels where unfolded.
+# The mesh: an even diamond lattice, its diagonals P_U texels along the run
+# and P_V up it (8.9 x 11.5 cm, a hung net's diamond stretched a little by
+# its weight), its crossings on the mip grid's coarse texels. Its cords
+# never move; their width does: CORD_PX times 1 + the sum of FOLDS (faint
+# vertical bands, harmonics of the panel's width: (count, strength,
+# phase)) + DITHER times an ordered dither (a DITHER_N Bayer matrix on
+# DITHER_PX cells, -0.5..0.5, interpolated so no cord steps). Near, that
+# is a slight swelling and thinning of the cords; down the mip chain,
+# where the box-filtered alpha is the cords' density, the dither keeps it
+# either side of the cutoff at every level's own texel scale, so the net
+# turns to an even fine stipple instead of vanishing, filling in or
+# banding. (Bands alone gave a cage of bars from mip 3, a random width
+# camouflage blotches.)
 P_U, P_V = 16.0, 32.0
 CORD_PX = 2.0
-FOLDS = ((4, 0.40, 0.0), (2, 0.15, 1.3), (6, 0.10, 2.0))
-# The alpha test's cutoff, from coverage_report(): about 35-45 % of the
-# area stays at every mip through 6 (the lattice near, the folds far);
-# the fence's lattice without folds holds to mip 2 and is gone by mip 4.
-CUTOFF = 0.28
+FOLDS = ((4, 0.06, 0.0),)
+DITHER, DITHER_N, DITHER_PX = 0.5, 8, 16.0
+# The alpha test's cutoff, from coverage_report(): about 35-50 % of the
+# mesh's area stays at every mip through 6 (the lattice near, the dither
+# far); the fence's lattice alone holds to mip 2 and is gone by mip 4.
+CUTOFF = 0.265
 ID_CORD, ID_HEM, ID_NSKIRT, ID_TRIM, ID_ZIP = 1, 2, 3, 4, 5
 NET_SURFACE = {ID_CORD: (0.82, 0.0), ID_HEM: (0.70, 0.0), ID_NSKIRT: (0.74, 0.0),
                ID_TRIM: (0.55, 0.0), ID_ZIP: (0.45, 0.0)}
@@ -497,30 +505,52 @@ def paint(ss=atlas.SS):
 
 
 # ------------------------------------------------------------------ the net
-def fold_warp(X):
-    """The lattice's U, gathered into folds: X plus a periodic displacement
-    whose slope compresses (> 0) or stretches (< 0) the columns."""
-    g = np.zeros_like(X)
+def bayer(n):
+    """The n x n ordered-dither matrix (n a power of two), levels 0..1."""
+    m = np.zeros((1, 1))
+    while m.shape[0] < n:
+        m = np.block([[4 * m, 4 * m + 2], [4 * m + 3, 4 * m + 1]])
+    return (m + 0.5) / m.size
+
+
+def cord_width(x0, X, Y):
+    """The cords' width over one panel's samples, in texels: CORD_PX with
+    the folds' soft bands and the dither (see P_U)."""
+    w = np.ones_like(X)
     for n, a, p in FOLDS:
-        g += a * PANEL / (2.0 * math.pi * n) * np.sin(2.0 * math.pi * n * X / PANEL + p)
-    return X + g
+        w += a * np.sin(2.0 * math.pi * n * (X - x0) / PANEL + p)
+    if DITHER:
+        # the dither's level at every DITHER_PX cell centre, interpolated
+        # bilinearly (and wrapping) between them so no cord steps
+        B = bayer(DITHER_N) - 0.5
+        u = (X - x0) / DITHER_PX - 0.5
+        v = Y / DITHER_PX - 0.5
+        i0, j0 = np.floor(u).astype(int), np.floor(v).astype(int)
+        fu, fv = u - i0, v - j0
+        n = DITHER_N
+
+        def at(j, i):
+            return B[j % n, i % n]
+        d = ((at(j0, i0) * (1 - fu) + at(j0, i0 + 1) * fu) * (1 - fv)
+             + (at(j0 + 1, i0) * (1 - fu) + at(j0 + 1, i0 + 1) * fu) * fv)
+        w += 2.0 * DITHER * d
+    return CORD_PX * np.clip(w, 0.4, None)
 
 
 def lattice(c, x0, y0, y1):
     """The cords over one panel's rows y0..y1, as a sample mask: two
-    families of diagonals through the folded U, each cord CORD_PX across
-    measured on the texture, and the knot at every crossing."""
+    families of straight diagonals, each cord cord_width() across measured
+    on the texture, and the knot at every crossing."""
     sy, sx, Y, X = c.field(x0, x0 + PANEL, y0, y1)
-    Xw = fold_warp(X - x0)
+    W = cord_width(x0, X, Y)
     out = np.zeros(Y.shape, bool)
     fs = []
     for sgn in (1.0, -1.0):
-        f = Xw / P_U + sgn * Y / P_V
-        gy, gx = np.gradient(f, 1.0 / c.ss)
-        d = np.abs(f - np.round(f)) / np.maximum(np.hypot(gx, gy), 1e-6)
-        out |= d <= CORD_PX / 2.0
+        f = (X - x0) / P_U + sgn * Y / P_V
+        d = np.abs(f - np.round(f)) / math.hypot(1.0 / P_U, 1.0 / P_V)
+        out |= d <= W / 2.0
         fs.append(d)
-    knot = np.hypot(fs[0], fs[1]) <= CORD_PX * 0.75
+    knot = np.hypot(fs[0], fs[1]) <= W * 0.75
     return sy, sx, out | knot, np.minimum(fs[0], fs[1])
 
 
@@ -562,19 +592,13 @@ def paint_net(ss=atlas.SS):
     uc = 2 * PANEL - DOOR_FROM_POLE * NPX_U
     half = DOOR_W / 2.0 * NPX_U
     y0, y1 = sk - 2.0, DOOR_H * NPX_V
-    # black webbing either side of the zip, piped in the pad's colour along
-    # its outer edges, a bar tack across its top and the pull near it
+    # a narrow black webbing tape down the seam with the zip's grey teeth
+    # along its middle and a small pull near its top: a seam beside the
+    # pole, thinner than the pole and of no colour of its own
     c.paint(uc - half, uc + half, y0, y1, mid=ID_HEM, shade=1.0, ao=1.0)
-    pipe = 0.010 * NPX_U
-    for side in (-1.0, 1.0):
-        u = uc + side * (half - pipe / 2.0)
-        c.paint(u - pipe / 2.0, u + pipe / 2.0, y0, y1, mid=ID_TRIM, shade=1.0)
-        u = uc + side * (half - pipe - 0.006 * NPX_U)          # the stitching
-        c.mul(u - 0.3, u + 0.3, y0, y1, 1.25)
-    c.paint(uc - 0.005 * NPX_U, uc + 0.005 * NPX_U, y0, y1 - 0.03 * NPX_V, mid=ID_ZIP, shade=1.0)
-    c.paint(uc - half, uc + half, y1 - 0.025 * NPX_V, y1, mid=ID_TRIM, shade=0.85)     # bar tack
-    c.paint(uc - 0.011 * NPX_U, uc + 0.011 * NPX_U, y1 - 0.13 * NPX_V, y1 - 0.07 * NPX_V,
-            mid=ID_ZIP, shade=1.6)                 # the pull
+    c.paint(uc - 0.003 * NPX_U, uc + 0.003 * NPX_U, y0, y1 - 0.02 * NPX_V, mid=ID_ZIP, shade=0.9)
+    c.paint(uc - 0.008 * NPX_U, uc + 0.008 * NPX_U, y1 - 0.10 * NPX_V, y1 - 0.06 * NPX_V,
+            mid=ID_ZIP, shade=1.3)                 # the pull
     c.shade *= 1.0 + 0.04 * atlas.noise(c, 63, 6.0)
     alpha = atlas.coverage(c, (ID_CORD, ID_HEM, ID_NSKIRT, ID_TRIM, ID_ZIP))
     w = weathering.Weather(c)
