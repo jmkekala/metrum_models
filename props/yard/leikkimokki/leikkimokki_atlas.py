@@ -21,7 +21,8 @@ carried 0.8 m forward over an open veranda on two posts, board-clad railing
 panels either side of the veranda's opening and one step up to it. A
 child-scale door in the front gable, one four-pane window in each side wall.
 Vertical board-and-batten cladding, white corner boards, casings, barge
-boards, posts and header.
+boards, posts and the side plates they carry; the front gable open under
+the barge boards, nothing across it in front of the door.
 """
 
 import math
@@ -58,7 +59,7 @@ RX = HW + EAVE                 # roof's half width, 1.05
 RY0, RY1 = Y_FRONT - RAKE, Y_BACK + RAKE
 ROOF_T = 0.085                 # roof (boards, felt) thickness, square to the slope
 ROOF_VT = ROOF_T / COS         # ... measured plumb
-BURY = 0.02                    # the front frame runs this far up into the roof
+BURY = 0.02                    # the side plates run this far up into the roof
 
 
 def z_under(xa):
@@ -88,11 +89,12 @@ WIN_DEPTH = 0.06
 POST = 0.09                    # square posts at the front corners
 POST_X0 = HW - POST            # 0.81: posts x 0.81 .. 0.90
 POST_Y1 = Y_FRONT + POST       # posts y -1.30 .. -1.21
-# the header beam spans the veranda's front over the posts, its ends flush
-# with the side walls, like the side walls' top plates; its top runs BURY
-# over the eave line, up into the roof's underside over the posts' outer
-# edges, so a 0.10 m board shows under the roof
-HEAD_Z0, HEAD_Z1 = Z_EAVE - 0.08, Z_EAVE + BURY
+# the veranda's side plates: one along each side, on the post and into the
+# cabin's front wall, carrying the eave as the side walls' tops do; its top
+# runs BURY over the eave line, up into the roof's underside over the
+# plate's outer edge, so a 0.10 m board shows under the eave. Nothing
+# crosses the veranda's front: the gable is open under the barge boards.
+PLATE_Z0, PLATE_Z1 = Z_EAVE - 0.08, Z_EAVE + BURY
 RAIL_T = POST                  # railing panels: a stud frame clad both sides
 RAIL_Z1 = Z_FLOOR + 0.60       # railing top, 0.60 m over the deck
 OPEN_X = 0.30                  # the front opening, x -0.30 .. 0.30
@@ -141,15 +143,16 @@ ROOF_R = (4.0, 162.0, (RY1 - RY0) * PPM, SLOPE_LEN * PPM)
 SOFFIT_R = (4.0, 258.0, (RY1 - RY0) * PPM, SLOPE_LEN * PPM)
 RAKE_R = (196.0, 162.0, 2 * RX * PPM, (Z_RIDGE - Z_EAVE_LOW) * PPM)
 FASCIA_R = (196.0, 236.0, (RY1 - RY0) * PPM, ROOF_VT * PPM)
-# the veranda's front frame: the posts on the railings' corners and the
-# header over them, one prism along Y; its front and back faces sample
-# FRAME_R (U along x, V height from the railings' top), its sides the
-# posts' columns, the header's underside and top HEADER_R's rows
-POST_H = (HEAD_Z1 - RAIL_Z1) * PPM
+# each side frame, the post on the railing's corner and the plate over it
+# to the cabin, is one prism along X: its outer and inner faces sample
+# FRAME_R (U along y from the veranda's front, V height from the railings'
+# top), its front and back ends the posts' columns 0 and 2, the plate's
+# underside and top PLATE_R's rows
+POST_H = (PLATE_Z1 - RAIL_Z1) * PPM
 POST_R = (367.0, 60.0, 4 * POST * PPM, POST_H)
-FRAME_R = (4.0, 418.0, 2 * HW * PPM, POST_H)
-HEADER_FACES = (("bottom", POST), ("top", POST))
-HEADER_R = (125.0, 418.0, 2 * HW * PPM, sum(h for _, h in HEADER_FACES) * PPM)
+FRAME_R = (4.0, 418.0, (Y_CAB - Y_FRONT) * PPM, POST_H)
+PLATE_FACES = (("bottom", POST), ("top", POST))
+PLATE_R = (64.0, 418.0, (Y_CAB - Y_FRONT) * PPM, sum(h for _, h in PLATE_FACES) * PPM)
 STEP_R = (396.0, 94.0, 2 * STEP_X * PPM, (STEP_Z + (Y_FRONT - STEP_Y0)) * PPM)
 BLOCK_R = (296.0, 110.0, 2 * BLOCK * PPM, BLOCK_Z * PPM)
 BAND_Y = 356.0                                # railing band, wraps in U
@@ -248,27 +251,27 @@ def post_uv(k, along):
     return lambda co: (POST_R[0] + m(k * POST + along(co)), POST_R[1] + m(co[2] - RAIL_Z1))
 
 
-def frame_uv(back):
-    """The front frame's face toward -Y, or (*back*) toward the cabin, seen
-    from outside: U from its left end, V height from the railings' top.
-    Both sample one picture, as the frame is symmetric."""
-    return lambda co: (FRAME_R[0] + m(HW - co[0] if back else co[0] + HW),
-                       FRAME_R[1] + m(co[2] - RAIL_Z1))
+def frame_uv(co):
+    """A side frame's outer or inner face: U along y from the veranda's
+    front, V height from the railings' top; all four faces sample one
+    picture, the post at the front end."""
+    return FRAME_R[0] + m(co[1] - Y_FRONT), FRAME_R[1] + m(co[2] - RAIL_Z1)
 
 
-def header_rows(face):
-    v = HEADER_R[1]
-    for name, h in HEADER_FACES:
+def plate_rows(face):
+    v = PLATE_R[1]
+    for name, h in PLATE_FACES:
         if name == face:
             return v, v + m(h)
         v += m(h)
     raise KeyError(face)
 
 
-def header_uv(face, across):
-    """Header face *face*: U along x, V *across* metres into its row."""
-    v0, _ = header_rows(face)
-    return lambda co: (HEADER_R[0] + m(co[0] + HW), v0 + m(across(co)))
+def plate_uv(face, across):
+    """Plate face *face* ("bottom" or "top"): U along y from the veranda's
+    front, V *across* metres into its row."""
+    v0, _ = plate_rows(face)
+    return lambda co: (PLATE_R[0] + m(co[1] - Y_FRONT), v0 + m(across(co)))
 
 
 def step_uv(face):
@@ -573,7 +576,7 @@ def deck_boards(c, x0, x1, y0, y1, width, gap, seed):
 
 
 def paint_wood(c):
-    """Deck, step, posts, header, railing band, blocks and the patches."""
+    """Deck, step, posts and plates, railing band, blocks and the patches."""
     x0, y0, w, h = DECK_R
     deck_boards(c, x0, x0 + w, y0, y0 + h, 0.095, 0.008, 91)
     x0, y0, w, h = STEP_R
@@ -587,20 +590,19 @@ def paint_wood(c):
                    w=0.5, axes="x")
     c.shade[c.sl(x0, x0 + w, y0, y0 + h)] *= (
         1.0 + 0.025 * atlas.noise(c, 93, 0.5, 10.0)[c.sl(x0, x0 + w, y0, y0 + h)])
-    # header: its underside and top, one board each
-    x0, y0, w, h = HEADER_R
-    for name, _ in HEADER_FACES:
-        a, b = header_rows(name)
+    # plates: underside and top, one board each
+    x0, y0, w, h = PLATE_R
+    for name, _ in PLATE_FACES:
+        a, b = plate_rows(name)
         trim_board(c, x0, x0 + w, a, b, h=0.006, w=0.5, axes="y")
-    # the frame's faces: a post board at each end under the header board,
-    # the header's lower edge and the posts' inner edges in shadow
+    # the side frames' faces: the plate's board along the top, the post's
+    # under it at the front end; the rest of the rectangle is never sampled
     x0, y0, w, h = FRAME_R
-    hz = y0 + m(HEAD_Z0 - RAIL_Z1)
+    pz = y0 + m(PLATE_Z0 - RAIL_Z1)
     pw = m(POST)
-    trim_board(c, x0, x0 + w, hz, y0 + h, h=0.006, w=0.5, axes="y")
-    for a in (x0, x0 + w - pw):
-        trim_board(c, a, a + pw, y0, hz, h=0.006, w=0.5, axes="x")
-    c.paint(x0 + pw, x0 + w - pw, y0, hz, mid=ID_UNDER, shade=1.0, ao=0.6)
+    trim_board(c, x0, x0 + w, pz, y0 + h, h=0.006, w=0.5, axes="y")
+    trim_board(c, x0, x0 + pw, y0, pz, h=0.006, w=0.5, axes="x")
+    c.paint(x0 + pw, x0 + w, y0, pz, mid=ID_UNDER, shade=1.0, ao=0.6)
     paint_band(c)
     # foundation blocks
     x0, y0, w, h = BLOCK_R
@@ -722,7 +724,7 @@ def check_layout():
     railing band; the openings sit inside their walls."""
     rects = {"front": FRONT_R, "back": BACK_R, "side": SIDE_R, "deck": DECK_R,
              "roof": ROOF_R, "soffit": SOFFIT_R, "rake": RAKE_R, "fascia": FASCIA_R,
-             "post": POST_R, "header": HEADER_R, "frame": FRAME_R, "step": STEP_R,
+             "post": POST_R, "plate": PLATE_R, "frame": FRAME_R, "step": STEP_R,
              "block": BLOCK_R}
     rects.update({"patch_" + k: v for k, v in PATCHES.items()})
     problems = atlas.region_problems(rects, ATLAS, edge=2, gap=3)
@@ -792,7 +794,7 @@ if __name__ == "__main__":
             print(p)
     elif len(sys.argv) > 1 and sys.argv[1] == "check":
         print(check_layout() or "layout ok")
-        print("ridge %.3f, eave low %.3f, apex %.3f, post top %.3f"
-              % (Z_RIDGE, Z_EAVE_LOW, Z_APEX, HEAD_Z1))
+        print("ridge %.3f, eave low %.3f, apex %.3f, plate top %.3f"
+              % (Z_RIDGE, Z_EAVE_LOW, Z_APEX, PLATE_Z1))
     else:
         print(__doc__)

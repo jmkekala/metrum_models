@@ -12,7 +12,7 @@ in its upper part; one four-pane window in each side wall; a louvred vent
 high in each gable; a plain back gable.
 
 Vertical board-and-batten cladding in punamulta red or yellow ochre, white
-corner boards, casings, barge boards, posts and header, black bitumen felt
+corner boards, casings, barge boards, posts and side plates, black bitumen felt
 on the roof, the floor raised on concrete blocks. Muted and lightly
 weathered: chalked paint on upward faces, soil splash at the foot, dust in
 the cavities, in use rather than neglected. Generic: no particular
@@ -33,16 +33,17 @@ use.
   the same roof.
 - **Heights:** floor and deck 0.25 m over the ground; walls 1.30 m above
   the floor (eave line 1.55 m); roof 42°, ridge 2.475 m, the eave's lower
-  edge 1.415 m; header underside 1.47 m over the ground (1.22 m over the
-  deck); railings 0.60 m above the deck.
+  edge 1.415 m; the side plates' underside 1.47 m over the ground; nothing
+  crosses the veranda's front below the barge boards (the open gable's
+  apex under the roof is 2.36 m); railings 0.60 m above the deck.
 - **Door:** leaf 0.65 x 1.45 m, child-scale, from the floor (head 1.70 m
   over the ground); no transom. Its upper light is 0.30 x 0.22 m.
 - **Windows:** 0.55 x 0.60 m, sill 0.45 m above the floor (0.70 m over the
   ground), head 1.05 m above the floor.
 - **Against the figures** (review views): the 1.8 m figure stands
   shoulder-high to the eave and 0.7 m under the ridge; it would have to
-  stoop under the header and through the door. A 1.1 m child figure on
-  the deck stands well under the header, its head about three quarters up
+  stoop through the door. A 1.1 m child figure on the deck has its
+  head about three quarters up
   the door leaf, its eyes at the windows' head. The
   door is deliberately outside the 2.0–2.4 m band (CLAUDE.md, Props, Yard
   pieces): it is sized to the child, and the sidecar states no door, so no
@@ -81,44 +82,48 @@ on straight edges dissolved, triangulated and checked closed:
   everything face to face.
 - **Railings:** one L-shaped prism a side, side panel and front panel
   together, as thick as the posts, outer faces flush with the walls.
-- **Front frame:** the two posts on the railings' corners and the header
-  over them as one prism along Y, its ends flush with the side walls, its
-  top 0.02 m over the eave line, so it runs into the soffit over the
-  posts' outer edges. Under the open gable the header reads as the
-  veranda's tie beam; over the posts' inner halves the roof's underside
-  shows a small wedge above it, as over a real top plate.
+- **Side frames:** one a side, each the post on the railing's corner and
+  the plate over it as one prism along X. The plate runs front to back
+  along the veranda's side, from the post to the cabin's front wall, which
+  it meets face to face, its outer face flush with the side wall and its
+  top 0.02 m over the eave line, so it runs into the soffit along its
+  outer edge and carries the eave as the side walls' tops do; over its
+  inner half the roof's underside shows a small wedge above it, as over
+  a real top plate.
 - **Step:** one 0.125 m riser, 1 cm clear of the deck so it touches
   nothing.
 - **Blocks:** six, `LOD0` only (Per-tier triangle counts).
 
-### Header and door
+### The open front
 
-The header crosses in front of the door's top in a straight front view:
-the door (head 1.70 m) is taller than the eave line (1.55 m), which is why
-it stands in the gable, and the header can only be as high as the roof
-over the posts allows. From the yard and from above the door's head and
-light show over it through the open gable. Kept as built: it is what a
-veranda under a gable-front playhouse's roof looks like.
+Nothing crosses the veranda's front: the gable is open under the barge
+boards, and from every view the door, its light and its head casing show
+whole between the posts. The door (head 1.70 m) is taller than the eave
+line (1.55 m), which is why it stands in the gable; a beam across the
+front could be no higher than the roof over the posts allows (about
+1.6 m), so it would cut across the door. No collar tie: none is needed at
+this span, and one high in the gable would only add a white bar under the
+roof.
 
 ## Per-tier triangle counts
 
 | Tier | Triangles | Ceiling | What it keeps |
 | --- | ---: | ---: | --- |
-| `LOD0` | 306 | 800 | everything: the floor frame 0.13 m over the ground on six modelled blocks, the door and both windows recessed |
+| `LOD0` | 308 | 800 | everything: the floor frame 0.13 m over the ground on six modelled blocks, the door and both windows recessed |
 | `LOD1` | 196 | 200 | as `LOD0` with the walls, deck and railings taken to the ground, the gap under the floor and the blocks in it painted on them |
 | `LOD2` | 148 | — | as `LOD1` with the door and the windows painted flat |
 
 - `LOD0`: the blocks and the floor frame's undersides are about 110
   triangles (each block is a closed box the floor's underside is cut
   round). The rest: soffit 28, the walls and openings about 80 (reveals
-  22), railings and caps 36, front frame 32, roof and barge boards 16,
+  22), railings and caps 36, side frames 34, roof and barge boards 16,
   deck, step and patches the remainder.
 - `LOD1` sits 4 under its ceiling. Getting there took the stitched house
   (no boolean between the cabin and the roof), the L-railings and the
-  one-prism front frame; the first build, posts and header as boxes
+  one-prism side frames; the first build, posts and a front beam as boxes
   through the roof, was 260.
 - `LOD2` saves 24 % on `LOD1`, all of it the openings' reveals. The roof,
-  veranda frame, railings and step carry the identity at every distance
+  posts and plates, railings and step carry the identity at every distance
   and stay. Recommended for the yard class, cheap, and reviewed at its
   switch.
 - Far under `LOD0`'s 800: the playhouse is small and the geometry is not
@@ -131,13 +136,14 @@ dimension (3.0 m), so 5.4, 12 and 24 m at 75° vertical FOV.
 `scripts/review_asset.py` renders at 50°, so the pairs were rendered at the
 same screen size there: 8.9, 19.8 and 39.5 m (x 1.646), 1920x1080, front,
 oblique, grazing and rear views, noon and reverse sun, variant `red`
-(`review/review_2026_12_09_leikkimokki/lod/`).
+(`review/review_2026_12_09_leikkimokki/lod/`, and after the front beam was
+removed `review/review_2026_12_09_leikkimokki/fix_beam/after/`).
 
 - **`LOD0`/`LOD1` at 5.4 m:** the painted gap and blocks read as the
   modelled ones; silhouette, roof, veranda and openings unchanged.
 - **`LOD1`/`LOD2` at 12 m:** the flat door and windows read as the recessed
   ones: the casings, the dark glass and the door's light carry them.
-- **`LOD2` at 24 m:** silhouette, white frame and trim, the windows and the
+- **`LOD2` at 24 m:** silhouette, white posts and trim, the windows and the
   door hold; nothing pops.
 
 No distance overrides and no geometry exceptions. Cull distance is the
@@ -145,11 +151,13 @@ consumer's.
 
 ## Interior geometry
 
-The validator's sampled hidden-surface test: `LOD0` 1 of 306 triangles
-(0.3 %), `LOD1` 2 of 196, `LOD2` 2 of 148. They are the front railing
-panels' inner faces, in the narrow corner between the railing, the side
-railing and the deck, where few of the 40 rays escape; they are exterior
-surface and kept. No buried partitions: the house is one stitched solid
+The validator's sampled hidden-surface test: `LOD0` 3 of 308 triangles
+(1.0 %), `LOD1` 2 of 196, `LOD2` 2 of 148. One is a front railing panel's
+inner face, in the narrow corner between the railing, the side railing
+and the deck, where few of the 40 rays escape; the others are slivers of
+the soffit in the wedge over each side plate's inner edge, where it meets
+the cabin's front wall (no vertical area). All are exterior surface and
+kept. No buried partitions: the house is one stitched solid
 and the boolean removes every contact face.
 
 ## Known simplifications
@@ -175,7 +183,7 @@ and the boolean removes every contact face.
 - **Regions:** front, back and side walls (both side walls share one
   region; V is height from the ground, the gap and blocks painted under
   `Z_BASE`), deck, roof felt, soffit, barge boards, fascia, post columns,
-  header rows, the front frame's face, step, block, and a railing band
+  the plates' underside and top rows, the side frames' faces, step, block, and a railing band
   that wraps in U, each railing face at its own run of U (`BAND_U`) so
   the posts' white feet and the blocks fall in place. Flat 10 x 10
   patches for undersides, reveals, the door sill, railing caps, the gap
@@ -185,7 +193,7 @@ and the boolean removes every contact face.
   casings and corner boards 20 mm, the window's sill board 32 mm, sash
   bars and frames 12 mm, door board grooves 3 mm down, hinges 4 mm, the
   knob 20 mm, deck board joints 10 mm down, felt laps 2.5 mm, nail heads
-  4 mm, soffit rafters and purlins 20 mm, posts, header and frame edges
+  4 mm, soffit rafters and purlins 20 mm, posts and plates' edges
   6 mm; glass flat.
 - **Weathering** (`scripts/weathering.py`, moderate): grime and fade
   overall, chalking on the railing caps, soil splash from the floor
@@ -273,8 +281,16 @@ Done here:
   aerial from the front and the rear, eye-level front and side and a
   veranda view, with the 1.8 m figure and two 1.1 m child figures, one on
   the deck at the door (`review/review_2026_12_09_leikkimokki/`). Two
-  passes: the first had the header at 0.22 m and the windows' casings
-  under the fascia; the header was slimmed and the windows lowered.
+  passes: the first had a 0.22 m front beam and the windows' casings
+  under the fascia; the beam was slimmed and the windows lowered.
+- **Open front** (owner's feedback: the beam across the veranda's front
+  sat right in front of the door): the beam was removed and the eave
+  carried on side plates. Before and after with `review_asset.py`
+  (`--tiers 0 1 2`, 8.9, 19.8 and 39.5 m, four views, two lights, and
+  `--six-views`) compared by `review_compare.py` in
+  `review/review_2026_12_09_leikkimokki/fix_beam/compare/` and
+  `compare_six/`: only the veranda's front changed; every tier and switch
+  re-checked.
 - **LOD pairs and mips:** at the screen-size switches (LOD review,
   Texture set).
 - **Glazing:** measured (Glazing treatment).

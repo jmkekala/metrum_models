@@ -24,10 +24,11 @@ coplanar faces on one mapping merged, and triangulated:
 
     LOD0  the house with the door and both windows recessed, on the floor
           frame 0.13 m over the ground; the veranda deck; two L-shaped
-          railings, each a side panel and a front panel as one prism; the
-          front frame, the two posts standing on the railings' corners and
-          the header over them as one prism up into the roof; the step;
-          six foundation blocks
+          railings, each a side panel and a front panel as one prism; two
+          side frames, each a post on a railing's corner and the plate
+          over it to the cabin as one prism, up into the roof at the eave
+          (nothing crosses the veranda's open front); the step; six
+          foundation blocks
     LOD1  as LOD0, the walls, deck and railings taken to the ground with the
           gap under the floor and the blocks in it painted on them
     LOD2  as LOD1, the door and the windows painted flat on the walls
@@ -187,38 +188,39 @@ def railings(level):
     return out
 
 
-def front_frame():
-    """The veranda's front frame as one prism along Y: a post on each
-    railing's corner and the header over them, its ends flush with the side
-    walls and its top in the roof over the posts' outer edges. The front and back faces sample one
-    picture; the outer and inner sides the posts' columns, the header's
-    underside and top its rows."""
-    hw, px, y0, y1 = L.HW, L.POST_X0, L.Y_FRONT, L.POST_Y1
-    z0, zh, z1 = L.RAIL_Z1, L.HEAD_Z0, L.HEAD_Z1
-    outline = [(0.0, z0), (L.POST, z0), (L.POST, zh), (2 * hw - L.POST, zh),
-               (2 * hw - L.POST, z0), (2 * hw, z0), (2 * hw, z1), (0.0, z1)]
-    B = Builder()
-    SB.fill_region(B, SB.Frame((-hw, y0), (hw, y0)), outline, [], L.frame_uv(False))
-    SB.fill_region(B, SB.Frame((hw, y1), (-hw, y1)), outline, [], L.frame_uv(True))
+def side_frames():
+    """The veranda's two side frames, each one prism along X: the post on
+    the railing's corner and the plate over it from the veranda's front to
+    the cabin's front wall, which it meets face to face, its outer face
+    flush with the side wall and its top in the roof over its outer edge.
+    Nothing crosses the veranda's front: the gable stays open under the
+    barge boards, clear in front of the door. The outer and inner faces
+    sample one picture, the ends the posts' columns, the plate's underside
+    and top its rows."""
+    yf, yp, yc = L.Y_FRONT, L.POST_Y1, L.Y_CAB
+    z0, zp, z1 = L.RAIL_Z1, L.PLATE_Z0, L.PLATE_Z1
+    # the L in (y, z), counter-clockwise seen from +X
+    ring = [(yf, z0), (yp, z0), (yp, zp), (yc, zp), (yc, z1), (yf, z1)]
+    out = []
+    for sx in (-1.0, 1.0):
+        xa, xb = sorted((sx * L.POST_X0, sx * L.HW))
+        B = Builder()
+        for x in (xa, xb):
+            SB.fill_planar(B, [ring], lambda y, z, x=x: (x, y, z), L.frame_uv)
 
-    def quad(a, b, za, zb, uv):
-        """A side between plan points a and b, from za to zb."""
-        B.face([(a[0], a[1], za), (b[0], b[1], za), (b[0], b[1], zb), (a[0], a[1], zb)], uv)
-    # outer sides (column 1) and the posts' inner sides (column 3), U from
-    # the left end seen from outside
-    quad((hw, y0), (hw, y1), z0, z1, L.post_uv(1, lambda co: co[1] - y0))
-    quad((-hw, y1), (-hw, y0), z0, z1, L.post_uv(1, lambda co: y1 - co[1]))
-    quad((px, y1), (px, y0), z0, zh, L.post_uv(3, lambda co: y1 - co[1]))
-    quad((-px, y0), (-px, y1), z0, zh, L.post_uv(3, lambda co: co[1] - y0))
-    # the posts' feet, on the railings
-    under = patch("under")
-    for a, b in ((px, hw), (-hw, -px)):
-        B.face([(a, y0, z0), (b, y0, z0), (b, y1, z0), (a, y1, z0)], under)
-    B.face([(-px, y0, zh), (px, y0, zh), (px, y1, zh), (-px, y1, zh)],
-           L.header_uv("bottom", lambda co: y1 - co[1]))
-    B.face([(-hw, y0, z1), (hw, y0, z1), (hw, y1, z1), (-hw, y1, z1)],
-           L.header_uv("top", lambda co: co[1] - y0))
-    return B
+        def quad(p, q, uv):
+            """The side between ring points p and q, across the frame."""
+            B.face([(xa, p[0], p[1]), (xb, p[0], p[1]),
+                    (xb, q[0], q[1]), (xa, q[0], q[1])], uv)
+        across = (lambda co: co[0] - xa) if sx > 0 else (lambda co: xb - co[0])
+        quad(ring[0], ring[1], patch("under"))                               # foot
+        quad(ring[1], ring[2], L.post_uv(2, across))                         # post back
+        quad(ring[2], ring[3], L.plate_uv("bottom", across))                 # underside
+        quad(ring[3], ring[4], patch("under"))                               # on the wall
+        quad(ring[4], ring[5], L.plate_uv("top", across))                    # top
+        quad(ring[5], ring[0], L.post_uv(0, across))                         # front end
+        out.append(B)
+    return out
 
 
 def step():
@@ -241,7 +243,7 @@ def blocks():
 
 
 def parts(level):
-    return ([house(level), deck(level), front_frame(), step()] + railings(level)
+    return ([house(level), deck(level), step()] + railings(level) + side_frames()
             + (blocks() if level == 0 else []))
 
 
@@ -249,10 +251,12 @@ def parts(level):
 def check_layout():
     """The atlas fits, and the parts stand where the brief has them."""
     problems = list(L.check_layout())
-    if not L.z_under(L.HW) < L.HEAD_Z1 < L.z_top(L.HW):
-        problems.append("the header's top is not inside the roof at the walls' line")
-    if L.HEAD_Z0 >= L.Z_EAVE:
-        problems.append("the header does not show under the eave line")
+    if not L.z_under(L.HW) < L.PLATE_Z1 < L.z_top(L.HW):
+        problems.append("the plates' tops are not inside the roof at the walls' line")
+    if L.PLATE_Z0 >= L.Z_EAVE:
+        problems.append("the plates do not show under the eave line")
+    if L.PLATE_Z1 > L.z_under(L.HW - L.POST) + 0.05:
+        problems.append("the plates stand high over the soffit at their inner edge")
     if L.STEP_Z >= L.Z_BASE or L.STEP_Y1 >= L.Y_FRONT:
         problems.append("the step touches the deck")
     if L.OPEN_X < L.STEP_X - 0.1 or L.OPEN_X > L.STEP_X:
