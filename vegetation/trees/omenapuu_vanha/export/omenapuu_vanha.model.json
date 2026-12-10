@@ -3,7 +3,7 @@
   "version": 4,
   "name": "omenapuu_vanha",
   "path": "vegetation/trees/omenapuu_vanha",
-  "source": {"commit": "6d5d0304f434dd9c8cbebcd4ef39dc396a43c75f", "dirty": true, "blender": "5.3.0"},
+  "source": {"commit": "f6a0bba3a50939f4bb81b1b7dcdedcd055d70cb3", "dirty": false, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-2.6294, 0.0, -2.6701], "max": [2.6042, 4.3116, 2.6538]},
   "footprint": [
