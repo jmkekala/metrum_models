@@ -205,6 +205,36 @@ CARRIAGE = (0.30, 0.16)     # a roller carriage's length and width
 CARRIAGE_IN = (0.40, 0.25)  # the front carriage's centre from the edge plane; the
 #                             rear one's from the end of the tail's zone
 ROLLER = (0.08, 0.05, 0.035)  # a roller on a carriage's side: x off centre, z, radius
+# The gate's tiers. The consumer switches the gates with the bays, by screen
+# size: LOD1 from 5.0 m, LOD2 from 9.9 m, LOD3 from 19.8 m (its figures,
+# 1080p at a 75-degree vertical FOV), where 1 cm spans about 1.4, 0.7 and
+# 0.36 px. A part goes at the switch that hides its loss, within the
+# ceilings (120, 80, 48):
+#   the guide's U (legs 15 mm off the leaf, its bar 30 mm over it) keeps
+#   its legs on LOD2, each an upright triangular prism (8 triangles), its
+#   flat side outward and its apex toward the leaf, which still runs
+#   through to its nose: the U's look face-on and from either side, 12
+#   triangles fewer, only the 3 cm bar gone. On LOD3 the guide is one
+#   such prism, its base on the nose and its apex at the legs' far face
+#   on the leaf's centre line, the leaf starting 1 mm behind it: the same
+#   13 cm of frame face-on, and 4 triangles fewer than a box, which pay
+#   for the end upright. Never a box behind the leaf's end: its side
+#   toward the leaf, 1 mm from the end's rim, gets no light, and seen
+#   through the mesh past the culled rim it reads as a black band (some
+#   15 px at 5 m, 5-7 px at 9.9 m), as the earlier LOD3 box did;
+#   the carriages (dark, 9 x 30 cm, under the beam) stay through LOD2 and go
+#   at 19.8 m, 3 x 11 px; LOD3 has no room for them. On LOD2, and on a
+#   three-panel leaf's LOD1, each is a wedge (8 triangles, not 12), its
+#   yard side and foot the box's and its street side sloping, so the U fits
+#   LOD1's 120 and the legs LOD2's 80;
+#   the middle uprights stay through LOD1: LOD2 has room for them or the
+#   carriages, not both (16 triangles an upright, 8 a wedge), and the
+#   carriages are the larger loss; the 6 m gate's two cannot fit at all;
+#   the end upright stays on every tier, the top member through LOD2 (on
+#   LOD3 the bays' rail runs behind it, at 1.98-2.02 m to its 1.94-2.00).
+GUIDE_LEGS_FROM = 2         # the guide's legs alone, as prisms; LOD3 one prism
+CARRIAGE_TIERS = (0, 1, 2)
+WEDGE_FROM_PANELS = 3       # LOD1's carriages are wedges on a leaf of this many panels
 
 # The gate's atlas rows: GATE_BAND, U = x + y and V = height from the ground
 # (every leaf and guide face projects onto it), then the carriage's patches.
@@ -259,8 +289,8 @@ class Gate:
         self.end = round(NOSE + self.leaf, 6)          # the tail's end, from the edge
         # carriages within NOSE .. NOSE + tail: under the beam open and shut
         self.carriages = (CARRIAGE_IN[0], NOSE + self.tail - CARRIAGE_IN[1])
-        # LOD1 keeps the carriages where the ceiling leaves room (two panels)
-        self.carriage_tiers = (0, 1) if self.panels <= 2 else (0,)
+        self.carriage_tiers = CARRIAGE_TIERS
+        self.wedge_tiers = (1, 2) if self.panels >= WEDGE_FROM_PANELS else (2,)
         self.pitch = self.width + D_POST               # joint axis to joint axis
 
 
@@ -354,6 +384,10 @@ def check_layout(piece=None):
         p.append("the guide's top bar does not clear the leaf")
     if not (0.0 < NOSE < GUIDE_X[0] and GUIDE_X[0] > R_CAP + 0.01):
         p.append("the nose or the guide reaches the opening or its post")
+    if not (0 < GUIDE_LEGS_FROM <= 3 and all(0 <= t < 3 for t in CARRIAGE_TIERS)):
+        p.append("the guide's legs are prisms on LOD0, or LOD3 keeps carriages")
+    if not (LEAF_YC + CARRIAGE[1] / 2.0 > LEAF_Y[1] and LEAF_YC - CARRIAGE[1] / 2.0 < LEAF_Y[0]):
+        p.append("a carriage is no wider than the beam: a wedge's slope would meet it")
     if not (CARRIAGE[1] / 2.0 < LEAF_YC - Y_CLEAR and G_BEAM[0] > G_GAP * 2):
         p.append("a carriage reaches the fence line or the ground")
     for piece in [piece] if isinstance(piece, Gate) else []:
@@ -733,20 +767,44 @@ def rect(s0, s1, z0, z1):
 
 def guide(S, level):
     """The guide frame at the opening's edge: two square legs straddling
-    the leaf under a top bar over it, where the guide rollers ride; the far
-    tier's box from the nose (the leaf starts behind it)."""
+    the leaf under a top bar over it, where the guide rollers ride; from
+    GUIDE_LEGS_FROM the two legs alone, each an upright triangular prism,
+    flat outward, its apex toward the leaf; on LOD3 one such prism in LOD0's
+    plan bounds, its base on the nose and its apex on the leaf's centre line
+    at the legs' far face (the leaf starts behind it)."""
     (y0, y1), (z0, z1), w = GUIDE_Y, GUIDE_Z, GUIDE_W
+
+    def upright(tri, uvs):
+        S.face([(x, y, 0.0) for x, y in tri], g_uv)
+        S.face([(x, y, z1) for x, y in reversed(tri)], g_uv)
+        for (xa, ya), (xb, yb), uv in zip(tri, tri[1:] + tri[:1], uvs):
+            S.face([(xa, ya, 0.0), (xa, ya, z1), (xb, yb, z1), (xb, yb, 0.0)], uv)
+
+    # each slope samples the band as the legs' outer face on its side
+    # (U = x + y0 or x + y1), not by its own x + y, which runs on into the
+    # band's leaf columns and shows their painting
+    side = [lambda co, yf=yf: ((co.x + yf) * PPM, G_Y0 + co.z * PPM) for yf in (y0, y1)]
     if level == 3:
-        prism_x(S, rect(y0, y1, 0.0, z1), NOSE, GUIDE_X[1], g_uv)
+        # an edge, not a face, toward the leaf's end: a face there, 1 mm
+        # behind the end's rim, would be shut off from the light, and seen
+        # through the mesh past the culled rim it reads as a black band
+        upright([(NOSE, y0), (GUIDE_X[1], LEAF_YC), (NOSE, y1)], side + [g_uv])
+        return
+    if level >= GUIDE_LEGS_FROM:
+        xm = (GUIDE_X[0] + GUIDE_X[1]) / 2.0
+        upright([(GUIDE_X[0], y0), (GUIDE_X[1], y0), (xm, y0 + w)], [side[0], g_uv, g_uv])
+        upright([(GUIDE_X[1], y1), (GUIDE_X[0], y1), (xm, y1 - w)], [side[1], g_uv, g_uv])
         return
     loop = [(y0, 0.0), (y0 + w, 0.0), (y0 + w, z0), (y1 - w, z0), (y1 - w, 0.0), (y1, 0.0),
             (y1, z1), (y0, z1)]
     prism_x(S, loop, GUIDE_X[0], GUIDE_X[1], g_uv)
 
 
-def carriage(S, cx):
+def carriage(S, cx, wedge=False):
     """A roller carriage on the ground under the beam: a box, its sides on
-    the carriage patch (rollers painted), its top and foot on another."""
+    the carriage patch (rollers painted), its top and foot on another; a
+    *wedge* keeps the box's yard side and foot, its street side sloping up
+    to the yard side's top (8 triangles)."""
     x, y, w, h = GATE_PATCHES["carriage"]
     u0 = x + w / 2.0
     hx, hy = CARRIAGE[0] / 2.0, CARRIAGE[1] / 2.0
@@ -758,6 +816,13 @@ def carriage(S, cx):
 
     def end(co):
         return (u0 + (co.y - LEAF_YC) * PPM, y + co.z * PPM)
+    if wedge:
+        S.face([(x0, y0, z0), (x1, y0, z0), (x1, y1, z1), (x0, y1, z1)], side)
+        S.face([(x1, y1, z0), (x0, y1, z0), (x0, y1, z1), (x1, y1, z1)], side)
+        S.face([(x0, y1, z0), (x0, y0, z0), (x0, y1, z1)], end)
+        S.face([(x1, y0, z0), (x1, y1, z0), (x1, y1, z1)], end)
+        S.face([(x0, y1, z0), (x1, y1, z0), (x1, y0, z0), (x0, y0, z0)], patch("carriage_top"))
+        return
     S.face([(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)], side)
     S.face([(x1, y1, z0), (x0, y1, z0), (x0, y1, z1), (x1, y1, z1)], side)
     S.face([(x0, y1, z0), (x0, y0, z0), (x0, y0, z1), (x0, y1, z1)], end)
@@ -772,9 +837,9 @@ def leaf(S, g, level):
     and the tail open through it, and a meshed slab in each panel. LOD1 and
     LOD2: one solid the frame's depth, its faces carrying the frame, the
     mesh (the cutout) and the tail (a hole texel), LOD2 without the middle
-    uprights. LOD3: one slab of the beam, the diagonal and the meshed part
-    up to the top, starting behind the guide's box (no uprights or top
-    member: the top's rim carries the frame)."""
+    uprights. LOD3: one slab of the beam, the end upright, the diagonal and
+    the meshed part up to the top, behind the guide (no top member or
+    middle uprights: the top's rim carries the frame)."""
     sN, sW, sE = NOSE, NOSE + g.width, g.end
     (zb0, zb1), zt, zm = G_BEAM, G_TOP, G_TOP - G_TOPW
     mesh = tile_uv(NOSE)
@@ -783,11 +848,11 @@ def leaf(S, g, level):
         x0 = GUIDE_X[1] + G_GAP
         A, B, C = tail_hole(g)
         P, Q = (sW, zt), (sE, zb1)
-        frame = [[(x0, zb0), (sE, zb0), Q], [(x0, zb0), Q, B], [(x0, zb0), B, A],
-                 [(x0, zb0), A, (x0, zb1)], [P, C, B], [P, B, Q]]
-        meshed = [[(x0, zb1), A, C], [(x0, zb1), C, P], [(x0, zb1), P, (x0, zt)]]
-        outline = [(x0, zb0), (sE, zb0), Q, P, (x0, zt), (x0, zb1)]
-        plate(S, [(frame, g_uv, 0, True), (meshed, mesh, 1, True), ([[A, B, C]], hole, 1, True)],
+        U0, U1 = (sW - G_UP, zb1), (sW - G_UP, zt)         # the end upright, to the top
+        frame = [(x0, zb0), (sE, zb0), Q, P, U1, U0, (x0, zb1)]
+        outline = [(x0, zb0), (sE, zb0), Q, P, U1, (x0, zt), (x0, zb1)]
+        plate(S, [([frame, [A, B, C]], g_uv, 0, False),
+                  ([rect(x0, U0[0], zb1, zt)], mesh, 1, False), ([[A, B, C]], hole, 1, True)],
               [([outline], g_uv, 0)], y0, y1)
         return
     outline = [(sN, zb0), (sE, zb0), (sE, zb1), (sW, zt), (sN, zt)]
@@ -811,7 +876,7 @@ def gate(S, g, level):
     guide(S, level)
     if level in g.carriage_tiers:
         for cx in g.carriages:
-            carriage(S, cx)
+            carriage(S, cx, wedge=level in g.wedge_tiers)
 
 
 def build_lod(name, piece, level):

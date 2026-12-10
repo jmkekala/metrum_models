@@ -35,8 +35,8 @@ Built by `scripts/verkkoaita.py`, shared by the kit; `build.py` names the role (
 - **Materials:** two slots. Slot 0, `verkkoaita_gate_4_5m_left`, the opaque frame: leaf frame, guide, carriages, the slabs' edges. Slot 1, `verkkoaita_gate_4_5m_left_cutout`, the mesh, alpha-tested as the bays' (Texture set).
 - **The leaf** (LOD0): the welded frame as one solid 80 mm deep, an elevation outline (beam, uprights, top member, diagonal) with the panels and the tail's triangle open through it: bottom beam 80 × 80 mm (0.090 … 0.170), top member 60 mm high (1.940 … 2.000), uprights 60 mm wide at the nose, one in the middle and at the meshed part's end (4.50 m from the nose: the leaf's meshed part closes the opening exactly when shut), the diagonal 60 mm. 2 meshed panels (2.25 m centres), each a 5 mm closed slab on the frame's centre plane, 1 mm inside its opening, its faces on the cutout tile at the bays' mapping (U along x from the nose, V the height, 460.8 texels/m both ways), its edges on a hole texel.
 - **Tail:** 1.80 m, 40 % of the opening (6.30 m overall, 1.40 × the opening). Cantilever gate makers give the tail as a third to a half of the opening; the 1.35 × overall of a heavy industrial maker sits at the low end, the 50 % that fence installers quote for chain-link gates at the high end. 40 % is a mid choice that keeps the parked piece short enough to leave fence between two openings.
-- **Carriages:** both within the tail's zone (0.02 … 1.82 m from the edge plane), so the beam rides on both with the gate shut or open; their tops 1 mm under the beam. Boxes on the ground (the concrete foundation is the consumer's ground), the rollers painted on their sides.
-- **Guide frame:** two 60 mm square legs straddling the leaf 15 mm clear of it each side, under a top bar at 2.03–2.09 m where the guide rollers ride. Standing 0.09 m off the edge plane, it is also where the leaf's nose would pass when closing.
+- **Carriages:** both within the tail's zone (0.02 … 1.82 m from the edge plane), so the beam rides on both with the gate shut or open; their tops 1 mm under the beam. Boxes on the ground (the concrete foundation is the consumer's ground), the rollers painted on their sides; kept through `LOD2`, where each is a wedge: the box's yard side and foot, its street side sloping up to the yard side's top.
+- **Guide frame:** two 60 mm square legs straddling the leaf 15 mm clear of it each side, under a top bar at 2.03–2.09 m where the guide rollers ride. Standing 0.09 m off the edge plane, it is also where the leaf's nose would pass when closing. On `LOD2` the legs alone, each an upright triangular prism, its flat side outward and its apex toward the leaf, the leaf running through to its nose as on `LOD1`; on `LOD3` one such prism in the same plan bounds, its base on the nose (0.020) and its apex on the leaf's centre line at the legs' far face (0.150), the leaf starting 1 mm behind it. Never a box behind the leaf's end: a face there, 1 mm from the end's rim, gets no light, and seen through the mesh past the culled rim it reads as a black band (LOD review).
 
 ### Joint rule
 
@@ -56,29 +56,42 @@ The sidecar states this in `line`: `role` `gate`, `pitch_m` 4.566, `joints_x` [�
 | --- | --- | --- |
 | `LOD0` | 148 | 200 |
 | `LOD1` | 112 | 120 |
-| `LOD2` | 72 | 80 |
-| `LOD3` | 44 | 48 |
+| `LOD2` | 76 | 80 |
+| `LOD3` | 48 | 48 |
 
 - `LOD0`: the frame solid (72: its two faces, the outline's rim and every panel's and the tail's rim), the mesh slabs (24), the guide frame (28: a U of 8 points, extruded) and two carriages (24). Within the ceiling with an honest leaf: no overrun.
-- `LOD1`: one solid the frame's depth, its faces carrying frame, mesh and tail (a hole texel) as regions, rims only round the outline; the two panels' middle upright kept, and the carriages (24): 25 a face, 10 rim, guide 28, carriages 24.
-- `LOD2`: as `LOD1` with one meshed panel (no middle uprights) and no carriages; guide 28.
-- `LOD3`: one slab of the beam, the diagonal and the meshed part to the top (uprights and top member gone; the top's rim carries the frame's colour), starting behind the guide, which is a box from the nose; the tail's diagonal is kept, since it is what reads as a sliding gate at the `LOD2`/`LOD3` switch.
+- `LOD1`: one solid the frame's depth, its faces carrying frame, mesh and tail (a hole texel) as regions, rims only round the outline; the two panels' middle upright kept: 25 a face, 10 rim, so 60; the guide's U (28) and both carriages as boxes (24).
+- `LOD2`: as `LOD1` with one meshed panel (no middle uprights): 17 a face, 10 rim, so 44; the guide's two legs as triangular prisms (16); both carriages as wedges (16).
+- `LOD3`: one slab of the beam, the end upright, the diagonal and the meshed part to the top (the middle uprights and the top member gone; the top's rim carries the frame's colour), starting 1 mm behind the guide: 13 a face, 14 rim, so 40; the guide one triangular prism (8); no carriages. The tail's diagonal is kept, since it is what reads as a sliding gate.
+- Before the switch review of 2026-12-10 the tiers were 148 / 112 / 72 / 44: the guide's U through `LOD2` and a box on `LOD3`; the carriages to `LOD1` (4.5 m) or `LOD0` (6 m); no end upright on `LOD3`. `LOD3` now stands at its ceiling and `LOD2` 4 under it: `LOD2` has room for the carriages or the middle uprights, not both (8 a wedge, 16 an upright).
 
 ## LOD review
 
-The consumer switches by screen size at about 1.8, 4 and 8 times the largest dimension (6.30 m): `LOD1` from ~11 m, `LOD2` from ~25 m, `LOD3` from ~51 m. Reviewed at its 75° vertical FOV, 1920 × 1080, with `scripts/review_fence_line.py --layout gate` (`review/review_2026_12_09_verkkoaita/gate/`): a level line with a 4.5 m opening and a 6 m opening, a gate on each, both leaves parked on 15 m of mixed, scaled bays between them, a post on every joint and the openings' posts from the sidecar, a bay and a 127° corner past the second opening; `--hands mirror` the same line mirrored, so all four pieces were laid. Views from the street and the yard at eye level (6 m), through the 6 m opening, at the corner, raised from the yard (15 m), from 40 and 80 m; and the 6 m gate at its three switch distances, 30° off face-on, each adjacent tier pair forced.
+The consumer switches the gates with the bays, by screen size: `LOD1` from 5.0 m, `LOD2` from 9.9 m and `LOD3` from 19.8 m, drawn out to 500 m (its measurement, December 2026, at 1080p with a 75° vertical FOV; Review status), where 1 cm spans about 1.4, 0.7 and 0.36 px. They are much nearer than the 1.8, 4 and 8 times the piece's length (6.30 m) of the rule of thumb. The tiers are built for those distances (`scripts/verkkoaita.py`, the gate's tier table) and were reviewed there on 2026-12-10, before and after the rework (`review/review_2026_12_10_gates/`; before and after side by side in `compare/index.html`, each tier pair in `pairs_before/` and `pairs_after/`):
 
-- Every tier keeps the leaf's outline, the meshed part and the tail's diagonal; the tiers' plan bounds match `LOD0`'s.
-- `LOD0`/`LOD1`: the members lose their depth (seen through the mesh) and the 6 m gate its carriages, 9 cm high under the beam: not visible at 15 m.
-- `LOD1`/`LOD2`: the middle uprights go, 6 cm wide, about 1 px at ~30 m.
-- `LOD2`/`LOD3`: the uprights and top member go at ~60 m (under 1 px); the diagonal stays.
+- `scripts/review_fence_line.py --layout gate` at the consumer's 75° and 1920 × 1080: a level line with a 4.5 m and a 6 m opening, a gate on each, both leaves parked on 15 m of mixed, scaled bays between them, a post on every joint and the openings' posts from the sidecar, a 127° corner past the second opening; `--hands mirror` the same line mirrored, so all four pieces were laid. At each switch both tiers of the pair, the gates alone forced (`--gate-tier`; bays and posts at the consumer's own distances), with identical camera and light: each gate's leaf from the street 30° off face-on at eye level, face-on, raised 30°, and face-on from the yard, at the switch distance from the leaf's centre; noon and reverse sun.
+- `scripts/review_asset.py --vfov 75 --cull`, each piece alone, front, oblique and rear at the same distances.
+- Textures box-filtered to the level each distance draws (`scripts/review_atlas_mips.py`): the cutout at mips 2, 3 and 3, the frame atlas at 0, 0 and 1. Faces culled from behind as the consumer draws them (Cycles otherwise shows a slab's far face through its mesh).
+
+| Part | `LOD0` | `LOD1` | `LOD2` | `LOD3` |
+| --- | --- | --- | --- | --- |
+| Members' depth | frame solid, panels open through it | painted on one slab | slab | slab |
+| Guide | U: two legs, top bar | U | two legs, triangular prisms | one triangular prism, apex to the leaf |
+| Carriages | boxes | boxes | wedges | — |
+| Middle upright(s) | yes | yes | — | — |
+| Top member | yes | yes | yes | the top rim's colour |
+| Beam, end upright, diagonal, tail | yes | yes | yes | yes |
+
+- **5.0 m** (`LOD0`/`LOD1`): before, the 6 m gate's carriages went here, dark blocks of about 40 × 13 px under the beam, plain from the yard; they now stay. What still changes is the members' depth: the beam's lit top inside each panel and the panel openings' sides, seen through the mesh from a raised or oblique view, a few px of shading along every member (most of the 10,000–75,000 px that differ by more than 24 levels in a frame); the outline, members, guide and carriages hold. A box guide was tried on `LOD1` and left out: its side toward the leaf's end, 1 mm from the end's rim, gets no light, and seen aslant through the leaf's mesh past the culled rim it reads as a black band some 15 px wide.
+- **9.9 m** (`LOD1`/`LOD2`): the middle upright goes, the one loss that shows: from the yard face-on, one line fewer across the leaf; from the street, behind the bays' mesh, hardly. The ceiling (80) holds the carriages or the uprights, not both: with the guide's legs, the 4.5 m gate's upright and carriages together need 92, the 6 m gate's two uprights 92 without any carriage; the carriages were kept, the larger dark shapes at the leaf's foot, as wedges (from the yard as boxes, from the street a sloped face seen through the mesh, 1–2 px of shading). Before, the carriages went here too. The guide keeps both legs, each a prism whose flat side faces out; its 3 cm bar (2 px) goes. A box from the nose, tried here first, brought back the black band, 5–7 px wide.
+- **19.8 m** (`LOD2`/`LOD3`): the carriages go (about 3 × 11 px), and the top member, which the bays' rail runs behind (1.98–2.02 m to its 1.94–2.00), so the leaf's top line only thins from about 3 px to the rail's 1.5. The guide's two legs become one prism, the same 13 cm (5 px) face-on. The end upright stays (before, it went here with the top member, a 2 px line across from the yard), and the earlier `LOD3` box's black band through the mesh is gone. `LOD3` has no room left for the carriages at 48.
+- Pixels that differ by more than 24 levels between the two tiers of a pair (the 6 m gate from the street, noon), before and after: 25,687 and 26,215 at 5.0 m; 160 and 379 at 9.9 m; 384 and 608 at 19.8 m. The counts rise at 9.9 and 19.8 m because parts that went at a nearer switch, where they showed larger, now go there; what goes is a line of 1–3 px.
+- Every tier keeps the leaf's outline, the meshed part, the beam, the end upright and the tail's diagonal; the tiers' plan bounds match `LOD0`'s, the guide's prisms standing in its bounds.
 - In the line: no part enters an opening, the leaves clear every post and bay behind them, the guide stands just past the gate-side post.
-
-**The consumer's measurement**, December 2026, at 1080p with a 75° vertical FOV, switching by screen size: the gates switch with the bays, `LOD1` from 5.0 m, `LOD2` from 9.9 m and `LOD3` from 19.8 m, and are drawn out to 500 m. These are the consumer's figures, not measured here, and much nearer than the estimate above from the leaf's length. The tier pairs have not been reviewed here at them: there the members' depth goes at 5.0 m, the middle upright (6 cm, about 4 px face-on) and the carriages (9 cm) at 9.9 m, the uprights and top member (about 2 px) at 19.8 m. Pending here: the pairs at these distances. The cutout under the consumer's renderer is in Review status.
 
 ## Interior geometry
 
-The mesh slabs' edges lie 1 mm inside the frame's openings, the carriages' tops 1 mm under the beam: closure faces of closed solids, kept. The slabs' edges and the `LOD1`–`LOD3` tail regions sample a hole of the cutout tile, so they never show. The validator's hidden-surface test finds nothing hidden on any tier.
+The mesh slabs' edges lie 1 mm inside the frame's openings, the carriages' tops 1 mm under the beam, and on `LOD3` the leaf's end 1 mm behind the guide's apex: closure faces of closed solids, kept. The slabs' edges and the `LOD1`–`LOD3` tail regions sample a hole of the cutout tile, so they never show. The validator's hidden-surface test passes every tier; its candidates are the carriage tops under the beam.
 
 ## Known simplifications
 
@@ -130,9 +143,10 @@ Facts sidecar `export/verkkoaita_gate_4_5m_left.model.json`: version 4, hero fal
 Done here:
 
 - `scripts/validate_asset.py … prop_boundary`: 0 FAIL, 0 WARN (cutout approved; MASK at 0.33 on the cutout material; the line's gate checks).
-- The catalog preview and `variants.png`; the gate line (LOD review) in both hands, from street and yard, near and far, at the corner, noon, morning and reverse sun, all three finishes; the tier pairs at the switch distances; mip stress renders at mips 2 and 3.
+- The catalog preview and `variants.png`; the gate line (LOD review) in both hands, from street and yard, near and far, at the corner, noon, morning and reverse sun, all three finishes; mip stress renders at mips 2 and 3.
+- The tier pairs at the consumer's switch distances, 5.0, 9.9 and 19.8 m, both hands, culled from behind and with the mips those distances draw, before and after the tiers were reworked for them (LOD review; `review/review_2026_12_10_gates/`, `compare/index.html`).
 
-Pending here: the tier pairs at the consumer's switch distances (LOD review), and a parked gate on ground that varies by up to 100 mm (the leaf rides 90 mm over the ground, on carriages that stand on it).
+Pending here: a parked gate on uneven ground (the leaf rides 90 mm over the ground, on carriages that stand on it). The consumer's decision, confirmed by its owner: it lays a parked leaf only where the ground under it varies by 60 mm or less.
 
 Measured in the consumer (its figures, December 2026, at 1080p with a 75° vertical FOV; not measured here):
 
@@ -141,7 +155,7 @@ Measured in the consumer (its figures, December 2026, at 1080p with a 75° verti
 - Mips: built by its renderer from the PNGs as shipped, not repacked.
 - Switch and cull distances: `LOD1` from 5.0 m, `LOD2` from 9.9 m, `LOD3` from 19.8 m, drawn out to 500 m (LOD review).
 - Load: about 0.34 M triangles for 100 fenced factory lots seen from 40 m: a triangle count, not frame time or VRAM.
-- Gates on uneven ground: the consumer lays a parked leaf only where the ground under it varies by 100 mm or less; elsewhere the opening stays open with its two posts.
+- Gates on uneven ground: the consumer lays a parked leaf only where the ground under it varies by 60 mm or less; elsewhere the opening stays open with its two posts.
 
 Pending in the consumer: anisotropic filtering, its placer laying the gate by the sidecar's joints and keeping `park_x` straight, frame time, VRAM and the hardware they would run on (not stated).
 
