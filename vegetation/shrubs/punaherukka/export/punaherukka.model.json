@@ -1,0 +1,53 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "punaherukka",
+  "path": "vegetation/shrubs/punaherukka",
+  "source": {"commit": "6d5d0304f434dd9c8cbebcd4ef39dc396a43c75f", "dirty": true, "blender": "5.3.0"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-0.6381, 0.0, -0.7097], "max": [0.7774, 1.3411, 0.7912]},
+  "footprint": [
+    [-0.0774, 0.0718],
+    [-0.0661, -0.0609],
+    [-0.0557, -0.0715],
+    [0.0478, -0.0945],
+    [0.0582, -0.0839],
+    [0.1054, -0.0069],
+    [0.0184, 0.0851],
+    [0.0079, 0.0957],
+    [-0.067, 0.0823]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "punaherukka_lod0.glb", "triangles": 1490, "sha256": "785d1674da4cfb6fee5c9150e9f8f646c1300e03d6f966bc03d8245b4ceceaa7"},
+    {"file": "punaherukka_lod1.glb", "triangles": 398, "sha256": "01bcc9aba05fe0b9f419fd315caaf8bc80293d269f08880f6c21ce2774c31501"},
+    {"file": "punaherukka_lod2.glb", "triangles": 24, "sha256": "5285e0c361b129e27545dd3bc894d8f80dad581394592185a5043377eaa101ee"}
+  ],
+  "textures": {
+    "orm": {"file": "punaherukka_orm.png", "sha256": "e6183e2e6864ef22def54bf1abea6c9e6b0262c4f31f3afdacb456fbae8ccf7b"},
+    "normal": {"file": "punaherukka_normal.png", "sha256": "162653c3b36e2e3605f72ae3a715220cf176ec19f09410d9d2c70e7dc7086ba7"},
+    "cutout_orm": {"file": "punaherukka_cutout_orm.png", "sha256": "79c103023eadb6444a3068be45f59a0c07c5a1bee0bd2ba9b92c6f0e5f2e9bdb"},
+    "cutout_normal": {"file": "punaherukka_cutout_normal.png", "sha256": "d935922e1b131b90133f749d2da7b258f8a7054d0cd725e4f075c5ffd055a9f5"}
+  },
+  "cutout": {"file": "punaherukka_cutout_albedo_ripe.png", "alpha_cutoff": 0.5, "coverage": 0.169, "texels_per_m": [877.2, 877.2], "cell_px": null, "cell_m": null},
+  "variants": [
+    {"id": "ripe", "albedo": "punaherukka_albedo_ripe.png", "sha256": "8f4845765bc27a0d468dc1797909a5963caebb6aa2fcfe1eb3116fb8a49e637c", "cutout": {"file": "punaherukka_cutout_albedo_ripe.png", "sha256": "d33865d832d0acfe9886bbaf19a88f38189088c26e3bfe1f8adc5bfe3b196e8c"}}
+  ],
+  "default_variant": "ripe",
+  "preview": {"file": "../preview.png", "sha256": "b0856a93ced79fad3c0172ec0b63058f02d1e7ca715dfb6a1c14868998cebce2"},
+  "hero": false,
+  "vegetation": {
+    "kind": "shrub",
+    "height_m": 1.3411,
+    "crown": {"width_x_m": 1.4155, "width_z_m": 1.5009, "base_y_m": 0.2615, "centre": [0.0697, 0.8013, 0.0407]},
+    "stem": {"count": 14, "radius_m": 0.0106, "spread_radius_m": 0.1061},
+    "cells": [{"id": "shoot_a", "role": "leaf", "material": "cutout", "rect_px": [0, 0, 256, 256], "coverage": 0.2074, "mean_rgb": [0.0822, 0.104, 0.0304]}, {"id": "shoot_b", "role": "leaf", "material": "cutout", "rect_px": [256, 0, 256, 256], "coverage": 0.2099, "mean_rgb": [0.1016, 0.1131, 0.027]}, {"id": "shoot_c", "role": "leaf", "material": "cutout", "rect_px": [512, 0, 256, 256], "coverage": 0.1619, "mean_rgb": [0.1292, 0.1519, 0.0641]}, {"id": "shoot_d", "role": "leaf", "material": "cutout", "rect_px": [768, 0, 256, 256], "coverage": 0.1256, "mean_rgb": [0.068, 0.0917, 0.0259]}, {"id": "cluster_a", "role": "leaf", "material": "cutout", "rect_px": [0, 256, 384, 384], "coverage": 0.2442, "mean_rgb": [0.0762, 0.0997, 0.0285]}, {"id": "cluster_b", "role": "leaf", "material": "cutout", "rect_px": [384, 256, 384, 384], "coverage": 0.2257, "mean_rgb": [0.0837, 0.1041, 0.0304]}, {"id": "far", "role": "far", "material": "cutout", "rect_px": [768, 256, 256, 256], "coverage": 0.2094, "mean_rgb": [0.0625, 0.0659, 0.0194]}, {"id": "strig_a", "role": "fruit", "material": "cutout", "rect_px": [0, 640, 128, 192], "coverage": 0.0778, "mean_rgb": [0.3827, 0.019, 0.016]}, {"id": "strig_b", "role": "fruit", "material": "cutout", "rect_px": [128, 640, 128, 192], "coverage": 0.0926, "mean_rgb": [0.3659, 0.0212, 0.0165]}, {"id": "strig_c", "role": "fruit", "material": "cutout", "rect_px": [256, 640, 128, 192], "coverage": 0.0487, "mean_rgb": [0.3694, 0.0222, 0.0167]}, {"id": "strig_d", "role": "fruit", "material": "cutout", "rect_px": [0, 832, 128, 192], "coverage": 0.096, "mean_rgb": [0.3693, 0.0214, 0.0164]}, {"id": "strig_e", "role": "fruit", "material": "cutout", "rect_px": [128, 832, 128, 192], "coverage": 0.0541, "mean_rgb": [0.3699, 0.0255, 0.0176]}, {"id": "strig_f", "role": "fruit", "material": "cutout", "rect_px": [256, 832, 128, 192], "coverage": 0.0499, "mean_rgb": [0.3793, 0.026, 0.0174]}, {"id": "shoot_e", "role": "leaf", "material": "cutout", "rect_px": [768, 768, 256, 256], "coverage": 0.1383, "mean_rgb": [0.064, 0.0867, 0.019]}],
+    "fruit": {"cells": ["strig_a", "strig_b", "strig_c", "strig_d", "strig_e", "strig_f"], "tiers": [{"representation": "cells", "count": 26}, {"representation": "cells", "count": 9}, {"representation": "far", "count": 0}]},
+    "cards": [{"pairs": 243, "area_m2": 17.733}, {"pairs": 64, "area_m2": 10.235}, {"pairs": 4, "area_m2": 7.897}],
+    "alpha_cutoff": 0.5,
+    "wind": {"version": 1, "channels": {"COLOR_0.a": "sway_weight", "TEXCOORD_1.x": "branch_phase", "TEXCOORD_1.y": "flutter"}},
+    "tiers": [{"keeps": "every stem and card pair; strigs as crossed pairs", "switch_px": null}, {"keeps": "the five old stems and three core stems; cluster cards; strigs as crossed pairs", "switch_px": 150}, {"keeps": "four crossed pairs on the far-view cell over a short foot", "switch_px": 50}]
+  }
+}

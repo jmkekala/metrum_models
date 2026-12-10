@@ -98,6 +98,12 @@ Notes.md & Catalog Template section for what belongs in each field.
 | <img src="vehicles/truck/rigid_box_18t/preview.png" width="240"> | [`rigid_box_18t`](vehicles/truck/rigid_box_18t/) | truck | 2 (`plain`, `haulier`; [day/night](vehicles/truck/rigid_box_18t/variants.png)) | Generic European two-axle 18 t cab-over box truck, 7.90 × 2.53 × 3.70 m: rounded day cab with raked screen, visor, grille and step wells, roof deflector, aluminium-framed box with roller door, chassis, tank and side guards under it, twin rear wheels; 27 lamp lenses incl. truck marker lamps. 4490 / 1398 / 348 / 60 tris. |
 | <img src="vehicles/car/estate_compact/preview.png" width="240"> | [`estate_compact`](vehicles/car/estate_compact/) | car | 1 (`plain`; [day/night](vehicles/car/estate_compact/variants.png)) | Generic Nordic compact family estate (2005-2020 composite, no make), 4.48 × 1.79 × 1.47 m: lofted shell with barrelled sides, crowned bonnet, 27° windscreen, falling roof on two rails, tumblehome and a thick D-pillar, slim headlamps under the bonnet line, wide lower intake with fog lamps, round arches with dark liners, 16-inch five-spoke alloys, mirrors with repeaters, black sill and bumper lips; 20 lamp lenses, four glass groups; 1024 atlas. 2990 / 880 / 216 / 40 tris. |
 
+## Vegetation
+
+| Preview | Asset | Class | Variants | Description |
+| --- | --- | --- | --- | --- |
+| <img src="vegetation/shrubs/punaherukka/preview.png" width="240"> | [`punaherukka`](vegetation/shrubs/punaherukka/) | shrub | 1 (`ripe`; unlit) | Mature garden red currant bush in late summer, 1.34 m tall, crown 1.42 × 1.50 m: 14 stems from one clump, five old ones arching out to tips at 0.6–0.8 m round a young upright core, a bare foot and a waist, dark matt palmate leaves with some yellowing, red strigs hanging on the outer and lower crown. Leaves and strigs are alpha-cutout card pairs (MASK 0.5) on the `punaherukka` family atlas; wind data in `COLOR_0` and `TEXCOORD_1`. No authored front. 1490 / 398 / 24 tris. |
+
 ## Plinth pairing
 
 The plinth storey kit to put under each catalog building when it stands raised above a sloping street, a second choice, and the era and wall material behind the choice. A kit goes by its name; its eight pieces are listed above.
