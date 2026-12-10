@@ -125,6 +125,13 @@ def pivot_offset(obj):
     return Vector(((min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0, min(zs)))
 
 
+def plan_box(obj):
+    """((min x, min y, min z), (max x, max y, max z)) of *obj*'s vertices."""
+    cos = [v.co for v in obj.data.vertices]
+    return (tuple(min(c[i] for c in cos) for i in range(3)),
+            tuple(max(c[i] for c in cos) for i in range(3)))
+
+
 def to_object(B, name):
     """A closed bmesh (B.bm) as a new, unlinked object; raises if it is open."""
     bm = B.bm
@@ -557,16 +564,30 @@ class Asset:
     validate_asset.py's CUTOUT_APPROVED): a second material, <name>_cutout,
     in slot 1, on export/<name>_cutout_albedo_<variant>.png (RGBA, its alpha
     tested at that cutoff, CUTOFF for True, and exported as alphaMode MASK
-    with alphaCutoff) and <name>_cutout_orm.png, with no normal map. The build_lod() gives the faces that take it material
+    with alphaCutoff) and <name>_cutout_orm.png, with no normal map but a
+    plant's, export/<name>_cutout_normal.png, bound when that file exists
+    (CLAUDE.md, Vegetation). The build_lod() gives the faces that take it material
     index 1; everything else stays on the opaque slot 0. False, the default,
     builds exactly as before.
+
+    colour0 names a FLOAT_COLOR corner attribute that the export writes as
+    COLOR_0 as it stands (Blender writes it as normalised UNSIGNED_SHORT
+    VEC4, alpha included), with Draco and meshopt held off and no byte
+    rewrite: a plant's wind data (scripts/vegetation.py). None, the default,
+    exports exactly as before.
+
+    plan_growth, a fraction, replaces build_all()'s rule that every tier has
+    LOD0's plan centre with a looser one: each tier's plan bounds lie within
+    LOD0's grown by that fraction about LOD0's plan centre, and its lowest
+    point is LOD0's (a plant's tiers, whose cards overhang differently;
+    CLAUDE.md, Vegetation). None, the default, keeps the equal-centre rule.
     """
 
     id_attribute = None
 
     def __init__(self, name, here, variants, default_variant, tint=None,
                  levels=LEVELS, camera_location=None, night_lit=True, pivot=None,
-                 cutout=False):
+                 cutout=False, colour0=None, plan_growth=None):
         self.name, self.here = name, here
         self.export_dir = os.path.join(here, "export")
         self.variants = list(variants)
@@ -581,6 +602,8 @@ class Asset:
         self.cutoff = CUTOFF if cutout is True else (float(cutout) if cutout else None)
         if self.cutout and not 0.0 < self.cutoff < 1.0:
             raise ValueError("a cutout's cutoff lies between 0 and 1, not %s" % cutout)
+        self.colour0 = colour0
+        self.plan_growth = plan_growth
 
     def lod(self, level):
         return bpy.data.objects["{}_LOD{}".format(self.name, level)]
@@ -707,6 +730,16 @@ class Asset:
         nt.links.new(sep.outputs["Green"], bsdf.inputs["Roughness"])
         nt.links.new(sep.outputs["Blue"], bsdf.inputs["Metallic"])
         nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+        normal_fn = "{}_cutout_normal.png".format(self.name)
+        if os.path.isfile(os.path.join(self.export_dir, normal_fn)):
+            # a plant's cards carry their own normal map (CLAUDE.md, Vegetation)
+            t_nrm = nt.nodes.new("ShaderNodeTexImage"); t_nrm.location = (-380, -560)
+            nmap = nt.nodes.new("ShaderNodeNormalMap"); nmap.location = (-70, -560)
+            nmap.space = 'TANGENT'
+            nmap.inputs["Strength"].default_value = 1.0
+            self._image(t_nrm, normal_fn, 'Non-Color')
+            nt.links.new(t_nrm.outputs["Color"], nmap.inputs["Color"])
+            nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
         grp = bpy.data.node_groups["glTF Material Output"]   # material() made it
         gnode = nt.nodes.new("ShaderNodeGroup"); gnode.location = (300, -380)
         gnode.node_tree = grp
@@ -753,13 +786,21 @@ class Asset:
         ref = pivot_offset(objs[0]) - off       # zero unless the pivot is authored
         self.pivot = tuple(off)
         stats = {}
+        plan0 = None
         for level, obj in zip(self.levels, objs):
             for v in obj.data.vertices:
                 v.co -= off
-            centre = pivot_offset(obj) - ref
-            if centre.length > 1e-3:
-                raise ValueError("LOD%d's extents differ from LOD0's (centre off "
-                                 "by %s)" % (level, tuple(round(c, 4) for c in centre)))
+            if self.plan_growth is not None:
+                problem = self._plan_problem(level, obj, plan0)
+                if plan0 is None:
+                    plan0 = plan_box(obj)
+                if problem:
+                    raise ValueError(problem)
+            else:
+                centre = pivot_offset(obj) - ref
+                if centre.length > 1e-3:
+                    raise ValueError("LOD%d's extents differ from LOD0's (centre off "
+                                     "by %s)" % (level, tuple(round(c, 4) for c in centre)))
             # clear() resets every face's slot to 0, so a cutout asset's
             # slots (set by its build_lod()) are read first and put back
             slots = [p.material_index for p in obj.data.polygons] if self.cutout else None
@@ -781,6 +822,24 @@ class Asset:
             lo[i], hi[i] = min(v[i] for v in vs), max(v[i] for v in vs)
         stats["bounds"] = tuple(round(h - lw, 3) for lw, h in zip(lo, hi))
         return stats
+
+    def _plan_problem(self, level, obj, plan0):
+        """plan_growth's rule for tier *level* (None for LOD0, which sets
+        it): its plan bounds within LOD0's grown by plan_growth about
+        LOD0's plan centre, its lowest point LOD0's."""
+        lo, hi = plan_box(obj)
+        if plan0 is None:
+            return None
+        (lo0, hi0) = plan0
+        for i, axis in ((0, "x"), (1, "y")):
+            c, half = (lo0[i] + hi0[i]) / 2.0, (hi0[i] - lo0[i]) / 2.0 * (1.0 + self.plan_growth)
+            if lo[i] < c - half - 1e-6 or hi[i] > c + half + 1e-6:
+                return ("LOD%d's plan bounds %.3f..%.3f in %s leave LOD0's grown by %d %% "
+                        "(%.3f..%.3f)" % (level, lo[i], hi[i], axis, round(100 * self.plan_growth),
+                                          c - half, c + half))
+        if abs(lo[2] - lo0[2]) > 1e-4:
+            return "LOD%d's lowest point %.4f is not LOD0's %.4f" % (level, lo[2], lo0[2])
+        return None
 
     # --------------------------------------------------------------- export
     def export_all(self):
@@ -818,9 +877,10 @@ class Asset:
                 bpy.context.view_layer.objects.active = obj
                 path = os.path.join(self.export_dir, "{}_lod{}.glb".format(self.name, level))
                 ids = {}
-                if self.id_attribute:
+                colour0 = self.id_attribute or self.colour0
+                if colour0:
                     ids = dict(export_vertex_color='NAME',
-                               export_vertex_color_name=self.id_attribute,
+                               export_vertex_color_name=colour0,
                                export_all_vertex_colors=False,
                                export_draco_mesh_compression_enable=False,
                                export_meshopt_compression_enable=False)

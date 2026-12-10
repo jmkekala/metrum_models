@@ -154,7 +154,8 @@ CUTOUT_PERIOD_TOL = 1.5 / 255    # alpha difference still counted as the same ce
 
 def schema_keys(doc):
     """KEYS in order, with passages after doors and the line after them,
-    and the cutout after textures, when *doc* has them."""
+    the cutout after textures and a plant's vegetation block last, when
+    *doc* has them."""
     keys = list(KEYS)
     after = "doors"
     if "passages" in doc:
@@ -164,6 +165,8 @@ def schema_keys(doc):
         keys.insert(keys.index(after) + 1, "line")
     if "cutout" in doc:
         keys.insert(keys.index("textures") + 1, "cutout")
+    if "vegetation" in doc:
+        keys.append("vegetation")
     return tuple(keys)
 
 
@@ -310,10 +313,20 @@ def glb_stats(path):
 # ------------------------------------------------------------------ cutout
 def png_rgba(path):
     """An 8-bit RGBA PNG (non-interlaced, as atlas.save() writes) as a
-    (rows, columns, 4) uint8 array, rows top-down; zlib and numpy only, so
-    a Blender without Pillow reads it too."""
+    (rows, columns, 4) uint8 array, rows top-down: through Pillow where it
+    is installed, otherwise zlib and numpy only, so a Blender without
+    Pillow reads it too."""
     import zlib
     import numpy as np
+    try:
+        from PIL import Image
+    except ImportError:
+        Image = None
+    if Image is not None:
+        with Image.open(path) as im:
+            if im.mode != "RGBA" or im.format != "PNG":
+                raise ValueError("%s: not an 8-bit RGBA PNG" % path)
+            return np.asarray(im, np.uint8).copy()
     with open(path, "rb") as fh:
         data = fh.read()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
@@ -370,9 +383,11 @@ def _period(a, axis):
     return n
 
 
-def cutout_facts(export_dir, name, default_variant, lod0_file):
+def cutout_facts(export_dir, name, default_variant, lod0_file, cells=False):
     """The sidecar's cutout block (CUTOUT_KEYS), measured from the default
-    variant's cutout albedo and LOD0's cutout material and faces."""
+    variant's cutout albedo and LOD0's cutout material and faces. *cells*
+    is a plant's atlas of cells (CLAUDE.md, Vegetation), which has no
+    repeating cell: cell_px and cell_m are then null."""
     import numpy as np
     import vehicle_ids as vi
     fn = name + CUTOUT_ALBEDO + default_variant + ".png"
@@ -418,11 +433,14 @@ def cutout_facts(export_dir, name, default_variant, lod0_file):
     if wt <= 0.0:
         raise ValueError("%s: no faces map %s" % (lod0_file, fn))
     tpm = [round(su / wt, 1), round(sv / wt, 1)]
-    cell = [_period(alpha, 1), _period(alpha, 0)]
-    return {"file": fn, "alpha_cutoff": round(cutoff, 4),
-            "coverage": round(float((alpha >= cutoff - 1e-6).mean()), 4),
-            "texels_per_m": tpm, "cell_px": cell,
-            "cell_m": [_r(cell[0] / tpm[0]), _r(cell[1] / tpm[1])]}
+    block = {"file": fn, "alpha_cutoff": round(cutoff, 4),
+             "coverage": round(float((alpha >= cutoff - 1e-6).mean()), 4),
+             "texels_per_m": tpm, "cell_px": None, "cell_m": None}
+    if not cells:
+        cell = [_period(alpha, 1), _period(alpha, 0)]
+        block["cell_px"] = cell
+        block["cell_m"] = [_r(cell[0] / tpm[0]), _r(cell[1] / tpm[1])]
+    return block
 
 # ------------------------------------------------------------------ source
 def repo_root(here):
@@ -497,11 +515,17 @@ def compose(name, here, variants, default_variant, levels, pivot, facts, blender
         return {key: fn, "sha256": sha256(os.path.join(edir, fn))}
 
     unknown = set(facts) - {"hero", "dwellings", "footprint", "storeys", "doors",
-                            "passages", "line"}
+                            "passages", "line", "vegetation"}
     if unknown:
         raise ValueError("facts() has unknown keys: %s" % sorted(unknown))
+    plant = facts.get("vegetation") is not None
 
-    footprint = [plan((x, y, 0.0)) for x, y in facts["footprint"]]
+    if plant and facts.get("footprint") is None:
+        # a plant's ground-contact outline is measured: the hull of its
+        # stems at the ground on the exported LOD0 (already in this frame)
+        footprint = stem_footprint(os.path.join(edir, "%s_lod%d.glb" % (name, levels[0])))
+    else:
+        footprint = [plan((x, y, 0.0)) for x, y in facts["footprint"]]
     if _area(footprint) < 0.0:
         footprint.reverse()              # one winding for every asset
     storeys = [{"floor_y_m": _r(z - pz), "area_m2": round(float(a), 2)}
@@ -561,6 +585,8 @@ def compose(name, here, variants, default_variant, levels, pivot, facts, blender
     cutout = os.path.isfile(os.path.join(edir, name + "_cutout_orm.png"))
     if cutout:
         textures["cutout_orm"] = entry(name + "_cutout_orm.png")
+    if os.path.isfile(os.path.join(edir, name + "_cutout_normal.png")):
+        textures["cutout_normal"] = entry(name + "_cutout_normal.png")
     line = None
     if facts.get("line") is not None:
         ln = facts["line"]
@@ -615,7 +641,10 @@ def compose(name, here, variants, default_variant, levels, pivot, facts, blender
     if line is not None:
         doc["line"] = line
     if cutout:
-        doc["cutout"] = cutout_facts(edir, name, default_variant, lods[0]["file"])
+        doc["cutout"] = cutout_facts(edir, name, default_variant, lods[0]["file"], cells=plant)
+    if plant:
+        doc["vegetation"] = vegetation_facts(edir, name, default_variant,
+                                             [l["file"] for l in lods], facts["vegetation"])
     return {k: doc[k] for k in schema_keys(doc)}
 
 
@@ -637,7 +666,7 @@ def dumps(doc):
             out += ["    %s%s" % (flat(e), "," if j + 1 < len(v) else "")
                     for j, e in enumerate(v)]
             out.append("  ]" + comma)
-        elif k == "textures":
+        elif k in ("textures", "vegetation"):
             out.append("  %s: {" % flat(k))
             sub = list(v.items())
             out += ["    %s: %s%s" % (flat(a), flat(b), "," if j + 1 < len(sub) else "")
@@ -779,7 +808,7 @@ def check(doc, export_dir, plinth=None):
         problems.append("bounds.min.y is %s, not 0" % doc["bounds"]["min"][1])
 
     for key, tex in doc["textures"].items():
-        if key not in ("orm", "normal", "emission", "cutout_orm") or \
+        if key not in ("orm", "normal", "emission", "cutout_orm", "cutout_normal") or \
                 tex["file"] != "%s_%s.png" % (name, key):
             problems.append("textures.%s is %r" % (key, tex.get("file")))
         hashed("textures." + key, tex["file"], tex["sha256"])
@@ -793,11 +822,15 @@ def check(doc, export_dir, plinth=None):
     cutout = "cutout_orm" in doc["textures"]
     if cutout != os.path.isfile(os.path.join(export_dir, name + "_cutout_orm.png")):
         problems.append("textures.cutout_orm disagrees with the cutout ORM's presence")
+    if ("cutout_normal" in doc["textures"]) != os.path.isfile(
+            os.path.join(export_dir, name + "_cutout_normal.png")):
+        problems.append("textures.cutout_normal disagrees with the cutout normal map's presence")
     if cutout != ("cutout" in doc):
         problems.append("the cutout block disagrees with textures.cutout_orm")
     elif cutout:
         problems += _cutout(doc["cutout"], export_dir, name, doc["default_variant"],
-                            doc["lods"][0]["file"] if doc["lods"] else None)
+                            doc["lods"][0]["file"] if doc["lods"] else None,
+                            cells="vegetation" in doc)
     for v in doc["variants"]:
         keys = ("id", "albedo", "sha256") + (("cutout",) if cutout else ())
         if tuple(v) != keys:
@@ -898,17 +931,19 @@ def check(doc, export_dir, plinth=None):
         problems += _passages(doc["passages"], lo, hi)
     if "line" in doc:
         problems += _line(doc["line"], lo, hi)
+    if "vegetation" in doc:
+        problems += check_vegetation(doc, export_dir)
     return problems
 
 
-def _cutout(block, export_dir, name, default_variant, lod0_file):
+def _cutout(block, export_dir, name, default_variant, lod0_file, cells=False):
     """Problems with the cutout block (CUTOUT_KEYS): its keys, and every
     value against cutout_facts()'s measure of the files beside it."""
     if not isinstance(block, dict) or tuple(block) != CUTOUT_KEYS:
         return ["cutout: keys %s, not %s" % (list(block) if isinstance(block, dict)
                                              else block, list(CUTOUT_KEYS))]
     try:
-        want = cutout_facts(export_dir, name, default_variant, lod0_file)
+        want = cutout_facts(export_dir, name, default_variant, lod0_file, cells)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return ["cutout: cannot measure the files: %s" % exc]
     tol = {"alpha_cutoff": 1e-4, "coverage": 1e-3, "texels_per_m": 0.15, "cell_px": 0,
@@ -918,6 +953,11 @@ def _cutout(block, export_dir, name, default_variant, lod0_file):
         problems.append("cutout.file is %r, not %r" % (block["file"], want["file"]))
     for key, t in tol.items():
         got, exp = block[key], want[key]
+        if exp is None:
+            if got is not None:
+                problems.append("cutout.%s is %r; a plant's atlas of cells has none (null)"
+                                % (key, got))
+            continue
         pairs = list(zip(got, exp)) if isinstance(exp, list) and isinstance(got, list) \
             and len(got) == len(exp) else None
         if pairs is None and isinstance(exp, list):
@@ -1119,6 +1159,502 @@ def check_file(path, plinth=None):
     except ValueError as exc:
         return ["%s does not parse: %s" % (os.path.basename(path), exc)]
     return check(doc, os.path.dirname(path), plinth)
+
+
+# ============================================================== vegetation
+# A plant (CLAUDE.md, Vegetation) writes version 4 with a vegetation block
+# last. A build.py states only what is not in its files: the kind, the
+# family's cells (VEGETATION_CELL_KEYS without the measured coverage and
+# mean_rgb) and each tier's keeps and switch_px; vegetation_facts() measures
+# everything else from the exported tiers and PNGs, and check_vegetation()
+# measures it again. Exported frame: metres, +Y up, the pivot at the stem
+# base. The plant's two materials are told apart by name: <name> (opaque:
+# wood, a tree's fruit geometry) and <name>_cutout (MASK: the card pairs).
+#
+#   kind          "shrub" (three tiers) or "tree" (four)
+#   height_m      LOD0's top
+#   crown         LOD0's cutout faces' box: width_x_m, width_z_m, base_y_m
+#                 (its lowest point) and centre [x, y, z]
+#   stem          LOD0's opaque faces below STEM_Y: count (their connected
+#                 pieces), radius_m (the widest piece's mean distance from
+#                 its centre) and spread_radius_m (the farthest of them from
+#                 the pivot): the consumer's clearance disc
+#   cells         the cells the tiers' faces sample, in the family's order:
+#                 id, role, material, rect_px ([x, y, w, h] from the image's
+#                 top left), coverage (the share of the cell's texels at or
+#                 over the cutoff; 1 for an opaque cell) and mean_rgb (the
+#                 linear mean of those texels, default variant)
+#   fruit         cells (the fruit cells' ids) and, per tier, representation
+#                 and count: "geometry" (fruit solids on the opaque material,
+#                 counted), "cells" (card groups on fruit cells, a crossed
+#                 group counted once), "far" (fruit only in the far-view
+#                 cell) or "none"
+#   cards         per tier: pairs (back-to-back card pairs) and area_m2 (one
+#                 face of each)
+#   alpha_cutoff  LOD0's cutout alphaCutoff; every tier's must equal it, and
+#                 the cutout block's copy too
+#   wind          WIND, version 1
+#   tiers         per tier: keeps (what it keeps, as stated) and switch_px
+#                 (the screen height in px at which it takes over from the
+#                 tier above; null for LOD0)
+VEGETATION_KEYS = ("kind", "height_m", "crown", "stem", "cells", "fruit", "cards",
+                   "alpha_cutoff", "wind", "tiers")
+VEGETATION_KINDS = {"shrub": 3, "tree": 4}       # kind -> tiers
+VEGETATION_ROLES = ("leaf", "fruit", "blossom", "far")
+VEGETATION_CELL_KEYS = ("id", "role", "material", "rect_px", "coverage", "mean_rgb")
+CROWN_KEYS = ("width_x_m", "width_z_m", "base_y_m", "centre")
+STEM_KEYS = ("count", "radius_m", "spread_radius_m")
+FRUIT_KEYS = ("cells", "tiers")
+FRUIT_REPRESENTATIONS = ("geometry", "cells", "far", "none")
+TIER_KEYS = ("keeps", "switch_px")
+WIND = {"version": 1, "channels": {"COLOR_0.a": "sway_weight",
+                                   "TEXCOORD_1.x": "branch_phase",
+                                   "TEXCOORD_1.y": "flutter"}}
+STEM_Y = 0.02                  # the stem section is measured below this height
+PAIR_GAP = 0.0005              # a card pair's two faces this far apart
+PAIR_TOL = 0.0004              # ... within this
+CROSSED_TOL = 0.01             # card pairs whose centres lie this close are one group
+WELD = 1e-5                    # positions this close are one vertex
+VEGETATION_ATTRIBUTES = ("POSITION", "NORMAL", "TEXCOORD_0", "TEXCOORD_1", "COLOR_0")
+VEGETATION_OPTIONAL = ("TANGENT",)
+
+
+def plant_tier(path):
+    """One exported plant tier, by material: {"opaque": part, "cutout":
+    part, "materials": [...], "attributes": set, "cutoffs": [...]}, each
+    part a dict of numpy arrays (position, normal, uv0, uv1, colour, tris,
+    all in glTF's frame and texture space; uv origin top left). The cutout
+    material is the one named <...>_cutout."""
+    import numpy as np
+    import vehicle_ids as vi
+    js, bin_ = vi.read_glb(path)
+    mats = js.get("materials", [])
+    parts = {"opaque": [], "cutout": []}
+    attributes, cutoffs = set(), []
+    for m in mats:
+        if m.get("alphaMode") == "MASK":
+            cutoffs.append(float(m.get("alphaCutoff", 0.5)))
+    for mesh in js.get("meshes", []):
+        for prim in mesh["primitives"]:
+            attributes |= set(prim["attributes"])
+            mat = mats[prim["material"]] if "material" in prim else {}
+            role = "cutout" if str(mat.get("name", "")).endswith("_cutout") else "opaque"
+            a = prim["attributes"]
+
+            def get(key, width, fill=0.0):
+                if key in a:
+                    return vi.accessor(js, bin_, a[key]).astype(np.float64)
+                n = js["accessors"][a["POSITION"]]["count"]
+                return np.full((n, width), fill)
+            p = get("POSITION", 3)
+            tri = (vi.accessor(js, bin_, prim["indices"], False).reshape(-1, 3).astype(np.int64)
+                   if "indices" in prim else np.arange(len(p)).reshape(-1, 3))
+            col = get("COLOR_0", 4, 1.0)
+            if col.shape[1] == 3:
+                col = np.concatenate([col, np.ones((len(col), 1))], axis=1)
+            parts[role].append({"position": p, "normal": get("NORMAL", 3), "uv0": get("TEXCOORD_0", 2),
+                                "uv1": get("TEXCOORD_1", 2), "colour": col, "tris": tri})
+    out = {"materials": mats, "attributes": attributes, "cutoffs": cutoffs}
+    for role, ps in parts.items():
+        merged, base = {k: [] for k in ("position", "normal", "uv0", "uv1", "colour", "tris")}, 0
+        for part in ps:
+            for k in merged:
+                merged[k].append(part[k] + (base if k == "tris" else 0))
+            base += len(part["position"])
+        out[role] = {k: (np.concatenate(v) if v else np.zeros((0, 3 if k in ("position", "normal", "tris")
+                                                               else 4 if k == "colour" else 2)))
+                     for k, v in merged.items()}
+        out[role]["tris"] = out[role]["tris"].astype(np.int64)
+    return out
+
+
+def _labels(n, pairs):
+    """Connected-component labels of *n* items joined by index *pairs*."""
+    parent = list(range(n))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for a, b in pairs:
+        ra, rb = find(int(a)), find(int(b))
+        if ra != rb:
+            parent[ra] = rb
+    return [find(i) for i in range(n)]
+
+
+def _welded(position):
+    """Vertex index -> welded id (positions within WELD are one)."""
+    import numpy as np
+    keys = np.round(position / WELD).astype(np.int64)
+    _, inverse = np.unique(keys, axis=0, return_inverse=True)
+    return inverse.reshape(-1)
+
+
+def card_faces(part):
+    """The cutout part's faces: triangles joined through shared vertices,
+    each as {"tris", "area", "normal", "centre", "uv"} (area-weighted;
+    uv the texture-space centre)."""
+    import numpy as np
+    p, tri, uv = part["position"], part["tris"], part["uv0"]
+    if not len(tri):
+        return []
+    labels = _labels(len(p), [(t[0], t[k]) for t in tri for k in (1, 2)])
+    groups = {}
+    for i, t in enumerate(tri):
+        groups.setdefault(labels[int(t[0])], []).append(i)
+    faces = []
+    for idx in groups.values():
+        t = tri[idx]
+        cross = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])
+        area = 0.5 * np.linalg.norm(cross, axis=1)
+        total = float(area.sum())
+        n = cross.sum(axis=0)
+        n = n / max(np.linalg.norm(n), 1e-12)
+        w = area / max(total, 1e-12)
+        centre = (p[t].mean(axis=1) * w[:, None]).sum(axis=0)
+        uvc = (uv[t].mean(axis=1) * w[:, None]).sum(axis=0)
+        faces.append({"tris": idx, "area": total, "normal": n, "centre": centre, "uv": uvc})
+    return faces
+
+
+def card_pairs(faces):
+    """(pairs, unpaired): each face matched with the one whose centre lies
+    PAIR_GAP away along its normal (within PAIR_TOL), facing the other way
+    with the same area; pairs as (i, j) indices into *faces*."""
+    import numpy as np
+    if not faces:
+        return [], []
+    c = np.array([f["centre"] for f in faces])
+    n = np.array([f["normal"] for f in faces])
+    a = np.array([f["area"] for f in faces])
+    free = set(range(len(faces)))
+    pairs = []
+    for i in range(len(faces)):
+        if i not in free:
+            continue
+        d = np.linalg.norm(c - c[i], axis=1)
+        ok = [j for j in np.argsort(d) if j != i and j in free and d[j] <= PAIR_GAP + PAIR_TOL
+              and float(n[i] @ n[j]) < -0.999 and abs(a[j] - a[i]) <= 1e-3 * max(a[i], 1e-9)
+              and abs(abs(float((c[j] - c[i]) @ n[i])) - PAIR_GAP) <= PAIR_TOL]
+        if ok:
+            free -= {i, int(ok[0])}
+            pairs.append((i, int(ok[0])))
+    return pairs, sorted(free)
+
+
+def _cell_of(uv, cells, size):
+    """The id of the cell whose rect_px holds texture point *uv*, or None."""
+    x, y = uv[0] * size, uv[1] * size
+    for c in cells:
+        cx, cy, cw, ch = c["rect_px"]
+        if cx <= x < cx + cw and cy <= y < cy + ch:
+            return c["id"]
+    return None
+
+
+def _png(path):
+    """Any 8-bit PNG as (rows, columns, channels) uint8, RGB or RGBA."""
+    import numpy as np
+    try:
+        from PIL import Image
+    except ImportError:
+        return png_rgba(path)
+    with Image.open(path) as im:
+        return np.asarray(im.convert("RGBA" if im.mode == "RGBA" else "RGB"), np.uint8).copy()
+
+
+def _linear(v):
+    import numpy as np
+    v = v / 255.0
+    return np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
+
+
+def cell_measure(rgba, rect, cutoff):
+    """(coverage, linear mean_rgb) of one cell: the share of its texels
+    whose alpha is the cutoff or more, and their mean colour (all texels of
+    an RGB image)."""
+    import numpy as np
+    x, y, w, h = rect
+    block = rgba[y:y + h, x:x + w].astype(np.float64)
+    if block.shape[2] == 4:
+        keep = block[..., 3] >= cutoff * 255.0 - 1e-6
+    else:
+        keep = np.ones(block.shape[:2], bool)
+    cov = float(keep.mean())
+    mean = _linear(block[..., :3][keep]).mean(axis=0) if keep.any() else np.zeros(3)
+    return round(cov, 4), [round(float(v), 4) for v in mean]
+
+
+def stem_section(part):
+    """(count, radius, spread, low points [x, z]) of an opaque part below STEM_Y."""
+    import numpy as np
+    p, tri = part["position"], part["tris"]
+    if not len(p):
+        return 0, 0.0, 0.0, np.zeros((0, 2))
+    wid = _welded(p)
+    low = p[:, 1] < STEM_Y
+    edges = [(wid[t[a]], wid[t[b]]) for t in tri for a, b in ((0, 1), (1, 2), (2, 0))
+             if low[t[a]] and low[t[b]]]
+    ids = np.unique(wid[low])
+    if not len(ids):
+        return 0, 0.0, 0.0, np.zeros((0, 2))
+    pos = {}
+    for i in np.flatnonzero(low):
+        pos[int(wid[i])] = p[i, [0, 2]]
+    index = {int(v): k for k, v in enumerate(ids)}
+    labels = _labels(len(ids), [(index[int(a)], index[int(b)]) for a, b in edges])
+    groups = {}
+    for k, v in enumerate(ids):
+        groups.setdefault(labels[k], []).append(pos[int(v)])
+    radius = 0.0
+    for pts in groups.values():
+        pts = np.array(pts)
+        radius = max(radius, float(np.linalg.norm(pts - pts.mean(axis=0), axis=1).mean()))
+    allp = np.array(list(pos.values()))
+    spread = float(np.linalg.norm(allp, axis=1).max())
+    return len(groups), radius, spread, allp
+
+
+def _hull(points):
+    """Convex hull of plan points, counter-clockwise in [x, z]."""
+    pts = sorted(set((round(float(x), DECIMALS), round(float(z), DECIMALS)) for x, z in points))
+    if len(pts) < 3:
+        return [list(p) for p in pts]
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lower, upper = [], []
+    for p in pts:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
+            lower.pop()
+        lower.append(p)
+    for p in reversed(pts):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 0:
+            upper.pop()
+        upper.append(p)
+    return [[_r(x), _r(z)] for x, z in lower[:-1] + upper[:-1]]
+
+
+def stem_footprint(lod0_path):
+    """A plant's footprint: the hull of its stems at the ground (LOD0's
+    opaque faces below STEM_Y), [x, z] counter-clockwise."""
+    _n, _r0, _s, pts = stem_section(plant_tier(lod0_path)["opaque"])
+    hull = _hull(pts)
+    if _area(hull) < 0:
+        hull.reverse()
+    return hull
+
+
+def _tier_cards(tier, cells, size):
+    """Per tier: (faces, pairs, unpaired, cell id per face)."""
+    faces = card_faces(tier["cutout"])
+    pairs, unpaired = card_pairs(faces)
+    where = [_cell_of(f["uv"], cells, size) for f in faces]
+    return faces, pairs, unpaired, where
+
+
+def _groups(points, tol):
+    """How many groups points form when those within *tol* of each other join."""
+    import numpy as np
+    pts = np.array(points)
+    if not len(pts):
+        return 0
+    near = [(i, j) for i in range(len(pts)) for j in range(i + 1, len(pts))
+            if np.linalg.norm(pts[i] - pts[j]) <= tol]
+    return len(set(_labels(len(pts), near)))
+
+
+def _opaque_fruit(tier, cells, size):
+    """The fruit solids on the opaque material: connected welded pieces
+    whose faces sample an opaque fruit cell."""
+    import numpy as np
+    part = tier["opaque"]
+    fruit = [c for c in cells if c["role"] == "fruit" and c["material"] == "opaque"]
+    if not fruit or not len(part["tris"]):
+        return 0
+    uv = part["uv0"][part["tris"]].mean(axis=1)
+    hit = [i for i in range(len(uv)) if _cell_of(uv[i], fruit, size) is not None]
+    if not hit:
+        return 0
+    wid = _welded(part["position"])
+    tri = part["tris"][hit]
+    labels = _labels(int(wid.max()) + 1, [(wid[t[0]], wid[t[k]]) for t in tri for k in (1, 2)])
+    return len({labels[int(wid[t[0]])] for t in tri})
+
+
+def vegetation_facts(export_dir, name, default_variant, lod_files, stated):
+    """The vegetation block (VEGETATION_KEYS) for the tiers *lod_files* in
+    *export_dir*. *stated* is the build.py's: kind, cells (the family's,
+    each with id, role, material and rect_px, in the family's order) and
+    tiers (keeps and switch_px per tier). Only the cells the tiers' faces
+    sample are listed."""
+    import numpy as np
+    if set(stated) != {"kind", "cells", "tiers"}:
+        raise ValueError("vegetation: state kind, cells and tiers, not %s" % sorted(stated))
+    cut = _png(os.path.join(export_dir, name + CUTOUT_ALBEDO + default_variant + ".png"))
+    opq = _png(os.path.join(export_dir, "%s_albedo_%s.png" % (name, default_variant)))
+    sizes = {"cutout": cut.shape[0], "opaque": opq.shape[0]}
+    family = [dict(id=c["id"], role=c["role"], material=c["material"],
+                   rect_px=[int(v) for v in c["rect_px"]]) for c in stated["cells"]]
+    tiers = [plant_tier(os.path.join(export_dir, f)) for f in lod_files]
+    lod0 = tiers[0]
+    cutoff = lod0["cutoffs"][0] if lod0["cutoffs"] else 0.5
+    used = set()
+    cards, fruit_tiers = [], []
+    cut_cells = [c for c in family if c["material"] == "cutout"]
+    opq_cells = [c for c in family if c["material"] == "opaque"]
+    fruit_ids = {c["id"] for c in family if c["role"] == "fruit"}
+    far_ids = {c["id"] for c in family if c["role"] == "far"}
+    for t in tiers:
+        faces, pairs, _unpaired, where = _tier_cards(t, cut_cells, sizes["cutout"])
+        used |= {w for w in where if w is not None}
+        cards.append({"pairs": len(pairs),
+                      "area_m2": round(sum(faces[i]["area"] for i, _j in pairs), 3)})
+        if len(t["opaque"]["tris"]):
+            uv = t["opaque"]["uv0"][t["opaque"]["tris"]].mean(axis=1)
+            used |= {w for w in (_cell_of(u, opq_cells, sizes["opaque"]) for u in uv)
+                     if w is not None}
+        solids = _opaque_fruit(t, family, sizes["opaque"])
+        on_cells = [faces[i]["centre"] for i, _j in pairs if where[i] in fruit_ids]
+        if solids:
+            fruit_tiers.append({"representation": "geometry", "count": solids})
+        elif on_cells:
+            fruit_tiers.append({"representation": "cells", "count": _groups(on_cells, CROSSED_TOL)})
+        elif any(w in far_ids for w in where):
+            fruit_tiers.append({"representation": "far", "count": 0})
+        else:
+            fruit_tiers.append({"representation": "none", "count": 0})
+    cells = []
+    for c in family:
+        if c["id"] not in used:
+            continue
+        image = cut if c["material"] == "cutout" else opq
+        cov, mean = cell_measure(image, c["rect_px"], cutoff)
+        cells.append(dict(c, coverage=cov, mean_rgb=mean))
+    cp = lod0["cutout"]["position"]
+    lo, hi = (cp.min(axis=0), cp.max(axis=0)) if len(cp) else (np.zeros(3), np.zeros(3))
+    allp = np.concatenate([lod0["opaque"]["position"], cp])
+    count, radius, spread, _pts = stem_section(lod0["opaque"])
+    return {
+        "kind": stated["kind"],
+        "height_m": _r(allp[:, 1].max()),
+        "crown": {"width_x_m": _r(hi[0] - lo[0]), "width_z_m": _r(hi[2] - lo[2]),
+                  "base_y_m": _r(lo[1]), "centre": [_r(v) for v in (lo + hi) / 2.0]},
+        "stem": {"count": count, "radius_m": _r(radius), "spread_radius_m": _r(spread)},
+        "cells": cells,
+        "fruit": {"cells": [c["id"] for c in cells if c["role"] == "fruit"], "tiers": fruit_tiers},
+        "cards": cards,
+        "alpha_cutoff": round(cutoff, 4),
+        "wind": WIND,
+        "tiers": [{"keeps": str(t["keeps"]), "switch_px": t["switch_px"]}
+                  for t in stated["tiers"]],
+    }
+
+
+def check_vegetation(doc, export_dir):
+    """Problems with a plant's vegetation block: its shape, every measured
+    value against vegetation_facts() on the files beside it, its cutoff
+    against the cutout block's and every tier's, every card face paired,
+    every face on a listed cell, the switches, and a plant's empty storeys,
+    dwellings and doors and its measured footprint."""
+    v = doc["vegetation"]
+    if not isinstance(v, dict) or tuple(v) != VEGETATION_KEYS:
+        return ["vegetation: keys %s, not %s" % (list(v) if isinstance(v, dict) else v,
+                                                 list(VEGETATION_KEYS))]
+    problems = []
+    name = doc["name"]
+    kind = v["kind"]
+    if kind not in VEGETATION_KINDS:
+        return ["vegetation: kind %r is not one of %s" % (kind, list(VEGETATION_KINDS))]
+    if len(doc["lods"]) != VEGETATION_KINDS[kind] or len(v["tiers"]) != len(doc["lods"]):
+        problems.append("vegetation: a %s has %d tiers, not %d files and %d tiers"
+                        % (kind, VEGETATION_KINDS[kind], len(doc["lods"]), len(v["tiers"])))
+    if doc["storeys"] or doc["dwellings"] != 0 or doc["doors"]:
+        problems.append("vegetation: a plant lists no storeys, dwellings or doors")
+    cut = doc.get("cutout") or {}
+    if cut.get("alpha_cutoff") != v["alpha_cutoff"]:
+        problems.append("vegetation.alpha_cutoff %r is not the cutout block's %r"
+                        % (v["alpha_cutoff"], cut.get("alpha_cutoff")))
+    for i, t in enumerate(v["tiers"]):
+        if not isinstance(t, dict) or tuple(t) != TIER_KEYS:
+            problems.append("vegetation.tiers[%d]: keys %s, not %s" % (i, t, list(TIER_KEYS)))
+            continue
+        s = t["switch_px"]
+        if i == 0 and s is not None:
+            problems.append("vegetation.tiers[0].switch_px is %r: LOD0 takes over from none" % s)
+        if i and not (_number(s) and s > 0):
+            problems.append("vegetation.tiers[%d].switch_px %r is not a positive number" % (i, s))
+        elif i > 1 and _number(v["tiers"][i - 1]["switch_px"]) and s >= v["tiers"][i - 1]["switch_px"]:
+            problems.append("vegetation.tiers[%d].switch_px %r is not under the tier above's" % (i, s))
+    cells = v["cells"]
+    if not isinstance(cells, list) or any(not isinstance(c, dict) or tuple(c) != VEGETATION_CELL_KEYS
+                                          for c in cells):
+        return problems + ["vegetation.cells: each cell has keys %s" % list(VEGETATION_CELL_KEYS)]
+    for c in cells:
+        if c["role"] not in VEGETATION_ROLES or c["material"] not in ("cutout", "opaque"):
+            problems.append("vegetation.cells %r: role %r, material %r" % (c["id"], c["role"], c["material"]))
+    for i, a in enumerate(cells):
+        for b in cells[i + 1:]:
+            if a["material"] == b["material"]:
+                ax, ay, aw, ah = a["rect_px"]
+                bx, by, bw, bh = b["rect_px"]
+                if ax < bx + bw and bx < ax + aw and ay < by + bh and by < ay + ah:
+                    problems.append("vegetation.cells %r and %r overlap" % (a["id"], b["id"]))
+    stated = {"kind": kind, "cells": [{k: c[k] for k in ("id", "role", "material", "rect_px")}
+                                      for c in cells], "tiers": v["tiers"]}
+    files = [lod["file"] for lod in doc["lods"]]
+    try:
+        want = vegetation_facts(export_dir, name, doc["default_variant"], files, stated)
+        tiers = [plant_tier(os.path.join(export_dir, f)) for f in files]
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+        return problems + ["vegetation: cannot measure the files: %s" % exc]
+    if [c["id"] for c in want["cells"]] != [c["id"] for c in cells]:
+        problems.append("vegetation.cells %s are not the cells the tiers sample, %s"
+                        % ([c["id"] for c in cells], [c["id"] for c in want["cells"]]))
+    else:
+        for got, exp in zip(cells, want["cells"]):
+            if abs(got["coverage"] - exp["coverage"]) > 1e-3 or any(
+                    abs(a - b) > 1e-3 for a, b in zip(got["mean_rgb"], exp["mean_rgb"])):
+                problems.append("vegetation.cells %r: coverage %s, mean_rgb %s; the atlas measures %s, %s"
+                                % (got["id"], got["coverage"], got["mean_rgb"],
+                                   exp["coverage"], exp["mean_rgb"]))
+    for key in ("kind", "stem", "fruit", "alpha_cutoff", "wind", "tiers"):
+        if v[key] != want[key] and not _close(v[key], want[key]):
+            problems.append("vegetation.%s is %s; the files measure %s" % (key, v[key], want[key]))
+    for key in ("height_m", "crown", "cards"):
+        if not _close(v[key], want[key]):
+            problems.append("vegetation.%s is %s; the files measure %s" % (key, v[key], want[key]))
+    size = _png(os.path.join(export_dir, name + CUTOUT_ALBEDO + doc["default_variant"] + ".png")).shape[0]
+    for i, t in enumerate(tiers):
+        if any(abs(c - want["alpha_cutoff"]) > 1e-4 for c in t["cutoffs"]) or len(t["cutoffs"]) != 1:
+            problems.append("%s: cutout cutoffs %s, not LOD0's %s" % (files[i], t["cutoffs"],
+                                                                     want["alpha_cutoff"]))
+        faces, _pairs, unpaired, where = _tier_cards(t, [c for c in cells if c["material"] == "cutout"], size)
+        if unpaired:
+            problems.append("%s: %d of %d card faces have no back-to-back partner %.1f mm away"
+                            % (files[i], len(unpaired), len(faces), PAIR_GAP * 1000))
+        off = sum(1 for w in where if w is None)
+        if off:
+            problems.append("%s: %d card faces sample no listed cell" % (files[i], off))
+    hull = stem_footprint(os.path.join(export_dir, files[0]))
+    if not _close(doc["footprint"], hull):
+        problems.append("footprint %s is not the stems' hull at the ground %s" % (doc["footprint"], hull))
+    return problems
+
+
+def _close(a, b, tol=1.5e-3):
+    """Two JSON values equal, numbers within *tol*."""
+    if isinstance(a, bool) or isinstance(b, bool) or a is None or b is None:
+        return a == b
+    if _number(a) and _number(b):
+        return abs(a - b) <= tol
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_close(x, y, tol) for x, y in zip(a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return list(a) == list(b) and all(_close(a[k], b[k], tol) for k in a)
+    return a == b
 
 
 # ================================================================= vehicles

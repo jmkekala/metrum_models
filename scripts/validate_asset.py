@@ -102,6 +102,19 @@ VEHICLE_KINDS = {"vehicle_" + c: c for c in vehicle_ids.CLASSES}
 for _kind, _cls in VEHICLE_KINDS.items():
     BUDGETS[(_kind, False)] = tuple((None, c) for c in vehicle_ids.CLASSES[_cls]["ceilings"])
     TEX_MAX[(_kind, False)] = vehicle_ids.CLASSES[_cls]["texture"]
+# Plants (CLAUDE.md, Vegetation): a shrub's three tiers or a tree's four,
+# all required, ceilings only, both card faces counted; a 1024 cutout atlas
+# of cells and a 512 (shrub) or 1024 (tree) opaque one; two materials, the
+# cutout MASK; the wind data in COLOR_0 and TEXCOORD_1; a version 4 sidecar
+# with the vegetation block (scripts/model_facts.py, scripts/vegetation.py).
+VEGETATION_KINDS = {"vegetation_shrub": "shrub", "vegetation_tree": "tree"}
+VEGETATION_CEILINGS = {"shrub": (1500, 400, 60), "tree": (4000, 1200, 250, 24)}
+VEGETATION_OPAQUE = {"shrub": 512, "tree": 1024}
+VEGETATION_CUTOUT = 1024
+VEGETATION_GROWTH = 0.10        # a tier's plan bounds within LOD0's grown this much
+for _kind, _plant in VEGETATION_KINDS.items():
+    BUDGETS[(_kind, False)] = tuple((None, c) for c in VEGETATION_CEILINGS[_plant])
+    TEX_MAX[(_kind, False)] = VEGETATION_CUTOUT
 BUDGETS_KINDS = tuple(dict.fromkeys(k for k, _ in BUDGETS))
 
 # Alpha cutouts (CLAUDE.md, Texture Requirements, Cutouts): every asset is
@@ -113,6 +126,7 @@ BUDGETS_KINDS = tuple(dict.fromkeys(k for k, _ in BUDGETS))
 CUTOUT_APPROVED = {
     "props/boundary/verkkoaita_": "the chain-link fence's mesh (owner, 2026-12-09)",
     "props/yard/trampoliini": "the trampoline's safety net (owner, 2026-12-09)",
+    "vegetation/": "plants' leaf, fruit and far-view cards, the whole class (owner, 2026-12-10)",
 }
 CUTOUT_MIPS = 5            # alpha-tested coverage reported down to this mip
 
@@ -146,6 +160,13 @@ VEHICLE_NOTES_ORDER = (
     "Interior geometry", "Known simplifications", "Texture set", "Variant list",
     "Export", "Review status", "Tooling versions", "Revision log",
 )
+# A plant's notes: its own list (CLAUDE.md, Notes.md & Catalog Template), every
+# section required but the revision log.
+VEGETATION_NOTES_ORDER = (
+    "Style brief", "Species and form", "Dimensions", "Construction", "Wind data",
+    "Per-tier triangle counts", "LOD review", "Known simplifications", "Texture set",
+    "Variant list", "Export", "Review status", "Tooling versions", "Revision log",
+)
 # A prop has no storeys, doors, eaves or night windows to record, so those
 # sections are absent rather than a column of "n/a"; glazing is required only
 # of the props that actually carry glass, which this cannot decide.
@@ -156,6 +177,7 @@ NOTES_REQUIRED = {
              "Texture set", "Variant list", "Export", "Review status",
              "Tooling versions"),
     "vehicle": tuple(s for s in VEHICLE_NOTES_ORDER if s != "Revision log"),
+    "vegetation": tuple(s for s in VEGETATION_NOTES_ORDER if s != "Revision log"),
 }
 
 HIDDEN_WARN = (0.15, 150)
@@ -443,7 +465,8 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None,
     tag = "LOD{}".format(level)
     path = os.path.join(adir, "export", "{}_lod{}.glb".format(asset, level))
     if not os.path.exists(path):
-        required = kind in FOUR_TIERS or kind in VEHICLE_KINDS or level < 2
+        required = kind in FOUR_TIERS or kind in VEHICLE_KINDS or kind in VEGETATION_KINDS \
+            or level < 2
         results.append(("FAIL" if required else "SKIP", tag,
                         "export missing" if required else "optional tier absent"))
         return
@@ -488,8 +511,12 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None,
         for index, material in enumerate(js.get("materials", [])):
             base = _image_uri(js, material.get("pbrMetallicRoughness", {})
                               .get("baseColorTexture"))
+            want = normal_name
             if cutout and base and base.startswith(asset + model_facts.CUTOUT_ALBEDO):
-                continue
+                # a plant's cards carry their own (CLAUDE.md, Vegetation)
+                want = asset + "_cutout_normal.png"
+                if not os.path.isfile(os.path.join(adir, "export", want)):
+                    continue
             binding = material.get("normalTexture")
             try:
                 texture = js["textures"][binding["index"]]
@@ -497,15 +524,15 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None,
                 uv = "TEXCOORD_%d" % binding.get("texCoord", 0)
                 primitives = [p for mesh in js["meshes"] for p in mesh["primitives"]
                               if p.get("material") == index]
-                valid = (image.get("uri") == normal_name and "bufferView" not in image
+                valid = (image.get("uri") == want and "bufferView" not in image
                          and abs(binding.get("scale", 1.0) - 1.0) < 1e-6
                          and primitives and all(uv in p["attributes"] for p in primitives))
             except (KeyError, IndexError, TypeError):
                 valid = False
             results.append(("PASS" if valid else "FAIL", tag,
                             "normal map: external, UV binding, scale 1" if valid else
-                            "normal PNG exists but material %r does not bind it "
-                            "correctly" % material.get("name")))
+                            "%s exists but material %r does not bind it "
+                            "correctly" % (want, material.get("name"))))
 
     bad = [i.get("name") for i in js.get("images", [])
            if "uri" in i and "bufferView" in i]
@@ -531,6 +558,13 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None,
     most = 1 if kind in VEHICLE_KINDS else 2
     results.append((("PASS" if 1 <= len(mats) <= most else "FAIL"), tag,
                     "material slots: %d" % len(mats)))
+    if kind in VEGETATION_KINDS:
+        names = sorted(m.get("name") for m in mats)
+        want = sorted([asset, asset + "_cutout"])
+        results.append(("PASS" if names == want else "FAIL", tag,
+                        "plant materials %s%s" % (names, "" if names == want else
+                                                  ", not the two %s" % want)))
+        check_plant_tier(results, tag, path, kind, level, facts)
     for mm in mats:
         if mm.get("doubleSided", False):
             results.append(("FAIL", tag, "material %r is doubleSided" % mm.get("name")))
@@ -543,6 +577,12 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None,
         results.append(("FAIL", tag, "no mesh imported"))
         return
     obj = objs[0]
+    if kind in VEGETATION_KINDS:
+        # the card pairs are open by design and see-through: the closed-solid
+        # and hidden-surface tests take the wood and fruit alone
+        cards = opaque_only(obj)
+        results.append(("PASS", tag, "%d card faces set aside for the closed-solid and "
+                                     "hidden-surface tests (checked as pairs)" % cards))
 
     h = mesh_health(obj)
     results.append((("PASS" if h["manifold"] else "FAIL"), tag,
@@ -583,6 +623,14 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None,
     ys = [v.co.y for v in obj.data.vertices]
     results.append((("PASS" if abs(min(zs)) < 1e-3 else "FAIL"), tag,
                     "pivot at ground: min z = %.4f" % min(zs)))
+    if kind in VEGETATION_KINDS and level == 0:
+        low = [(x, y) for x, y, z in zip(xs, ys, zs) if z < model_facts.STEM_Y]
+        far = max((math.hypot(x, y) for x, y in low), default=None)
+        ok = far is not None and far < 1.0
+        results.append(("PASS" if ok else "FAIL", tag,
+                        "stem base on the ground at the pivot: %d wood vertices below %.2f m, "
+                        "the farthest %.3f m from it" % (len(low), model_facts.STEM_Y, far)
+                        if far is not None else "no wood on the ground at the pivot"))
     if kind in ("building", YARD):
         cx, cy = (min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0
         results.append((("PASS" if abs(cx) < 1e-2 and abs(cy) < 1e-2 else "FAIL"), tag,
@@ -616,6 +664,142 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None,
         bpy.data.meshes.remove(d)
 
 
+# ================================================================ plants
+def opaque_only(obj):
+    """Delete *obj*'s card faces (its <name>_cutout material's), in place,
+    so the mesh tests see the wood and fruit alone; returns how many."""
+    slots = [i for i, ms in enumerate(obj.material_slots)
+             if ms.material and ms.material.name.split(".")[0].endswith("_cutout")]
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    gone = [f for f in bm.faces if f.material_index in slots]
+    bmesh.ops.delete(bm, geom=gone, context='FACES')
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+    return len(gone)
+
+
+def check_plant_tier(results, tag, path, kind, level, facts):
+    """One plant tier's accessors (CLAUDE.md, Vegetation; wind version 1):
+    the attributes POSITION, NORMAL, TEXCOORD_0, TEXCOORD_1 and COLOR_0
+    and nothing else but TANGENT; COLOR_0 within 0..1, grey on the cards
+    and about OCCLUSION there; TEXCOORD_1 within 0..1 and its V (flutter)
+    0 on every opaque face, which is the V flip read back from the
+    accessor; every card face paired back to back PAIR_GAP apart, culled
+    from behind (no doubleSided, checked with the materials)."""
+    import numpy as np
+    try:
+        t = model_facts.plant_tier(path)
+    except (OSError, ValueError, KeyError, IndexError) as exc:
+        results.append(("FAIL", tag, "plant tier unreadable: %s" % exc))
+        return
+    attrs = t["attributes"]
+    missing = [a for a in model_facts.VEGETATION_ATTRIBUTES if a not in attrs]
+    extra = sorted(attrs - set(model_facts.VEGETATION_ATTRIBUTES)
+                   - set(model_facts.VEGETATION_OPTIONAL))
+    results.append(("PASS" if not missing and not extra else "FAIL", tag,
+                    "wind version 1 attributes %s%s%s" % (
+                        ", ".join(sorted(attrs)),
+                        "; missing %s" % missing if missing else "",
+                        "; not allowed %s" % extra if extra else "")))
+    if missing:
+        return
+    cut, opq = t["cutout"], t["opaque"]
+    col = np.concatenate([cut["colour"], opq["colour"]])
+    uv1 = np.concatenate([cut["uv1"], opq["uv1"]])
+    ok = bool(len(col)) and col.min() >= -1e-6 and col.max() <= 1 + 1e-6 \
+        and uv1.min() >= -1e-6 and uv1.max() <= 1 + 1e-6
+    results.append(("PASS" if ok else "FAIL", tag,
+                    "COLOR_0 %.3f..%.3f, TEXCOORD_1 %.3f..%.3f: within 0..1"
+                    % (col.min(), col.max(), uv1.min(), uv1.max())))
+    if len(cut["colour"]):
+        rgb = cut["colour"][:, :3]
+        grey = float(np.abs(rgb - rgb.mean(axis=1, keepdims=True)).max())
+        lo, hi = float(rgb.min()), float(rgb.max())
+        good = grey < 2.5 / 255 and lo >= 0.5 and hi <= 1.0 + 1e-6
+        results.append(("PASS" if good else "WARN", tag,
+                        "card occlusion (COLOR_0 RGB) grey %.3f..%.3f, mean %.3f%s"
+                        % (lo, hi, float(rgb.mean()),
+                           "" if good else " -> want grey, about 0.6..1.0")))
+        sway = cut["colour"][:, 3]
+        results.append(("PASS", tag, "sway weight (COLOR_0 A) on cards %.3f..%.3f, on wood "
+                                     "%.3f..%.3f; branch phase %.3f..%.3f"
+                        % (sway.min(), sway.max(),
+                           opq["colour"][:, 3].min() if len(opq["colour"]) else 0.0,
+                           opq["colour"][:, 3].max() if len(opq["colour"]) else 0.0,
+                           uv1[:, 0].min(), uv1[:, 0].max())))
+    flat = float(np.abs(opq["uv1"][:, 1]).max()) if len(opq["uv1"]) else 0.0
+    leaf = float(cut["uv1"][:, 1].max()) if len(cut["uv1"]) else 0.0
+    results.append(("PASS" if flat < 1e-4 else "FAIL", tag,
+                    "TEXCOORD_1 V read back from the accessor: flutter %.4f at most on wood and "
+                    "fruit (0 wanted: the 1 - v authoring holds), up to %.3f on cards"
+                    % (flat, leaf)))
+    if level == 0 and len(opq["colour"]):
+        base = opq["colour"][opq["position"][:, 1] < model_facts.STEM_Y, 3]
+        if len(base):
+            results.append(("PASS" if base.max() <= 0.02 else "WARN", tag,
+                            "sway weight at the stem base %.3f (0 wanted)" % base.max()))
+    faces = model_facts.card_faces(cut)
+    pairs, unpaired = model_facts.card_pairs(faces)
+    results.append(("PASS" if faces and not unpaired else "FAIL", tag,
+                    "card pairs: %d pairs of coincident opposite faces %.1f mm apart%s"
+                    % (len(pairs), model_facts.PAIR_GAP * 1000.0,
+                       "" if not unpaired else "; %d faces unpaired" % len(unpaired))))
+
+
+def check_plant_bounds(results, asset, adir, kind):
+    """Every tier's plan bounds within LOD0's grown VEGETATION_GROWTH about
+    LOD0's plan centre, and its lowest point on the ground (CLAUDE.md,
+    Vegetation, Frame, pivot and tiers)."""
+    edir = os.path.join(adir, "export")
+    levels = range(len(BUDGETS[(kind, False)]))
+    paths = [os.path.join(edir, "%s_lod%d.glb" % (asset, lv)) for lv in levels]
+    if not all(os.path.isfile(p) for p in paths):
+        return                      # already reported by check_tier
+    stats = [model_facts.glb_stats(p) for p in paths]
+    lo0, hi0 = stats[0]["min"], stats[0]["max"]
+    for lv, st in enumerate(stats[1:], 1):
+        bad = []
+        for i in (0, 2):
+            c, half = (lo0[i] + hi0[i]) / 2.0, (hi0[i] - lo0[i]) / 2.0 * (1 + VEGETATION_GROWTH)
+            if st["min"][i] < c - half - 1e-4 or st["max"][i] > c + half + 1e-4:
+                bad.append("xyz"[i])
+        results.append(("FAIL" if bad else "PASS", "LOD%d" % lv,
+                        "plan bounds x %.3f..%.3f, z %.3f..%.3f %s LOD0's grown %d %%"
+                        % (st["min"][0], st["max"][0], st["min"][2], st["max"][2],
+                           "leave" if bad else "within", round(VEGETATION_GROWTH * 100))))
+
+
+def check_plant_cells(results, asset, edir, cutoff, cells):
+    """Each cutout cell's alpha-tested coverage at mips 0..CUTOUT_MIPS, the
+    cell box-filtered on its own (no texel of another cell mixed in, as the
+    consumer's per-cell mips make it) and sampled bilinearly, printed for
+    the mip review, with the cell's measured mean colour (linear), so the
+    far-view cell's reads beside the others'."""
+    import numpy as np
+    from PIL import Image
+    names = sorted(f for f in os.listdir(edir) if f.startswith(asset + model_facts.CUTOUT_ALBEDO))
+    if not names:
+        return
+    a = np.asarray(Image.open(os.path.join(edir, names[0])).convert("RGBA"), np.float64)[..., 3] / 255
+    for c in cells:
+        if c.get("material") != "cutout":
+            continue
+        x, y, w, h = c["rect_px"]
+        block = a[y:y + h, x:x + w]
+        cov = []
+        for level in range(CUTOUT_MIPS + 1):
+            b = 2 ** level
+            hh, ww = block.shape[0] // b, block.shape[1] // b
+            if hh < 1 or ww < 1:
+                break
+            m = block[:hh * b, :ww * b].reshape(hh, b, ww, b).mean(axis=(1, 3))
+            cov.append("%.0f%%" % (100.0 * float((_bilinear(m, 4) >= cutoff).mean())))
+        results.append(("PASS", "cells", "%s (%s) %dx%d, mean rgb %s: coverage per mip %s"
+                        % (c["id"], c["role"], w, h, c["mean_rgb"], " ".join(cov))))
+
+
 def check_textures(results, asset, adir, kind, hero, cutout=None):
     try:
         from PIL import Image
@@ -646,6 +830,13 @@ def check_textures(results, asset, adir, kind, hero, cutout=None):
             issues.append("%d exceeds the %d cap" % (w, cap))
         elif kind == PLINTH and w not in PLINTH_TEX:
             issues.append("a plinth kit's sheet is 512 or 1024, not %d" % w)
+        elif kind in VEGETATION_KINDS:
+            which = "cutout" if name.startswith(asset + "_cutout_") else "opaque"
+            want = VEGETATION_CUTOUT if which == "cutout" else \
+                VEGETATION_OPAQUE[VEGETATION_KINDS[kind]]
+            if w != want:
+                issues.append("a %s's %s atlas is %d, not %d"
+                              % (VEGETATION_KINDS[kind], which, want, w))
         results.append((("PASS" if not issues else "FAIL"), "tex",
                         "%s: %dx%d %s%s" % (name, w, h, im.mode,
                                             "" if not issues else " -> " + "; ".join(issues))))
@@ -654,6 +845,12 @@ def check_textures(results, asset, adir, kind, hero, cutout=None):
     if cutout:
         check_cutout(results, asset, edir, pngs, Image)
     check_normal(results, asset, edir, pngs, kind, Image)
+    if kind in VEGETATION_KINDS:
+        for role in ("_orm.png", "_normal.png", "_cutout_orm.png", "_cutout_normal.png"):
+            if asset + role not in pngs:
+                results.append(("FAIL", "tex", "no %s%s: a plant carries albedo, ORM and a "
+                                               "normal map on both materials" % (asset, role)))
+        check_normal(results, asset, edir, pngs, kind, Image, suffix="_cutout_normal.png")
     if kind not in VEHICLE_KINDS:       # a vehicle's emission holds lamps too:
         check_glazing(results, asset, edir, pngs, Image)   # vehicle_checks measures its glass
     results.append(("MANUAL", "tex", "colour space (albedo sRGB, ORM/normal "
@@ -740,15 +937,18 @@ def check_cutout(results, asset, edir, pngs, Image):
                                         "and recorded in notes.md"))
 
 
-def check_normal(results, asset, edir, pngs, kind, Image):
-    """A building needs a normal map; when there is one, check its encoding.
+def check_normal(results, asset, edir, pngs, kind, Image, suffix="_normal.png"):
+    """A building needs a normal map; when there is one, check its encoding
+    (*suffix*: a plant's cutout normal map is checked the same way).
 
     Decoded vectors should be unit length and face out of the surface. This
     cannot tell OpenGL from DirectX green (both are valid unit vectors), so
     that stays a MANUAL item for the render review.
     """
-    name = asset + "_normal.png"
+    name = asset + suffix
     if name not in pngs:
+        if suffix != "_normal.png":
+            return
         if kind == "building":
             results.append(("WARN", "tex", "no %s: CLAUDE.md requires a normal map "
                                            "for buildings" % name))
@@ -764,8 +964,9 @@ def check_normal(results, asset, edir, pngs, kind, Image):
     outward = float(np.mean(n[..., 2] > 0.0))
     ok = unit > 0.99 and outward > 0.999
     results.append(("PASS" if ok else "FAIL", "tex",
-                    "normal map: %.1f%% unit length, %.2f%% facing out, mean z %.3f"
-                    % (100 * unit, 100 * outward, float(n[..., 2].mean()))))
+                    "%s: %.1f%% unit length, %.2f%% facing out, mean z %.3f"
+                    % ("normal map" if suffix == "_normal.png" else name,
+                       100 * unit, 100 * outward, float(n[..., 2].mean()))))
     results.append(("MANUAL", "tex", "normal map is OpenGL (+Y green up): "
                                      "check a lit render that laps and seams "
                                      "read as raised, not dented"))
@@ -864,8 +1065,10 @@ def check_notes(results, adir, kind):
                 found.append(line[3:].strip())
 
     family = ("building" if kind == "building" else
-              "vehicle" if kind in VEHICLE_KINDS else "prop")
-    order = VEHICLE_NOTES_ORDER if family == "vehicle" else NOTES_ORDER
+              "vehicle" if kind in VEHICLE_KINDS else
+              "vegetation" if kind in VEGETATION_KINDS else "prop")
+    order = (VEHICLE_NOTES_ORDER if family == "vehicle" else
+             VEGETATION_NOTES_ORDER if family == "vegetation" else NOTES_ORDER)
     required = NOTES_REQUIRED[family]
     if kind == PLINTH:
         # a glazed piece adds its glazing and night lighting, in their places
@@ -1000,6 +1203,30 @@ def check_facts(results, asset, adir, hero, kind=None, role=None):
             results.append(("WARN", "facts", "source.dirty is true: rewrite the "
                                              "sidecar from a committed tree "
                                              "(build.py -- facts)"))
+        if kind in VEGETATION_KINDS:
+            v = doc.get("vegetation")
+            if not isinstance(v, dict) or v.get("kind") != VEGETATION_KINDS[kind]:
+                results.append(("FAIL", "facts", "a %s's sidecar carries a vegetation block of "
+                                                 "kind %r" % (kind, VEGETATION_KINDS[kind])))
+                return
+            results.append(("PASS", "facts", "vegetation block measured again from the files: "
+                                             "%s %.2f m, crown %.2f x %.2f m from %.2f m, %d stems "
+                                             "(r %.3f, spread %.3f m), %d cells, cutoff %.2f "
+                                             "(the cutout block's), card pairs %s, fruit %s, "
+                                             "switches %s px"
+                            % (v["kind"], v["height_m"], v["crown"]["width_x_m"],
+                               v["crown"]["width_z_m"], v["crown"]["base_y_m"],
+                               v["stem"]["count"], v["stem"]["radius_m"],
+                               v["stem"]["spread_radius_m"], len(v["cells"]),
+                               v["alpha_cutoff"], [c["pairs"] for c in v["cards"]],
+                               ["%s %d" % (f["representation"], f["count"])
+                                for f in v["fruit"]["tiers"]],
+                               [t["switch_px"] for t in v["tiers"]])))
+            check_plant_cells(results, asset, adir and os.path.join(adir, "export"),
+                              v["alpha_cutoff"], v["cells"])
+            results.append(("MANUAL", "facts", "the vegetation block (cells, keeps, switches) and "
+                                               "the stems' footprint describe the plant as built"))
+            return
         if kind == YARD:
             if doc["storeys"] or doc["dwellings"] != 0:
                 results.append(("FAIL", "facts", "a yard piece lists no storeys and no "
@@ -1112,7 +1339,7 @@ def validate(adir, kind="building", hero=False):
                         "files", "%s present" % f))
     check_notes(results, adir, kind)
     facts = None
-    if kind in ("building", PLINTH):
+    if kind in ("building", PLINTH) or kind in VEGETATION_KINDS:
         try:
             with open(model_facts.sidecar_path(adir, asset), encoding="utf-8") as fh:
                 facts = json.load(fh)
@@ -1124,12 +1351,14 @@ def validate(adir, kind="building", hero=False):
         results.append(("PASS", "cutout", "alpha cutout approved: %s" % cutout))
     for level in range(len(BUDGETS[(kind, hero)])):
         check_tier(results, asset, adir, level, kind, hero, facts, plinth, cutout)
-    if kind != "building" and kind not in VEHICLE_KINDS and kind != PLINTH:
+    if kind in VEGETATION_KINDS:
+        check_plant_bounds(results, asset, adir, kind)
+    elif kind != "building" and kind not in VEHICLE_KINDS and kind != PLINTH:
         check_plan_bounds(results, asset, adir, kind)
     check_textures(results, asset, adir, kind, hero, cutout)
     if kind in FOUR_TIERS:
         check_facts(results, asset, adir, hero)
-    elif kind == YARD:
+    elif kind == YARD or kind in VEGETATION_KINDS:
         check_facts(results, asset, adir, hero, kind)
     elif kind == PLINTH:
         check_facts(results, asset, adir, hero, kind, plinth["role"])
@@ -1150,6 +1379,14 @@ def validate(adir, kind="building", hero=False):
                  "every opening recessed at grade that is not a sidecar door "
                  "(set-back glazing, a portal) stands on the door_floor.py slab "
                  "on every tier that keeps the recess")
+    elif kind in VEGETATION_KINDS:
+        notes = ("palette per Style Direction; leaf spot and yellowing moderate, no neglect",
+                 "the far-view cell's mean colour and coverage match the near tiers at each "
+                 "switch and down to 2 px; coverage per cell and mip reviewed",
+                 "silhouette and identity hold across tiers at the switch screen sizes",
+                 "designed from real Finnish and Nordic examples; no recognisable real plant",
+                 "the six views looked at, size checked against a 1.8 m figure and a 1.1 m "
+                 "child")
     elif kind == PLINTH:
         notes = ("material palette within the muted/realistic range; no lettering, "
                  "no perfect circles (the consumer stretches 0.92-1.08 in x)",
