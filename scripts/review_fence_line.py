@@ -16,12 +16,22 @@ sheared to the slope (z += 0.15 x) and stretched, ending in a free post.
 Posts stand plumb on every joint axis, at the ground there. A 1.8 m figure
 stands by the corner.
 
-Each piece's tier is chosen as the consumer switches by screen size: LOD1
-from 1.8, LOD2 from 4 and LOD3 from 8 times its largest bounds dimension,
-measured from the camera to the piece's centre (CLAUDE.md, LOD Budgets);
---tier N lays every piece at tier N instead. The camera is the consumer's
-75-degree vertical FOV at 1920x1080; lighting, exposure and world follow
-scripts/review_asset.py (AgX, its sky/ground environment and LIGHTS).
+Each piece's tier is chosen at the distances the consumer measured for it
+(SWITCH_M: December 2026, 1080p, 75-degree vertical FOV, switching by
+screen size; the bays and gates LOD1 from 5.0 m, LOD2 from 9.9 m and LOD3
+from 19.8 m, the post from 7.7, 15.4 and 30.9 m), from the camera to the
+piece's centre; --tier N lays every piece at tier N instead, --gate-tier N
+only the gates (the bays and posts keep the consumer's tiers), so a gate's
+tier pair differs in the gate alone. The camera is
+the consumer's 75-degree vertical FOV at 1920x1080; lighting, exposure and
+world follow scripts/review_asset.py (AgX, its sky/ground environment and
+LIGHTS).
+
+Faces are culled from behind, as the consumer draws the kit's single-sided
+materials: Cycles ignores a material's backface culling, so every imported
+material is made transparent where it is backfacing (--no-cull draws both
+sides, as Cycles otherwise would). It matters on a gate's far tiers, whose
+leaf is a slab the frame's depth with the mesh on both faces.
 
 Views: near (eye level, 4 m off the first run), along (eye level down the
 first run, grazing), corner (3 m off the corner, outside), inside (the
@@ -39,9 +49,13 @@ the other two hands stand in it (gate_4_5m_left, gate_6m_right). Views:
 street and yard (eye level, 6 m off the parked leaves), opening (through
 the 6 m opening from the street), corner (3 m off the corner, outside),
 yard_oblique (15 m up and back in the yard), far40 and far80 (from the
-street, 10 degrees up), and sw1, sw2, sw3: the 6 m gate from the street, 30
-degrees off face-on, at its LOD1, LOD2 and LOD3 switch distances (render
-each with --tier N-1 and --tier N to compare the pair).
+street, 10 degrees up), and the switch views at the gates' LOD1, LOD2 and
+LOD3 switch distances (render each with --tier N-1 and --tier N to compare
+the pair): swK aims at the 6 m gate's parked leaf, ssK at the 4.5 m gate's
+(K = 1, 2, 3), each from the street 30 degrees off face-on at eye level;
+with _face face-on at eye level, _high 30 degrees off and 30 degrees up,
+_yard face-on at eye level from the yard. The distance is from the camera
+to the leaf's centre.
 
 --variant NAME renders another finish; --texture-dir DIR renders with the
 namesake PNGs in DIR (scripts/review_atlas_mips.py run on each piece into
@@ -57,15 +71,20 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from review_asset import LIGHTS, aim, direction, use_device  # noqa: E402
+from review_asset import LIGHTS, aim, cull_backfaces, direction, use_device  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FAMILY = "verkkoaita"
 ROLES = ("panel", "panel_half", "post")
 GATES = ("gate_4_5m_left", "gate_4_5m_right", "gate_6m_left", "gate_6m_right")
-GATE_VIEWS = ("street", "yard", "opening", "corner", "yard_oblique", "far40", "far80",
-              "sw1", "sw2", "sw3")
-SWITCH = (1.8, 4.0, 8.0)          # LOD1, LOD2, LOD3 from these times the largest dimension
+SW_KINDS = ("", "_face", "_high", "_yard")
+SW_VIEWS = tuple(f"{g}{k}{kind}" for g in ("sw", "ss") for k in (1, 2, 3) for kind in SW_KINDS)
+GATE_VIEWS = ("street", "yard", "opening", "corner", "yard_oblique", "far40",
+              "far80") + SW_VIEWS
+# The consumer's switch distances (LOD1, LOD2, LOD3), metres from the camera
+# to the piece's centre, as it measured them by screen size.
+SWITCH_M = {"panel": (5.0, 9.9, 19.8), "panel_half": (5.0, 9.9, 19.8),
+            "post": (7.7, 15.4, 30.9), "gate": (5.0, 9.9, 19.8)}
 CORNER_DEG = 127.0                # the outside corner's interior angle
 SLOPE = 0.15
 RUN_A = (("panel", 1.0), ("panel", 0.8), ("panel_half", 1.0), ("panel", 1.2),
@@ -328,13 +347,22 @@ def gate_cameras(pieces, corner, dir_b, mirror):
     def v(x, y, z):
         return Vector((x, y, z))
 
-    def sw(k):
-        c, size = big
-        d = k * size
-        off = Vector((math.sin(math.radians(30)) * sx, -math.cos(math.radians(30)), 0.0))
+    def sw(gate, k, kind):
+        """The gate's leaf from *k*'s switch distance: from the street 30
+        degrees off face-on toward the leaf's tail, at eye level; face-on;
+        raised 30 degrees; or face-on from the yard."""
+        c = gate[0]
+        d = SWITCH_M["gate"][k - 1]
+        az = 0.0 if kind in ("_face", "_yard") else math.radians(30)
+        el = math.radians(30) if kind == "_high" else 0.0
+        fwd = 1.0 if kind == "_yard" else -1.0
+        off = Vector((math.sin(az) * sx * math.cos(el), fwd * math.cos(az) * math.cos(el), 0.0))
         p = c + off * d
-        return v(p.x, p.y, 1.6), c
-    return {
+        z = c.z + d * math.sin(el) if el else 1.6
+        return v(p.x, p.y, z), c
+    sws = {f"{g}{k}{kind}": sw(gate, k, kind) for g, gate in (("sw", big), ("ss", small))
+           for k in (1, 2, 3) for kind in SW_KINDS}
+    return dict(sws, **{
         "street": (v(park.x, -6.0, 1.6), v(park.x, 0.0, 1.0)),
         "yard": (v(park.x, 6.0, 1.6), v(park.x, 0.0, 1.0)),
         "opening": (v(opening, -8.0, 1.6), v(opening, 4.0, 1.0)),
@@ -342,8 +370,7 @@ def gate_cameras(pieces, corner, dir_b, mirror):
         "yard_oblique": (v(park.x - sx * 6.0, 15.0, 6.0), v(park.x, 0.0, 1.0)),
         "far40": (v(park.x, -40.0, 40.0 * math.tan(math.radians(10)) + 1.0), v(park.x, 0.0, 1.0)),
         "far80": (v(park.x, -80.0, 80.0 * math.tan(math.radians(10)) + 1.0), v(park.x, 0.0, 1.0)),
-        "sw1": sw(SWITCH[0]), "sw2": sw(SWITCH[1]), "sw3": sw(SWITCH[2]),
-    }
+    })
 
 
 def figure(col, loc):
@@ -396,11 +423,13 @@ def cameras(corner, dir_a, dir_b):
     }
 
 
-def tier(cam_pos, centre, size, forced):
+def tier(cam_pos, centre, role, forced, gate_forced=None):
     if forced is not None:
         return forced
-    d = (centre - cam_pos).length / size
-    return sum(d >= k for k in SWITCH)
+    if gate_forced is not None and role.startswith("gate"):
+        return gate_forced
+    d = (centre - cam_pos).length
+    return sum(d >= k for k in SWITCH_M["gate" if role.startswith("gate") else role])
 
 
 def main(args):
@@ -408,6 +437,8 @@ def main(args):
     K = Kit()
     if args.texture_dir or args.variant:
         K.substitute(args.texture_dir, args.variant)
+    if args.cull:
+        cull_backfaces()
     static = bpy.data.collections.new('static')
     scene.collection.children.link(static)
     if args.layout == 'gate':
@@ -433,7 +464,7 @@ def main(args):
         scene.collection.children.link(col)
         counts = [0, 0, 0, 0]
         for role, m, centre, size in pieces:
-            lv = tier(pos, centre, size, args.tier)
+            lv = tier(pos, centre, role, args.tier, args.gate_tier)
             counts[lv] += 1
             K.place(col, role, lv, m)
         cam.location = pos
@@ -460,11 +491,15 @@ def parse():
     p.add_argument('--views', nargs='+', choices=sorted(set(VIEWS + GATE_VIEWS)))
     p.add_argument('--lights', nargs='+', choices=LIGHTS, default=['noon'])
     p.add_argument('--tier', type=int, choices=range(4))
+    p.add_argument('--gate-tier', type=int, choices=range(4),
+                   help='lay the gates at this tier, every other piece at its own')
     p.add_argument('--variant')
     p.add_argument('--texture-dir', type=Path)
     p.add_argument('--tag', default='')
     p.add_argument('--samples', type=int, default=32)
     p.add_argument('--device', choices=['cpu', 'gpu'], default='gpu')
+    p.add_argument('--no-cull', dest='cull', action='store_false',
+                   help='draw faces from behind too (Cycles ignores backface culling)')
     args = p.parse_args(argv)
     if args.views is None:
         args.views = list(GATE_VIEWS if args.layout == 'gate' else VIEWS)

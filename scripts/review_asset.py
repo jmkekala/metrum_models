@@ -15,6 +15,9 @@ Optional --texture-dir substitutes temporary mip PNGs without editing exports.
 Vertex colours are cut from the imported materials, so a vehicle's COLOR_0
 ids do not darken its tiers: every asset renders with its textures alone.
 Renders and settings go to OUTPUT_DIR; no source blend or catalog preview saves.
+--vfov sets another vertical FOV (the consumer's 75 degrees for its
+screen-size switches); --cull draws single-sided materials culled from
+behind, as a consumer does and Cycles otherwise does not.
 
 The tiers reference the default variant's albedo. --variant NAME renders
 another colour instead: every image named ASSET_albedo_*.png is swapped for
@@ -156,7 +159,7 @@ def setup(args):
     scene.camera = cam
     cam.data.sensor_fit = 'VERTICAL'
     cam.data.sensor_height = 24
-    cam.data.lens = 24 / (2 * math.tan(math.radians(25)))
+    cam.data.lens = 24 / (2 * math.tan(math.radians(args.vfov / 2)))
     cam.data.clip_end = 2000
 
     bpy.ops.mesh.primitive_plane_add(size=2000)
@@ -275,6 +278,34 @@ def substitute_variant(asset, variant):
         im.reload()
 
 
+def cull_backfaces():
+    """Every material with backface culling (a glTF material that is not
+    doubleSided) transparent where it is seen from behind, as a consumer
+    culls single-sided faces and Cycles does not: the Principled BSDF's
+    alpha multiplied by (1 - Backfacing). review_fence_line.py uses it too."""
+    for mat in bpy.data.materials:
+        if not (mat.use_nodes and mat.use_backface_culling):
+            continue
+        nt = mat.node_tree
+        bsdf = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+        if bsdf is None:
+            continue
+        geo = nt.nodes.new('ShaderNodeNewGeometry')
+        front = nt.nodes.new('ShaderNodeMath')
+        front.operation = 'SUBTRACT'
+        front.inputs[0].default_value = 1.0
+        nt.links.new(geo.outputs['Backfacing'], front.inputs[1])
+        alpha = bsdf.inputs['Alpha']
+        if alpha.is_linked:
+            mul = nt.nodes.new('ShaderNodeMath')
+            mul.operation = 'MULTIPLY'
+            nt.links.new(alpha.links[0].from_socket, mul.inputs[0])
+            nt.links.new(front.outputs[0], mul.inputs[1])
+            nt.links.new(mul.outputs[0], alpha)
+        else:
+            nt.links.new(front.outputs[0], alpha)
+
+
 def bounds(objects):
     points = [o.matrix_world @ Vector(c) for o in objects for c in o.bound_box]
     lo = Vector([min(v[i] for v in points) for i in range(3)])
@@ -287,6 +318,8 @@ def main(args):
     args.output.mkdir(parents=True, exist_ok=True)
     scene, cam, sun = setup(args)
     tiers = load_tiers(args)
+    if args.cull:
+        cull_backfaces()
     lo, hi = bounds(tiers[min(tiers)])
     centre = (lo + hi) / 2
     if args.cycle:
@@ -361,7 +394,8 @@ def main(args):
                     print('REVIEW', name, flush=True)
     settings = {'asset': str(args.asset), 'blender': bpy.app.version_string,
                 'renderer': args.renderer, 'samples': args.samples, 'denoising': True,
-                'vertical_fov_degrees': 50, 'resolution': args.resolution,
+                'vertical_fov_degrees': args.vfov, 'backface_culling': args.cull,
+                'resolution': args.resolution,
                 'exposure': 0, 'view_transform': 'AgX', 'lights': LIGHTS,
                 'projection': cam.data.type, 'orthographic_size': cam.data.ortho_scale,
                 'texture_dir': str(args.texture_dir) if args.texture_dir else None,
@@ -387,6 +421,10 @@ if __name__ == '__main__':
                    help='Cycles device; gpu (the default) is the AMD HIP device and fails '
                         'where there is none.')
     p.add_argument('--texture-dir', type=Path)
+    p.add_argument('--vfov', type=float, default=50.0,
+                   help='vertical field of view, degrees (default 50, the review camera)')
+    p.add_argument('--cull', action='store_true',
+                   help='cull single-sided faces from behind, as a consumer does')
     p.add_argument('--variant', help='Render this colour variant (export/ASSET_albedo_VARIANT.png) '
                                      'instead of the default the tiers reference.')
     p.add_argument('--emission', choices=['auto', 'on', 'off'], default='auto',
