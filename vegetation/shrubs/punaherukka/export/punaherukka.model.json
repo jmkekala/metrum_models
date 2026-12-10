@@ -3,7 +3,7 @@
   "version": 4,
   "name": "punaherukka",
   "path": "vegetation/shrubs/punaherukka",
-  "source": {"commit": "6d5d0304f434dd9c8cbebcd4ef39dc396a43c75f", "dirty": true, "blender": "5.3.0"},
+  "source": {"commit": "885c9447f4f217ac78f859f1c0189f011bc0906f", "dirty": false, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-0.6381, 0.0, -0.7097], "max": [0.7774, 1.3411, 0.7912]},
   "footprint": [
