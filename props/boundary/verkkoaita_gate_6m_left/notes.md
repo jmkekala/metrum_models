@@ -74,7 +74,7 @@ The consumer switches by screen size at about 1.8, 4 and 8 times the largest dim
 - `LOD2`/`LOD3`: the uprights and top member go at ~60 m (under 1 px); the diagonal stays.
 - In the line: no part enters an opening, the leaves clear every post and bay behind them, the guide stands just past the gate-side post.
 
-Pending in the consumer: switch distances, the cutout under its own sampler and anti-aliasing (as the bays').
+**The consumer's measurement**, December 2026, at 1080p with a 75° vertical FOV, switching by screen size: the gates switch with the bays, `LOD1` from 5.0 m, `LOD2` from 9.9 m and `LOD3` from 19.8 m, and are drawn out to 500 m. These are the consumer's figures, not measured here, and much nearer than the estimate above from the leaf's length. The tier pairs have not been reviewed here at them: there the members' depth and the carriages (9 cm) go at 5.0 m, the two middle uprights (6 cm, about 4 px face-on) at 9.9 m, the uprights and top member (about 2 px) at 19.8 m. Pending here: the pairs at these distances. The cutout under the consumer's renderer is in Review status.
 
 ## Interior geometry
 
@@ -96,7 +96,7 @@ The kit's two texture sets (as the bays'), written into this piece's `export/` u
 
 ### Mip review
 
-Whole-atlas mips 2 and 3 (`review_atlas_mips.py`) on the gate line from the street, raised from the yard and from 40 m (`review/review_2026_12_09_verkkoaita/gate/mips/`): the leaf's mesh holds and fades as the bays' does (diamonds to ~12 m, a dotted veil to ~25 m, then the frame alone); the frame band's single colour shows no leak at any level; the carriage patch stays in its own padding.
+Whole-atlas mips 2 and 3 (`review_atlas_mips.py`) on the gate line from the street, raised from the yard and from 40 m (`review/review_2026_12_09_verkkoaita/gate/mips/`): the leaf's mesh holds and fades as the bays' does (diamonds to ~12 m, a dotted veil to ~25 m, then the frame alone); the frame band's single colour shows no leak at any level; the carriage patch stays in its own padding. In the consumer the leaf's mesh is drawn with the bays' dither rule, which keeps its coverage at every distance (Review status).
 
 ### Inventory
 
@@ -132,7 +132,18 @@ Done here:
 - `scripts/validate_asset.py … prop_boundary`: 0 FAIL, 0 WARN (cutout approved; MASK at 0.33 on the cutout material; the line's gate checks).
 - The catalog preview and `variants.png`; the gate line (LOD review) in both hands, from street and yard, near and far, at the corner, noon, morning and reverse sun, all three finishes; the tier pairs at the switch distances; mip stress renders at mips 2 and 3.
 
-Pending in the consumer: the cutout under its renderer (as the bays'), switch and cull distances, its placer laying the gate by the sidecar's joints and keeping `park_x` straight and level.
+Pending here: the tier pairs at the consumer's switch distances (LOD review), and a parked gate on ground that varies by up to 100 mm (the leaf rides 90 mm over the ground, on carriages that stand on it).
+
+Measured in the consumer (its figures, December 2026, at 1080p with a 75° vertical FOV; not measured here):
+
+- The kit's cutout under its renderer: drawn with a dither rule that preserves coverage, reading the sidecar's `cutout` block, it holds 16.7–18.0 % of a test fence wall solid from 10 to 150 m (the tile's mip-0 coverage is 0.1797), where a plain alpha test at the shipped 0.33 keeps 15.6 % at 10 m, 0.01 % at 25 m and nothing beyond (`verkkoaita_panel`'s notes).
+- Shadows through the mesh: the same rule runs in the shadow pass, so the mesh casts a veil-like shadow at any distance.
+- Mips: built by its renderer from the PNGs as shipped, not repacked.
+- Switch and cull distances: `LOD1` from 5.0 m, `LOD2` from 9.9 m, `LOD3` from 19.8 m, drawn out to 500 m (LOD review).
+- Load: about 0.34 M triangles for 100 fenced factory lots seen from 40 m: a triangle count, not frame time or VRAM.
+- Gates on uneven ground: the consumer lays a parked leaf only where the ground under it varies by 100 mm or less; elsewhere the opening stays open with its two posts.
+
+Pending in the consumer: anisotropic filtering, its placer laying the gate by the sidecar's joints and keeping `park_x` straight, frame time, VRAM and the hardware they would run on (not stated).
 
 ## Tooling versions
 

@@ -65,7 +65,7 @@ The consumer switches by screen size, at about 1.8, 4 and 8 times the largest di
 - At the corner (3 m) the four tiers differ only in the cap's dome and the facets of `LOD3`'s square post seen edge-on; at the consumer's switches each tier is indistinguishable from its neighbour. A square `LOD3` post is about 2 px wide at 16 m.
 - The posts stand plumb on every joint of the line, on level ground and on the 15 % slope, with no bay end showing past a post at the 127° corner.
 
-Pending in the consumer: switch and cull distances.
+**The consumer's measurement**, December 2026, at 1080p with a 75° vertical FOV, switching by screen size: the post shows `LOD1` from 7.7 m, `LOD2` from 15.4 m and `LOD3` from 30.9 m, and is drawn out to 500 m. These are the consumer's figures, not measured here: about twice the estimate above, so each tier first shows farther off than reviewed.
 
 ## Known simplifications
 
@@ -76,7 +76,7 @@ Pending in the consumer: switch and cull distances.
 
 The kit's frame atlas, 512 × 512 at 64 texels/m (painted by `scripts/verkkoaita.py export`, written into each piece's `export/` under its name); see `verkkoaita_panel`'s notes for the layout. The post samples the **POST** band (rows 0–162, V = height from the ground, U once round the post over the band's whole width: no seam, a density deviation of ×43 around and 64 texels/m up), the soffit patch under its cap, the cap-top patch and the blank patch under its foot. Supersampling `atlas.SS` = 4; `atlas.pad()` last. Relief: the cap's rim 2 mm. Weathering (`scripts/weathering.py`, moderate): soil splash and a little rust at the foot, light runs under the cap, grime and faded finish as noise.
 
-Mips: the frame atlas at mip 1, 2, 3 and 5 on the test line (`review/review_2026_12_09_verkkoaita/line_mips/`): the post band wraps in U, its cap colour stays on the cap, no leak. Pending in the consumer: its own mip generator and anisotropic filtering.
+Mips: the frame atlas at mip 1, 2, 3 and 5 on the test line (`review/review_2026_12_09_verkkoaita/line_mips/`): the post band wraps in U, its cap colour stays on the cap, no leak. In the consumer (December 2026, at 1080p with a 75° vertical FOV) its renderer builds the mip chain itself from the PNGs as shipped, not repacked. Pending in the consumer: anisotropic filtering.
 
 Unique textures: 5 PNGs at 512 (3 albedo, ORM, normal), identical to the bays' frame set.
 
@@ -112,7 +112,15 @@ Done here:
 - Six views (`review/review_2026_12_09_verkkoaita/six_post/`), the catalog preview and `variants.png`.
 - The kit's test line: posts on every joint of mixed, scaled and sheared bays, a 127° corner and a free end, near and far, noon, reverse and dusk, all three finishes, each tier forced, mip stress renders.
 
-Pending in the consumer: switch and cull distances, posts placed plumb at the ground on every joint by its placer.
+Measured in the consumer (its figures, December 2026, at 1080p with a 75° vertical FOV; not measured here):
+
+- Switch and cull distances: `LOD1` from 7.7 m, `LOD2` from 15.4 m, `LOD3` from 30.9 m, drawn out to 500 m (LOD review).
+- Mips: built by its renderer from the PNGs as shipped, not repacked.
+- The kit's cutout under its renderer: drawn with a dither rule that preserves coverage, reading the sidecar's `cutout` block, it holds 16.7–18.0 % of a test fence wall solid from 10 to 150 m (the tile's mip-0 coverage is 0.1797), where a plain alpha test at the shipped 0.33 keeps 15.6 % at 10 m, 0.01 % at 25 m and nothing beyond (`verkkoaita_panel`'s notes); the post has no cutout.
+- Shadows through the mesh: the same rule runs in the shadow pass, so the mesh casts a veil-like shadow at any distance.
+- Load: about 0.34 M triangles for 100 fenced factory lots seen from 40 m: a triangle count, not frame time or VRAM.
+
+Pending in the consumer: posts placed plumb at the ground on every joint by its placer, anisotropic filtering, frame time, VRAM and the hardware they would run on (not stated).
 
 ## Tooling versions
 

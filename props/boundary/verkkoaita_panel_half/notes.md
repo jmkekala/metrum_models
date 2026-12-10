@@ -75,7 +75,7 @@ The consumer switches by screen size, at about 1.8, 4 and 8 times the largest di
 - Corner, slope and scale: posts plumb on every joint, mesh and rail raking with the slope, no gap or overlap showing at any joint, the stretched bays' diamonds within what real fences show.
 - Six views of each piece (`six_*`), the catalog preview, noon, reverse and dusk sun, both sides of the line.
 
-Pending in the consumer: switch distances, the cutout under its own sampler and anti-aliasing (Texture set). The half bay's tiers are the full bay's cut to its pitch and were reviewed on the same line, beside it.
+**The consumer's measurement**, December 2026, at 1080p with a 75° vertical FOV, switching by screen size: the bays and the gates show `LOD1` from 5.0 m, `LOD2` from 9.9 m and `LOD3` from 19.8 m, and are drawn out to 500 m. These are the consumer's figures, not measured here; the half bay switches with the full bay, farther than the estimate above from its own height, so each tier first shows farther off than reviewed. The cutout under the consumer's renderer is in Texture set. The half bay's tiers are the full bay's cut to its pitch and were reviewed on the same line, beside it.
 
 ## Interior geometry
 
@@ -115,7 +115,16 @@ The alpha cutoff is 0.33, not glTF's default 0.5, chosen from the coverage of a 
 
 Whole-atlas mips (`review_atlas_mips.py`, alpha box-filtered with the colour) at mip 1, 2, 3 and 5 on the test line, near, at the corner, oblique (noon and reverse sun) and from 40 m (`review/review_2026_12_09_verkkoaita/line_mips/`). Face-on, mip 1 begins at about 3 m, mip 2 at 6 m and mip 3 at 12 m (704/d px per metre at the consumer's camera against 460.8 texels/m); grazing views reach each level sooner. Under a plain alpha test the mesh reads as diamonds to ~12 m, as a dotted veil to ~25 m (mip 3), and from mip 4 (~25 m) is gone, leaving posts and rail: the fence then reads as its frame, a line of posts under a rail. No colour leaks between frame regions at any level; the frame atlas's bands wrap in U and its patches sit in their own padding.
 
-The veil a real fence shows beyond ~30 m needs the consumer: alpha to coverage, or alpha-tested mips that preserve coverage, keep the tile's mean alpha (0.165) at every distance. Pending in the consumer, with its sampler and anisotropic filtering.
+The veil a real fence shows beyond ~30 m is the consumer's. **The consumer's measurement**, December 2026, at 1080p with a 75° vertical FOV: it draws the cutout with a dither rule that preserves coverage, reading the sidecar's `cutout` block, in the shadow pass too, so the mesh casts a veil-like shadow at any distance; its renderer builds the mip chain itself from the PNGs as shipped, not repacked. Share of a test fence wall drawn solid, against the tile's mip-0 coverage of 0.1797, and its change from frame to frame with the camera moving:
+
+| Distance | Drawn solid, dither rule | Drawn solid, plain alpha test at 0.33 | Change frame to frame |
+| --- | --- | --- | --- |
+| 10 m | 16.67 % | 15.6 % | 5.4 % |
+| 25 m | 16.70 % | 0.01 % | 3.6 % |
+| 60 m | 16.84 % | 0 | 0.35 % |
+| 150 m | 17.98 % | 0 | 0 % |
+
+These are the consumer's figures, not measured here. Pending in the consumer: anisotropic filtering.
 
 ### Inventory
 
@@ -159,7 +168,15 @@ Done here:
 - The test line (Joint rule, LOD review): mixed full and half bays at scale 0.8, 1.0 and 1.2, a 15 % sheared run on a slope, a 127° corner with its post, a free end, near and far, both sides, noon, reverse and dusk, all three finishes; each tier on the whole line; mip stress renders at mip 1–5.
 - Byte-identity of the shared tooling's change: `tiilimuuri_run_10m` and `tiilimuuri_gate_left` rebuilt from the changed scripts export byte-identical `.glb` files, and the brick atlas byte-identical PNGs.
 
-Pending in the consumer: the cutout under its renderer (alpha to coverage or coverage-preserving mips for the distant veil, anisotropic filtering, its mip generator), shadows through the mesh, switch and cull distances, scale and shear applied by its placer, depth at the joints (bays' ends lie inside the posts; no coplanar faces).
+Measured in the consumer (its figures, December 2026, at 1080p with a 75° vertical FOV; not measured here):
+
+- The kit's cutout under its renderer: drawn with a dither rule that preserves coverage, reading the sidecar's `cutout` block, it holds 16.7–18.0 % of a test fence wall solid from 10 to 150 m (the tile's mip-0 coverage is 0.1797), where a plain alpha test at the shipped 0.33 keeps 15.6 % at 10 m, 0.01 % at 25 m and nothing beyond (Texture set).
+- Shadows through the mesh: the same rule runs in the shadow pass, so the mesh casts a veil-like shadow at any distance.
+- Mips: built by its renderer from the PNGs as shipped, not repacked.
+- Switch and cull distances: `LOD1` from 5.0 m, `LOD2` from 9.9 m, `LOD3` from 19.8 m, drawn out to 500 m (LOD review).
+- Load: about 0.34 M triangles for 100 fenced factory lots seen from 40 m: a triangle count, not frame time or VRAM.
+
+Pending in the consumer: anisotropic filtering, scale and shear applied by its placer, depth at the joints (bays' ends lie inside the posts; no coplanar faces), frame time, VRAM and the hardware they would run on (not stated).
 
 ## Tooling versions
 
