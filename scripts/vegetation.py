@@ -59,7 +59,8 @@ phase and flutter are the second UV map, WIND_UV. Nothing else is exported.
 Cards: back-to-back single-sided faces PAIR_GAP apart, each culled from
 behind, the back face's corners on the front's texels (seen mirrored, as a
 thin leaf is), both carrying one custom normal bent outward from the
-crown's centre (BENT: outward, face, up). Card ceilings count both faces.
+crown's centre at each corner (BENT: outward, face, up). Card ceilings
+count both faces.
 
 Runs inside Blender only (bpy, mathutils); numpy for the occlusion.
 """
@@ -377,9 +378,11 @@ class Plant:
             bl, br, tr, tl = card["corners"]
             f = card["face"]
             centre = (bl + br + tr + tl) / 4.0
-            out = crown.outward(centre)
-            fs = f if f.dot(out) >= 0.0 else -f
-            n = (out * BENT[0] + fs * BENT[1] + Z * BENT[2]).normalized()
+            fs = f if f.dot(crown.outward(centre)) >= 0.0 else -f
+            # bent outward from the crown's centre at each corner, so a large
+            # card (a far-view card spanning the crown) turns with the crown
+            ns = [(crown.outward(p) * BENT[0] + fs * BENT[1] + Z * BENT[2]).normalized()
+                  for p in (bl, br, tr, tl)]
             s0, s1 = card["sway"]
             f0, f1 = card["flutter"]
             grey = occl[k:k + 4]
@@ -392,7 +395,7 @@ class Plant:
             for pts, order in ((front, (0, 1, 2, 3)), (back, (1, 0, 3, 2))):
                 self.face([pts[i] for i in order], [uvs[i] for i in order],
                           [(card["phase"], 1.0 - fls[i]) for i in order],
-                          [(grey[i],) * 3 + (sws[i],) for i in order], [n] * 4, CUTOUT)
+                          [(grey[i],) * 3 + (sws[i],) for i in order], [ns[i] for i in order], CUTOUT)
 
     def finish(self, name, crown=None):
         """The tier as a new, unlinked object: cards emitted against
