@@ -3,7 +3,7 @@
   "version": 4,
   "name": "verkkoaita_gate_6m_right",
   "path": "props/boundary/verkkoaita_gate_6m_right",
-  "source": {"commit": "4445895c3ae2e2db376cac7e1229d989c0c5f2f1", "dirty": true, "blender": "5.3.0"},
+  "source": {"commit": "2443c1e0ae58ff810947f8f6f9d7de3700bee288", "dirty": false, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [0.02, 0.0, -0.275], "max": [8.42, 2.09, -0.045]},
   "footprint": [
