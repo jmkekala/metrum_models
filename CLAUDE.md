@@ -8,10 +8,11 @@ reference imagery, issues `bpy` operations, checks viewport renders, and
 iterates toward game-ready meshes.
 
 Output: exterior building shells (massing, roofline, facade texture), props
-(street furniture, lighting, boundary pieces, plinth storey pieces) and road
-vehicles, with colour/material variants that share geometry where
-appropriate. No interiors, rigging or animation: a vehicle's wheels and
-lamps are moved and lit by the consumer from ids in its mesh (Vehicles).
+(street furniture, lighting, boundary pieces, plinth storey pieces), road
+vehicles and garden plants, with colour/material variants that share
+geometry where appropriate. No interiors, rigging or animation: a vehicle's
+wheels and lamps are moved and lit by the consumer from ids in its mesh
+(Vehicles), and a plant is swayed from weights in its mesh (Vegetation).
 
 The repository has its own git history, licence and workflow, and depends on no
 other project's source, tooling, files or directory layout. Its primary
@@ -64,8 +65,8 @@ budgets; style ambition never raises a ceiling.
     about it: the door splits the storey, so the three read as a door between
     flanking windows, not as a pair. Long walls are the exception and may
     carry several.
-  - Props and vehicles have no doors to scale by; check them against a
-    1.8 m standing figure instead.
+  - Props, vehicles and plants have no doors to scale by; check them
+    against a 1.8 m standing figure instead.
 - **Material palette:** muted, realistic brick, stucco, concrete, weathered
   wood, glass, metal trim, with believable baked wear and grime
   (`scripts/weathering.py`, Texture Requirements). No flat, clean,
@@ -101,7 +102,7 @@ budgets; style ambition never raises a ceiling.
     `notes.md`.
 - **Colour/material variants stay within this palette:** per-building
   diversity, not stylistic range. See Color & Material Variants — Buildings,
-  Props and Vehicles.
+  Props, Vehicles and Vegetation.
 - **Sign lettering is Finnish:** the generic word for the business
   (`APTEEKKI`, `PARTURI`, `KAMPAAMO`, `KIOSKI`) or a fictional name, never a
   real brand or a chain's colours. Period matters: a sign form the era did
@@ -120,10 +121,10 @@ budgets; style ambition never raises a ceiling.
 
 ## Scope
 
-- **Classes: buildings (exterior shells only), props and vehicles.** No
-  interiors, opening door/window meshes, rigging, animation or characters.
-  One exception is reserved: a vehicle's optional, separate interior mesh
-  (Vehicles).
+- **Classes: buildings (exterior shells only), props, vehicles and
+  vegetation.** No interiors, opening door/window meshes, rigging,
+  animation or characters. One exception is reserved: a vehicle's optional,
+  separate interior mesh (Vehicles).
 - **Props v1: street furniture and lighting** (benches, bins, bollards,
   mailboxes, planters, lamp posts) and **boundary pieces** (wall runs,
   piers, gates) that the consumer assembles round a lot, and **plinth
@@ -135,6 +136,10 @@ budgets; style ambition never raises a ceiling.
   section. The animation scope is settled: no rig; the consumer spins and
   steers the wheels and lights the lamps from ids in the mesh. Trailers,
   emergency and service vehicles get their rules when work on them starts.
+- **Vegetation:** garden and yard plants (a red currant bush, an apple
+  tree) in `vegetation/`, with their own section. No animation: the
+  consumer sways them from weights in the mesh. Forest trees, their
+  impostors and wind are the consumer's.
 - **Characters stay excluded.** They need real animation, typically baked to
   vertex animation textures; decide first whether that belongs here at all.
 
@@ -240,6 +245,26 @@ metrum_models/
       <asset_name>/           # same per-asset layout as car/
     bus/
       <asset_name>/           # same per-asset layout as car/
+  vegetation/
+    shrubs/
+      <asset_name>/
+        source.blend        # authoring file
+        build.py             # required; wood, card pairs, fruit and the wind data, see Vegetation
+        <other>.py           # required texture generator; the family's two atlases, written for each member
+        export/
+          <asset_name>_lod0.glb                     # ... _lod2.glb; wind data in COLOR_0 and TEXCOORD_1
+          <asset_name>_albedo_<variant>.png         # opaque material: wood, an apple's fruit; RGB
+          <asset_name>_orm.png                      # required
+          <asset_name>_normal.png                   # required
+          <asset_name>_cutout_albedo_<variant>.png  # cutout material: leaf, fruit and far-view cells; RGBA
+          <asset_name>_cutout_orm.png               # required
+          <asset_name>_cutout_normal.png            # required
+          <asset_name>.model.json                   # required; version 4 with the vegetation block
+        notes.md
+        preview.png          # required
+        variants.png         # only with more than one variant
+    trees/
+      <asset_name>/           # same per-asset layout as shrubs/, plus _lod3.glb
   scripts/                  # helper scripts that are genuinely reusable across assets — see below
   CATALOG.md                 # running list of finished assets, one line each, linking each asset's preview.png as a browsable visual index
   .gitattributes             # LFS patterns
@@ -253,8 +278,8 @@ metrum_models/
 **Categories:** `residential/`, `commercial/`, `industrial/`, `service/`,
 `agricultural/` under `buildings/`; `street_furniture/`, `lighting/`,
 `boundary/`, `plinth/` and `yard/` under `props/`; the body classes `car/`, `van/`,
-`truck/` and `bus/` under `vehicles/`, fixed by the class boxes (Vehicles).
-Add categories when needed. A mixed-use building
+`truck/` and `bus/` under `vehicles/`, fixed by the class boxes (Vehicles);
+`shrubs/` and `trees/` under `vegetation/`. Add categories when needed. A mixed-use building
 goes under its primary category, with the secondary use recorded in
 `notes.md`.
 
@@ -395,6 +420,16 @@ areas, measured colour and roughness, cabin level, the `LOD2` merge), `Paint`
 a building or prop heading is a schema error in a vehicle's notes, and the
 other way round.
 
+**Vegetation — required, in order:** `Style brief`, `Species and form`,
+`Dimensions` (height, crown widths, stem radius at the ground, against the
+1.8 m figure and a 1.1 m child), `Construction` (wood, card pairs, fruit,
+the pivot), `Wind data`, `Per-tier triangle counts`, `LOD review` (switch
+sizes in px and their distances, the last tier down to 2 px), `Known
+simplifications`, `Texture set` (cells, densities, the cutoff, coverage per
+cell and mip), `Variant list`, `Export`, `Review status`, `Tooling
+versions`. Like the vehicles' list, it and the other classes' headings are
+schema errors in each other's notes.
+
 **Notes describe the asset as it stands now.** A revision edits the section
 that owns the change; it never appends a second, dated section that says
 something different. Where the history is worth keeping, add one optional
@@ -458,7 +493,8 @@ behind the choice (Props).
 - **Facts sidecar:** every building ships `export/<asset_name>.model.json`,
   version 4, written by `asset_build`'s `write_facts()` from the `build.py`'s
   `facts()` (`scripts/model_facts.py` holds the schema; boundary, plinth
-  and yard pieces write it too, Props; vehicles write version 3, Vehicles).
+  and yard pieces write it too, Props, and plants, Vegetation; vehicles
+  write version 3, Vehicles).
   - It is in the frame of the exported `.glb` files: metres, `+Y` up, `+Z`
     front, origin at the pivot.
   - It states the `LOD0` bounds, the outer wall outline at ground level
@@ -723,7 +759,8 @@ loss of white corner boards, dark windows or another dominant colour.
   alpha but an approved cutout's albedo (Cutouts, below).
   Buildings 1024 (hero/landmark 2048); props 256–512 (Props), except plinth
   pieces: the smallest square sheet that holds a kit at 64 texels/metre,
-  512 where it fits, else 1024; vehicles 1024 (Vehicles). The consumer owns
+  512 where it fits, else 1024; vehicles 1024 (Vehicles); plants 512 or
+  1024 opaque and 1024 cutout (Vegetation). The consumer owns
   GPU compression and shipping mipmaps;
   authoring owns padding and filtering review.
 - **Painting:** rasterise atlases with `scripts/atlas.py`, supersampled
@@ -773,8 +810,10 @@ loss of white corner boards, dark windows or another dominant colour.
 - **Cutouts** (an alpha-tested see-through surface) need the owner's
   approval per asset, recorded in `notes.md` and in `validate_asset.py`'s
   `CUTOUT_APPROVED`: so far the chain-link fence's mesh
-  (`props/boundary/verkkoaita_*`) and a trampoline's net (2026-12-09).
-  Everything else on such an asset stays opaque.
+  (`props/boundary/verkkoaita_*`), a trampoline's net (2026-12-09) and,
+  as a class, `vegetation/` (2026-12-10; its `CUTOUT_APPROVED` entry comes
+  with the first plant, Vegetation). Everything else on such an asset
+  stays opaque.
   - glTF `alphaMode` `MASK`, never `BLEND`: no sorting, and depth and
     shadows as an opaque surface. Its `alphaCutoff` is chosen from the
     mip coverage below (`Asset(cutout=<cutoff>)`; glTF's 0.5,
@@ -784,11 +823,14 @@ loss of white corner boards, dark windows or another dominant colour.
     set: an RGBA albedo per variant, `<asset_name>_cutout_albedo_<variant>.png`
     (alpha is coverage and the same in every variant; colour under the
     holes padded from what stays, `atlas.cutout()`), and
-    `<asset_name>_cutout_orm.png`; no normal map.
+    `<asset_name>_cutout_orm.png`; no normal map but a plant's,
+    `<asset_name>_cutout_normal.png` (Vegetation).
   - A tiling tile at the density its pattern needs (the fence's 460.8
-    texels/m), recorded in `notes.md` as a density deviation.
-  - Seen from both sides through geometry (a thin closed slab, each face
-    culled from behind), never `doubleSided`.
+    texels/m), recorded in `notes.md` as a density deviation; a plant's
+    is an atlas of cells instead (Vegetation).
+  - Seen from both sides through geometry (a thin closed slab, or a
+    plant's back-to-back card pair, each face culled from behind), never
+    `doubleSided`.
   - Mip coverage reviewed: a plain alpha test on a box-filtered mip chain
     thins a fine pattern and then loses it. Choose the pattern's weight
     and its phase on the mip grid to hold it as far down the chain as
@@ -804,10 +846,12 @@ loss of white corner boards, dark windows or another dominant colour.
     mapping's density along U and V on `LOD0`, as built), `cell_px` (the
     alpha's repeating cell along U and V, the smallest shift that maps it
     onto itself) and `cell_m` (that cell in metres). The fence: 0.33,
-    0.1797, 460.8 texels/m, a 32 px (0.0694 m) diamond.
+    0.1797, 460.8 texels/m, a 32 px (0.0694 m) diamond. A plant's has no
+    repeating cell, so `cell_px` and `cell_m` do not apply; its cells are
+    in the `vegetation` block (Vegetation).
 - **Consistent texel density** across the catalog, 64 texels/metre for
   buildings and props (vehicles: their 1024 atlas, Vehicles; a cutout's
-  tile: its pattern's, Cutouts): an asset
+  tile: its pattern's, Cutouts; plants: Vegetation): an asset
   visibly sharper or blurrier than its neighbours is wrong even if it looks
   fine alone.
 - **Seamless tiling:** repeating regions (brick, siding) tile at their edges;
@@ -840,7 +884,7 @@ loss of white corner boards, dark windows or another dominant colour.
 
 ## Color & Material Variants — Buildings
 
-Buildings only; Props and Vehicles have their own rules. Variation follows
+Buildings only; Props, Vehicles and Vegetation have their own rules. Variation follows
 scale and material uniformity, not category folder.
 
 - **Low-rise / small-scale** (houses, most service buildings, small industrial
@@ -1340,6 +1384,145 @@ exported frame, geometry and files only. Version 3 is version 2 with the
   2.5 x 5.0 m, van and truck 3.0 x 8.0 m, bus 3.0 x 13.0 m). It stands in for
   the six pre-export views; the far side is the mirror check's.
 
+## Vegetation
+
+Plants share format, colour spaces, licensing, reference policy, Texture
+Requirements, `Z`-up authoring with `+Y`-up export, and the
+`build.py`/`preview.png`/`notes.md` workflow with the other classes. Their
+leaves are alpha-tested cards and the consumer sways them from data in the
+mesh, so materials, frame, tiers and sidecar differ.
+
+### Scope and layout
+
+- **Garden and yard plants:** shrubs (a red currant bush) in
+  `vegetation/shrubs/`, trees (an apple tree) in `vegetation/trees/`
+  (Repository Structure). Forest trees, their impostors and wind are the
+  consumer's.
+- Each plant is designed from researched real Finnish and Nordic examples,
+  the owner asked first (AI Behaviour Guidelines). Its shapes are separate
+  assets of one family sharing one texture set, written into each member's
+  `export/` under that member's name as a family's atlas is (Props).
+- Names are descriptive Finnish `snake_case`: `punaherukka`,
+  `punaherukka_nuori`; `omenapuu_vanha`, `omenapuu_kalteva`,
+  `omenapuu_nuori`.
+- **Tooling comes with the first plant:** a vegetation build kit in
+  `scripts/`, the `vegetation` block's schema in `model_facts.py`, and the
+  validator classes `vegetation_shrub` and `vegetation_tree` with the
+  class's `CUTOUT_APPROVED` entry. Until then this section is the contract
+  they implement.
+
+### Materials and textures
+
+- **Two material slots,** the same on every tier with the same textures:
+  - `<asset_name>`, opaque, back faces culled: wood, and an apple's fruit
+    on `LOD0`.
+  - `<asset_name>_cutout`, `MASK` (Texture Requirements, Cutouts): the leaf
+    cards, fruit cells and the far-view cell.
+  - Fruit stays in these two, never a third. Currant berries are cutout
+    cells on crossed card pairs on every tier; apples are geometry on the
+    opaque material on `LOD0` and cutout cells below it.
+- **Both carry albedo, ORM and a normal map** (Repository Structure): the
+  cutout's normal map is the class's exception to Cutouts. ORM's B
+  (metallic) is 0; G (roughness) about 0.55–0.75 on leaves, 0.30–0.40 on
+  fruit, 0.85–0.95 on bark.
+- **The cutout is approved for the whole class.** `MASK`, never `BLEND`;
+  the `alphaCutoff` comes from the mip review, 0.5 by default, recorded in
+  `notes.md`. The consumer draws at the file's cutoff.
+- **Cards** are back-to-back single-sided pairs 0.5 mm apart, each face
+  culled from behind, never `doubleSided`. Both faces carry the same
+  normal, bent outward from the crown's centre (about 0.6 outward + 0.4
+  face + 0.25 up, normalised), which the normal map perturbs. Ceilings
+  count both faces.
+- **Cutout atlas:** 1024, of cells, not a tiling tile: leaf cells (shoots;
+  a tree's branch clusters too), fruit cells and one far-view cell, laid
+  out freely and listed in the sidecar. Cards at about 512–1,000 texels/m.
+- **Opaque atlas:** 512 for a shrub, 1024 for a tree: a full-height bark
+  band that tiles in V, U running once round each stem, padded
+  periodically (Atlas padding and filtering), and fruit, cut-branch and
+  wound cells. Bark at about 256 texels/m.
+- Both densities are the class's deviations from 64 texels/m; `notes.md`
+  records each asset's.
+- Painted with `atlas.Canvas`, supersampled (Texture Requirements); palette
+  per Style Direction. Weathering moderate: some leaf spot and late-summer
+  yellowing, no neglect.
+- **Mips:** coverage-preserving mips per cell are the consumer's; it ships
+  the cutout albedo uncompressed with them, and the opaque albedo, ORM and
+  normals through its own compression. Authoring reviews coverage per cell
+  and per mip, as for any cutout.
+- **One look:** late summer, fruit ripe; one named variant per family
+  (e.g. `ripe`). A further season (blossom, unripe) needs the owner and the
+  consumer: the consumer has no season state, and each cutout albedo
+  variant costs about 5.6 MB.
+
+### Vertex data (wind version 1)
+
+| Attribute | Channel | Meaning |
+| --- | --- | --- |
+| `COLOR_0` | RGB | on cards, crown occlusion, grey, about 0.6–1.0; on wood, tint, 1 for none; the consumer multiplies it onto the albedo |
+| `COLOR_0` | A | sway weight on the consumer's absolute scale, multiplying the sway its trees get: 0 at the trunk or stem base, about 0.25 at a currant's shoot tips, 0.6–0.8 at an apple's |
+| `TEXCOORD_1` | U | branch phase, 0..1, shared by everything on one branch |
+| `TEXCOORD_1` | V | leaf flutter weight; 0 on wood and fruit |
+
+- `COLOR_0` is authored as a corner colour attribute.
+- Blender writes `TEXCOORD_1`'s V as 1 − v: author for that and check the
+  exported accessor.
+- Branch anchor and hierarchy level (`TEXCOORD_2`/`TEXCOORD_3`) are
+  reserved for wind version 2 and not exported. No other custom attribute.
+
+### Frame, pivot and tiers
+
+- Metres; Blender `Z` up, exported `+Y` up. The pivot is on the ground at
+  the stem base (a shrub: the centre of its stem cluster; a tree: the
+  trunk's base centre), one for every tier.
+- No front: the consumer turns each plant by a seeded yaw and may scale it
+  a little, so author at nominal size.
+- A tier's plan bounds need not equal `LOD0`'s; each lies within `LOD0`'s
+  grown by about 10 % (card overhang).
+
+| Tier | Shrub | Tree | Keeps |
+| --- | --- | --- | --- |
+| `LOD0` | 1,500 | 4,000 | every stem or limb and every card pair; a tree's fruit as geometry |
+| `LOD1` | 400 | 1,200 | a shrub's main stems, a tree's wood of 3 cm radius and more; fewer, larger cards over the same area; fruit in cells |
+| `LOD2` | 60 | 250 | a shrub's last tier: 3–4 crossed pairs on the far-view cell; a tree's trunk and limbs with about 40 large cards on branch-cluster cells |
+| `LOD3` | — | 24 | a tree's last tier, required: crossed pairs on the far-view cell |
+
+- Ceilings, both card faces counted; no floors.
+- **Switches by screen height** at 1080p and a 75° vertical FOV
+  (`px ≈ 703.7 h / d`): `LOD1` at about 150 px, `LOD2` at 50 px, a tree's
+  `LOD3` at 12 px. The last tier is drawn down to about 2 px, since yards
+  are seen from 100–400 m: a 1.3 m shrub to about 460 m, a 5 m tree to
+  about 1,760 m. So the far-view cell's mean colour and coverage match the
+  near tiers at a distance. Review renders at each switch and down to 2 px.
+- The consumer merges a plant's tiers into one mesh with a tier id per
+  vertex, so no tier relies on material state of its own. Shadows are the
+  consumer's.
+
+### Facts sidecar
+
+Version 4, as a yard piece's (Props): bounds, the footprint (the
+ground-contact outline: the hull of the stems at the ground), no storeys,
+dwellings or doors, every tier's file, triangle count and hash, textures,
+variants, preview, and the `cutout` block (Cutouts). Plus `vegetation`,
+geometry and files only:
+
+- `kind`: `shrub` or `tree`.
+- `height_m`.
+- `crown`: `width_x_m`, `width_z_m`, `base_y_m`, `centre`.
+- `stem`: `count`, `radius_m`, `spread_radius_m`, measured on `LOD0`
+  below `y` 0.02 m; the consumer's clearance disc comes from it.
+- `cells`, one per cell: `id`, `role` (`leaf`, `fruit`, `blossom` or
+  `far`), `material` (`cutout` or `opaque`), `rect_px`, `coverage`,
+  `mean_rgb` (linear).
+- `fruit`: representation and count per tier, and its cells.
+- `cards`, per tier: `pairs`, `area_m2`.
+- `alpha_cutoff`.
+- `wind`: `version` 1 and the channels (`COLOR_0.a` `sway_weight`,
+  `TEXCOORD_1.x` `branch_phase`, `TEXCOORD_1.y` `flutter`).
+- `tiers`, per tier: `keeps`, `switch_px`.
+
+A full rebuild rewrites it; `build.py -- facts` rewrites it alone, from a
+committed tree.
+
 ## Determinism & Reproducibility
 
 Bit-identical rebuilds are unnecessary; the goal is being able to reproduce and
@@ -1400,7 +1583,7 @@ Two licences; the file format decides, not the location:
   critiques the build against them and the brief. Never export a first
   pass.
 - **Design from real examples, not from the catalog.** Research real Nordic
-  buildings of the type and era, Finnish first, and take the form from
+  buildings (or plants) of the type and era, Finnish first, and take the form from
   them. Shared scripts and the set's material conventions are reused; an
   existing asset's massing and look are not, so a new asset is never a
   shrunken or restyled sibling of another.
@@ -1459,6 +1642,8 @@ blender --background --python scripts/validate_asset.py -- props/boundary/tiilim
 blender --background --python scripts/validate_asset.py -- props/plinth/kivijalka_betoni_wall_4 prop_plinth
 blender --background --python scripts/validate_asset.py -- props/yard/grillikatos prop_yard
 blender --background --python scripts/validate_asset.py -- vehicles/car/your_asset vehicle_car
+blender --background --python scripts/validate_asset.py -- vegetation/shrubs/punaherukka vegetation_shrub  # with the first plant
+blender --background --python scripts/validate_asset.py -- vegetation/trees/omenapuu_vanha vegetation_tree  # with the first plant
 ```
 
 It checks required exports, GLB structure, image references, material count and
@@ -1518,6 +1703,16 @@ without a face, lit lens texels; glass ids against `glass_texels.png` both
 ways, lit cabin texels and the glass band; emission black under plain faces;
 painted faces neutral grey.
 
+The vegetation classes (`vegetation_shrub`, `vegetation_tree`; added with
+the first plant, Vegetation) take the class's ceilings and texture sizes;
+both materials and their bindings on every tier, `MASK` only on the cutout
+and no `doubleSided`; card pairs as coincident opposite faces, wood and
+fruit as closed solids, the hidden-surface test skipping the cutout;
+coverage printed per cell and mip; `COLOR_0` and `TEXCOORD_1` present and
+in range, the V flip checked; the pivot's ground contact, every tier
+within `LOD0`'s grown plan bounds; and the version 4 sidecar, its
+`vegetation` block measured again.
+
 - Geometry checks inspect only the first mesh in each tier. Multi-mesh exports
   need manual aggregate counts, bounds and material slots.
 - The ORM check finds the file; it does not verify bindings, factors, UVs, mip
@@ -1539,14 +1734,14 @@ is exterior surface.
 
 - Required files open; the whole export has no loose geometry, unintended holes
   or non-manifold joins (checked on a welded copy; exported normal/UV splits
-  are kept).
+  are kept; a plant's card pairs are open by design).
 - Material slots within budget; every tier uses the intended variant's
   materials with correct bindings and factors.
 - PNGs lossless, 8-bit, square, power of two, within size limits; colour
   spaces correct; normals OpenGL `+Y`; no alpha but an approved cutout's,
   its mip coverage reviewed.
-- ORM present and bound on every tier; the normal map too for buildings (for
-  props and vehicles when used), at scale 1;
+- ORM present and bound on every tier; the normal map too for buildings and
+  plants (for props and vehicles when used), at scale 1;
   emission binding checked when used; image URIs resolve to external files
   with no `bufferView`. Laps and seams read raised, not dented, in a lit
   render.
@@ -1638,6 +1833,23 @@ is exterior surface.
   `glass_texels.png` matches the atlas.
 - A generic composite after the owner's direction, with no recognisable make
   or real livery; the review sheet looked at, and kept out of the commit.
+
+### Vegetation only
+
+- A shrub's three tiers or a tree's four within the class's ceilings, each
+  keeping what its row lists; every tier on the stem-base pivot and within
+  `LOD0`'s grown plan bounds.
+- Both materials on every tier with albedo, ORM and normal map bound;
+  `MASK` only on the cutout, its cutoff from the mip review; card pairs
+  culled from behind, never `doubleSided`.
+- Coverage reviewed per cell and per mip; the far-view cell's mean colour
+  and coverage match the near tiers at each switch and down to 2 px.
+- `COLOR_0` and `TEXCOORD_1` per wind version 1 on every tier, the V flip
+  checked on the exported accessor; no other custom attribute.
+- The facts sidecar passes with `source.dirty` false, its `vegetation`
+  block describing the plant as built.
+- One named variant per family unless the owner and the consumer agreed a
+  season.
 
 ## What Not To Do
 
