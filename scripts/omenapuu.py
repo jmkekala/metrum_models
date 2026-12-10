@@ -1255,14 +1255,18 @@ def _kmeans(pts, k, seed):
     return lab, cen
 
 
-def far_width(plan, anchor, yaws, growth=0.10, margin=0.02):
+def far_width(plan, anchor, yaws, growth=0.10, margin=0.02, origin=(0.0, 0.0)):
     """The widest far card whose crossed copies at *yaws* (radians) about
-    the pivot stay inside LOD0's plan box *plan* grown by *growth*."""
+    *origin* (the pivot by default) stay inside LOD0's plan box *plan*
+    grown by *growth*."""
     (lo, hi) = plan
     c, half = (lo + hi) / 2.0, (hi - lo) / 2.0 * (1.0 + growth) - margin
+    c = c - np.asarray(origin, float)
     best = 1e9
     for y in yaws:
-        d = np.array([math.cos(y), math.sin(y)])
+        # a far card faces (-sin y, cos y): its width runs along up x facing,
+        # (-cos y, -sin y), from -anchor to 1 - anchor of the width
+        d = np.array([-math.cos(y), -math.sin(y)])
         for e in (-anchor, 1.0 - anchor):
             for i in range(2):
                 if abs(d[i] * e) < 1e-9:
@@ -1366,14 +1370,19 @@ def build_tier(tree, level, layout, crown, plan0, name, far):
         b = tree.branches[0]
         P.tube([tuple(b.pts[0]), tuple(b.pts[-2])], [float(b.radii[1]), float(b.radii[-2])], 3,
                "bark_trunk", 0.0, [0.0, float(b.sway[-2])])
-        cell, anchor, yaw0, top_z = far
+        cell, anchor, yaw0, top_z = far[:4]
         lo, hi = plan0
+        # the far cards stand on the pivot, or (a leaning tree, far[4] ==
+        # "crown") on the centre of LOD0's plan box, under its crown
+        o = (0.0, 0.0)
+        if len(far) > 4 and far[4] == "crown":
+            o = ((lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0)
         yaws = [yaw0 + math.pi * k / 3.0 for k in range(3)]
-        W = far_width((np.array(lo[:2]), np.array(hi[:2])), anchor, yaws)
+        W = far_width((np.array(lo[:2]), np.array(hi[:2])), anchor, yaws, origin=o)
         H = tree.summary()["height"]
         for y in yaws:
-            P.card((0.0, 0.0, 0.0), (0, 0, 1), (-math.sin(y), math.cos(y), 0.0), W, H, cell, 0.0,
-                   sway=(0.0, 0.45), flutter=(0.0, 0.0), anchor=anchor)
+            P.card((o[0], o[1], 0.0), (0, 0, 1), (-math.sin(y), math.cos(y), 0.0), W, H, cell,
+                   0.0, sway=(0.0, 0.45), flutter=(0.0, 0.0), anchor=anchor)
         c = (np.array(lo) + np.array(hi)) / 2.0
         wx, wy = (hi[0] - lo[0]) * 0.92, (hi[1] - lo[1]) * 0.92
         P.card((c[0], c[1] - wy / 2.0, top_z), (0, 1, 0), (0, 0, 1), wx, wy, "far_top", 0.0,
@@ -1383,9 +1392,10 @@ def build_tier(tree, level, layout, crown, plan0, name, far):
 
 def member_asset(here, name, shape, far):
     """(PlantAsset, build_all, tree) for a member: *shape* its SHAPE,
-    *far* = (far cell, its trunk's anchor across the cell, the first far
-    card's yaw in degrees, the crown-from-above card's height as a share of
-    the tree's)."""
+    *far* = (far cell, the anchor across the cell over the point the far
+    cards stand on, the first far card's yaw in degrees, the
+    crown-from-above card's height as a share of the tree's[, "crown" to
+    stand them on the centre of LOD0's plan box instead of the pivot])."""
     import vegetation as V
     layout = V.Layout(**LAYOUT)
     A = V.PlantAsset(name, here, V.TREE, VARIANTS, DEFAULT, layout, keeps=KEEPS, cutoff=CUTOFF)
@@ -1408,7 +1418,7 @@ def member_asset(here, name, shape, far):
             lo, hi = A.crown.centre - A.crown.radii, A.crown.centre + A.crown.radii
             crown = V.Crown((A.crown.centre.x, A.crown.centre.y, -50.0), A.crown.radii)
             h = tree.summary()["height"]
-            farspec = (far[0], far[1], math.radians(far[2]), far[3] * h)
+            farspec = (far[0], far[1], math.radians(far[2]), far[3] * h) + tuple(far[4:])
             return build_tier(tree, 3, layout, crown, state["plan"], name, farspec)
         return build_tier(tree, level, layout, crown, state["plan"], name, None)
 
