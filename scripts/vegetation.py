@@ -85,18 +85,7 @@ SCREEN_K = 703.7               # px ~ SCREEN_K * height / distance
 PLAN_GROWTH = 0.10             # a tier's plan bounds within LOD0's grown by this
 PAIR_GAP = model_facts.PAIR_GAP
 BENT = (0.6, 0.4, 0.25)        # a card's normal: outward from the crown, face, up
-OCCLUSION = (0.6, 1.0)         # COLOR_0 RGB on cards, deepest to open sky
-# An opt-in leaf grade, a candidate look and not the catalog's: with
-# METRUM_LEAF_GRADE=bright in the environment the occlusion's floor is
-# lifted (the family's texture script scales the leaf colours with it).
-# Unset, OCCLUSION stands.
-LEAF_GRADE = os.environ.get("METRUM_LEAF_GRADE") or None
-OCCLUSION_GRADES = {"bright": (0.8, 1.0)}
-if LEAF_GRADE is not None:
-    if LEAF_GRADE not in OCCLUSION_GRADES:
-        raise ValueError("METRUM_LEAF_GRADE is %r, not %s"
-                         % (LEAF_GRADE, " or ".join(OCCLUSION_GRADES)))
-    OCCLUSION = OCCLUSION_GRADES[LEAF_GRADE]
+OCCLUSION = (0.8, 1.0)         # COLOR_0 RGB on cards, deepest to open sky
 OCCLUSION_DENSITY = 3.0        # per metre of crown a sky ray crosses
 SKY_RAYS = 24
 WIND_ATTRIBUTE = "wind"        # FLOAT_COLOR corner attribute -> COLOR_0

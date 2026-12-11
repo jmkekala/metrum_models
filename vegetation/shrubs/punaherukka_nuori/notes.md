@@ -109,8 +109,10 @@ Wind version 1 (CLAUDE.md, Vegetation):
   most; strigs 0.01 more; the far cards 0 to 0.16; the `LOD2` foot 0 to
   0.005.
 - `COLOR_0` RGB: on cards, crown occlusion from sky rays through the
-  crown's ellipsoid, mean 0.753 on `LOD0`'s cards (0.654–1.0), lighter than
-  the mature bush's 0.674 for the open crown; on wood the stem's tint.
+  crown's ellipsoid, mapped to 0.8–1.0 (`vegetation.OCCLUSION`): on
+  `LOD0`'s cards 0.827–1.0, mean 0.877, lighter than the mature bush's
+  0.848 for the open crown; on `LOD2`'s 0.945–1.0, mean 0.976. On wood the
+  stem's tint.
 - `TEXCOORD_1` U, branch phase: one random value per stem, shared by its
   tube, shoots and strigs; 0.5 on the far cards.
 - `TEXCOORD_1` V, flutter: 0 on wood and strigs; 0.1 at a shoot card's foot
@@ -161,6 +163,13 @@ meant to be open, with fewer stems and fewer shoots than the mature one
   coverage, its colour 5–11 % lighter and a little greener; at 12 and 6 px
   it is 8 % and 18 % below `LOD0`'s coverage, at 2 px 20 % over, much as
   the mature bush's far tier. Pending in the consumer with its own mips.
+- The table's colours were measured before the leaf grade (Texture set,
+  Revision log) and not rendered again. By the means, the grade lifts
+  `LOD0` x2.24 (leaf luminance times its mean card occlusion) and `LOD2`
+  x2.32 (the `far_young` cell's luminance x2.26, its stems and berries
+  unscaled, times its occlusion x1.02), so `LOD2` sits about 3 % higher
+  against `LOD0` than the table says. The consumer's comparison is under
+  Review status.
 
 ## Known simplifications
 
@@ -193,6 +202,16 @@ meant to be open, with fewer stems and fewer shoots than the mature one
 - Relief in the height channel: leaf blades domed 1.2 mm with veins sunk
   0.4 mm, twigs rounded to their half-width, berries domed to 0.8 of their
   radius, bark to about 2 mm.
+- Leaf grade: after painting, the leaf colours (top face, underside,
+  veins, spots) are scaled in linear light, hue and the palette's variation
+  kept: x2.0 on the leaf and cluster cells (`LEAF_GAIN`), x2.35 on the far
+  cells' leaves (`FAR_GAIN`), whose crossed cards carry little `COLOR_0`
+  occlusion. Strigs, twigs, stems and berries keep their colours. The gain
+  stops at x2.0 so the leaf texels' mean green stays about 0.2 linear.
+  Measured on this member's cells: leaf texels (alpha 0.5 and over, leaf
+  cells) mean linear RGB 0.149 0.200 0.057, luminance 0.179; the
+  `far_young` cell's `mean_rgb` 0.131 0.193 0.052; leaf luminance times
+  `LOD0`'s mean card occlusion 0.157.
 - ORM: B 0 throughout; G 0.66 leaf, 0.72 underside, 0.30–0.40 fruit;
   0.86–0.92 bark.
 - Alpha cutoff 0.5 (`MASK`). Mip 0 coverage of the whole cutout atlas
@@ -216,29 +235,6 @@ meant to be open, with fewer stems and fewer shoots than the mature one
   the consumer's coverage-preserving mips hold them (LOD review).
 - Unique textures: six, 1.8 MB on disk, three 1024 and three 512, the same
   files as `punaherukka`'s.
-
-### Bright leaf grade (candidate)
-
-These exports are the opt-in bright leaf grade, a candidate look for a
-side-by-side in the consumer, not the catalog's (`main` keeps the present
-grade). Rebuilt with `METRUM_LEAF_GRADE=bright` in the environment of both
-steps (`scripts/punaherukka.py export`, then `build.py`, and `-- facts`).
-The leaf colours (top face, underside, veins, spots) are scaled in linear
-light, hue and the palette's variation kept: x2.0 on the leaf and cluster
-cells, x2.35 on the leafy part of the far cells, whose crossed cards carry
-little COLOR_0 occlusion. The cards' crown occlusion (COLOR_0 RGB) is
-remapped from 0.6..1.0 to 0.8..1.0. Strigs, twigs, stems, the far cells'
-stems and berries, the whole opaque atlas, both ORMs and normal maps,
-geometry, UVs, the wind data, the cutoff and the alpha (byte-identical)
-are unchanged. The gain stops at x2.0 so the leaf texels' mean green stays
-about 0.2 linear.
-
-Measured, present -> bright:
-
-- leaf texels (alpha 0.5 and over, leaf cells), mean linear RGB 0.081 0.102 0.030, luminance 0.093 -> 0.149 0.200 0.057, luminance 0.179 (x1.93).
-- far_young cell mean_rgb 0.059 0.085 0.024 -> 0.131 0.193 0.052.
-- card COLOR_0 RGB on LOD0, min / mean 0.654 / 0.753 -> 0.827 / 0.877; LOD2 0.890 / 0.953 -> 0.945 / 0.976.
-- leaf luminance x LOD0 occlusion mean 0.070 -> 0.157 (x2.24).
 
 ## Variant list
 
@@ -292,6 +288,12 @@ Completed here:
 - Cycles renders with transparent bounces raised (to 64–128) so stacked
   cards do not render black.
 
+Seen in the consumer (2026-12-11, its garden view), left as built by the
+owner's choice:
+
+- The family's far tier reads about 12 % darker than the near tiers:
+  `LOD2` at 40 m against `LOD0` at 10 m.
+
 Pending in the consumer:
 
 - Wind motion from the vertex data, sway scale and phase.
@@ -305,3 +307,12 @@ Pending in the consumer:
 - Blender 5.3.0, headless; the Blender MCP was not used.
 - Python 3.14.10 with numpy 2.5.5, scipy 1.18.1, Pillow 13.0.0 for the
   atlases.
+
+## Revision log
+
+- 2026-12-11: leaf colour brightened in linear light, x2.0 on the leaf
+  and cluster cells and x2.35 on the far cells (leaf texel luminance 0.093
+  to 0.179), and the cards' `COLOR_0` occlusion raised from 0.6–1.0 to
+  0.8–1.0 (`LOD0` mean 0.753 to 0.877): the owner's choice after an in-game
+  comparison. Alpha, berries, stems, the opaque atlas, ORMs, normal maps
+  and geometry unchanged.

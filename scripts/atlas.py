@@ -462,12 +462,11 @@ def emission_colours(c, table):
     return linear_to_srgb(box(srgb_to_linear(lut).astype(np.float32)[c.mid], c.ss))
 
 
-def grade_gain(c, ids, rects, default=1.0):
-    """A per-sample gain for albedo(gain=): *default* everywhere, and in
-    each (x, y, w, h) pixel rect of *rects* (rect -> gain, rects from the
-    image's top left as a layout states them) that gain on the samples
-    whose id is in *ids*. Samples off every rect, or of other ids, keep
-    1."""
+def grade_gain(c, ids, rects):
+    """A per-sample gain for albedo(gain=): in each (x, y, w, h) pixel rect
+    of *rects* (rect -> gain, rects from the image's top left as a layout
+    states them) that gain on the samples whose id is in *ids*. Samples off
+    every rect, or of other ids, keep 1."""
     g = np.ones(c.mid.shape, np.float32)
     hit = np.isin(c.mid, np.asarray(list(ids), np.uint8))
     for (x, y, w, h), k in rects.items():

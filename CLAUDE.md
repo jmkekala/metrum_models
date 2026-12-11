@@ -304,7 +304,7 @@ to `vehicle_build.VehicleAsset`, its subclass).
 
 | Script | Role |
 | --- | --- |
-| `atlas.py` | Rasterises every atlas: a supersampled `Canvas` with id, shade, AO and height channels, rect, bevel and shape primitives (stroke, disc, rounded rect), and `pad()`; periodic `noise()`; `cavity()`; and resolvers for albedo, ORM, normal map and emission (Texture Requirements), with `cutout()` for an approved cutout's RGBA albedo; and the layout bookkeeping every generator shares: `region_problems()` for a `check_regions()`, `paint_patches()` for flat cells, `pad_periodic()` for a band that wraps in V. |
+| `atlas.py` | Rasterises every atlas: a supersampled `Canvas` with id, shade, AO and height channels, rect, bevel and shape primitives (stroke, disc, rounded rect), and `pad()`; periodic `noise()`; `cavity()`; and resolvers for albedo, ORM, normal map and emission (Texture Requirements), the albedo's optional per-sample linear `gain=` (a grade over some ids in some rects, `grade_gain()`), with `cutout()` for an approved cutout's RGBA albedo; and the layout bookkeeping every generator shares: `region_problems()` for a `check_regions()`, `paint_patches()` for flat cells, `pad_periodic()` for a band that wraps in V. |
 | `lettering.py` | The catalog's one sign alphabet: stroked-centreline capitals and figures (`GLYPHS`) on a unit em, `text()`, `text_width()`, `centred_text()` (ink-gap tracking at any weight, opt-in `join=` ligatures) and `arc()`. A new sign adds its missing letters here; no asset keeps its own glyphs. numpy only. |
 | `weathering.py` | Weathering as per-sample fields (dirt, algae, rust, faded paint, rain runs, coal dust) that the canvas carries through `pad()` and `atlas.albedo()`/`orm()` resolve per variant, with helpers for a plinth, splash-back, a sheltered eave, runs under a drip, a roof band, a window and a door. Each atlas's `weather()` places them. |
 | `brickwork.py` | The catalog's facing brick on an `atlas.Canvas`: the module (0.25 m stretcher on a 0.078125 m course, 16 x 5 px at 64 texels/m), `bond()` (course, brick index and joint masks over sample grids, for a painter that tones its own bricks) and `paint()` (toned stretcher bond over a rect; `y_ref=` counts courses from another row such as a chimney's cap, the darker and mortar ids are each optional (joints then stay on the brick id), `tone=`, `joint_shade=`, and `arris=` for a rounded brick edge in the height channel). Called by texture generators and `boundary_wall.py`; a painter on another module stays with its asset. |
@@ -1460,7 +1460,7 @@ mesh, so materials, frame, tiers and sidecar differ.
 
 | Attribute | Channel | Meaning |
 | --- | --- | --- |
-| `COLOR_0` | RGB | on cards, crown occlusion, grey, about 0.6–1.0; on wood, tint, 1 for none; the consumer multiplies it onto the albedo |
+| `COLOR_0` | RGB | on cards, crown occlusion, grey, about 0.8–1.0; on wood, tint, 1 for none; the consumer multiplies it onto the albedo |
 | `COLOR_0` | A | sway weight on the consumer's absolute scale, multiplying the sway its trees get: 0 at the trunk or stem base, about 0.25 at a currant's shoot tips, 0.6–0.8 at an apple's |
 | `TEXCOORD_1` | U | branch phase, 0..1, shared by everything on one branch |
 | `TEXCOORD_1` | V | leaf flutter weight; 0 on wood and fruit |

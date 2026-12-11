@@ -105,8 +105,9 @@ Wind version 1 (CLAUDE.md, Vegetation), as exported:
   - leaf cards 0.62–0.80 at the top, their base at the branch's value there;
   - apples take their clump's branch value;
   - `LOD3`'s far cards run 0 at the ground to 0.45 at the top.
-- `COLOR_0` RGB: crown occlusion on cards, 0.60–1.00 ;
-  1 (no tint) on wood and fruit.
+- `COLOR_0` RGB: crown occlusion on cards, 0.80–1.00
+  (`vegetation.OCCLUSION`): on `LOD0` 0.800–1.00, mean 0.826; mean 0.873 on
+  `LOD2`; 1 on `LOD3`'s far cards. 1 (no tint) on wood and fruit.
 - `TEXCOORD_1` U, branch phase: one value per limb, shared by everything
   growing from it (its laterals, sprouts, cards and apples); the trunk 0.
 - `TEXCOORD_1` V, flutter: 0 on wood and fruit; on cards 0.15 at the base
@@ -191,6 +192,13 @@ material alone; the sidecar's are the whole tier).
     strongly than `LOD0` does.
   - `LOD1` is within 6–10 % of `LOD0`'s area and 2 % of its colour;
     `LOD2` within 6 % and 7 %.
+- The colours above were measured before the leaf grade (Texture set,
+  Revision log) and not rendered again. The grade scales the leaf texels
+  alike on every tier but lifts the card occlusion most where it was
+  deepest, so by the means `LOD0` gains x2.76 (leaf luminance times its
+  mean card occlusion), `LOD3` x2.65 (the far cells' texels; its cards
+  carry no occlusion) and `LOD2` less than `LOD0`: `LOD3` sits about 4 %
+  and `LOD2` about 7 % lower against `LOD0` than stated.
 - **Small sizes:** `LOD3` next to `LOD0` and `LOD2` at 12, 6, 4 and 2 px,
   eye level and raised, from the same camera.
   - Blender samples the cutout through plain box-filtered mips, which thin
@@ -275,8 +283,8 @@ Cells, each clear for 4 px inside its rect:
 | `far_top` | far | (728, 712, 288 x 288) | `LOD3`, the crown from above | about 60 |
 
 - **Leaves:** ovate, 4–13 cm, toothed, on petioles.
-  - Two-tone: dark green tops (sRGB about 46, 74, 30) and pale greyish
-    undersides.
+  - Two-tone: dark green tops (sRGB about 69, 108, 47 after the leaf
+    grade, painted 46, 74, 30) and pale greyish undersides.
   - A few young leaves; moderate late-summer yellowing and leaf spot.
   - Reddish-brown twigs.
   - Height channel:
@@ -293,6 +301,17 @@ Cells, each clear for 4 px inside its rect:
     `LOD0` (LOD review).
   - These and `LOD2`'s cluster cards are the density deviations below the
     class's 512–1,000 texels/m, drawn only at 50 px and less.
+- **Leaf grade:** after painting, the leaf colours (leaf, young leaf,
+  underside, yellowing, spot; far leaf, shade and light) are scaled in
+  linear light, hue and the palette's variation kept.
+  - x2.2 on the leaf, sprout and cluster cells (`LEAF_GAIN`), x2.75 on the
+    far cells (`FAR_GAIN`), whose `LOD3` cards carry no `COLOR_0`
+    occlusion.
+  - Fruit cells, twigs and the far trunk keep their colours.
+  - Measured: leaf texels (alpha 0.5 and over, leaf cells) mean linear
+    RGB 0.110 0.190 0.052, luminance 0.163; the far cells' texels
+    luminance 0.119; leaf luminance times `LOD0`'s mean card occlusion
+    0.135.
 - **Coverage per cell and mip** (share of texels kept by the alpha test
   at 0.5, mip 0 → 5, sampled bilinearly; the validator's):
 
@@ -314,28 +333,6 @@ Cells, each clear for 4 px inside its rect:
   - The 0.5 cutoff is kept: no cell thins at the switches where it is
     drawn.
   - The whole sheet's alpha keeps 35 % at every mip.
-
-### Bright leaf grade (candidate)
-
-These exports are the opt-in bright leaf grade, a candidate look for a
-side-by-side in the consumer, not the catalog's (`main` keeps the present
-grade). Rebuilt with `METRUM_LEAF_GRADE=bright` in the environment of both
-steps (`scripts/omenapuu.py export`, then `build.py`, and `-- facts`). The
-leaf colours (leaf, young leaf, underside, yellowing, spot; far leaf, shade
-and light) are scaled in linear light, hue and the palette's variation
-kept: x2.2 on the leaf, sprout and cluster cells, x2.75 on the far cells,
-whose LOD3 cards carry no COLOR_0 occlusion. The cards' crown occlusion
-(COLOR_0 RGB) is remapped from 0.6..1.0 to 0.8..1.0. Fruit cells, apple
-solids, twigs, the far trunk, the whole opaque atlas, both ORMs and normal
-maps, geometry, UVs, the wind data, the cutoff and the alpha
-(byte-identical) are unchanged; LOD3's file is unchanged.
-
-Measured, present -> bright:
-
-- leaf texels (alpha 0.5 and over, leaf cells), mean linear RGB 0.052 0.087 0.024, luminance 0.075 -> 0.110 0.190 0.052, luminance 0.163 (x2.18).
-- far cells' texels, luminance 0.045 -> 0.119 (x2.65).
-- card COLOR_0 RGB on LOD0, min / mean 0.601 / 0.652 -> 0.800 / 0.826; LOD2 mean 0.745 -> 0.873; LOD3 1.0.
-- leaf luminance x LOD0 occlusion mean 0.049 -> 0.135 (x2.76).
 
 ## Variant list
 
@@ -394,6 +391,12 @@ Completed here:
 - Palette: muted greens, grey bark, the pale fruit under the leaves; leaf
   spot and yellowing moderate.
 
+Seen in the consumer (2026-12-11, its garden view), left as built by the
+owner's choice:
+
+- Pale, low-saturation speckles on sunlit cards, 1.7–4.7 % of the plant's
+  pixels, seen from above at 40 m.
+
 Pending in the consumer:
 
 - Coverage-preserving mips at the switches, and the far tier from 12 px
@@ -407,3 +410,12 @@ Pending in the consumer:
 - Blender 5.3.0 (02f0899d78e3), headless builds and review renders; the MCP
   addon was not used for this asset.
 - System Python 3 with numpy, scipy and Pillow for the textures.
+
+## Revision log
+
+- 2026-12-11: leaf colour brightened in linear light, x2.2 on the leaf,
+  sprout and cluster cells and x2.75 on the far cells (leaf texel
+  luminance 0.075 to 0.163), and the cards' `COLOR_0` occlusion raised
+  from 0.6–1.0 to 0.8–1.0 (`LOD0` mean 0.652 to 0.826): the owner's choice
+  after an in-game comparison. Alpha, fruit, bark, the opaque atlas,
+  ORMs, normal maps and geometry unchanged.

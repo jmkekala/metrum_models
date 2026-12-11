@@ -113,21 +113,15 @@ CUT_SURFACE = {             # id -> (roughness, metallic)
     FAR_LEAF: (0.64, 0.0), FAR_SHADE: (0.7, 0.0), FAR_WOOD: (0.9, 0.0), FAR_LIGHT: (0.62, 0.0),
 }
 FLAT_CUT = (FAR_LEAF, FAR_SHADE, FAR_WOOD, FAR_LIGHT)
-# The leaf's own colours, near and far, which an opt-in grade scales (fruit,
+# The leaf's own colours, near and far, which the leaf grade scales (fruit,
 # twigs and the far trunk keep theirs)
 LEAF_IDS = (LEAF, LEAF_YOUNG, LEAF_UNDER, LEAF_YELLOW, LEAF_SPOT, FAR_LEAF, FAR_SHADE, FAR_LIGHT)
-# An opt-in leaf grade, a candidate look and not the catalog's:
-# METRUM_LEAF_GRADE=bright in the environment of both rebuild steps. It
-# scales the leaf colours in linear light, by "leaf" on the leaf and cluster
-# cells and by "far" on the far cells, whose crown shading is painted in
-# (LOD3's cards carry no COLOR_0 occlusion), so LOD3 keeps the near tiers'
-# brightness; vegetation.py lifts the cards' occlusion floor with it. Unset,
-# the textures are the catalog's, byte for byte.
-LEAF_GRADES = {"bright": {"leaf": 2.2, "far": 2.75}}
-LEAF_GRADE = os.environ.get("METRUM_LEAF_GRADE") or None
-if LEAF_GRADE is not None and LEAF_GRADE not in LEAF_GRADES:
-    raise ValueError("METRUM_LEAF_GRADE is %r, not %s"
-                     % (LEAF_GRADE, " or ".join(LEAF_GRADES)))
+# The leaf grade: the leaf colours scaled in linear light, by LEAF_GAIN on
+# the leaf and cluster cells and by FAR_GAIN on the far cells, whose crown
+# shading is painted in (LOD3's cards carry no COLOR_0 occlusion), so LOD3
+# keeps the near tiers' brightness; vegetation.OCCLUSION's floor of 0.8 goes
+# with it.
+LEAF_GAIN, FAR_GAIN = 2.2, 2.75
 # Opaque ids: old apple bark is dark grey to grey-brown, scaly and flaking,
 # silvery where weathered, orange-brown under a fallen flake, spotted with
 # lichen; young shoots reddish-brown with pale lenticels.
@@ -787,13 +781,10 @@ def paint_cutout(ss=atlas.SS):
     lut = np.zeros((256, 3), np.float32)
     for i, v in CUT_LUT.items():
         lut[i] = v
-    gain = None
-    if LEAF_GRADE is not None:
-        g = LEAF_GRADES[LEAF_GRADE]
-        gain = atlas.grade_gain(c, LEAF_IDS, {
-            rect: g["far" if role == "far" else "leaf"]
-            for _k, (role, m, rect) in LAYOUT["cells"].items()
-            if m == "cutout" and role in ("leaf", "far")})
+    gain = atlas.grade_gain(c, LEAF_IDS, {
+        rect: FAR_GAIN if role == "far" else LEAF_GAIN
+        for _k, (role, m, rect) in LAYOUT["cells"].items()
+        if m == "cutout" and role in ("leaf", "far")})
     rgb = atlas.albedo(c, lut, gain=gain)
     orm = atlas.orm(c, CUT_SURFACE)
     normal = atlas.normal_map(c, flat_ids=FLAT_CUT)

@@ -108,22 +108,16 @@ YOUNG0, YOUNG_N = 130, 6
 LENTICEL, CUT_WOOD, CUT_BARK = 140, 150, 151
 
 GREEN, YELLOW = (56, 80, 36), (150, 140, 58)          # sRGB, top face
-# The leaf's own colours, which an opt-in grade scales (berries, twigs and
+# The leaf's own colours, which the leaf grade scales (berries, twigs and
 # stems keep theirs)
 LEAF_IDS = (tuple(range(LEAF0, LEAF0 + LEAF_N)) + tuple(range(UNDER0, UNDER0 + UNDER_N))
             + (VEIN, VEIN_UNDER, SPOT, SPOT_HALO))
-# An opt-in leaf grade, a candidate look and not the catalog's:
-# METRUM_LEAF_GRADE=bright in the environment of both rebuild steps. It
-# scales the leaf colours in linear light, by "leaf" on the leaf cells and by
-# "far" on the far cells, whose crown shading is painted in (their crossed
-# cards carry little COLOR_0 occlusion), so a far tier keeps the near tiers'
-# brightness; vegetation.py lifts the cards' occlusion floor with it. Unset,
-# the textures are the catalog's, byte for byte.
-LEAF_GRADES = {"bright": {"leaf": 2.0, "far": 2.35}}
-LEAF_GRADE = os.environ.get("METRUM_LEAF_GRADE") or None
-if LEAF_GRADE is not None and LEAF_GRADE not in LEAF_GRADES:
-    raise ValueError("METRUM_LEAF_GRADE is %r, not %s"
-                     % (LEAF_GRADE, " or ".join(LEAF_GRADES)))
+# The leaf grade: the leaf colours scaled in linear light, by LEAF_GAIN on
+# the leaf cells and by FAR_GAIN on the far cells, whose crown shading is
+# painted in (their crossed cards carry little COLOR_0 occlusion), so a far
+# tier keeps the near tiers' brightness; vegetation.OCCLUSION's floor of 0.8
+# goes with it.
+LEAF_GAIN, FAR_GAIN = 2.0, 2.35
 UNDER_GREEN, UNDER_YELLOW = (112, 128, 92), (160, 152, 92)
 
 
@@ -831,12 +825,9 @@ def bark_normals(c, du):
 
 # ================================================================== export
 def leaf_gain(c):
-    """The opt-in leaf grade's per-sample gain on the cutout canvas, or None
-    (LEAF_GRADES)."""
-    if LEAF_GRADE is None:
-        return None
-    g = LEAF_GRADES[LEAF_GRADE]
-    rects = {rect: g["far" if role == "far" else "leaf"]
+    """The leaf grade's per-sample gain on the cutout canvas (LEAF_GAIN,
+    FAR_GAIN)."""
+    rects = {rect: FAR_GAIN if role == "far" else LEAF_GAIN
              for _k, (role, m, rect) in CELLS.items() if m == "cutout" and role in ("leaf", "far")}
     return atlas.grade_gain(c, LEAF_IDS, rects)
 
