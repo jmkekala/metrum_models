@@ -3,7 +3,7 @@
   "version": 4,
   "name": "omenapuu_nuori",
   "path": "vegetation/trees/omenapuu_nuori",
-  "source": {"commit": "11907ed034974ed1fa229c4901594c84fe8be9b5", "dirty": true, "blender": "5.3.0"},
+  "source": {"commit": "f38c38e7f6f0302f7534cdada66384e625e3d791", "dirty": false, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.9741, 0.0, -1.9089], "max": [1.7803, 3.4999, 1.8275]},
   "footprint": [
