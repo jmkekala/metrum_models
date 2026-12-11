@@ -3,7 +3,7 @@
   "version": 4,
   "name": "omenapuu_kalteva",
   "path": "vegetation/trees/omenapuu_kalteva",
-  "source": {"commit": "aface39537cf6ec182cf82872211f96ea159afa3", "dirty": false, "blender": "5.3.0"},
+  "source": {"commit": "1e43182abec969fd84a055dcacf4b65eecafc058", "dirty": false, "blender": "5.3.0"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-3.5108, 0.0, -1.0131], "max": [1.5565, 4.0019, 3.9096]},
   "footprint": [
