@@ -300,6 +300,28 @@ Cells, each clear for 4 px inside its rect:
     drawn.
   - The whole sheet's alpha keeps 35 % at every mip.
 
+### Bright leaf grade (candidate)
+
+These exports are the opt-in bright leaf grade, a candidate look for a
+side-by-side in the consumer, not the catalog's (`main` keeps the present
+grade). Rebuilt with `METRUM_LEAF_GRADE=bright` in the environment of both
+steps (`scripts/omenapuu.py export`, then `build.py`, and `-- facts`). The
+leaf colours (leaf, young leaf, underside, yellowing, spot; far leaf, shade
+and light) are scaled in linear light, hue and the palette's variation
+kept: x2.2 on the leaf, sprout and cluster cells, x2.75 on the far cells,
+whose LOD3 cards carry no COLOR_0 occlusion. The cards' crown occlusion
+(COLOR_0 RGB) is remapped from 0.6..1.0 to 0.8..1.0. Fruit cells, apple
+solids, twigs, the far trunk, the whole opaque atlas, both ORMs and normal
+maps, geometry, UVs, the wind data, the cutoff and the alpha
+(byte-identical) are unchanged; LOD3's file is unchanged.
+
+Measured, present -> bright:
+
+- leaf texels (alpha 0.5 and over, leaf cells), mean linear RGB 0.052 0.087 0.024, luminance 0.075 -> 0.110 0.190 0.052, luminance 0.163 (x2.18).
+- far cells' texels, luminance 0.045 -> 0.119 (x2.65).
+- card COLOR_0 RGB on LOD0, min / mean 0.604 / 0.658 -> 0.802 / 0.829; LOD2 mean 0.779 -> 0.889; LOD3 1.0.
+- leaf luminance x LOD0 occlusion mean 0.049 -> 0.135 (x2.74).
+
 ## Variant list
 
 - `ripe` (default and only): late summer, apples ripe, a little yellowing

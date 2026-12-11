@@ -217,6 +217,29 @@ meant to be open, with fewer stems and fewer shoots than the mature one
 - Unique textures: six, 1.8 MB on disk, three 1024 and three 512, the same
   files as `punaherukka`'s.
 
+### Bright leaf grade (candidate)
+
+These exports are the opt-in bright leaf grade, a candidate look for a
+side-by-side in the consumer, not the catalog's (`main` keeps the present
+grade). Rebuilt with `METRUM_LEAF_GRADE=bright` in the environment of both
+steps (`scripts/punaherukka.py export`, then `build.py`, and `-- facts`).
+The leaf colours (top face, underside, veins, spots) are scaled in linear
+light, hue and the palette's variation kept: x2.0 on the leaf and cluster
+cells, x2.35 on the leafy part of the far cells, whose crossed cards carry
+little COLOR_0 occlusion. The cards' crown occlusion (COLOR_0 RGB) is
+remapped from 0.6..1.0 to 0.8..1.0. Strigs, twigs, stems, the far cells'
+stems and berries, the whole opaque atlas, both ORMs and normal maps,
+geometry, UVs, the wind data, the cutoff and the alpha (byte-identical)
+are unchanged. The gain stops at x2.0 so the leaf texels' mean green stays
+about 0.2 linear.
+
+Measured, present -> bright:
+
+- leaf texels (alpha 0.5 and over, leaf cells), mean linear RGB 0.081 0.102 0.030, luminance 0.093 -> 0.149 0.200 0.057, luminance 0.179 (x1.93).
+- far_young cell mean_rgb 0.059 0.085 0.024 -> 0.131 0.193 0.052.
+- card COLOR_0 RGB on LOD0, min / mean 0.654 / 0.753 -> 0.827 / 0.877; LOD2 0.890 / 0.953 -> 0.945 / 0.976.
+- leaf luminance x LOD0 occlusion mean 0.070 -> 0.157 (x2.24).
+
 ## Variant list
 
 - `ripe` (default, only): late summer, ripe red fruit.
