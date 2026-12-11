@@ -18,6 +18,9 @@ Renders and settings go to OUTPUT_DIR; no source blend or catalog preview saves.
 --vfov sets another vertical FOV (the consumer's 75 degrees for its
 screen-size switches); --cull draws single-sided materials culled from
 behind, as a consumer does and Cycles otherwise does not.
+Transparent bounces are raised to TRANSPARENT_BOUNCES for every asset: a
+plant's stacked cutout cards exhaust Cycles' default 8 and render black,
+and an opaque asset never spends one, so its frames do not change.
 
 The tiers reference the default variant's albedo. --variant NAME renders
 another colour instead: every image named ASSET_albedo_*.png is swapped for
@@ -77,6 +80,7 @@ def aim(obj, target):
 
 
 GPU_BACKEND = 'HIP'
+TRANSPARENT_BOUNCES = 128     # cutout cards stacked through a plant's crown
 
 
 def use_device(scene, device):
@@ -126,6 +130,7 @@ def setup(args):
     scene.cycles.seed = 42
     scene.cycles.max_bounces = 4
     scene.cycles.diffuse_bounces = 2
+    scene.cycles.transparent_max_bounces = TRANSPARENT_BOUNCES
     scene.render.resolution_x, scene.render.resolution_y = args.resolution
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = 'PNG'
@@ -394,6 +399,7 @@ def main(args):
                     print('REVIEW', name, flush=True)
     settings = {'asset': str(args.asset), 'blender': bpy.app.version_string,
                 'renderer': args.renderer, 'samples': args.samples, 'denoising': True,
+                'transparent_bounces': TRANSPARENT_BOUNCES,
                 'vertical_fov_degrees': args.vfov, 'backface_culling': args.cull,
                 'resolution': args.resolution,
                 'exposure': 0, 'view_transform': 'AgX', 'lights': LIGHTS,
