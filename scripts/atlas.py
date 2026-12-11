@@ -376,13 +376,15 @@ def cavity(c, radius_px=2.0, depth_m=0.01):
     return np.clip((blur - c.height) / depth_m, 0.0, 1.0)
 
 
-def albedo(c, lut, grime=None):
+def albedo(c, lut, grime=None, gain=None):
     """Colour the ids, apply shade, and box-filter in linear light.
 
     lut: 256 x 3 sRGB table. grime: optional per-sample 0..1 darkening, e.g.
-    from cavity(). The canvas's weathering, if any, is applied to the colours
-    first (scripts/weathering.py). Returns sRGB floats 0-255 at pixel
-    resolution, ready for glazing.rooms() and to_u8().
+    from cavity(). gain: optional per-sample linear multiplier, a grade that
+    scales some regions' colour without changing their hue. The canvas's
+    weathering, if any, is applied to the colours first
+    (scripts/weathering.py). Returns sRGB floats 0-255 at pixel resolution,
+    ready for glazing.rooms() and to_u8().
     """
     base = srgb_to_linear(lut).astype(np.float32)[c.mid]
     shade = c.shade
@@ -390,6 +392,8 @@ def albedo(c, lut, grime=None):
         shade = c.weather.albedo(base, shade)
     if grime is not None:
         shade = shade * (1.0 - grime)
+    if gain is not None:
+        shade = shade * gain
     return linear_to_srgb(box(base * shade[..., None], c.ss))
 
 
@@ -456,6 +460,20 @@ def emission_colours(c, table):
     for i, col in table.items():
         lut[i] = col
     return linear_to_srgb(box(srgb_to_linear(lut).astype(np.float32)[c.mid], c.ss))
+
+
+def grade_gain(c, ids, rects, default=1.0):
+    """A per-sample gain for albedo(gain=): *default* everywhere, and in
+    each (x, y, w, h) pixel rect of *rects* (rect -> gain, rects from the
+    image's top left as a layout states them) that gain on the samples
+    whose id is in *ids*. Samples off every rect, or of other ids, keep
+    1."""
+    g = np.ones(c.mid.shape, np.float32)
+    hit = np.isin(c.mid, np.asarray(list(ids), np.uint8))
+    for (x, y, w, h), k in rects.items():
+        sy, sx = c.sl(x, x + w, c.size - y - h, c.size - y)
+        g[sy, sx] = np.where(hit[sy, sx], np.float32(k), np.float32(1.0))
+    return g
 
 
 def cutout(rgb, alpha):
