@@ -1217,7 +1217,7 @@ SIDES = {0: {"trunk": 10, "limb": 6, "stub": 6, "lateral": 3, "sprout": 3},
 BANDS = {"trunk": "bark_trunk", "limb": "bark_limb", "stub": "bark_limb",
          "lateral": "bark_branch", "sprout": "bark_shoot"}
 LOD1_MIN_R = 0.03
-LOD2_CARDS = 35
+LOD2_CARDS = 35                # LOD2's cluster cards; a member's SHAPE may set lod2_cards
 FLUTTER = (0.15, 1.0)
 
 
@@ -1344,7 +1344,7 @@ def build_tier(tree, level, layout, crown, plan0, name, far):
     elif level == 2:
         rs = np.random.RandomState(S["seed"] + 12)
         cen_pts = np.array([c["p"] for c in tree.clumps])
-        lab, cen = _kmeans(cen_pts, LOD2_CARDS, S["seed"])
+        lab, cen = _kmeans(cen_pts, S.get("lod2_cards", LOD2_CARDS), S["seed"])
         for j, q in enumerate(cen):
             members = [tree.clumps[i] for i in np.flatnonzero(lab == j)]
             if not members:
@@ -1378,13 +1378,17 @@ def build_tier(tree, level, layout, crown, plan0, name, far):
         if len(far) > 4 and far[4] == "crown":
             o = ((lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0)
         yaws = [yaw0 + math.pi * k / 3.0 for k in range(3)]
-        W = far_width((np.array(lo[:2]), np.array(hi[:2])), anchor, yaws, origin=o)
+        # a member's SHAPE may narrow the far cards (far_scale) and size the
+        # crown-from-above card (far_top, its share of LOD0's plan box)
+        W = far_width((np.array(lo[:2]), np.array(hi[:2])), anchor, yaws, origin=o) \
+            * S.get("far_scale", 1.0)
         H = tree.summary()["height"]
         for y in yaws:
             P.card((o[0], o[1], 0.0), (0, 0, 1), (-math.sin(y), math.cos(y), 0.0), W, H, cell,
                    0.0, sway=(0.0, 0.45), flutter=(0.0, 0.0), anchor=anchor)
         c = (np.array(lo) + np.array(hi)) / 2.0
-        wx, wy = (hi[0] - lo[0]) * 0.92, (hi[1] - lo[1]) * 0.92
+        top = S.get("far_top", 0.92)
+        wx, wy = (hi[0] - lo[0]) * top, (hi[1] - lo[1]) * top
         P.card((c[0], c[1] - wy / 2.0, top_z), (0, 1, 0), (0, 0, 1), wx, wy, "far_top", 0.0,
                sway=(0.3, 0.3), flutter=(0.0, 0.0))
     return P.finish("%s_LOD%d" % (name, level), crown)
