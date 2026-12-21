@@ -3,7 +3,7 @@
   "version": 4,
   "name": "pergola_lounge",
   "path": "props/yard/pergola_lounge",
-  "source": {"commit": "23e56ca7bf89202a812cd50c1436b38ee9bc6494", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "73778bb0c3838b86bf8b1901208dfb82b63d4f82", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.75, 0.0, -1.75], "max": [1.75, 2.65, 1.75]},
   "footprint": [
