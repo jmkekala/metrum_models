@@ -3,7 +3,7 @@
   "version": 4,
   "name": "lamellitalo_render_gable",
   "path": "buildings/residential/lamellitalo_render_gable",
-  "source": {"commit": "7d930055d3ebdb3393a3bf76fb3d02b2c29be1e1", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "b01ca500e601590bbc9c8941aa34eb8d0dce2eba", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-20.1, 0.0, -6.8], "max": [20.1, 14.3938, 6.8]},
   "footprint": [
