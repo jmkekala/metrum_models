@@ -3,7 +3,7 @@
   "version": 4,
   "name": "omakotitalo_mono_pitch_box",
   "path": "buildings/residential/omakotitalo_mono_pitch_box",
-  "source": {"commit": "4a5185bf9534ab54570f3cb0344369ca8de1144e", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "2702a6975265cf084f88ff668fb04e2bb4623709", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-5.4, 0.0, -5.85], "max": [5.4, 7.95, 5.85]},
   "footprint": [
