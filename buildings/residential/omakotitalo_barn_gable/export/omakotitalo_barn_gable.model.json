@@ -3,7 +3,7 @@
   "version": 4,
   "name": "omakotitalo_barn_gable",
   "path": "buildings/residential/omakotitalo_barn_gable",
-  "source": {"commit": "c3bcab8a5010599f74a716fc1c4ee9f89c14c380", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "b445be170be2cb9449ee467466e0cc7857f2e515", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-6.6, 0.0, -5.6], "max": [6.6, 8.6, 5.6]},
   "footprint": [
