@@ -3,7 +3,7 @@
   "version": 4,
   "name": "omakotitalo_log_ell",
   "path": "buildings/residential/omakotitalo_log_ell",
-  "source": {"commit": "d3d71d89c9bc72e2cd40e484954ae12d6d5373c8", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "bf86391eccaaab09fe707d7235d36fcc7f3082f1", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-7.8, 0.0, -6.95], "max": [7.8, 5.9, 6.95]},
   "footprint": [
