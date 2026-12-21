@@ -1,0 +1,52 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "elektroniikkatehdas_panel_hall",
+  "path": "buildings/industrial/elektroniikkatehdas_panel_hall",
+  "source": {"commit": "a88817ca925a14df410d71585061290b1a64deef", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-16.775, 0.0, -11.465], "max": [16.775, 9.9, 11.465]},
+  "footprint": [
+    [-16.725, -10.635],
+    [13.275, -10.635],
+    [13.275, -9.735],
+    [15.775, -9.735],
+    [15.775, -5.535],
+    [13.275, -5.535],
+    [13.275, 7.365],
+    [-4.725, 7.365],
+    [-4.725, 10.365],
+    [-16.725, 10.365]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 586.5},
+    {"floor_y_m": 3.3125, "area_m2": 108.0}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [-8.2406, 0.0, 10.365], "facing": [0.0, 0.0, 1.0], "width_m": 1.625, "height_m": 2.1094, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "goods", "kind": "vehicle", "position": [13.275, 0.0, -0.435], "facing": [1.0, 0.0, 0.0], "width_m": 3.0, "height_m": 3.5, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "dock", "kind": "vehicle", "position": [15.775, 1.2, -7.635], "facing": [1.0, 0.0, 0.0], "width_m": 2.625, "height_m": 3.0, "floor_y_m": 1.2, "storey": null, "main": false},
+    {"id": "dock_side", "kind": "service", "position": [14.525, 1.2, -5.535], "facing": [0.0, 0.0, 1.0], "width_m": 0.9375, "height_m": 2.125, "floor_y_m": 1.2, "storey": null, "main": false},
+    {"id": "exit", "kind": "service", "position": [4.275, 0.0, -10.635], "facing": [0.0, 0.0, -1.0], "width_m": 0.9375, "height_m": 2.125, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "elektroniikkatehdas_panel_hall_lod0.glb", "triangles": 2350, "sha256": "0cc53de26634a3c86d73b3db45cec2c8bdc8913774347bcbd22aa3049f5c765f"},
+    {"file": "elektroniikkatehdas_panel_hall_lod1.glb", "triangles": 2054, "sha256": "dfec432780001b4a933fcf3ed179b613ea06bdb85a412a069a1dbb6f2eb04074"},
+    {"file": "elektroniikkatehdas_panel_hall_lod2.glb", "triangles": 1386, "sha256": "13a736e7e3fd0e172964056bea6805acba14c495c4da78745fbdcfc7a86c45f6"},
+    {"file": "elektroniikkatehdas_panel_hall_lod3.glb", "triangles": 498, "sha256": "85542d5e0de12c79a236741685df95515d03bd82118ac54c6aef07ed09a214d5"}
+  ],
+  "textures": {
+    "orm": {"file": "elektroniikkatehdas_panel_hall_orm.png", "sha256": "7434462b6d91e336a3f4bbfcb66a12f96ae759d176910afbf133e83f38b98854"},
+    "normal": {"file": "elektroniikkatehdas_panel_hall_normal.png", "sha256": "481ecbfa1fb084283680848cdee10e1596781cd741167db7952da1e2ac75634f"},
+    "emission": {"file": "elektroniikkatehdas_panel_hall_emission.png", "sha256": "ae30dfd625eb9429eae1797eed9b8abc55bc263e76eb869aee056fe1b9183e2e"}
+  },
+  "variants": [
+    {"id": "white_graphite", "albedo": "elektroniikkatehdas_panel_hall_albedo_white_graphite.png", "sha256": "b770c2ac07d753800dae770c7efd666dc80d573737fbd46d4c969314ed6e057f"},
+    {"id": "silver_blue", "albedo": "elektroniikkatehdas_panel_hall_albedo_silver_blue.png", "sha256": "22de81a718bece526e6ee4e79ef843e5afab9bad68e7f8a3c31f03ddc8e62796"},
+    {"id": "sand_graphite", "albedo": "elektroniikkatehdas_panel_hall_albedo_sand_graphite.png", "sha256": "70c64075a0aa9d203aa55e17679f0e787c6cb171a480ff986bffb27b0e8cc5ce"}
+  ],
+  "default_variant": "white_graphite",
+  "preview": {"file": "../preview.png", "sha256": "75fbcbe8cc867d117f6529c6ce2b4384ab2eb534acb3de52792385d6ef267573"},
+  "hero": false
+}
