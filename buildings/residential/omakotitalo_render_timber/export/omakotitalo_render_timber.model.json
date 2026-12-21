@@ -3,7 +3,7 @@
   "version": 4,
   "name": "omakotitalo_render_timber",
   "path": "buildings/residential/omakotitalo_render_timber",
-  "source": {"commit": "d9add29da180d4cb5c458e5ac4a3a070bb0b7938", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "36da183748297739fe0902fdd63321ff600467d2", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-4.59, 0.0, -6.65], "max": [4.59, 8.75, 6.65]},
   "footprint": [
