@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "pihapoyta",
+  "path": "props/yard/pihapoyta",
+  "source": {"commit": "535dc4c3e7cecabd52336b91d6dbab2ff7076403", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-0.9, 0.0, -0.75], "max": [0.9, 0.75, 0.75]},
+  "footprint": [
+    [-0.6425, -0.655],
+    [0.6425, -0.655],
+    [0.6425, 0.655],
+    [-0.6425, 0.655]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "pihapoyta_lod0.glb", "triangles": 228, "sha256": "bbd73eaab03228e44b10257ce4b5f4ac18761b5a2c9014daf4d2d56af7a33fa9"},
+    {"file": "pihapoyta_lod1.glb", "triangles": 156, "sha256": "f1e850c6c23ab29095de70733ff2d3401f75b0653c50f34601589c5eeb9e2417"},
+    {"file": "pihapoyta_lod2.glb", "triangles": 132, "sha256": "ff08d4175b500a4c949a80a0af2a03b2c91e06ee145e8660ef295c907486ef9d"}
+  ],
+  "textures": {
+    "orm": {"file": "pihapoyta_orm.png", "sha256": "9a5ecca47e9ee944129a5970155f92c53fd95f54f96c49d1acd7a87d0e70751f"},
+    "normal": {"file": "pihapoyta_normal.png", "sha256": "e70f7052d38ea7ea5759f6513ef425fa5a51905dd0c1f9db9075329f0474a1c8"}
+  },
+  "variants": [
+    {"id": "brown", "albedo": "pihapoyta_albedo_brown.png", "sha256": "04eeb8524d1361a42ccd71f1fa3da543cb57a205529f8f6553d5c159ffb90454"},
+    {"id": "green_treated", "albedo": "pihapoyta_albedo_green_treated.png", "sha256": "24356a2c19adba5d32a696606b638d8652d1b09707fef648fa4eb4c92e95c9bc"}
+  ],
+  "default_variant": "brown",
+  "preview": {"file": "../preview.png", "sha256": "248d20fc8a86aad8a5ef644b186ac79269d82e37592ad35a6fa1b50e5e472698"},
+  "hero": false
+}
