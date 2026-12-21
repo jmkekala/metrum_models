@@ -3,7 +3,7 @@
   "version": 4,
   "name": "tuuletusteline",
   "path": "props/yard/tuuletusteline",
-  "source": {"commit": "4d32390e41798a74e44cc7a544646791a83fc9bf", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "8bb6b39827b073e999cb967a614fa065b5526586", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.0, 0.0, -1.978], "max": [1.0, 1.819, 1.978]},
   "footprint": [
