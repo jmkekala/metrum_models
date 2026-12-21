@@ -3,7 +3,7 @@
   "version": 4,
   "name": "kasvihuone_lasi",
   "path": "props/yard/kasvihuone_lasi",
-  "source": {"commit": "84e530d75a14bd93f3308835adc08beece1d6e98", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "3df07d6bfe2eda9c07439ec0388fe657e2927ca9", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.12, 0.0, -1.475], "max": [1.12, 2.26, 1.475]},
   "footprint": [
