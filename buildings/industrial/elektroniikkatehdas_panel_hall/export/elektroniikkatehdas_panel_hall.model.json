@@ -3,7 +3,7 @@
   "version": 4,
   "name": "elektroniikkatehdas_panel_hall",
   "path": "buildings/industrial/elektroniikkatehdas_panel_hall",
-  "source": {"commit": "a88817ca925a14df410d71585061290b1a64deef", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "1d7e6646b8df69eacd539841da894fcb2b1f47a3", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-16.775, 0.0, -11.465], "max": [16.775, 9.9, 11.465]},
   "footprint": [
