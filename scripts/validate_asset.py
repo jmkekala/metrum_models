@@ -22,6 +22,12 @@ against the yard ceilings with an optional LOD2 and a version 4 sidecar: its
 pivot on the ground at the centre of LOD0's plan bounds, every tier's plan
 bounds LOD0's, and no storeys or dwellings in the sidecar.
 
+The shore class (prop_shore, props/shore/<name>) checks a dock: four tiers
+under their ceilings, the pivot on the shore line at the middle of the dock's
+root, nothing on the landward side of it, the length out over the water, the
+piles' feet under the ground, every tier's plan bounds and feet LOD0's, and a
+version 4 sidecar with no storeys, dwellings or doors.
+
 This validates what actually ships — the contents of ``export/`` — rather than
 the authoring scene, so a stale or hand-edited export cannot pass.
 
@@ -80,12 +86,15 @@ BUDGETS = {
     # seen at house distances: ceilings only for LOD0 and LOD1, an optional
     # (recommended) LOD2 with no band yet, and a facts sidecar.
     ("prop_yard", False): ((None, 800), (None, 200), None),
+    # shore pieces (docks) stand at a cottage's shore and are seen across
+    # open water: four required tiers, provisional ceilings, a facts sidecar.
+    ("prop_shore", False): ((None, 600), (None, 250), (None, 120), (None, 48)),
 }
 TEX_MAX = {("building", False): 1024, ("building", True): 2048,
            ("prop_small", False): 256, ("prop_medium", False): 512,
            ("prop_boundary", False): 512, ("prop_plinth", False): 1024,
-           ("prop_yard", False): 512}
-FOUR_TIERS = ("building", "prop_boundary")     # every tier required, sidecar too
+           ("prop_yard", False): 512, ("prop_shore", False): 512}
+FOUR_TIERS = ("building", "prop_boundary", "prop_shore")     # every tier required, sidecar too
 # A plinth piece: LOD0 only, the role's ceiling and bounds, nothing behind
 # the mounting plane, a 512 or 1024 kit atlas and a version 4 sidecar whose
 # door entries match the role (CLAUDE.md, Props, Plinth storey pieces).
@@ -95,6 +104,11 @@ PLINTH_NIGHT = ("Glazing treatment", "Night lighting")   # a glazed role's notes
 # A yard piece: pivoted like a building, on the plan bounds' centre, and a
 # version 4 sidecar with no storeys or dwellings (CLAUDE.md, Props, Yard).
 YARD = "prop_yard"
+# A shore piece (CLAUDE.md, Props, Shore pieces): a dock running out over the
+# water from its pivot on the shore line, its piles under the ground.
+SHORE = "prop_shore"
+SHORE_LENGTH = (6.0, 10.0)      # metres out from the shore line, on glTF -Z
+SHORE_ROOT = 0.10               # the dock's root: its vertices this near the line
 # Vehicles: four required tiers with the class's ceilings and atlas size
 # (scripts/vehicle_ids.py), one material, a version 3 sidecar and the
 # vehicle checks; kind -> body class.
@@ -460,6 +474,29 @@ def check_plinth_mesh(results, tag, obj, plinth):
                            " (sill %.3f)" % plinth["sill"])))
 
 
+def check_shore_mesh(results, tag, obj):
+    """A shore piece's imported mesh in the exported glTF frame: the shore
+    line is z = 0 with the water at z < 0, y = 0 the ground at that edge.
+    Its root lies on the line, centred on x = 0; nothing is landward of it;
+    it reaches SHORE_LENGTH out; its feet end within model_facts.SHORE_FEET_Y.
+    Blender's imported (x, y, z) is glTF's (x, -z, y)."""
+    pts = [(v.co.x, v.co.z, -v.co.y) for v in obj.data.vertices]
+    near = max(p[2] for p in pts)
+    root = [p[0] for p in pts if p[2] > near - SHORE_ROOT]
+    centre = (min(root) + max(root)) / 2.0
+    results.append(("PASS" if abs(near) < 1e-3 else "FAIL", tag,
+                    "root on the shore line, nothing landward: z max = %.4f" % near))
+    results.append(("PASS" if abs(centre) < 1e-2 else "FAIL", tag,
+                    "pivot at the middle of the root: x centre = %.3f" % centre))
+    out = -min(p[2] for p in pts)
+    ok = SHORE_LENGTH[0] - 1e-3 <= out <= SHORE_LENGTH[1] + 1e-3
+    results.append(("PASS" if ok else "FAIL", tag, "reaches %.2f m out (%g to %g)"
+                    % ((out,) + SHORE_LENGTH)))
+    feet, (low, high) = min(p[1] for p in pts), model_facts.SHORE_FEET_Y
+    results.append(("PASS" if low - 1e-3 <= feet <= high + 1e-3 else "FAIL", tag,
+                    "piles end at y = %.3f (%g to %g)" % (feet, low, high)))
+
+
 def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None,
                cutout=None):
     tag = "LOD{}".format(level)
@@ -621,8 +658,11 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None,
     zs = [v.co.z for v in obj.data.vertices]
     xs = [v.co.x for v in obj.data.vertices]
     ys = [v.co.y for v in obj.data.vertices]
-    results.append((("PASS" if abs(min(zs)) < 1e-3 else "FAIL"), tag,
-                    "pivot at ground: min z = %.4f" % min(zs)))
+    if kind == SHORE:
+        check_shore_mesh(results, tag, obj)
+    else:
+        results.append((("PASS" if abs(min(zs)) < 1e-3 else "FAIL"), tag,
+                        "pivot at ground: min z = %.4f" % min(zs)))
     if kind in VEGETATION_KINDS and level == 0:
         low = [(x, y) for x, y, z in zip(xs, ys, zs) if z < model_facts.STEM_Y]
         far = max((math.hypot(x, y) for x, y in low), default=None)
@@ -1164,7 +1204,8 @@ def check_facts(results, asset, adir, hero, kind=None, role=None):
     floor is the mesh's is check_door_thresholds()'.
     """
     path = model_facts.sidecar_path(adir, asset)
-    problems = model_facts.check_file(path, plinth=(kind == PLINTH))
+    problems = model_facts.check_file(path, plinth=(kind == PLINTH),
+                                      shore=(kind == SHORE))
     if not problems:
         with open(path, encoding="utf-8") as fh:
             doc = json.load(fh)
@@ -1236,6 +1277,10 @@ def check_facts(results, asset, adir, hero, kind=None, role=None):
                                                "outline) describe the piece as built"
                             % ("the doors, " if doc["doors"] else "")))
             return
+        if kind == SHORE:
+            results.append(("MANUAL", "facts", "the footprint (the deck's plan outline) "
+                                               "describes the piece as built"))
+            return
         if kind == PLINTH:
             if role:
                 check_plinth_doors(results, doc, role)
@@ -1278,6 +1323,11 @@ def check_plan_bounds(results, asset, adir, kind):
                         "plan bounds x %.3f..%.3f, z %.3f..%.3f%s"
                         % (s["min"][0], s["max"][0], s["min"][2], s["max"][2],
                            "" if max(off) < 1e-3 else ", not LOD0's")))
+        if kind == SHORE:
+            gap = abs(s["min"][1] - ref["min"][1])
+            results.append(("PASS" if gap < 1e-3 else "FAIL", "LOD%d" % lv,
+                            "piles end at y %.3f%s" % (s["min"][1], "" if gap < 1e-3
+                                                       else ", not LOD0's")))
 
 
 def plinth_piece(results, asset, adir, facts):
@@ -1356,9 +1406,9 @@ def validate(adir, kind="building", hero=False):
     elif kind != "building" and kind not in VEHICLE_KINDS and kind != PLINTH:
         check_plan_bounds(results, asset, adir, kind)
     check_textures(results, asset, adir, kind, hero, cutout)
-    if kind in FOUR_TIERS:
+    if kind in FOUR_TIERS and kind != SHORE:
         check_facts(results, asset, adir, hero)
-    elif kind == YARD or kind in VEGETATION_KINDS:
+    elif kind in (YARD, SHORE) or kind in VEGETATION_KINDS:
         check_facts(results, asset, adir, hero, kind)
     elif kind == PLINTH:
         check_facts(results, asset, adir, hero, kind, plinth["role"])

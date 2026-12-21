@@ -725,7 +725,19 @@ def plinth_dir(export_dir):
     return len(parts) >= 4 and parts[-1] == "export" and parts[-4:-2] == ["props", "plinth"]
 
 
-def check(doc, export_dir, plinth=None):
+# A shore piece (CLAUDE.md, Props): its lowest point, the feet of the piles,
+# as [lowest, highest] y in metres under the ground at the shore edge (y = 0).
+SHORE_FEET_Y = (-2.5, -1.0)
+
+
+def shore_dir(export_dir):
+    """Whether *export_dir* is a shore piece's, props/shore/<name>/export,
+    as plinth_dir() tells a plinth piece's."""
+    parts = os.path.normpath(os.path.abspath(export_dir)).split(os.sep)
+    return len(parts) >= 4 and parts[-1] == "export" and parts[-4:-2] == ["props", "shore"]
+
+
+def check(doc, export_dir, plinth=None, shore=None):
     """Every problem with a sidecar document against the files beside it.
 
     Covers what a reader relies on: the schema's keys and nothing else, each
@@ -746,11 +758,17 @@ def check(doc, export_dir, plinth=None):
     for a build. A plinth piece ships one tier, lists no storeys and no
     dwellings, and a garage piece, whose doors are all vehicle doors, has no
     main door; every other document keeps the one-main-entrance rule.
+
+    *shore* says the same of a shore piece (prop_shore, shore_dir()): its
+    piles reach under the ground, to SHORE_FEET_Y, and it lists no storeys,
+    dwellings or doors. Every other document's bounds start at y = 0.
     """
     if isinstance(doc, dict) and doc.get("kind") == VEHICLE_KIND:
         return check_vehicle(doc, export_dir)
     if plinth is None:
         plinth = plinth_dir(export_dir)
+    if shore is None:
+        shore = shore_dir(export_dir)
     problems = []
     if tuple(doc) != schema_keys(doc):
         problems.append("keys are %s, not the schema's %s"
@@ -804,7 +822,13 @@ def check(doc, export_dir, plinth=None):
                                     "cutout %s" % (fn, stats["uris"], cut))
     if not doc["lods"]:
         problems.append("no lods")
-    if abs(doc["bounds"]["min"][1]) > 1e-3:
+    if shore:
+        if not SHORE_FEET_Y[0] - 1e-3 <= doc["bounds"]["min"][1] <= SHORE_FEET_Y[1] + 1e-3:
+            problems.append("bounds.min.y is %s, a shore piece's piles end between %s and %s"
+                            % ((doc["bounds"]["min"][1],) + SHORE_FEET_Y))
+        if doc["storeys"] or doc["dwellings"] != 0 or doc["doors"]:
+            problems.append("a shore piece lists no storeys, dwellings or doors")
+    elif abs(doc["bounds"]["min"][1]) > 1e-3:
         problems.append("bounds.min.y is %s, not 0" % doc["bounds"]["min"][1])
 
     for key, tex in doc["textures"].items():
@@ -1149,7 +1173,7 @@ def _passages(passages, lo, hi):
     return problems
 
 
-def check_file(path, plinth=None):
+def check_file(path, plinth=None, shore=None):
     """check() on a sidecar on disk; a missing or unparsable file is a problem."""
     if not os.path.isfile(path):
         return ["%s is missing" % os.path.basename(path)]
@@ -1158,7 +1182,7 @@ def check_file(path, plinth=None):
             doc = json.load(fh)
     except ValueError as exc:
         return ["%s does not parse: %s" % (os.path.basename(path), exc)]
-    return check(doc, os.path.dirname(path), plinth)
+    return check(doc, os.path.dirname(path), plinth, shore)
 
 
 # ============================================================== vegetation

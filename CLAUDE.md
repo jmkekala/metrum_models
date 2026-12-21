@@ -131,7 +131,8 @@ budgets; style ambition never raises a ceiling.
   storey pieces** (flat base-storey panels, posts and street doors) that
   the consumer hangs under a building raised above a climbing street, and
   **yard pieces** (a grill shelter, a playhouse) that stand behind a
-  house. Add signage, kiosks, shelters etc. only when work on them starts.
+  house, and **shore pieces** (docks) that run out over the water from a
+  lakeside lot. Add signage, kiosks, shelters etc. only when work on them starts.
 - **Vehicles:** cars, vans, trucks and buses in `vehicles/`, with their own
   section. The animation scope is settled: no rig; the consumer spins and
   steers the wheels and lights the lamps from ids in the mesh. Trailers,
@@ -221,6 +222,8 @@ metrum_models/
       <asset_name>/           # as street_furniture/ but _lod0.glb only, plus _normal.png, _emission.png on glazed pieces and the facts sidecar
     yard/
       <asset_name>/           # as street_furniture/, plus the recommended _lod2.glb, a required _normal.png and the facts sidecar; a trampoline's net adds _cutout_albedo_<variant>.png and _cutout_orm.png
+    shore/
+      <asset_name>/           # as street_furniture/, plus _lod2.glb, _lod3.glb, a required _normal.png and the facts sidecar
   vehicles/
     car/
       <asset_name>/
@@ -277,7 +280,7 @@ metrum_models/
 
 **Categories:** `residential/`, `commercial/`, `industrial/`, `service/`,
 `agricultural/` under `buildings/`; `street_furniture/`, `lighting/`,
-`boundary/`, `plinth/` and `yard/` under `props/`; the body classes `car/`, `van/`,
+`boundary/`, `plinth/`, `yard/` and `shore/` under `props/`; the body classes `car/`, `van/`,
 `truck/` and `bus/` under `vehicles/`, fixed by the class boxes (Vehicles);
 `shrubs/` and `trees/` under `vegetation/`. Add categories when needed. A mixed-use building
 goes under its primary category, with the secondary use recorded in
@@ -493,8 +496,8 @@ behind the choice (Props).
   Target 64 texels/metre and record intentional local deviations.
 - **Facts sidecar:** every building ships `export/<asset_name>.model.json`,
   version 4, written by `asset_build`'s `write_facts()` from the `build.py`'s
-  `facts()` (`scripts/model_facts.py` holds the schema; boundary, plinth
-  and yard pieces write it too, Props, and plants, Vegetation; vehicles
+  `facts()` (`scripts/model_facts.py` holds the schema; boundary, plinth,
+  yard and shore pieces write it too, Props, and plants, Vegetation; vehicles
   write version 3, Vehicles).
   - It is in the frame of the exported `.glb` files: metres, `+Y` up, `+Z`
     front, origin at the pivot.
@@ -920,12 +923,12 @@ orientation, budgets and variants differ:
 
 - **Categories:** `street_furniture/` (benches, bins, bollards, mailboxes,
   planters), `lighting/` (lamp posts), `boundary/` (wall runs, piers,
-  gates), `plinth/` (base-storey panels, posts, street doors) and `yard/`
-  (back-yard pieces: a grill shelter, a playhouse, a trampoline). Add more
-  only when work starts.
+  gates), `plinth/` (base-storey panels, posts, street doors), `yard/`
+  (back-yard pieces: a grill shelter, a playhouse, a trampoline) and
+  `shore/` (docks). Add more only when work starts.
 - **Pivot:** on the ground at the centre of the ground-contact footprint
   (a bench's feet, a lamp's base plate), or a mounted prop's attachment
-  point; not the plan bounds' centre (yard pieces excepted, below).
+  point; not the plan bounds' centre (yard and shore pieces excepted, below).
   Record it in `notes.md`. Every tier
   keeps `LOD0`'s pivot and plan bounds, the consumer's obstacle.
 - **Orientation:** front toward Blender `-Y` only for a genuinely asymmetric
@@ -1085,6 +1088,27 @@ orientation, budgets and variants differ:
   - They ship the buildings' facts sidecar, version 4, with no storeys or
     dwellings and no doors; the footprint is the ground-contact plan
     outline, so the consumer can place them.
+- **Shore pieces** (docks) run out over the water from a lakeside lot's
+  shore edge, each its own asset, separate from the cottage and sauna:
+  - All four tiers, `LOD0`–`LOD3`: a dock is seen across open water.
+    Provisional ceilings, no floors: `LOD0` 600, `LOD1` 250, `LOD2` 120,
+    `LOD3` 48. Texture 512; the normal map is required, as the sidecar
+    names it.
+  - Frame, as exported: the shore line is `z = 0` and the water lies at
+    `z < 0`; `y = 0` is the ground at the shore edge. The pivot is on the
+    shore line at the middle of the dock's root, and nothing lies landward
+    of it. In Blender the dock runs toward `+Y`.
+  - It reaches 6–10 m out. One level deck, at most one step down near the
+    shore, its top over the ground as `notes.md` states under
+    `Construction`: the consumer sets the dock's height, the deck about
+    0.3–0.5 m over its own water level.
+  - Piles reach about 2 m below the deck, their feet at `y` −2.5 to −1.0;
+    the consumer lets the lake bed cut them. The one class with geometry
+    under the ground.
+  - Every tier keeps `LOD0`'s pivot, plan bounds and pile feet.
+  - 1–2 named variants, in the timber of the cottage they belong to.
+  - They ship the buildings' facts sidecar, version 4, with no storeys,
+    dwellings or doors; the footprint is the deck's plan outline.
 
 ## Vehicles
 
@@ -1643,6 +1667,7 @@ blender --background --python scripts/validate_asset.py -- props/lighting/your_a
 blender --background --python scripts/validate_asset.py -- props/boundary/tiilimuuri_run_10m prop_boundary
 blender --background --python scripts/validate_asset.py -- props/plinth/kivijalka_betoni_wall_4 prop_plinth
 blender --background --python scripts/validate_asset.py -- props/yard/grillikatos prop_yard
+blender --background --python scripts/validate_asset.py -- props/shore/your_asset prop_shore
 blender --background --python scripts/validate_asset.py -- vehicles/car/your_asset vehicle_car
 blender --background --python scripts/validate_asset.py -- vegetation/shrubs/punaherukka vegetation_shrub  # with the first plant
 blender --background --python scripts/validate_asset.py -- vegetation/trees/omenapuu_vanha vegetation_tree  # with the first plant
@@ -1687,6 +1712,12 @@ The yard class (`prop_yard`) takes the yard ceilings with an optional
 `LOD2`, the pivot on the centre of `LOD0`'s plan bounds, every tier's plan
 bounds `LOD0`'s, and the version 4 sidecar with no storeys or dwellings
 (Props).
+
+The shore class (`prop_shore`) takes four tiers and their ceilings, the
+root on the shore line with nothing landward of it, the pivot at the
+middle of the root, the 6–10 m reach, the pile feet, every tier's plan
+bounds and feet `LOD0`'s, and the version 4 sidecar with no storeys,
+dwellings or doors (Props).
 
 The vehicle classes (`vehicle_car`, `vehicle_van`, `vehicle_truck`,
 `vehicle_bus`) take the class's ceilings and atlas size, one material, the
@@ -1798,10 +1829,10 @@ is exterior surface.
 - `LOD0`/`LOD1` present; optional `LOD2` cost and benefit recorded
   (boundary pieces: all four tiers, plan bounds equal, facts sidecar;
   plinth pieces: `LOD0` only; yard pieces: `LOD2` recommended, facts
-  sidecar).
+  sidecar; shore pieces: all four tiers, facts sidecar).
 - Small/medium/boundary triangle bands met; below-floor counts explained.
 - Pivot and plan bounds unchanged across tiers (a yard piece's pivot on
-  the plan bounds' centre); `-Y` front only for genuinely asymmetric
+  the plan bounds' centre, a shore piece's on the shore line); `-Y` front only for genuinely asymmetric
   props, verified on reimport.
 - Switch/cull distances and appearance reviewed at prop scale.
 - Variants 1–2 (boundary up to 3, plinth one per kit plus optional
