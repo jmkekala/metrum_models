@@ -3,7 +3,7 @@
   "version": 4,
   "name": "palju",
   "path": "props/yard/palju",
-  "source": {"commit": "5ee601ce9573a6a6612ef4c745ffa52b5d96e2f6", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "7e4fabe9f2d35fd4314274b79d8f99fb8c4dc03e", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.205, 0.0, -1.075], "max": [1.205, 2.2, 1.075]},
   "footprint": [
