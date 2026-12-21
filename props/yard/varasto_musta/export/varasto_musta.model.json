@@ -3,7 +3,7 @@
   "version": 4,
   "name": "varasto_musta",
   "path": "props/yard/varasto_musta",
-  "source": {"commit": "7d930055d3ebdb3393a3bf76fb3d02b2c29be1e1", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "128acf929466480ec93a42feaab382b2e6957cd7", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.9, 0.0, -1.2], "max": [1.9, 2.45, 1.2]},
   "footprint": [
