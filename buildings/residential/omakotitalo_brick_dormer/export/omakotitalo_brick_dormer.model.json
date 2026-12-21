@@ -3,7 +3,7 @@
   "version": 4,
   "name": "omakotitalo_brick_dormer",
   "path": "buildings/residential/omakotitalo_brick_dormer",
-  "source": {"commit": "eb0394f5dfc80106df29094d7decdf585a17a795", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "c3ad8a51b076eaac075878b1876313b07158f4ea", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-5.3, 0.0, -6.6], "max": [5.3, 8.65, 6.6]},
   "footprint": [
