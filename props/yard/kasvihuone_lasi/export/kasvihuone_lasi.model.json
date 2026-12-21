@@ -3,7 +3,7 @@
   "version": 4,
   "name": "kasvihuone_lasi",
   "path": "props/yard/kasvihuone_lasi",
-  "source": {"commit": "c15095c0cb3bc1e623b10b84ab94601346e46968", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "84e530d75a14bd93f3308835adc08beece1d6e98", "dirty": true, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.12, 0.0, -1.475], "max": [1.12, 2.26, 1.475]},
   "footprint": [
@@ -21,14 +21,14 @@
     {"file": "kasvihuone_lasi_lod2.glb", "triangles": 84, "sha256": "18f2680292fb3a05da4c883602b339941e43682848bf1c5f892224b0c42418d2"}
   ],
   "textures": {
-    "orm": {"file": "kasvihuone_lasi_orm.png", "sha256": "37fa08dbfb29010a495d3cb1945a8869f5f9b86991c7e511e26bbf37b1f1efee"},
-    "normal": {"file": "kasvihuone_lasi_normal.png", "sha256": "7eb3c02767ec6bec368fdff04de1cad882fcb6225bd3f8164815db71fa773006"}
+    "orm": {"file": "kasvihuone_lasi_orm.png", "sha256": "28fa7140c9ac775784e4cfe6137b2bb406c3be1d11c980cda93453b7fc5da9a7"},
+    "normal": {"file": "kasvihuone_lasi_normal.png", "sha256": "801acb1168cb8c958a48dfab84c17d099507168647ec35030724378ac168ab8e"}
   },
   "variants": [
-    {"id": "anthracite", "albedo": "kasvihuone_lasi_albedo_anthracite.png", "sha256": "5d5e06e38d524747919bd7d8ec1b9e9ddc1669aaad2d0f0e13bcd72c391f2962"},
-    {"id": "aluminium", "albedo": "kasvihuone_lasi_albedo_aluminium.png", "sha256": "98bc855266a24873925b44b555119c17ba880c70724ac91bd9d3d800fac8bf59"}
+    {"id": "anthracite", "albedo": "kasvihuone_lasi_albedo_anthracite.png", "sha256": "c669c8021374357bfcedac76d5415b4df4b377fc580a4ec301e78b7586da1e11"},
+    {"id": "aluminium", "albedo": "kasvihuone_lasi_albedo_aluminium.png", "sha256": "371f9048b379d81bba8587f8cb0e8e308bcce404b8d7e4e85c5664b645e2075b"}
   ],
   "default_variant": "anthracite",
-  "preview": {"file": "../preview.png", "sha256": "d076b1bda1b7c479ec9efbf5b0d9744289dd1ddbbbd1a88de1c7a447fc1834d3"},
+  "preview": {"file": "../preview.png", "sha256": "2118ad9b2c6ca02ea8059226a52d60e57ed8088eeb653db35b41ca2087d43188"},
   "hero": false
 }

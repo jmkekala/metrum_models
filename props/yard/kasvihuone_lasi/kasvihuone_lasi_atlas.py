@@ -125,10 +125,10 @@ def gable(c, name):
     # the rakes, square to the slope, a soft arris on the slant
     sy, sx, Y, X = c.field(x, x + w, y, y + h)
     d = (m(ZR - PZ) - (Y - y)) * math.cos(PITCH) - np.abs(X - cx) * math.sin(PITCH)
-    hit = d < b * 0.85
+    hit = d < b * 1.1
     c.mid[sy, sx][hit] = ID_FRAME
     c.shade[sy, sx][hit] = 1.0
-    c.height[sy, sx][hit] = (PROUD * np.clip((b * 0.85 - d) / 2.0, 0.0, 1.0))[hit]
+    c.height[sy, sx][hit] = (PROUD * np.clip((b * 1.1 - d) / 1.2, 0.0, 1.0))[hit]
 
 
 def side(c):

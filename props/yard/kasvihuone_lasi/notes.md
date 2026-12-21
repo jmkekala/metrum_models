@@ -74,10 +74,11 @@ No distance overrides. Cull distance is the consumer's.
 
 ## Interior geometry
 
-A few hidden triangles on `LOD0` and `LOD1` in the validator's sampled test:
-the backs and ends of bars against the glass, gutters and ridge cap, the
-body's foot in the plinth. Closure faces of separate closed solids. No
-interior is modelled.
+The validator's sampled test finds 137 of `LOD0`'s 324 triangles hidden, 65
+of 180 on `LOD1` and 17 of 84 on `LOD2`: each bar's back against the glass
+and its ends in the gutter, the ridge cap or the plinth, and the body's
+foot. They are closure faces of separate closed solids; the bars are too
+slim to be worth cutting into the glass. No interior is modelled.
 
 ## Known simplifications
 
@@ -163,7 +164,7 @@ Done here:
   and now fade into the dark above them; the lit far wall of
   `glazing.rooms()` looked wrong in a house of glass (Glazing treatment);
   the first tier's three-sided bars glinted and now turn their flat faces
-  out; the painted rakes showed stair steps.
+  out; the painted rakes showed stair steps and have a softer arris.
 
 Pending in the consumer: switch and cull distances, its own mip generation
 and filtering, and how the lawn meets the prop's foot.
