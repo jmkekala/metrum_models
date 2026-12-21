@@ -3,7 +3,7 @@
   "version": 4,
   "name": "toimistotalo_ribbon_window",
   "path": "buildings/commercial/toimistotalo_ribbon_window",
-  "source": {"commit": "77524f1ee3c07786bd83ba67a7e34e91929ee4be", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "8cccfec6587f66a4ff595a7ead3f9ad4568be1ad", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-12.06, 0.0, -7.73], "max": [12.06, 16.0, 7.73]},
   "footprint": [
