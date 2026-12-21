@@ -3,7 +3,7 @@
   "version": 4,
   "name": "omakotitalo_timber_porch",
   "path": "buildings/residential/omakotitalo_timber_porch",
-  "source": {"commit": "52cd5df9b57605b954b348562a3338271dd91b09", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "95bbc47979c19308d7eba7371d674a6591835495", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-4.78, 0.0, -6.7], "max": [4.78, 9.05, 6.7]},
   "footprint": [
