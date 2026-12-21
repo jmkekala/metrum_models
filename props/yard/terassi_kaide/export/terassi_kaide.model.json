@@ -1,0 +1,38 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "terassi_kaide",
+  "path": "props/yard/terassi_kaide",
+  "source": {"commit": "ef3c6da9cc556b8791e40179c799d5f3b00660bd", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.8, 0.0, -1.66], "max": [1.8, 1.2, 1.66]},
+  "footprint": [
+    [-1.8, -1.66],
+    [1.8, -1.66],
+    [1.8, 1.34],
+    [1.2, 1.34],
+    [1.2, 1.66],
+    [-1.2, 1.66],
+    [-1.2, 1.34],
+    [-1.8, 1.34]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "terassi_kaide_lod0.glb", "triangles": 336, "sha256": "7c0cb6b8af5a4e14a864e8f6909864776ac9e18a5c996639566238566b958c86"},
+    {"file": "terassi_kaide_lod1.glb", "triangles": 192, "sha256": "a55fb257373748cf17dc4871580faa1504028729445e0429b7606bbf74ca915c"},
+    {"file": "terassi_kaide_lod2.glb", "triangles": 180, "sha256": "69add9fe85d2208755c67963ab780c318aa68936a3a7ebcb13cc78f6b184242b"}
+  ],
+  "textures": {
+    "orm": {"file": "terassi_kaide_orm.png", "sha256": "cb2c2908f3ef39a5304ba0887591c51347cee0545749d4b43e31afd257375fef"},
+    "normal": {"file": "terassi_kaide_normal.png", "sha256": "6e6bb31ba1dc84166a46bbceab961e63b183f1efd51942dd28801064098c60fc"}
+  },
+  "variants": [
+    {"id": "brown", "albedo": "terassi_kaide_albedo_brown.png", "sha256": "57fd1ff037bc20948143c86bfb4fdc194929c7365ff5c65e5ca1470279e89078"},
+    {"id": "grey", "albedo": "terassi_kaide_albedo_grey.png", "sha256": "a82d8f2ea72bc3e865d93d89701881458ffda7cbb0eed289082040da59e752be"}
+  ],
+  "default_variant": "brown",
+  "preview": {"file": "../preview.png", "sha256": "7c9f8cc9c2eb39a4de218c23938c37c6768265e7edef6cb00f582a190096323d"},
+  "hero": false
+}

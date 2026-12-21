@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "tuuletusteline",
+  "path": "props/yard/tuuletusteline",
+  "source": {"commit": "8bb6b39827b073e999cb967a614fa065b5526586", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.0, 0.0, -1.978], "max": [1.0, 1.819, 1.978]},
+  "footprint": [
+    [-1.0, -1.946],
+    [1.0, -1.946],
+    [1.0, 1.702],
+    [-1.0, 1.702]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "tuuletusteline_lod0.glb", "triangles": 572, "sha256": "809bf4a15481b4f91dee6003df0937379a0696763881b38427897001bc71ab0f"},
+    {"file": "tuuletusteline_lod1.glb", "triangles": 198, "sha256": "99cae5385379530105045a4a0b1e85a28a9a49de581efb9e0c24205a5dd4beb6"},
+    {"file": "tuuletusteline_lod2.glb", "triangles": 136, "sha256": "fbdc45001d34a8f53053ddf3103495ef7f2b0ea6f7bb50a2f9c5308239ee82ab"}
+  ],
+  "textures": {
+    "orm": {"file": "tuuletusteline_orm.png", "sha256": "7425abd56218dccb9282b9db046ae1fd130a5cef5bcc547cf0fbe230d8d1aaa6"},
+    "normal": {"file": "tuuletusteline_normal.png", "sha256": "a22a8033c8f2ccf81b2fd60a5ce473b7e9d4cb60d4951cb1af02c73669ffc8e7"}
+  },
+  "variants": [
+    {"id": "galvanised", "albedo": "tuuletusteline_albedo_galvanised.png", "sha256": "1919f1d3f9ec651d39f718f3a6f46ed0a58118e80795985b1a5481a5defbef0b"},
+    {"id": "green", "albedo": "tuuletusteline_albedo_green.png", "sha256": "aef7932725843b6d94e09a87feb508f81e3ca9eb7873ce70edf5626690294294"}
+  ],
+  "default_variant": "galvanised",
+  "preview": {"file": "../preview.png", "sha256": "c4ffb51c5adc5a50b390df36de93ab58556c5ee184ceb2e2259d8bbe8331e1e5"},
+  "hero": false
+}

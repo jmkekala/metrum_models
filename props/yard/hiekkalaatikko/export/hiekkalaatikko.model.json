@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "hiekkalaatikko",
+  "path": "props/yard/hiekkalaatikko",
+  "source": {"commit": "95976dbe02ad50a093bfa45a313cbf8a228887b5", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.0893, 0.0, -0.9], "max": [1.0893, 0.734, 0.9]},
+  "footprint": [
+    [-1.0693, -0.88],
+    [0.6907, -0.88],
+    [0.6907, 0.88],
+    [-1.0693, 0.88]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "hiekkalaatikko_lod0.glb", "triangles": 370, "sha256": "bc579d281859162a35cb3c8065c21b6aa5ee32aed202e48d969621aa4851c9ed"},
+    {"file": "hiekkalaatikko_lod1.glb", "triangles": 188, "sha256": "fac4e87e44ce0251d676f487cc49c101f05d10080e5c6a7d6ed87746b72d6092"},
+    {"file": "hiekkalaatikko_lod2.glb", "triangles": 114, "sha256": "0f52ce33e8c35928fe3b0633e82b381c0ef6a2188dc90278acf60d8d1808a6d4"}
+  ],
+  "textures": {
+    "orm": {"file": "hiekkalaatikko_orm.png", "sha256": "1cf5dc121e0670a6c810982ab0c09e3c1b6db5d5b69adc26a530183041e30bc8"},
+    "normal": {"file": "hiekkalaatikko_normal.png", "sha256": "8e5fdb3afdb76ff768625b5e0739a0e5ce30415284835b20644534943e2fdf1e"}
+  },
+  "variants": [
+    {"id": "red", "albedo": "hiekkalaatikko_albedo_red.png", "sha256": "d790d030fa6ea891b839ba8429400f4f4b5def695b9f3246eceddcdca2d12c6f"},
+    {"id": "brown", "albedo": "hiekkalaatikko_albedo_brown.png", "sha256": "9ca54c5a8a6d98b82a74a3ad85039445db01d3f9e7b4c30ed8dd79b2a68a3bcb"}
+  ],
+  "default_variant": "red",
+  "preview": {"file": "../preview.png", "sha256": "9a5734b23c759776bbfc235c7a910b3642f61a0ef4dfb64dfb308826ddbd984d"},
+  "hero": false
+}
