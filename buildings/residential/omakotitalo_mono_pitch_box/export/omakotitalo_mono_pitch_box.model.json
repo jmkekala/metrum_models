@@ -1,0 +1,48 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "omakotitalo_mono_pitch_box",
+  "path": "buildings/residential/omakotitalo_mono_pitch_box",
+  "source": {"commit": "4a5185bf9534ab54570f3cb0344369ca8de1144e", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-5.4, 0.0, -5.85], "max": [5.4, 7.95, 5.85]},
+  "footprint": [
+    [-5.2, -3.1],
+    [5.2, -3.1],
+    [5.2, 5.5],
+    [3.8, 5.5],
+    [3.8, 4.2],
+    [1.4, 4.2],
+    [1.4, 5.5],
+    [-5.2, 5.5]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.3, "area_m2": 86.32},
+    {"floor_y_m": 3.4, "area_m2": 89.44}
+  ],
+  "dwellings": 1,
+  "doors": [
+    {"id": "front", "kind": "entrance", "position": [2.6, 0.3, 4.2], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.3, "storey": 0, "main": true},
+    {"id": "back", "kind": "service", "position": [-2.525, 0.3, -3.1], "facing": [0.0, 0.0, -1.0], "width_m": 1.1, "height_m": 2.1, "floor_y_m": 0.3, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "omakotitalo_mono_pitch_box_lod0.glb", "triangles": 1350, "sha256": "17a1b3020203b1909d784985b8f5dc5e19beacf86ff9c0d2c87bd231c6c09cb3"},
+    {"file": "omakotitalo_mono_pitch_box_lod1.glb", "triangles": 1036, "sha256": "68d5132fad5e3f7c421059f4d5a27a755549509fcca985c87dcd97edc614cbec"},
+    {"file": "omakotitalo_mono_pitch_box_lod2.glb", "triangles": 674, "sha256": "423065f5e9a33762258413c195d525fb0f2671f1f90be00676377e9dd5b41c49"},
+    {"file": "omakotitalo_mono_pitch_box_lod3.glb", "triangles": 490, "sha256": "eea73121b298539ebbe7c3b11d77bf7183618fd04270795d9ebaeced8ff0c9cd"}
+  ],
+  "textures": {
+    "orm": {"file": "omakotitalo_mono_pitch_box_orm.png", "sha256": "6ec53013e1d8e87c6ca2433741cfc41aba19d37bd280541ec5aba8b59ef0581e"},
+    "normal": {"file": "omakotitalo_mono_pitch_box_normal.png", "sha256": "8c5e3373a43cb189a0a26eade6547f4c07273eff3ffb7529706483406dbc3654"},
+    "emission": {"file": "omakotitalo_mono_pitch_box_emission.png", "sha256": "4b0db4d9eb586a98c670a90c2fb4f6f10641b9970e4fce88d5dbd58f4b3bd63f"}
+  },
+  "variants": [
+    {"id": "black", "albedo": "omakotitalo_mono_pitch_box_albedo_black.png", "sha256": "e0ec4224c1f10d05ac4e5caac2e8a1e524cfd4329c461cc808c311eb74412a7d"},
+    {"id": "white", "albedo": "omakotitalo_mono_pitch_box_albedo_white.png", "sha256": "17ddca4d91c621d769fc6d30d99e8d6e0a34a2e3bb0d6875a063e1628639d97e"},
+    {"id": "warm_grey", "albedo": "omakotitalo_mono_pitch_box_albedo_warm_grey.png", "sha256": "073fbc4306ba156d051d935964bd8e5947c8117505b9892ec2451296d567dc08"},
+    {"id": "petrol_blue", "albedo": "omakotitalo_mono_pitch_box_albedo_petrol_blue.png", "sha256": "538ac0497178c4138c96c9d1dabccd13fed3a8b1490e3d78da7dfa0a32b5b9fb"}
+  ],
+  "default_variant": "black",
+  "preview": {"file": "../preview.png", "sha256": "ea6e3c74cd9d38a83c8d0357f5a93d309c1f806ff6ef51315db705009d4e1d9a"},
+  "hero": false
+}
