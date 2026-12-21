@@ -1,0 +1,53 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "omakotitalo_timber_porch",
+  "path": "buildings/residential/omakotitalo_timber_porch",
+  "source": {"commit": "52cd5df9b57605b954b348562a3338271dd91b09", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-4.78, 0.0, -6.7], "max": [4.78, 9.05, 6.7]},
+  "footprint": [
+    [-4.1, -5.2],
+    [3.7, -5.2],
+    [3.7, -0.4],
+    [4.5, -0.4],
+    [4.5, 2.2],
+    [3.7, 2.2],
+    [3.7, 3.7],
+    [0.15, 3.7],
+    [0.15, 5.1],
+    [-2.55, 5.1],
+    [-2.55, 3.7],
+    [-4.1, 3.7]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.45, "area_m2": 75.28},
+    {"floor_y_m": 3.55, "area_m2": 69.42}
+  ],
+  "dwellings": 1,
+  "doors": [
+    {"id": "front", "kind": "entrance", "position": [-1.2, 0.45, 5.1], "facing": [0.0, 0.0, 1.0], "width_m": 0.95, "height_m": 2.1, "floor_y_m": 0.45, "storey": 0, "main": true},
+    {"id": "back", "kind": "service", "position": [1.05, 0.45, -5.2], "facing": [0.0, 0.0, -1.0], "width_m": 0.9, "height_m": 2.1, "floor_y_m": 0.45, "storey": 0, "main": false},
+    {"id": "balcony", "kind": "balcony", "position": [-1.2, 3.55, 3.7], "facing": [0.0, 0.0, 1.0], "width_m": 0.9, "height_m": 2.1, "floor_y_m": 3.55, "storey": 1, "main": false}
+  ],
+  "lods": [
+    {"file": "omakotitalo_timber_porch_lod0.glb", "triangles": 2094, "sha256": "19de511d10b3f2f718870c984163dfeeb5ead5e93749e7b019f92db9f8ff104b"},
+    {"file": "omakotitalo_timber_porch_lod1.glb", "triangles": 1520, "sha256": "198be692bbaf1bcf26100b2bb471022bcfbcb3c576fbddb5159d1bed0a2b343c"},
+    {"file": "omakotitalo_timber_porch_lod2.glb", "triangles": 1084, "sha256": "e2e3eba4c93c20c01bbf00f08536f261e6072e9afbd7111dbbfae9187745da14"},
+    {"file": "omakotitalo_timber_porch_lod3.glb", "triangles": 498, "sha256": "3e501b2fb5c69034f68580e426ba5bf188d4d741401692a6c8e47ab8a73bb709"}
+  ],
+  "textures": {
+    "orm": {"file": "omakotitalo_timber_porch_orm.png", "sha256": "fb5b58ffc023a31a97ffd583b7964c8a7790ba0e01a8cba2e84a1149a69c71c7"},
+    "normal": {"file": "omakotitalo_timber_porch_normal.png", "sha256": "8b3aa1509ae18ead18708b6b877e5ddd7674d63564bcd0f42fbc38d13e66b429"},
+    "emission": {"file": "omakotitalo_timber_porch_emission.png", "sha256": "7a1e0660dd9656caa7f118712bfb573e938c2420edd7578810a1cfc9f58af5b1"}
+  },
+  "variants": [
+    {"id": "pastel_blue", "albedo": "omakotitalo_timber_porch_albedo_pastel_blue.png", "sha256": "6b533b4a2e3928e91df3840bb492d9a5a5f06b4145d74d41643648d3edd9cb79"},
+    {"id": "pale_yellow", "albedo": "omakotitalo_timber_porch_albedo_pale_yellow.png", "sha256": "18020833338fdadab4859cc20f5fe5b0a6d0ed58de711cf7025beb5d466312a7"},
+    {"id": "white", "albedo": "omakotitalo_timber_porch_albedo_white.png", "sha256": "77d7ead430c97e38985cc706b4fb2a245b2ee714dad535e83d8ac359c60fbf77"},
+    {"id": "grey_green", "albedo": "omakotitalo_timber_porch_albedo_grey_green.png", "sha256": "5f8bfc3b665dfae128550716706a830c3b7af66966e3333cbb71c214eb94ca9e"}
+  ],
+  "default_variant": "pastel_blue",
+  "preview": {"file": "../preview.png", "sha256": "e6b19304c79a6fbbc8882667eb5defc2272b08337fdb0d79ccb0a3d95e27374c"},
+  "hero": false
+}
