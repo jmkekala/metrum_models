@@ -256,10 +256,10 @@ def board(c, x0, x1, y0, y1, mid, h=0.020, soft=0.6, axes="xy", shade=1.0, seed=
 
 
 def wear(c, x0, x1, y0, y1, mids, worn, amount=0.5, seed=900, edge=None):
-    """Paint worn through on boards along U: samples of *mids* turn to id *worn* where a patchy
-    noise passes a threshold set by *amount* (0..1). With *edge* metres the
-    wear keeps to that distance of the rect's top and bottom rows, a
-    ledge's arrises."""
+    """Paint worn through on boards along U: samples of *mids* turn to id
+    *worn* where a streaky noise passes a threshold set by *amount* (0..1).
+    With *edge* metres the wear keeps to that distance of the rect's top and
+    bottom rows, a ledge's arrises."""
     sy, sx, Y, X = c.field(x0, x1, y0, y1)
     if Y.size == 0:
         return
