@@ -433,14 +433,18 @@ class Kit:
         sides = [fn(s) for s in sides] if isinstance(sides, (list, tuple)) else fn(sides)
         return self.SB.box(self.new(), x0, x1, y0, y1, z0, z1, sides, fn(top), fn(bottom))
 
-    def tube(self, strip, path, r, n=6, end="end", smooth=True, closed=False, phase=0.5):
+    def tube(self, strip, path, r, n=6, end="end", smooth=True, closed=False, phase=0.5,
+             side=None):
         """A round bar of radius *r* and *n* sides along the points *path*,
-        mitred at its bends; *closed* joins the last point to the first."""
+        mitred at its bends; *closed* joins the last point to the first. The
+        first corner lies *phase* n-ths of a turn from the direction *side*
+        (a bar bent in one plane: that plane's normal), else from a level
+        one."""
         k = len(path)
         segs = [_unit(_add(path[(i + 1) % k], _mul(path[i], -1.0)))
                 for i in range(k if closed else k - 1)]
         ref = (0.0, 0.0, 1.0) if abs(segs[0][2]) < 0.9 else (0.0, 1.0, 0.0)
-        side = _unit(_cross(segs[0], ref))
+        side = _unit(side or _cross(segs[0], ref))
         frames = []
         for d in segs:                          # carried along without twist
             side = _unit(_add(side, _mul(d, -_dot(side, d))))
