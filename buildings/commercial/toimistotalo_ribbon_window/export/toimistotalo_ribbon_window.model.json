@@ -1,0 +1,45 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "toimistotalo_ribbon_window",
+  "path": "buildings/commercial/toimistotalo_ribbon_window",
+  "source": {"commit": "77524f1ee3c07786bd83ba67a7e34e91929ee4be", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-12.06, 0.0, -7.73], "max": [12.06, 16.0, 7.73]},
+  "footprint": [
+    [-12.0, -6.91],
+    [12.0, -6.91],
+    [12.0, 7.49],
+    [-12.0, 7.49]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 325.08},
+    {"floor_y_m": 3.6, "area_m2": 345.6},
+    {"floor_y_m": 6.8, "area_m2": 345.6},
+    {"floor_y_m": 10.0, "area_m2": 345.6}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [-3.6, 0.0, 7.49], "facing": [0.0, 0.0, 1.0], "width_m": 1.7, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "service", "kind": "service", "position": [-3.6, 0.0, -6.91], "facing": [0.0, 0.0, -1.0], "width_m": 0.9, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "toimistotalo_ribbon_window_lod0.glb", "triangles": 2330, "sha256": "21e2f188d386d890dee34e0a49b62a26f70dba3dd6b7be37e447f4bda2db080d"},
+    {"file": "toimistotalo_ribbon_window_lod1.glb", "triangles": 1858, "sha256": "35cee34c7c0dc49189575f83823bc79479af24b0cbed4148bd8cae0f6bf64181"},
+    {"file": "toimistotalo_ribbon_window_lod2.glb", "triangles": 1448, "sha256": "5003032470b349576b792ea584ab21e43baead9a49a6f5da0a52f378ae79ce70"},
+    {"file": "toimistotalo_ribbon_window_lod3.glb", "triangles": 498, "sha256": "5366515c721c553a7022a52fdc975a195e8c482b8cd78f9eee4a90a16331ea56"}
+  ],
+  "textures": {
+    "orm": {"file": "toimistotalo_ribbon_window_orm.png", "sha256": "1a8d2c215bc0d519cfa1312a9ab93b83d15f3e2abd7588dd88c98ccc4b4a775e"},
+    "normal": {"file": "toimistotalo_ribbon_window_normal.png", "sha256": "c854404ee1fe90fc5f85ff5a85fd5a43522f8e19f7164b8cfe4d099edeb52029"},
+    "emission": {"file": "toimistotalo_ribbon_window_emission.png", "sha256": "4a737e7554d52dabca5be8a3ee437b028b546a476c4145f11489d07e714329d3"}
+  },
+  "variants": [
+    {"id": "sand_clinker", "albedo": "toimistotalo_ribbon_window_albedo_sand_clinker.png", "sha256": "576e2525ee8ee6bd6ad32eec153301ed7d08467a83d815098e0d41892f329498"},
+    {"id": "red_tile", "albedo": "toimistotalo_ribbon_window_albedo_red_tile.png", "sha256": "4ec9a38abdcf2fcb38c6652370f665893da42bcf40ebc7788fa4e3fe401c668a"},
+    {"id": "white_tile", "albedo": "toimistotalo_ribbon_window_albedo_white_tile.png", "sha256": "de414b7e8934693535459533c32e10cf384008a73568dbea341086e45acae23c"}
+  ],
+  "default_variant": "sand_clinker",
+  "preview": {"file": "../preview.png", "sha256": "f439aa742af7c9ca3178a6a203152e70b341cb905bc31cff8b285cc23f056b68"},
+  "hero": false
+}
