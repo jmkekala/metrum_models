@@ -1,0 +1,46 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "lamellitalo_render_gable",
+  "path": "buildings/residential/lamellitalo_render_gable",
+  "source": {"commit": "7d930055d3ebdb3393a3bf76fb3d02b2c29be1e1", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-20.1, 0.0, -6.8], "max": [20.1, 14.3938, 6.8]},
+  "footprint": [
+    [-19.8, -5.6],
+    [19.8, -5.6],
+    [19.8, 5.6],
+    [-19.8, 5.6]
+  ],
+  "storeys": [
+    {"floor_y_m": 1.2, "area_m2": 443.52},
+    {"floor_y_m": 4.2, "area_m2": 443.52},
+    {"floor_y_m": 7.2, "area_m2": 443.52}
+  ],
+  "dwellings": 18,
+  "doors": [
+    {"id": "stair_a", "kind": "entrance", "position": [-13.2, 0.0, 5.6], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": null, "main": false},
+    {"id": "stair_b", "kind": "entrance", "position": [0.0, 0.0, 5.6], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": null, "main": true},
+    {"id": "stair_c", "kind": "entrance", "position": [13.2, 0.0, 5.6], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": null, "main": false}
+  ],
+  "lods": [
+    {"file": "lamellitalo_render_gable_lod0.glb", "triangles": 5116, "sha256": "0324ce83859e8107ec00a602f9ddab5d1c1598cb0314e508f01d6876fbaadf14"},
+    {"file": "lamellitalo_render_gable_lod1.glb", "triangles": 3648, "sha256": "6d581897c36819476bdd2d15c2e029dbed9a6a20873d4e313a567a7f0e1fd520"},
+    {"file": "lamellitalo_render_gable_lod2.glb", "triangles": 1498, "sha256": "f8f2d8589eb69a6385c6a2079d5662f66537cb91fb5753a6e221bf85f3d004b7"},
+    {"file": "lamellitalo_render_gable_lod3.glb", "triangles": 492, "sha256": "6108a10ffe364deecd9e24e28f0575ddaf05cef100adee8aa23abf53b5872298"}
+  ],
+  "textures": {
+    "orm": {"file": "lamellitalo_render_gable_orm.png", "sha256": "896bfa5cf6f6e4d7b9aaa4568e99f602ac3ccbc922789ca81b9b9a9f7c530370"},
+    "normal": {"file": "lamellitalo_render_gable_normal.png", "sha256": "d31d13118ae42a908758d743db02398e69531efdbd83f96fd089793f4b971adc"},
+    "emission": {"file": "lamellitalo_render_gable_emission.png", "sha256": "5e59db5134bd00bf68f7b3b499e93d51dbd0baec7e09692978e56d2c9848425c"}
+  },
+  "variants": [
+    {"id": "ochre_yellow", "albedo": "lamellitalo_render_gable_albedo_ochre_yellow.png", "sha256": "f53d60dae3c7e20019f890aa583b71d9070b0b5d9f65ca9867fcb5565c0f2248"},
+    {"id": "cream", "albedo": "lamellitalo_render_gable_albedo_cream.png", "sha256": "ec057940760b148cf3cd16cf22903cbd817137abd63d5f2794946826197bbaf1"},
+    {"id": "light_brick_brown", "albedo": "lamellitalo_render_gable_albedo_light_brick_brown.png", "sha256": "bc281ea539254e37109e54cd511535ebe180f1778de066379af554187de94b8a"},
+    {"id": "grey_beige", "albedo": "lamellitalo_render_gable_albedo_grey_beige.png", "sha256": "cf361b2f7f0de103fa2767d4121680935de8de98ea118af72ca2ac9259901cc8"}
+  ],
+  "default_variant": "ochre_yellow",
+  "preview": {"file": "../preview.png", "sha256": "2049dc68561232e0a0d8e84605f04cba1dc1036c8eb023adc55805f82a2e3b23"},
+  "hero": false
+}
