@@ -3,7 +3,7 @@
   "version": 4,
   "name": "omakotitalo_flat_roof",
   "path": "buildings/residential/omakotitalo_flat_roof",
-  "source": {"commit": "52cd5df9b57605b954b348562a3338271dd91b09", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "2f26d1e74921bb54e09818f31b2fe9d9d96642f3", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-5.05, 0.0, -6.15], "max": [5.05, 7.75, 6.15]},
   "footprint": [
