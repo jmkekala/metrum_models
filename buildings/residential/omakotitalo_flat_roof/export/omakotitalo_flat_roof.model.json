@@ -1,0 +1,47 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "omakotitalo_flat_roof",
+  "path": "buildings/residential/omakotitalo_flat_roof",
+  "source": {"commit": "52cd5df9b57605b954b348562a3338271dd91b09", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-5.05, 0.0, -6.15], "max": [5.05, 7.75, 6.15]},
+  "footprint": [
+    [-4.7, -3.9],
+    [4.7, -3.9],
+    [4.7, 3.9],
+    [-2.6, 3.9],
+    [-2.6, 5.8],
+    [-4.7, 5.8]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.3125, "area_m2": 77.31},
+    {"floor_y_m": 3.3594, "area_m2": 73.32}
+  ],
+  "dwellings": 1,
+  "doors": [
+    {"id": "front", "kind": "entrance", "position": [-2.6, 0.3125, 4.72], "facing": [1.0, 0.0, 0.0], "width_m": 0.95, "height_m": 2.1, "floor_y_m": 0.3125, "storey": 0, "main": true},
+    {"id": "back", "kind": "service", "position": [1.175, 0.3125, -3.9], "facing": [0.0, 0.0, -1.0], "width_m": 0.9, "height_m": 2.1, "floor_y_m": 0.3125, "storey": 0, "main": false},
+    {"id": "balcony", "kind": "balcony", "position": [1.175, 3.3594, -3.9], "facing": [0.0, 0.0, -1.0], "width_m": 0.9, "height_m": 2.1, "floor_y_m": 3.3594, "storey": 1, "main": false}
+  ],
+  "lods": [
+    {"file": "omakotitalo_flat_roof_lod0.glb", "triangles": 998, "sha256": "773b7c8e20ee57261f669df39fcb7fdeafe8998e07c259d9751fbf806cd6ab69"},
+    {"file": "omakotitalo_flat_roof_lod1.glb", "triangles": 854, "sha256": "72fcf53ba2ad4221bab088d7339cef0c8de27e724813f3bac8912e3e4f97c18f"},
+    {"file": "omakotitalo_flat_roof_lod2.glb", "triangles": 678, "sha256": "69bc2567fe1e15f8dd867b7a758f85569009a6deac517cbd4483e73b6235ab0b"},
+    {"file": "omakotitalo_flat_roof_lod3.glb", "triangles": 484, "sha256": "ed2bf45642b5bb8ca481317f003b981ac423eb0f8bba985c1b8988217f2f4416"}
+  ],
+  "textures": {
+    "orm": {"file": "omakotitalo_flat_roof_orm.png", "sha256": "c6344d6c0f3ef40a7de13399e16607485455362e7fa72434c3c777ed28249072"},
+    "normal": {"file": "omakotitalo_flat_roof_normal.png", "sha256": "7cd34202f076e443fd962d13c4ea2a5663242441b6311eb972e5dfbfd8f23994"},
+    "emission": {"file": "omakotitalo_flat_roof_emission.png", "sha256": "482806bb63e801dd3a218430695887b4d3be40e25e0b524e60bc7fb07a2da2a8"}
+  },
+  "variants": [
+    {"id": "white_brick", "albedo": "omakotitalo_flat_roof_albedo_white_brick.png", "sha256": "cd214d6c43bde0b7064285417244ecda06b81e9d2a0c9e66a99bfeef1f72cfc9"},
+    {"id": "red_brick", "albedo": "omakotitalo_flat_roof_albedo_red_brick.png", "sha256": "211b99b06f9078dda818d4572371cc2cd6e89d4ad4e6211bba2ba376236572aa"},
+    {"id": "yellow_brick", "albedo": "omakotitalo_flat_roof_albedo_yellow_brick.png", "sha256": "37e58ff2f0a198d8fe4087c1d538acb5bc5cdc587fbfc6670e28efcf6972d2f1"},
+    {"id": "brown_brick", "albedo": "omakotitalo_flat_roof_albedo_brown_brick.png", "sha256": "13c85d7d742f6d79238939952e097700dd786fcf25c85c1d68490e1fe91aa729"}
+  ],
+  "default_variant": "white_brick",
+  "preview": {"file": "../preview.png", "sha256": "0b8e86d6cdfde8f9f5d0398db318c5131706fd1af578c13ffaf799275adcd884"},
+  "hero": false
+}
