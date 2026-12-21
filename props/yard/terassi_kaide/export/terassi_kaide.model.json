@@ -3,7 +3,7 @@
   "version": 4,
   "name": "terassi_kaide",
   "path": "props/yard/terassi_kaide",
-  "source": {"commit": "d9add29da180d4cb5c458e5ac4a3a070bb0b7938", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "ef3c6da9cc556b8791e40179c799d5f3b00660bd", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.8, 0.0, -1.66], "max": [1.8, 1.2, 1.66]},
   "footprint": [
