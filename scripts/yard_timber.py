@@ -27,7 +27,7 @@ The mesh half (inside Blender only; used by an asset's build.py):
     Kit             the solids, their UVs on a Sheet: board() a sawn length
                     between two points, tube(), loft() rings stitched one to
                     the next (a tub, a bucket, a frame of square rings),
-                    extrude() any polygon, box()
+                    turned() a solid of revolution, extrude() any polygon, box()
     Prop            an asset_build.Asset for a yard piece: build_lod() from
                     the asset's parts(level), facts(), views and main()
 
@@ -497,6 +497,29 @@ class Kit:
         for ring, fn in ((rings[0], cap0), (rings[-1], cap1)):
             if fn is not None:
                 B.face(ring, fn)
+        return B
+
+    def turned(self, at, profile, n, gaps, cap0, cap1, phase=0.0):
+        """A solid turned about the upright axis through the plan point *at*:
+        *profile* its (radius, z) rings, *n* sides, the first corner *phase*
+        n-ths of a turn from +X. *gaps* maps each band between two rings onto
+        a strip as (strip, v0, v1, girth, smooth): rows v0 to v1 in metres
+        round its section, *girth* metres of its length round the turn. The
+        caps are UV functions or patch names."""
+        B = self.new()
+        m = self.sheet.m
+        rings = [[(at[0] + r * math.cos(a), at[1] + r * math.sin(a), z)
+                  for a in ((k + phase) * 2.0 * math.pi / n for k in range(n))]
+                 for r, z in profile]
+        for r0, r1, (name, v0, v1, girth, smooth) in zip(rings, rings[1:], gaps):
+            y = self.sheet.rows[name][0]
+            for k in range(n):
+                j, u0, u1 = (k + 1) % n, m(girth * k / n), m(girth * (k + 1) / n)
+                B.face([r0[k], r0[j], r1[j], r1[k]],
+                       [(u0, y + m(v0)), (u1, y + m(v0)), (u1, y + m(v1)), (u0, y + m(v1))],
+                       smooth=smooth)
+        for ring, fn in ((rings[0], cap0), (rings[-1], cap1)):
+            B.face(ring, self.patch(fn) if isinstance(fn, str) else fn)
         return B
 
     def extrude(self, poly, vec, sides, cap0, cap1, smooth=()):
