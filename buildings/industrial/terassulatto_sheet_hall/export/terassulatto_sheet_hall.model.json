@@ -3,7 +3,7 @@
   "version": 4,
   "name": "terassulatto_sheet_hall",
   "path": "buildings/industrial/terassulatto_sheet_hall",
-  "source": {"commit": "fb57758aad4143c15bb15605194709596a0f9897", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "fa3e0bb2b7abf5a0d5c060de2d0feeb774614089", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-21.0, 0.0, -13.0], "max": [21.0, 22.0, 13.0]},
   "footprint": [
