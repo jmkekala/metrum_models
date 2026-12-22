@@ -3,7 +3,7 @@
   "version": 4,
   "name": "puhdistamon_prosessihalli",
   "path": "buildings/industrial/puhdistamon_prosessihalli",
-  "source": {"commit": "82d636cedb34c440c6bcd998850f16e335804241", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "7b8e52b8f827d635389320b019e4730f127718d3", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-13.0, 0.0, -6.99], "max": [13.0, 10.5, 6.99]},
   "footprint": [
