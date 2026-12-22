@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "turpeen_kokoojavaunu",
   "path": "vehicles/harvester_wagon/turpeen_kokoojavaunu",
-  "source": {"commit": "6d185e5a2fd129cc46037e5b6596c9e7f4f116d0", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "2e2f874ed5e088bee232a078f8079988ad4d82cc", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-2.01, 0.0, -1.65], "max": [2.01, 4.45, 7.45]},
   "body": {
