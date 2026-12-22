@@ -3,7 +3,7 @@
   "version": 4,
   "name": "rivitalo_pulpetti_rappaus",
   "path": "buildings/residential/rivitalo_pulpetti_rappaus",
-  "source": {"commit": "43e1d61a126ad91af1d2ea60e246c63abe5fb5be", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "e48354ae14952396d2f9bb82137376ed5c4a0224", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-15.24, 0.0, -7.62], "max": [15.24, 7.95, 7.62]},
   "footprint": [
