@@ -17,6 +17,8 @@ SAWMILL names the colours of the sawmill set: wall (the ribbed sheet), edge
 gutters and ladders). PULP does the same for the pulp mill set, with two more:
 clad (the smooth sheet round insulated vessels, towers and pipes; without it
 the wall's colour) and foot (a building's painted foot; without it the edge's).
+WATER dresses the water works and the wastewater plant, with board (the main
+facades: boards, or flat cassettes in light_cassette); its foot is bare concrete.
 Steel, concrete, glass and roof felt keep one tone in every colour. Material
 ids 40 up are the kit's; an asset's own stay below.
 
@@ -51,6 +53,17 @@ PULP = {
     "sand_brown": {"wall": (190, 172, 142), "edge": (88, 68, 54), "sign": (88, 68, 54),
                    "letter": (214, 200, 172), "door": (100, 80, 64), "rail": (96, 76, 62),
                    "clad": (180, 170, 152), "foot": (88, 68, 54)},
+}
+WATER = {
+    "greyed_pine": {"board": (142, 128, 110), "wall": (176, 180, 181), "edge": (74, 78, 80), "sign": (74, 78, 80),
+                    "letter": (226, 226, 220), "door": (88, 93, 96), "rail": (150, 154, 156),
+                    "clad": (92, 97, 100), "foot": (150, 149, 144)},
+    "dark_boards": {"board": (68, 58, 50), "wall": (92, 96, 99), "edge": (52, 54, 56), "sign": (52, 54, 56),
+                    "letter": (222, 222, 216), "door": (112, 117, 120), "rail": (150, 154, 156),
+                    "clad": (70, 74, 77), "foot": (150, 149, 144)},
+    "light_cassette": {"board": (190, 193, 192), "wall": (112, 126, 138), "edge": (84, 92, 99), "sign": (84, 92, 99),
+                       "letter": (228, 229, 224), "door": (82, 92, 100), "rail": (150, 154, 156),
+                       "clad": (112, 126, 138), "foot": (150, 149, 144)},
 }
 
 (ID_CONC, ID_WALL, ID_EDGE, ID_DOOR, ID_GLASS, ID_LAMP, ID_SIGN, ID_LETTER, ID_STEEL, ID_ROOF,
