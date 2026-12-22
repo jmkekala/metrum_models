@@ -1,0 +1,36 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "lipeasailiot_nelikko",
+  "path": "buildings/industrial/lipeasailiot_nelikko",
+  "source": {"commit": "6e649d8e95253d5094076e8d4302ae23adc20467", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-5.75, 0.0, -12.2], "max": [5.75, 13.2592, 12.2]},
+  "footprint": [
+    [-5.75, -12.2],
+    [5.75, -12.2],
+    [5.75, 12.2],
+    [-5.75, 12.2]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "lipeasailiot_nelikko_lod0.glb", "triangles": 4656, "sha256": "5e90e9fd62a982d8c461050eaf0da8646683eaada53226356d6a5745da33aa01"},
+    {"file": "lipeasailiot_nelikko_lod1.glb", "triangles": 3122, "sha256": "1853dbb28d92dd142ef8282ca51c9788d7dc57a5e68c6e9f1ffea0295350cc82"},
+    {"file": "lipeasailiot_nelikko_lod2.glb", "triangles": 1468, "sha256": "b54d67e0bc0e2b0171b7509b51b387cc9c7099e71fdb6bc39f2d36a181d63a3b"},
+    {"file": "lipeasailiot_nelikko_lod3.glb", "triangles": 476, "sha256": "0c0e34fc6d8dbba8cec8ce0b2b74c0b4cb04de2f0a9b9da5c7cb3959a50b33ee"}
+  ],
+  "textures": {
+    "orm": {"file": "lipeasailiot_nelikko_orm.png", "sha256": "e2ea8e6c76df69c45be1e6dc8fc018412b044ef58d820bed65833b65162a9af6"},
+    "normal": {"file": "lipeasailiot_nelikko_normal.png", "sha256": "53849f66b0a713c44074ed2f93055eb7a541b99c3c6d120acdee76a66fd084e4"},
+    "emission": {"file": "lipeasailiot_nelikko_emission.png", "sha256": "9b1395735ef2f45ec1e36fac008623a5ecf8f848b1f26301da1f3c5656c6c4f3"}
+  },
+  "variants": [
+    {"id": "white_grey", "albedo": "lipeasailiot_nelikko_albedo_white_grey.png", "sha256": "d1a314c2c9ef541519f474106c2c88ac3022722943cce140f637813ef5721980"},
+    {"id": "sand_brown", "albedo": "lipeasailiot_nelikko_albedo_sand_brown.png", "sha256": "d95340a7505202870ea191f0efc14042e0108dbc4932537b6f3cee7b28820483"}
+  ],
+  "default_variant": "white_grey",
+  "preview": {"file": "../preview.png", "sha256": "03cba80e264769a80e64c42b68286f48653c41a7a686190329698c7a7607f626"},
+  "hero": false
+}
