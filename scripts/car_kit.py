@@ -107,6 +107,9 @@ DEFAULTS = dict(
                 k={"GT": 0.0, "RE": 0.0, "R1": 0.75, "R2": 0.95, "R3": 1.0, "RC": 1.0}),
     FLUSH={}, FLUSH_AS={"front": "S3", "rear": "S2"},
     PLATE_W=0.52, PLATE_DEPTH=0.012,
+    PLATE_REST={},                  # end -> the kind round a plate off the paint ("lip")
+    POLY_KINDS=False,               # a polygon cap cell takes a whole-cell kind= rule too
+    MIRROR_SOLID=None,              # (car, level, sign) -> a mirror of the spec's own
     TUBE_CELLS=(), TOP_GLASS={}, STOP_LAMP=None, COWL_SEG=None,
     TIP_STATION=None,               # the station a lamp's tip ends at: the second, or named
     FLAT_STATIONS=(), STRIP_COLS={}, WIDE_SILL={}, CREASE={},
@@ -296,7 +299,8 @@ def box(c, ax, hx, at, ht, an, hn, kind, island):
 class Tier:
     """What a tier keeps: its stations, its tube rows, and per end the cap's
     rows and columns (supersets of the tube's; the end station carries the
-    extra points, so the cap meets the tube without a T-junction)."""
+    extra points, so the cap meets the tube without a T-junction; where
+    STRIP_COLS thins a cap's top strip, only the columns it keeps)."""
 
     def __init__(self, car, level, stations, rows, cap):
         self.level = level
@@ -306,13 +310,20 @@ class Tier:
         self.cap = {end: ([r for r in car.SIDE_ROWS if r in cr],
                           [c for c in car.TOP_ROWS if c in cc])
                     for end, (cr, cc) in cap.items()}
+        self.top = {}
+        for end, (cr, _cc) in self.cap.items():
+            self.top[end] = car.STRIP_COLS.get((level, end, cr[-2])) if len(cr) > 1 else None
 
     def loop_rows(self, station):
         extra = ()
         if station in ENDS:
             cr, cc = self.cap[ENDS[station]]
-            extra = tuple(cr) + tuple(cc)
+            keep = self.top[ENDS[station]]
+            extra = tuple(cr) + tuple(c for c in cc if keep is None or c in keep)
         return [r for r in self.all_rows if r in self.rows or r in extra]
+
+
+_WHOLE = {"rows", "hi", "co", "cols", "levels", "kind"}     # a rule for a whole cell
 
 
 # ================================================================ the car
@@ -762,11 +773,16 @@ class Car:
         co=(outer columns), cols=(inner, outer), levels=, and
 
         * kind= the whole cell;
-        * split_a=(a, inner kind, outer kind), split_b=(b, lower, upper);
+        * split_a=(a, inner kind, outer kind), split_b=(b, lower, upper),
+          stack=((b, kind), ...) from the foot up, each to its b;
         * inset=(a0, a1, b0, b1) with kind= and rest=;
         * rect=(x0, x1, z0, z1) with kind=: the cell that holds the
           rectangle, cut to it, on the left; on the right other= on
-          other_levels; shrink= draws it in on the coarser tiers."""
+          other_levels; shrink= draws it in on the coarser tiers.
+
+        A polygon is paint, or with POLY_KINDS the kind of the first
+        whole-cell rule that matches it; PLATE_REST[end] is the kind of
+        the cells round the plate where that is not paint."""
         lo, hi = rowpair
         ci, co = col
         left = sign > 0
@@ -774,12 +790,21 @@ class Car:
         if rowpair == self.SILL:
             return [(q, "lip")] if q is not None else "lip"
         if q is None:
+            if self.POLY_KINDS:
+                for r in self.CAP_CELLS[end]:
+                    if set(r) <= _WHOLE and not (
+                            ("rows" in r and r["rows"] != rowpair) or ("hi" in r and r["hi"] != hi)
+                            or ("co" in r and co not in r["co"])
+                            or ("cols" in r and r["cols"] != col)
+                            or ("levels" in r and level not in r["levels"])):
+                        return side_kind(r["kind"], sign)
             return "paint"
         pz0, pz1 = self.PLATE_Z[end]
         zl, zh = self.CAP[end]["rows"][lo][0], self.CAP[end]["rows"][hi][0]
         xa, xb = abs(q[0][0]), abs(q[1][0])
         pw = self.PLATE_W
         if level < 2 and zl <= pz0 + 1e-6 and zh >= pz1 - 1e-6 and xa < pw / 2 - 1e-3:
+            rest = self.PLATE_REST.get(end, "paint")
             b0, b1 = max((pz0 - zl) / (zh - zl), 0.0), min((pz1 - zl) / (zh - zl), 1.0)
 
             def a_at(b):
@@ -791,7 +816,7 @@ class Car:
             a0_, a1_ = a_at(b0), a_at(b1)
             out = []
             if b0 > 1e-6:
-                out.append((sub(q, 0, 1, 0, b0), "paint"))
+                out.append((sub(q, 0, 1, 0, b0), rest))
             pl = [bil(q, 0, b0), bil(q, a0_, b0), bil(q, a1_, b1), bil(q, 0, b1)]
             if level == 0:
                 # the plate sits in a shallow recess: its face set back, black
@@ -809,9 +834,9 @@ class Car:
             out.append((pl, "plate"))
             if a0_ < 1 - 1e-6 or a1_ < 1 - 1e-6:
                 out.append(([bil(q, a0_, b0), bil(q, 1, b0), bil(q, 1, b1), bil(q, a1_, b1)],
-                            "paint"))
+                            rest))
             if b1 < 1 - 1e-6:
-                out.append((sub(q, 0, 1, b1, 1), "paint"))
+                out.append((sub(q, 0, 1, b1, 1), rest))
             return out
         for r in self.CAP_CELLS[end]:
             if ("rows" in r and r["rows"] != rowpair) or ("hi" in r and r["hi"] != hi) \
@@ -838,6 +863,12 @@ class Car:
                 b, kl, ku = r["split_b"]
                 return [(sub(q, 0, 1, 0, b), side_kind(kl, sign)),
                         (sub(q, 0, 1, b, 1), side_kind(ku, sign))]
+            if "stack" in r:
+                out, b0 = [], 0.0
+                for b1, kd in r["stack"]:
+                    out.append((sub(q, 0, 1, b0, b1), side_kind(kd, sign)))
+                    b0 = b1
+                return out
             if "inset" in r:
                 return inset(q, *r["inset"], side_kind(r["kind"], sign),
                              rest=r.get("rest", "paint"))
@@ -1044,7 +1075,10 @@ class Car:
     def mirror_faces(self, level, sign):
         """A door mirror: MIRROR_SECTION ((ds, dz) round the housing, the
         mirror's face between last and first) lofted through MIRROR_LOFT
-        (x, scale, centre (s, z)); the side repeater across its end's front."""
+        (x, scale, centre (s, z)); the side repeater across its end's front.
+        A spec with a mirror of another build gives MIRROR_SOLID instead."""
+        if self.MIRROR_SOLID is not None:
+            return list(self.MIRROR_SOLID(self, level, sign))
         loft = self.MIRROR_LOFT[level]
         section = self.MIRROR_SECTION[level]
         secs = [[self.P(sign * x, c[0] + k * ds, c[1] + k * dz) for ds, dz in section]
