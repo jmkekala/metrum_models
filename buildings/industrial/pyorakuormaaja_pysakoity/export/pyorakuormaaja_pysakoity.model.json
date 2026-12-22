@@ -3,7 +3,7 @@
   "version": 4,
   "name": "pyorakuormaaja_pysakoity",
   "path": "buildings/industrial/pyorakuormaaja_pysakoity",
-  "source": {"commit": "9593de1f5595939e67a502ca2b9c4e84b4b272b1", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "e30ded93bdf588b77703e3cfacba433b93598930", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.7, 0.0, -4.49], "max": [1.7, 3.44, 4.49]},
   "footprint": [
