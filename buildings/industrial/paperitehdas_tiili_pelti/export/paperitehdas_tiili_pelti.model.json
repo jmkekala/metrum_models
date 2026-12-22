@@ -3,7 +3,7 @@
   "version": 4,
   "name": "paperitehdas_tiili_pelti",
   "path": "buildings/industrial/paperitehdas_tiili_pelti",
-  "source": {"commit": "5dd0f5f108c482653375bee93e96707dae4cb1dd", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "b4d38aec0803cefe5c70d1a2d54d3aa6fc469209", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-29.0, 0.0, -13.365], "max": [29.0, 27.0, 13.365]},
   "footprint": [
