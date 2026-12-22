@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "sedan_compact",
   "path": "vehicles/car/sedan_compact",
-  "source": {"commit": "ca2712f5f54a0793589e9296028d008ec4000ba8", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "87c03913e83e84737f862faf3cdf34dca59a6cc1", "dirty": true, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.0, 0.0, -2.2425], "max": [1.0, 1.44, 2.2425]},
   "body": {
@@ -73,13 +73,13 @@
     {"file": "sedan_compact_lod3.glb", "triangles": 40, "sha256": "1fbf937b9adaab7db9c1e4f39b58fb47096d0121896f5af628702032bea4accc", "wheel_parts": false, "lamp_ids": false, "glass_ids": false}
   ],
   "textures": {
-    "orm": {"file": "sedan_compact_orm.png", "sha256": "22362709d377c843124bb2e69241070fcaa045abb01c77c748ee2a7e905bb01e"},
+    "orm": {"file": "sedan_compact_orm.png", "sha256": "20c93a253d0df8285a3776745bb26aad80c49b5bb87d603dec7ae6ea7df65aaf"},
     "emission": {"file": "sedan_compact_emission.png", "sha256": "01ac3a7dae595d20b9f104fa8737fa9eb34d320e66de44c8c3be2fada98c843a"},
-    "normal": {"file": "sedan_compact_normal.png", "sha256": "1a28d30080784248b28b87b9db8fe373318840a0a9c5c49239a52345a33ef599"}
+    "normal": {"file": "sedan_compact_normal.png", "sha256": "34f814c061ec7f1f544556c13c63af102b397c37f71adcca80bcddaffb2afd29"}
   },
   "variants": [
-    {"name": "plain", "albedo": {"file": "sedan_compact_albedo_plain.png", "sha256": "35ab4ea3dbf1997fe96e45fdc4e859006eea35d6ba86de5bed9bbd97261af3e4"}, "paint": true}
+    {"name": "plain", "albedo": {"file": "sedan_compact_albedo_plain.png", "sha256": "8d61ecdc237a1441115dbc18d925207df3eb6b1e73c8760c44d9534c4612f64f"}, "paint": true}
   ],
   "default_variant": "plain",
-  "preview": {"file": "preview.png", "sha256": "a8ea1690c449b4e53779f994c2dcf64fdc6528365b03efbbef016affe6700861"}
+  "preview": {"file": "preview.png", "sha256": "c71fb952b673e0b88c62ba7c6617ffc24caad515922ddfd62d3f6dfd4f16ac6d"}
 }

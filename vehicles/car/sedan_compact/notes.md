@@ -13,10 +13,12 @@ to the roof, ahead of a broad painted C-pillar that runs unbroken from
 the roof to the boot's shoulder. A composite with no recognisable make: no badge, script or
 centre mark anywhere. Its own face: slim headlamp units 0.63-0.79 high
 swept back along the wings, with the high beam inboard, the low beam
-outboard, one straight daytime strip along the head of both and an amber
-indicator cell in the swept tip; between them, clear of both, a grille let
-into the painted nose as an inverted trapezium of plain slats in a slim
-bright frame; one wide lower intake over the lip; the plate on the
+outboard, one straight daytime strip along the head of both and a clear
+indicator in the swept tip, so the unit shows no amber unlit; between
+them, clear of both, a grille let into the painted nose as an inverted
+trapezium: a black opening in a slim bright frame, crossed by two level
+bright bars; one wide lower intake over the lip, a black slot crossed by
+two plain dark bars; the plate on the
 bumper between the two. Its own tail: wide lamps 0.85-1.02 high with
 straight edges, cut in two by the boot lid's shut line (clear reverse and
 amber indicator cells on the lid, the red tail and brake lamp on the wing,
@@ -165,7 +167,8 @@ paint only.
 | `brake` | 2 | 1 | red | the lid's front edge at the foot of the rear glass, centre line |
 
 Unlit pictures at 224 texels/m: a reflector bowl and a projector behind
-clear lenses under the strip, an amber cell in the swept tip, a clear
+clear lenses under the strip, a clear fluted bowl in the swept tip (amber
+only when lit), a clear
 reverse lamp beside a plain amber cell, a light guide in the wing lamp, a
 barred tail lamp in the wrap, a row of dots in the stop lamp. The lit
 colours are the groups' own. The headlamp's tip (4, 5) and the tail
@@ -200,7 +203,7 @@ ids, texels, gloss and emission). The emission's cabin is
 Painted panels (B = 1) are neutral grey 228 sRGB before wear: the panel
 field (the area-weighted median of the painted texels, LOD0 and LOD1)
 measures 0.761 linear. The area-weighted painted mean per tier, linear:
-LOD0 0.712, LOD1 0.698 (-2.0 %), LOD2 0.674 (-5.4 %), LOD3 0.713 (+0.0 %).
+LOD0 0.712, LOD1 0.699 (-1.8 %), LOD2 0.675 (-5.2 %), LOD3 0.713 (+0.0 %).
 Panel gaps (doors, boot lid, fuel flap on the right rear quarter, the
 bumpers' joints) and the bonnet's shut lines are 13.5 mm dark gap lines
 with a groove in the height channel. Drawn on the paint: the handles (a
@@ -208,8 +211,8 @@ raised grip over a scallop) under the shoulder crease, the doors' lower
 break, the waist seal and the seal along the glass's head, the roof's
 ditches, the lid's handle recess under a slim garnish, the front lip's
 chamfer and the rear bumper's black lower insert with rounded ends. Unpainted: the black sill trim
-and bumper lips, the cowl, the grille (plain slats over darkness in a
-bright frame) and the intake, the B-pillar's black-out (gloss black, roughness 0.10, as the glass
+and bumper lips, the cowl, the grille (two bright bars across a black opening
+in a bright frame) and the intake (two dark bars across a black slot), the B-pillar's black-out (gloss black, roughness 0.10, as the glass
 beside it), the mirror
 sail, the reflectors, lamps, glass and plates. Plates are blank white
 0.52 x 0.11, unpainted, the front one on the bumper at 0.43-0.54, the rear
@@ -272,7 +275,7 @@ than two wheels), LOD3 0. No seats, no interior.
 
 Textured, not modelled: panel gaps, bonnet and boot lid shut lines,
 handles, window and waist seals, the glass's printed bands, the grille's
-frame and slats, the intake's bars, the front wipers (on the cowl), the
+frame and bars, the intake's frame and bars, the front wipers (on the cowl), the
 fuel flap, bumper joints, the lip's chamfer, the lid's handle recess and
 garnish, the roof's ditches. No washer jets, tow eye, brake discs, fog
 lamps or plate lamp. Glass is opaque. Wheels have no tread or hub
@@ -305,7 +308,8 @@ the tiers share the artwork. Deviations: uniform patches carry no density;
 `scripts/atlas.py` at SS 4. Heights for the normal map: panel gaps -4 mm
 (the bonnet's -6 mm), handle grips +8 mm over scallops -12 mm, the doors'
 lower break -4 mm, the lid's recess -6 mm under a +5 mm garnish, the
-grille's frame and slats +3 mm and +2 mm over -6 mm, headlamp bowls -5 mm,
+grille's frame and bars +3 mm over -8 mm, the intake's frame +4 mm and
+bars +2 mm over -6 mm, headlamp bowls -5 mm,
 rim lip and hub +3 mm, spoke openings -12 mm; glass and lens faces flat.
 Weathering through `scripts/weathering.py` at the moderate level (road
 film falling off above the sills, spray behind each wheel, dust on the
@@ -348,7 +352,10 @@ directed edge met once by its reverse); every lens's oriented facing and
 depth before the build, and the far tiers' lamp faces against LOD0's lens
 rectangles; three critique rounds on side, front and rear three-quarter
 renders and on close views of the nose, the waist, the C-pillar, the deck
-and the tail (Revision log); the review sheet looked at (views, wheels
+and the tail (Revision log); the nose's close views before and after the
+third round, in red, white and dark grey, on LOD0 and LOD1 and at 30 and
+100 m, with the review sheet's lamp and night frames and mip 2 and mip 4
+renders at 60 and 200 m; the review sheet looked at (views, wheels
 turned 35 degrees either way, every lamp group, the night set, the cabin,
 the ids, white, dark grey and red paint, the tiers at 30, 100 and 400 m,
 the 1.8 m figure and the bay); frames of each adjacent tier pair at each
@@ -369,6 +376,12 @@ this asset.
 
 ## Revision log
 
+- 2026-12-22, third round: a face of its own, in the texture alone (no
+  face of the mesh moved, so lenses, ids and counts are as they were). The
+  grille's dark slats gave way to two level bright bars across a black
+  opening, their edges on the island's texel rows; the indicator in the
+  swept tip is a clear fluted bowl in place of the amber cell; the intake
+  is a black slot with two plain bars in place of the square mesh.
 - 2026-12-22, second round: the C-pillar. The side glass and the rear
   glass had all but met at their heads (the third pane's head at s 3.49,
   the rear glass's at 3.27), so the painted pillar pinched to a point,
