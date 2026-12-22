@@ -3,7 +3,7 @@
   "version": 4,
   "name": "rivitalo_porrastettu_tiili",
   "path": "buildings/residential/rivitalo_porrastettu_tiili",
-  "source": {"commit": "05d26599ee231beb4130506bfa0e70443d94cb3f", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "0b97a0c312c838e1c564c60a6ad1ed53b70c63d5", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-18.35, 0.0, -6.77], "max": [18.35, 9.45, 6.77]},
   "footprint": [
