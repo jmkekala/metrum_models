@@ -3,7 +3,7 @@
   "version": 4,
   "name": "pistetalo_element_tower",
   "path": "buildings/residential/pistetalo_element_tower",
-  "source": {"commit": "ba9e0413d6de55c18c83697d846b19800cb0ee04", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "1674f4fe15554fb264b2403bca5816016139cd65", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-10.85, 0.0, -9.05], "max": [10.85, 26.52, 9.05]},
   "footprint": [
