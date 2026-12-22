@@ -3,7 +3,7 @@
   "version": 4,
   "name": "laituri_l_deck",
   "path": "props/shore/laituri_l_deck",
-  "source": {"commit": "11cab93c50e203e9762633a29529326d87618e19", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "e38386abd2f925474f69d56dc9e473326556f6d2", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.0, -1.85, -8.8], "max": [3.4, 1.05, 0.0]},
   "footprint": [
