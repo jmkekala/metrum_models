@@ -1,0 +1,58 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "lamellitalo_pulpettiportaat",
+  "path": "buildings/residential/lamellitalo_pulpettiportaat",
+  "source": {"commit": "4482a376530ad00c994376aa952477fc53eef2b2", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-20.1, 0.0, -6.8], "max": [20.1, 13.2, 6.8]},
+  "footprint": [
+    [-19.8, -5.2],
+    [19.8, -5.2],
+    [19.8, 5.0],
+    [15.0, 5.0],
+    [15.0, 5.6],
+    [11.4, 5.6],
+    [11.4, 5.0],
+    [1.8, 5.0],
+    [1.8, 5.6],
+    [-1.8, 5.6],
+    [-1.8, 5.0],
+    [-11.4, 5.0],
+    [-11.4, 5.6],
+    [-15.0, 5.6],
+    [-15.0, 5.0],
+    [-19.8, 5.0]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.6, "area_m2": 410.4},
+    {"floor_y_m": 3.6, "area_m2": 410.4},
+    {"floor_y_m": 6.6, "area_m2": 410.4}
+  ],
+  "dwellings": 18,
+  "doors": [
+    {"id": "stair_a", "kind": "entrance", "position": [-13.2, 0.0, 5.6], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": null, "main": false},
+    {"id": "stair_b", "kind": "entrance", "position": [0.0, 0.0, 5.6], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": null, "main": true},
+    {"id": "stair_c", "kind": "entrance", "position": [13.2, 0.0, 5.6], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": null, "main": false}
+  ],
+  "lods": [
+    {"file": "lamellitalo_pulpettiportaat_lod0.glb", "triangles": 5274, "sha256": "b96c488a6f7af56c24e7d48cbec820c2796af53226a0713c5454dec3651d9fbb"},
+    {"file": "lamellitalo_pulpettiportaat_lod1.glb", "triangles": 3838, "sha256": "15af8107889e8b2163066ff703b228eb15c9a4d37dc41bbd666a8faf80066523"},
+    {"file": "lamellitalo_pulpettiportaat_lod2.glb", "triangles": 1474, "sha256": "351d4f03aaec5c826bea36c2abd24f2e7d79c63e6d37d3dd0ad0cd6e5f233b2a"},
+    {"file": "lamellitalo_pulpettiportaat_lod3.glb", "triangles": 488, "sha256": "0d2b37d972dd82481da7934789b2d90bef8aa306118393042065fd455362d801"}
+  ],
+  "textures": {
+    "orm": {"file": "lamellitalo_pulpettiportaat_orm.png", "sha256": "034df00a7a098e712bf69cba1ca76b6bb95235c3cbcff65061e84ab8bdcca4f3"},
+    "normal": {"file": "lamellitalo_pulpettiportaat_normal.png", "sha256": "a9aadee335bd0c65348b9cc5c918a35710661dce8a94707e7b3db67f8dbd6fad"},
+    "emission": {"file": "lamellitalo_pulpettiportaat_emission.png", "sha256": "65eff0581ac84b5003746defc28edea97f30943051112444c837b2de7c67528e"}
+  },
+  "variants": [
+    {"id": "red_brown_white", "albedo": "lamellitalo_pulpettiportaat_albedo_red_brown_white.png", "sha256": "0f80356974b359be4ee5a10d0857c1cfdca3e927de97d847533ef8a2d00d0cf8"},
+    {"id": "yellow_brick_white", "albedo": "lamellitalo_pulpettiportaat_albedo_yellow_brick_white.png", "sha256": "1092231af193efe613f1c8fb8cd17735dfb540643ff4139d0686a0d5465c50cd"},
+    {"id": "red_brick_grey", "albedo": "lamellitalo_pulpettiportaat_albedo_red_brick_grey.png", "sha256": "7625639e2c54d3cb768139b4840338fead87920349b576ad59923c9cfac62497"},
+    {"id": "brown_brick_cream", "albedo": "lamellitalo_pulpettiportaat_albedo_brown_brick_cream.png", "sha256": "f07eaa821284630454f67945ae77d19232e05b1c0597fe6b6b9bc6723d6aaa43"}
+  ],
+  "default_variant": "red_brown_white",
+  "preview": {"file": "../preview.png", "sha256": "da8f572fff39d8ee49d415d464327723e0594cfcf413be1dd17669e5448f6d9c"},
+  "hero": false
+}
