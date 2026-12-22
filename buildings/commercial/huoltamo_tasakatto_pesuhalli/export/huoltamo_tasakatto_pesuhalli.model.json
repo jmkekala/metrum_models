@@ -1,0 +1,53 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "huoltamo_tasakatto_pesuhalli",
+  "path": "buildings/commercial/huoltamo_tasakatto_pesuhalli",
+  "source": {"commit": "4e3e0863adec64e74f0bf7732929ef49f76680ef", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-9.0, 0.0, -13.25], "max": [9.0, 5.6, 13.25]},
+  "footprint": [
+    [-9.0, -13.25],
+    [-3.0, -13.25],
+    [-3.0, -11.25],
+    [7.0, -11.25],
+    [7.0, -3.25],
+    [-9.0, -3.25]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 140.0}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [0.5, 0.0, -3.25], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "wash", "kind": "vehicle", "position": [-6.0, 0.0, -3.25], "facing": [0.0, 0.0, 1.0], "width_m": 3.0, "height_m": 3.0, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "wc", "kind": "service", "position": [7.0, 0.0, -8.0], "facing": [1.0, 0.0, 0.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "service", "kind": "service", "position": [5.0, 0.0, -11.25], "facing": [0.0, 0.0, -1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "passages": [
+    {"id": "lane_shop", "position": [9.0, 0.0, 0.5], "forward": [-1.0, 0.0, 0.0], "width_m": 4.5, "length_m": 18.0, "clear_height_m": 4.0, "through": true},
+    {"id": "lane_middle", "position": [9.0, 0.0, 6.75], "forward": [-1.0, 0.0, 0.0], "width_m": 6.0, "length_m": 18.0, "clear_height_m": 4.0, "through": true},
+    {"id": "lane_street", "position": [9.0, 0.0, 12.0], "forward": [-1.0, 0.0, 0.0], "width_m": 2.5, "length_m": 18.0, "clear_height_m": 4.0, "through": true},
+    {"id": "wash_bay", "position": [-6.0, 0.0, 13.25], "forward": [0.0, 0.0, -1.0], "width_m": 3.0, "length_m": 16.5, "clear_height_m": 4.0, "through": false}
+  ],
+  "lods": [
+    {"file": "huoltamo_tasakatto_pesuhalli_lod0.glb", "triangles": 1612, "sha256": "c56f8582a30f928bac0d9149b75703876e4bdb4e0780819430779eefc16eac83"},
+    {"file": "huoltamo_tasakatto_pesuhalli_lod1.glb", "triangles": 1328, "sha256": "5e541871fae84368648b622c3a7ae27c0b43c3bbe12d0c5342360abe0ad8ab8a"},
+    {"file": "huoltamo_tasakatto_pesuhalli_lod2.glb", "triangles": 898, "sha256": "86fa1b056f3f21b493f912e9d121a1cbe47e59c36b1d8c258eb41abbc47c943a"},
+    {"file": "huoltamo_tasakatto_pesuhalli_lod3.glb", "triangles": 500, "sha256": "91cf5485fabdc1fea495ee169818d3346d1810753b476b41aa1ba9dc9ccd1a17"}
+  ],
+  "textures": {
+    "orm": {"file": "huoltamo_tasakatto_pesuhalli_orm.png", "sha256": "126cf747f59a82efaa7bc1291d9fad18869d7959f4201593e27814dfd1d310ce"},
+    "normal": {"file": "huoltamo_tasakatto_pesuhalli_normal.png", "sha256": "bfbd46d8c88119856e771e48e07244085f130fd0306feff7f16285888b1cf9e1"},
+    "emission": {"file": "huoltamo_tasakatto_pesuhalli_emission.png", "sha256": "829b86d806e1443d07dd0b0c7b73bc1ffc639d21d1fb25f311490abcd2277f20"}
+  },
+  "variants": [
+    {"id": "brown_cream", "albedo": "huoltamo_tasakatto_pesuhalli_albedo_brown_cream.png", "sha256": "bdca4d78eed2ef03178552d1c6b145c68cb81058a34af2ce842e519152d98c26"},
+    {"id": "burgundy_grey", "albedo": "huoltamo_tasakatto_pesuhalli_albedo_burgundy_grey.png", "sha256": "4a84da41616f94b0f1d87a1f1caacb47c50769012773a3a4d8c6ce9f9f4235fb"},
+    {"id": "olive_cream", "albedo": "huoltamo_tasakatto_pesuhalli_albedo_olive_cream.png", "sha256": "47c32286d574b88035d878605572e5ae438849e2f7beb7375562fca0a7f5425c"},
+    {"id": "graphite_white", "albedo": "huoltamo_tasakatto_pesuhalli_albedo_graphite_white.png", "sha256": "e949b635a227b7a94322f7defcc7861b70dc04a565c860fa2d7f4ee22ad819b0"}
+  ],
+  "default_variant": "brown_cream",
+  "preview": {"file": "../preview.png", "sha256": "c3f29ea6ffbcf3030cea689dad4c3a8ccfc5135ec4e20c2db10bf1bce13a6833"},
+  "hero": false
+}
