@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "suv_compact",
   "path": "vehicles/car/suv_compact",
-  "source": {"commit": "a584a1bca0f7ad6c255e7c1c809a46867c2b8b91", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "97e86f90a4dfc374adbb825d1696b7676eb33ae6", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.005, 0.0, -2.2], "max": [1.005, 1.6045, 2.2]},
   "body": {
