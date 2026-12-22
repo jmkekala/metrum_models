@@ -3,7 +3,7 @@
   "version": 4,
   "name": "turvetyomaan_konehalli",
   "path": "buildings/industrial/turvetyomaan_konehalli",
-  "source": {"commit": "1c0287709db0e3563d33c9a375e3a0f17fb3857c", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "07cae39d5db7ed9080135c192df34558ea7056a8", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-11.98, 0.0, -5.98], "max": [11.98, 6.3914, 5.98]},
   "footprint": [
