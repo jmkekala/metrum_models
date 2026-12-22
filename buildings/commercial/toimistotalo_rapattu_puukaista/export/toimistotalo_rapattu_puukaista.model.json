@@ -3,7 +3,7 @@
   "version": 4,
   "name": "toimistotalo_rapattu_puukaista",
   "path": "buildings/commercial/toimistotalo_rapattu_puukaista",
-  "source": {"commit": "53a82743b0131af32cfdf49172e0c359e6119247", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "02c8e35f1ab38211212550eefaadece4289dbf80", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-9.65, 0.0, -5.69], "max": [9.65, 8.8, 5.69]},
   "footprint": [
