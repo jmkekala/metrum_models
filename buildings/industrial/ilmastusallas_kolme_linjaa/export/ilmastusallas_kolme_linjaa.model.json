@@ -3,7 +3,7 @@
   "version": 4,
   "name": "ilmastusallas_kolme_linjaa",
   "path": "buildings/industrial/ilmastusallas_kolme_linjaa",
-  "source": {"commit": "c81959f03b4a1c42e296743646135dfe679465d4", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "ec437b87ae984c845e559c1e7dcdbc7ee44800b8", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-15.0, 0.0, -7.5], "max": [15.0, 4.5, 7.5]},
   "footprint": [
