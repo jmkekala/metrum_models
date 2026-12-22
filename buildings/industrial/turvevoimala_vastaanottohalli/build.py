@@ -11,10 +11,10 @@ atlas, and the renders read it.
 
 The fuel reception hall of a peat-fired power plant, of the 1980s to 2010s: a
 long flat-roofed hall in ribbed sheet over a concrete foot, open at both ends
-for one lane, on which a truck and its trailer drive straight through and tip
-sideways into a pocket beside it. Build frame: x along the front from its
-left end, y back from the front plane, z up (facade_atlas.py); asset_build
-moves the pivot to the plan's centre.
+for one lane, on which a truck and its trailer drive straight through from
+the right end to the left and tip sideways into a pocket beside it. Build
+frame: x along the front from its left end, y back from the front plane, z up
+(facade_atlas.py); asset_build moves the pivot to the plan's centre.
 
 Construction. The hall is one closed shell of genus one, the lane a tunnel
 through it: outer walls, coping, sunk roof deck, and inside them the hall's
@@ -300,7 +300,8 @@ def plaque(place, s0, s1, z, h, d, face, side, level):
 
 def ends(level):
     """At each opening the rolled door's drum and guides, the bumper posts,
-    the traffic light and two floodlights; over the right one the sign."""
+    the traffic light and two floodlights. Trucks come in by the right one,
+    under the sign and beside a green light, and leave by the left, red one."""
     out = []
     for name in ("left", "right"):
         fr = WALLS[name]
@@ -340,7 +341,7 @@ def ends(level):
         c0, z, w0, h0, q = SIGNAL
         c0 = m + back * c0
         s0, s1 = c0 - w0 / 2, c0 + w0 / 2
-        pic = K.region(fr, "stop" if name == "right" else "go", s0, z)
+        pic = K.region(fr, "go" if name == "right" else "stop", s0, z)
         out.append(plaque(place, s0, s1, z, h0, q, pic, P("dark"), level))
         if name == "right":
             s0, s1 = m - L.SIGN[0] / 2, m + L.SIGN[0] / 2
@@ -515,8 +516,8 @@ def build_all():
 def facts():
     """The facts sidecar's per-asset half, in the build frame: one floor, the
     hall's within its walls but the lane, which is ground; the lane, one
-    passage, stated from the left mouth, by which the pocket lies on a
-    driver's left, on the edge of the plan, under the door's drum."""
+    passage, stated from the right mouth, the way in, by which the pocket lies on
+    a driver's right, on the edge of the plan, under the door's drum."""
     def door_(door_id, kind, wall, name, main=False):
         i = next(i for i in ITEMS[wall] if i.name == name)
         return model_facts.wall_door(door_id, kind, *L.WALLS[wall][:2], i.s, 0.0, *i.size, main)
@@ -525,7 +526,7 @@ def facts():
         "footprint": [(X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1)],
         "storeys": [(ZF, (IX1 - IX0) * (IY1 - IY0 - 2 * SIDE))],
         "doors": [door_("entrance", "entrance", "front", "entry", True), door_("service_rear", "service", "rear", "exit")],
-        "passages": [model_facts.lane_passage("truck_lane", (0.0, LC), (1.0, 0.0), L.LANE_W, XE, LH)],
+        "passages": [model_facts.lane_passage("truck_lane", (XE, LC), (-1.0, 0.0), L.LANE_W, XE, LH)],
     }
 
 

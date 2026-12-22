@@ -77,7 +77,7 @@ Nothing is unioned.
   serviced over a caged wall ladder on the rear wall, `x` +8.00
   (`scripts/roof_safety.py`, lean). A flat deck needs no walkway.
 - **At each opening:** the door's drum and guides, two bumper posts, a traffic
-  light and two floodlights; the sign over the right one.
+  light and two floodlights; the sign over the right one, the way in.
 - **On the walls:** five wall lamps, and a cable cabinet with its conduit.
 
 ### The lane
@@ -90,8 +90,10 @@ triangle inside on any tier, 5.000 m under both openings and 7.448 m under the
 frames (7.798 m under the lamps on `LOD3`, which has no frames). A vehicle 2.55 m
 wide on the centre line has 0.97 m free on each side.
 
-The way in is from the left (`-X`), where the light is green; the right end shows
-red. So the pocket lies on a driver's left.
+Trucks drive from the right (`+X`) to the left (`-X`). The way in is the right
+opening, under the sign, where the light is green; the left one, the way out,
+shows red to anyone who would drive in there. So the pocket lies on a driver's
+right, behind the lane, toward the plant's store and conveyors.
 
 ### The pocket
 
@@ -244,7 +246,7 @@ and the peat stay.
 - **Rebuild:** `python3 facade_atlas.py export`, then
   `blender --background --python build.py`.
 - **Facts sidecar:** `build.py -- facts`. The footprint is the outer walls. The
-  lane is its one passage, stated from the left mouth on the plan's edge. The
+  lane is its one passage, stated from the right mouth, the way in, on the plan's edge. The
   one floor listed is the two strips beside the lane, 217 m² with the pocket.
 
 ## Review status
