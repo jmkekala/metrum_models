@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "ulkokeittio",
+  "path": "props/yard/ulkokeittio",
+  "source": {"commit": "c1a256c6177a5d563a6bd2ca40794fd3a4244aad", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.5, 0.0, -0.375], "max": [1.5, 1.8, 0.375]},
+  "footprint": [
+    [-1.5, -0.375],
+    [1.5, -0.375],
+    [1.5, 0.355],
+    [-1.5, 0.355]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "ulkokeittio_lod0.glb", "triangles": 400, "sha256": "ff5d0a8a6b4d037c09072ac4039a24b9fb2f8a13b64dce73775aa6119b0ab4ed"},
+    {"file": "ulkokeittio_lod1.glb", "triangles": 200, "sha256": "393d5794a785131d15b44670bdaedac1020fbfb8788d02bbc812439ed1da3476"},
+    {"file": "ulkokeittio_lod2.glb", "triangles": 184, "sha256": "66ef9173f6d2b24510a96f415b3a81af4231eea8dbe5fada92f2072c127a6fbf"}
+  ],
+  "textures": {
+    "orm": {"file": "ulkokeittio_orm.png", "sha256": "e73205a983c52b600b1e285cfce607283d6dac6e98ba3a9604dc6fe4e80dc579"},
+    "normal": {"file": "ulkokeittio_normal.png", "sha256": "449913b792a2b53ee245afc04fc9d574eb8f09babc12b7ff6f7f8bc62707527e"}
+  },
+  "variants": [
+    {"id": "black", "albedo": "ulkokeittio_albedo_black.png", "sha256": "f251868e565a790443d35f22af8d3cc49c2eb62f613f056289cd442f14fe088c"},
+    {"id": "natural", "albedo": "ulkokeittio_albedo_natural.png", "sha256": "cc11a2580c997d18a0189e5d72c74ab460161400dbe74661e9ac57b0d8d7a5e3"}
+  ],
+  "default_variant": "black",
+  "preview": {"file": "../preview.png", "sha256": "b8ee41c62678ee73c2b33f6e8361d558701d04c4a45084eec5c15ada0499dfcd"},
+  "hero": false
+}
