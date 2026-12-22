@@ -3,7 +3,7 @@
   "version": 4,
   "name": "huvila_glass_gable",
   "path": "buildings/residential/huvila_glass_gable",
-  "source": {"commit": "b8b3f9a05bbc1b0dab66c7a082ef95606a3a30bf", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "1a7564d8cf0058e85da125d3ccbbc03aeb8a90ae", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-4.89, 0.0, -8.81], "max": [4.89, 6.3, 8.81]},
   "footprint": [
