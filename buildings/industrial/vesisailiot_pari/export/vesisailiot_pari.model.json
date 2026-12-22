@@ -3,7 +3,7 @@
   "version": 4,
   "name": "vesisailiot_pari",
   "path": "buildings/industrial/vesisailiot_pari",
-  "source": {"commit": "8c42fe0afbbd6020ffc0cb585951578b5bdb5705", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "0ba23f8e75063f212f8b3246b9631a29798790b7", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-14.95, 0.0, -6.7], "max": [14.95, 5.8162, 6.7]},
   "footprint": [
