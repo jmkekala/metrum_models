@@ -135,10 +135,12 @@ budgets; style ambition never raises a ceiling.
   lakeside lot. Add signage, kiosks, shelters etc. only when work on them starts.
 - **Vehicles:** cars, vans, trucks and buses in `vehicles/`, with their own
   section. The animation scope is settled: no rig; the consumer spins and
-  steers the wheels and lights the lamps from ids in the mesh. The timber
-  combination (a truck, a dolly and a trailer body; Vehicles) is the one
-  towed train; other trailers, emergency and service vehicles get their
-  rules when work on them starts.
+  steers the wheels and lights the lamps from ids in the mesh. The towed
+  trains are the timber combination (a truck, a dolly and a trailer body)
+  and the peat train, which shares its dolly; the off-road machines are a
+  tractor with a peat harvester wagon, and a wheel loader (Vehicles). Other
+  trailers, emergency and service vehicles get their rules when work on
+  them starts.
 - **Vegetation:** garden and yard plants (a red currant bush, an apple
   tree) in `vegetation/`, with their own section. No animation: the
   consumer sways them from weights in the mesh. Forest trees, their
@@ -256,6 +258,8 @@ metrum_models/
       <asset_name>/           # same per-asset layout as car/
     timber_trailer/
       <asset_name>/           # same per-asset layout as car/
+    peat_truck/, peat_trailer/, tractor/, harvester_wagon/, wheel_loader/
+      <asset_name>/           # same per-asset layout as car/; a wheel loader's sidecar is version 5
   vegetation/
     shrubs/
       <asset_name>/
@@ -289,8 +293,9 @@ metrum_models/
 **Categories:** `residential/`, `commercial/`, `industrial/`, `service/`,
 `agricultural/` under `buildings/`; `street_furniture/`, `lighting/`,
 `boundary/`, `plinth/`, `yard/` and `shore/` under `props/`; the body classes `car/`, `van/`,
-`truck/`, `bus/`, `timber_truck/`, `timber_dolly/` and `timber_trailer/`
-under `vehicles/`, fixed by the class boxes (Vehicles);
+`truck/`, `bus/`, `timber_truck/`, `timber_dolly/`, `timber_trailer/`,
+`peat_truck/`, `peat_trailer/`, `tractor/`, `harvester_wagon/` and
+`wheel_loader/` under `vehicles/`, fixed by the class boxes (Vehicles);
 `shrubs/` and `trees/` under `vegetation/`. Add categories when needed. A mixed-use building
 goes under its primary category, with the secondary use recorded in
 `notes.md`.
@@ -1175,15 +1180,16 @@ reworked later.
     triangles (seat shapes, dashboard, steering wheel, optionally a driver's
     silhouette). The sidecar's `interior` is `null` until it exists; adding
     it later changes no body mesh.
-  - Not yet: trailers other than the timber combination's, emergency and
-    service vehicles; each gets its rules when work starts.
+  - Not yet: trailers other than the timber combination's, the peat
+    train's and the harvester wagon, emergency and service vehicles; each
+    gets its rules when work starts.
 - **Direction (the owner's):** cars follow European and Japanese models,
   trucks European only, of 2005–2020: modern everyday vehicles. Generic
   composites with no recognisable make: no badge, signature grille, lamp
   graphic or real livery. Gather references before design in
   `reference/vehicles/` (Reference Image Policy).
 - **Layout:** `vehicles/<class>/<asset_name>/`, class `car`, `van`, `truck`,
-  `bus` or a timber class (Repository Structure): the props' files with all four tiers,
+  `bus` or a timber, peat or machine class (Repository Structure): the props' files with all four tiers,
   `_emission.png` required, `_normal.png` optional, the facts sidecar, and
   `glass_texels.png` beside `notes.md` (Glass).
 - **A builder writes** each tier's parts as `vehicle_build.Piece`s (`body`,
@@ -1215,6 +1221,11 @@ box.
 | `timber_truck` | 10.00 x 2.55 x 4.20 | 0.25 | 1024 |
 | `timber_dolly` | 4.80 x 2.55 x 1.50 | none | 1024 |
 | `timber_trailer` | 12.90 x 2.55 x 4.20 | none | 1024 |
+| `peat_truck` | 10.00 x 2.55 x 4.20 | 0.25 | 1024 |
+| `peat_trailer` | 12.90 x 2.55 x 4.20 | none | 1024 |
+| `tractor` | 5.85 x 3.65 x 3.35 | 0.25 | 1024 |
+| `harvester_wagon` | 9.15 x 4.05 x 4.50 | none | 1024 |
+| `wheel_loader` | 9.05 x 3.45 x 3.45 | 0.25 | 1024 |
 
 - Width is without mirrors, and nothing but the mirrors reaches past it: the
   validator takes vertices outside it, above the lowest wheel centre and in
@@ -1284,6 +1295,70 @@ but these. Their shared atlas and solids are `scripts/timber_unit.py`'s.
   the stanchions, with `door` `null`; the dolly's is `null`. The truck's
   `doors` are its two front doors; the other two units list none.
 
+### The peat train
+
+A Finnish peat truck with its full trailer (*turverekka*): `peat_truck`, the
+timber combination's own `timber_dolly`, and `peat_trailer`. Origins, boxes
+along `z`, coupling points, the train's length and its 60° turn are the
+timber truck's and timber trailer's. They differ in this:
+
+- **Bodies as the real ones:** tall, smooth, closed side-tipping boxes,
+  white or a muted colour, no outside ribs, a tarpaulin edge on top, rear
+  double doors, the opening side on the driver's left. Modelled closed. The
+  frame's top is lowered to about 1.25 m; no crane, bunks or stanchions.
+- **No `load` part:** the bodies are closed, so full and empty look alike.
+- **Lamps and glass:** as the timber truck's and trailer's.
+- **Sidecar:** `cargo` is the body's inside, its `door` `rear`. The truck's
+  `doors` are its two front doors and the rear cargo door, the trailer's the
+  rear cargo door alone.
+
+### Off-road machines
+
+A tractor (`tractor`) with a collector-type peat harvester wagon
+(`harvester_wagon`), and a wheel loader (`wheel_loader`). They follow every
+vehicle rule but these. They are wider than a road lane: field and yard only.
+
+- **Tractor and wagon** couple as the towed trains do, `eye` on `tow`:
+
+| Unit | Origin, on the ground | Box along `z` | `eye` | `tow` |
+| --- | --- | --- | --- | --- |
+| `tractor` | the centre of its plan box | −2.925 to +2.925 | — | (0, 0.50, −2.60) |
+| `harvester_wagon` | midway between its tandem axles | −1.70 to +7.45 | (0, 0.50, 7.45) | — |
+
+  Coupled and straight they are about 14.6 m long. Nothing touches, 10 mm
+  kept, while the wagon turns up to 45° either way about its `eye`;
+  `notes.md` states that limit, the sidecar does not.
+- **Wheels:** twin tyres are one part a side. The tractor's front wheels
+  steer; the wagon's and the loader's never do. The wagon's small gauge
+  wheels at the pickup are body, not parts, and clear the ground.
+- **The loader steers by bending** at a joint midway between its axles, up
+  to 40° either way. Its moving pieces are parts (Ids, R 10–12): the front
+  frame, which carries the front wheels and the arms, the lifting arms and
+  the bucket. Each is a closed solid, the body is whole behind it, and in
+  every pose within the limits the front frame keeps 10 mm from the body and
+  no hole shows at a joint. `LOD0` and `LOD1` carry the parts; from `LOD2`
+  they are body, as wheels are. Exported straight, the bucket low.
+- **Its sidecar is version 5,** which is version 3 with one more list,
+  `joints`, one entry per moving part in part order: `part`, `parent` (0 the
+  body), `point` [x, y, z], `axis` (a unit vector), `min_deg`, `max_deg` and
+  `carries` (the wheel parts that move with it: [1, 2] on the front frame,
+  empty on the others). Angle 0 is the exported pose, positive by the
+  right-hand rule. Every other vehicle stays at version 3.
+- **Lamps:** the tractor and the loader as every vehicle, plus 13, an amber
+  beacon on the roof, and 16, work lamps at the front and the rear of the cab
+  roof; no 15. The wagon: 3 (or 1 and 2), 4 and 5, at the rear and the sides.
+- **Glass:** the tractor and the loader 32, 33 and 37; the wagon none.
+- **Doors and cargo:** `cargo` is `null`. The tractor lists both cab doors as
+  its front row, the loader the left one; each stands on the cab's side,
+  which lies well inside the plan box, over the wheels. The wagon has none.
+- **Parked copies:** a machine that stands on a works lot as scenery is also
+  exported as a plain static asset, `<name>_pysakoity` in
+  `buildings/industrial/`, derived from the vehicle's own mesh and atlas so
+  the shape is built once. It follows the buildings' contract: no `COLOR_0`,
+  its own colour baked in the albedo, the wheels merged, the version 4
+  sidecar with the footprint and no doors or storeys, unlit. Tractor and
+  wagon are one coupled copy.
+
 ### Ids
 
 Every tier has one colour attribute, `COLOR_0`, normalised `UNSIGNED_BYTE`
@@ -1291,8 +1366,8 @@ Every tier has one colour attribute, `COLOR_0`, normalised `UNSIGNED_BYTE`
 
 | Channel | Meaning | Values |
 | --- | --- | --- |
-| R | part | 0 body; 1..8 the wheel parts; 9 a timber unit's `load` |
-| G | surface | 0 plain; 1..15 a lamp; 32..47 glass |
+| R | part | 0 body; 1..8 the wheel parts; 9 a timber unit's `load`; 10 a wheel loader's front frame, 11 its lifting arms, 12 its bucket |
+| G | surface | 0 plain; 1..16 a lamp; 32..47 glass |
 | B | paint | 255 on painted body panels, 0 elsewhere |
 | A | unused | 255 |
 
@@ -1336,9 +1411,10 @@ in their own colour in the emission. No glow, halo or beam geometry.
 | 10 | `fog_front` | white | optional |
 | 11 | `fog_rear` | red | optional |
 | 12 | `plate` | white | rear plate lamp, optional |
-| 13 | `beacon` | not defined yet; white, amber or red accepted | roof; reserved |
+| 13 | `beacon` | amber on the off-road machines; elsewhere not defined yet, white, amber or red accepted | roof |
 | 14 | `sign` | not defined yet; white, amber or red accepted | taxi sign, bus destination board; reserved |
 | 15 | `marker` | amber, white, red | truck and bus outline lamps |
+| 16 | `work` | white | a tractor's and a wheel loader's cab roof, front and rear |
 
 - Every vehicle has 3 (or 1 and 2), 4, 5, 6, 7, 8 and 9; a car also a
   high-mounted 2 on the centre line, a truck 15.
@@ -1432,11 +1508,21 @@ keeps the outline with and without its `load`:
 | `LOD2` | 500 | 120 | 350 |
 | `LOD3` | 80 | 24 | 60 |
 
+The peat train's and the off-road machines' ceilings, provisional:
+
+| Tier | `peat_truck` | `peat_trailer` | `tractor` | `harvester_wagon` | `wheel_loader` |
+| --- | --- | --- | --- | --- | --- |
+| `LOD0` | 5,000 | 3,000 | 4,500 | 4,000 | 5,000 |
+| `LOD1` | 1,600 | 900 | 1,400 | 1,200 | 1,500 |
+| `LOD2` | 420 | 250 | 350 | 320 | 380 |
+| `LOD3` | 60 | 40 | 60 | 60 | 70 |
+
 ### Facts sidecar
 
 `export/<asset_name>.model.json`, version 3 with `"kind": "vehicle"`
-(`scripts/model_facts.py`); buildings, boundary props and plinth pieces
-write version 4, the next number in the one sequence. The
+(`scripts/model_facts.py`); a wheel loader writes version 5 (Off-road
+machines); buildings, boundary props and plinth pieces
+write version 4 in the same sequence. The
 exported frame, geometry and files only. Version 3 is version 2 with the
 `doors` list added.
 
@@ -1462,8 +1548,8 @@ exported frame, geometry and files only. Version 3 is version 2 with the
   m²); `cargo` (a van's or truck's load box: min, max, door), `null` for a
   car; `doors`, one per door, front row first, left before right, the
   rear's last (side left/right/rear, row front/rear/cargo, centre, width
-  of the opening along the body); `coupling`, `null` but on a timber unit
-  (`eye` and `tow`, each a point or absent; The timber combination); `interior`, `null` or the
+  of the opening along the body); `coupling`, `null` but on a timber or peat unit,
+  a tractor or its wagon (`eye` and `tow`, each a point or absent); `interior`, `null` or the
   file, its triangles and hash; `lods`, all four (file, triangles, hash, and
   whether the tier has wheel parts, lamp ids, glass ids); `textures` (orm,
   emission, normal or `null`); `variants` (name, albedo file and hash,
@@ -1478,9 +1564,11 @@ exported frame, geometry and files only. Version 3 is version 2 with the
     level (y = 0), with no standing offset: a side door on the plan box's
     side or up to 0.15 m inside it (a cab narrower than its load box),
     never outside; a rear door on the centre line, on the plan box's rear.
+    An off-road machine's cab doors are the exception (Off-road machines).
   - `row` is `front` or `rear` for side doors and `cargo` for a load door
     or tailgate, on the rear or a side. A rear door is always `cargo`.
-  - A car, van or truck has both front doors, a bus at least one door. The
+  - A car, van, truck or tractor has both front doors, a wheel loader the
+    left one, a bus at least one door. The
     front row mirrors within 1 mm; the other rows mirror where both sides
     have a door (a van may have one sliding door).
   - A van or truck (class `truck`) has a cargo door where `cargo.door` says, no wider than
@@ -1502,8 +1590,9 @@ exported frame, geometry and files only. Version 3 is version 2 with the
   the ids; white, dark grey and red paint through B; the four tiers side by
   side at 30, 100 and 400 m; a 1.8 m figure and the class's bay outline (car
   2.5 x 5.0 m, van and truck 3.0 x 8.0 m, bus 3.0 x 13.0 m; a
-  timber unit its class box). A timber unit is also shown with and without
-  its `load`, and the train coupled, straight and turned. It stands in for
+  timber, peat or machine class its class box). A timber unit is also shown
+  with and without its `load`, a wheel loader bent both ways and with its
+  arms and bucket at their limits, and a coupled train straight and turned. It stands in for
   the six pre-export views; the far side is the mirror check's.
 
 ## Vegetation
@@ -1819,8 +1908,9 @@ dwellings or doors (Props).
 
 The vehicle classes (`vehicle_car`, `vehicle_van`, `vehicle_truck`,
 `vehicle_bus`, `vehicle_timber_truck`, `vehicle_timber_dolly`,
-`vehicle_timber_trailer`) take the class's ceilings and atlas size, one material, the
-vehicle notes list and the version 3 sidecar (its doors included: order,
+`vehicle_timber_trailer`, `vehicle_peat_truck`, `vehicle_peat_trailer`,
+`vehicle_tractor`, `vehicle_harvester_wagon`, `vehicle_wheel_loader`) take the class's ceilings and atlas size, one material, the
+vehicle notes list and the version 3 (a loader's 5) sidecar (its doors included: order,
 mirrored pairs, the plan box's side and rear, the cargo door), skip the
 glazing measure
 (their emission holds lamps), and add `scripts/vehicle_checks.py`, which
@@ -1830,7 +1920,7 @@ origin and `LOD0`'s plan box on every tier; wheel and lens pairs mirrored;
 allowed sets, one R and G per triangle, unpainted body under lamps and
 glass; each tier's wheel parts, wheel sides and required and listed ids;
 wheel vertices inside their sidecar cylinders and no body vertex inside one;
-10 mm steer clearance; lamp faces inside their lens rectangles, no lens
+10 mm steer clearance; a loader's joints and its bend's clearance; lamp faces inside their lens rectangles, no lens
 without a face, lit lens texels; glass ids against `glass_texels.png` both
 ways, lit cabin texels and the glass band; emission black under plain faces;
 painted faces neutral grey.
@@ -1971,7 +2061,9 @@ is exterior surface.
   or real livery; the review sheet looked at, and kept out of the commit.
 - A timber unit: coupling points exact, `load` hidden leaves a whole
   vehicle on every tier, the train clear when turned
-  (`vehicle_checks.py --train`).
+  (`vehicle_checks.py --train`). A peat unit and a tractor with its wagon:
+  coupling points exact, the train clear when turned. A wheel loader: its
+  joints stated, clear and without a hole through their whole range.
 
 ### Vegetation only
 
