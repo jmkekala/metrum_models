@@ -257,20 +257,23 @@ def grain(c, mineral=(ID_CONC, ID_ROOF)):
     DF.grain(c, ID_FLOOR, pores)
 
 
-def lut(palette, fixed):
+def lut(palette, fixed, painted={}):
     t = np.zeros((256, 3), np.float32)
     for i, col in {**FIXED, **fixed}.items():
         t[i] = col
-    for i, k in PAINTED.items():
+    for i, k in {**PAINTED, **painted}.items():
         t[i] = palette[k] if k in palette else palette[FALLBACK[k]]
     return t
 
 
-def export(asset, out_dir, c, variants, surface={}, fixed={}, dusty=(ID_WALL, ID_DOOR, ID_EDGE, ID_STEEL)):
+def export(asset, out_dir, c, variants, surface={}, fixed={}, dusty=(ID_WALL, ID_DOOR, ID_EDGE, ID_STEEL),
+           painted={}, emit={}):
     """The texture set from the painted and padded canvas *c*: ORM, normal
     map, emission and an albedo per colour. *surface* and *fixed* add an
-    asset's own materials. Every pane of the mask is the lit room behind it,
-    neutral grey; a lamp is an even warm white."""
+    asset's own materials of one tone, *painted* those that take a name
+    of its variants' palettes, *emit* what else it lights and in what colour,
+    such as a sign's letters. Every pane of the mask is the lit room behind
+    it, neutral grey; a lamp is an even warm white."""
     os.makedirs(out_dir, exist_ok=True)
     cav = atlas.cavity(c, radius_px=1.5, depth_m=0.012)
     c.weather.dust(cav, dusty, amount=0.10)
@@ -278,14 +281,14 @@ def export(asset, out_dir, c, variants, surface={}, fixed={}, dusty=(ID_WALL, ID
     rough[np.isin(c.mid, (ID_GLASS, ID_LAMP, ID_BEACON))] = 0.0
     path = os.path.join(out_dir, asset)
     glass = atlas.coverage(c, ID_GLASS)
-    emit = atlas.emission_colours(c, EMIT)
+    mask = atlas.emission_colours(c, {**EMIT, **emit})
     if (glass > 0).any():
-        emit = glazing.night_rooms(glass > 0, emit)
+        mask = glazing.night_rooms(glass > 0, mask)
     out = [atlas.save(atlas.orm(c, {**SURFACE, **surface}, rough, 0.4 * cav), path + "_orm.png"),
            atlas.save(atlas.normal_map(c, flat_ids=(ID_GLASS,)), path + "_normal.png"),
-           atlas.save(emit, path + "_emission.png")]
+           atlas.save(mask, path + "_emission.png")]
     for v, palette in variants.items():
-        rgb = atlas.albedo(c, lut(palette, fixed), grime=0.12 * cav)
+        rgb = atlas.albedo(c, lut(palette, fixed, painted), grime=0.12 * cav)
         if (glass > 0).any():
             rgb = glazing.rooms(glass >= 0.5, rgb)
         out.append(atlas.save(rgb, "%s_albedo_%s.png" % (path, v)))
