@@ -20,6 +20,8 @@ joint, corner and end, not runs with piers:
     verkkoaita_gate_<w>_<hand>  a cantilever sliding gate for an opening of
                            4.5 or 6 m (w 4_5m, 6m), parked open, in both
                            hands (left, right); see Gate and line()
+    verkkoaita_run_10m     four full bays with their posts as one piece, for
+                           a long straight and level stretch; see Run
 
 The joint rule. A bay's joint axes are the vertical lines x = -pitch/2 and
 +pitch/2 on its centre line (y = 0), its pivot midway between them on the
@@ -33,6 +35,10 @@ edge of 1 m or more is reachable) and a vertical shear z += k * x up to
 SHEAR_MAX about its pivot, to follow a slope: posts stay plumb, the mesh
 rakes as real chain link does on a slope. Nothing on a bay betrays the
 stretch: the mesh is a lattice with no feature at a fixed spacing along it.
+The run brings its own posts, on its -X joint axis and on every bay axis but
+the +X one, where its mesh and rail stop as a bay's do: whatever comes next
+(another run, or a post piece) stands the post there. It is neither scaled
+nor sheared.
 
 Two steps rebuild the family. The textures (system Python with scipy and
 Pillow), painted once and written into each piece's export/ under its name:
@@ -44,11 +50,11 @@ then each piece in Blender, which only reads the PNGs:
     blender --background --python props/boundary/<piece>/build.py
 
 Frame (the build frame; the export makes it glTF's +Y up, +Z front): metres,
-Z up, the pivot at the origin on the ground. Bays run along X; neither
-piece has a front (both are symmetric about y = 0). Blender (x, y, z) is
-glTF (x, z, -y).
+Z up, the pivot at the origin on the ground. Bays and runs run along X; no
+bay, run or post has a front (all are symmetric about y = 0). Blender
+(x, y, z) is glTF (x, z, -y).
 
-Two texture sets, the second only on the bays and gates: the frame's opaque 512 atlas
+Two texture sets, the second only on the bays, run and gates: the frame's opaque 512 atlas
 at 64 texels/m (posts, rail, caps; rows 200 and up the sliding gates'),
 and the mesh's cutout tile, a 256 RGBA square of 8 x 8 diamonds at
 TPM texels/m that repeats in U and V across the mesh (CLAUDE.md, Texture
@@ -77,6 +83,7 @@ EPS = 1e-6
 # ------------------------------------------------------------- the pieces
 PITCH = 2.50                # a full bay, joint axis to joint axis
 HALF = 1.25                 # a half bay
+RUN_BAYS = 4                # the full bays of a run
 SCALE_X = (0.80, 1.20)      # the x scale a bay is made to take
 SHEAR_MAX = 0.15            # the largest |dz/dx| of its vertical shear
 
@@ -256,10 +263,27 @@ class Bay:
     """A postless bay between joint axes *pitch* apart."""
 
     role = "bay"
+    posts = ()                  # a bay carries none
 
     def __init__(self, pitch):
         self.pitch = float(pitch)
         self.x0, self.x1 = -self.pitch / 2.0, self.pitch / 2.0
+
+
+class Run(Bay):
+    """*bays* full bays as one piece with their posts: one on the -X joint
+    axis and on every axis between two bays, none on the +X one, which the
+    next run or a post piece closes. One slab and one rail run its whole
+    length through the posts (4 slabs and rails would cost 3 more of each),
+    at the bays' phase. Straight and level: no scale or shear."""
+
+    role = "run"
+
+    def __init__(self, bays):
+        Bay.__init__(self, bays * PITCH)
+        self.bays = int(bays)
+        self.axes = tuple(self.x0 + PITCH * i for i in range(self.bays + 1))
+        self.posts = self.axes[:-1]
 
 
 class Post:
@@ -325,7 +349,8 @@ def gate_panels(g, panels):
     return [(a[1], b[0]) for a, b in zip(ups, ups[1:])]
 
 
-ROLES = {"panel": Bay(PITCH), "panel_half": Bay(HALF), "post": Post()}
+ROLES = {"panel": Bay(PITCH), "panel_half": Bay(HALF), "post": Post(),
+         "run_10m": Run(RUN_BAYS)}
 for _w, _width in OPENINGS.items():
     for _side in ("left", "right"):
         ROLES["gate_%s_%s" % (_w, _side)] = Gate(_width, _side)
@@ -344,6 +369,19 @@ def check_layout(piece=None):
             n = bay.pitch / DIAMOND
             if abs(n - round(n)) > 1e-6:
                 p.append("the %s's pitch holds %.3f diamonds, not a whole number" % (name, n))
+        if isinstance(bay, Run):
+            # the joint rule: posts on every bay axis from the -X joint on,
+            # none on the +X joint; a crossing of the mesh on each axis, as
+            # on every joint axis of the bays
+            want = [-bay.pitch / 2.0 + PITCH * i for i in range(bay.bays)]
+            if len(bay.posts) != bay.bays or any(
+                    abs(a - b) > EPS for a, b in zip(bay.posts, want)):
+                p.append("the %s's posts are not on its bay axes, the +X joint's left out" % name)
+            if abs(bay.axes[-1] - bay.x1) > EPS or abs(bay.x0 + bay.x1) > EPS:
+                p.append("the %s's joint axes are not at -/+ half its length" % name)
+            if any(abs((a - bay.x0) / DIAMOND - round((a - bay.x0) / DIAMOND)) > 1e-6
+                   for a in bay.axes):
+                p.append("a post axis of the %s is off the mesh's crossings" % name)
     if not Z_MESH + 0.0005 < Z_RAIL - R_RAIL:
         p.append("the mesh's slab touches the rail")
     if not Z_RAIL + R_RAIL < Z_POST - 0.005:
@@ -684,9 +722,9 @@ def rail(S, bay, n):
     S.face([p(x1, phi) for phi in reversed(phis[:-1])], patch("blank"), 0)
 
 
-def post(S, level):
-    """The post as a solid of revolution of its profile, from the centre
-    of its foot up to the centre of its top: the tube, the cap's underside
+def post(S, level, x=0.0):
+    """The post on the axis *x* as a solid of revolution of its profile,
+    from the centre of its foot up to the centre of its top: the tube, the cap's underside
     and side, its dome (LOD0) and top. Sides on the POST band (U once
     round, V the height), shaded smooth per ring; foot, underside and top
     on patches."""
@@ -701,16 +739,20 @@ def post(S, level):
     th = [2.0 * math.pi * k / n for k in range(n + 1)]
 
     def p(r, z, t):
-        return (r * math.cos(t), r * math.sin(t), z)
+        return (x + r * math.cos(t), r * math.sin(t), z)
+
+    def top(co):
+        u, v = cap_top(co)
+        return (u - x * PPM, v)
     S.face([p(prof[0][0], 0.0, t) for t in reversed(th[:-1])], patch("blank"), 0)
     for i, ((ra, za), (rb, zb)) in enumerate(zip(prof, prof[1:])):
         if rb < EPS:                               # the top: a fan or a flat face
             if abs(za - zb) < EPS:
-                S.face([p(ra, za, t) for t in th[:-1]], cap_top, 0)
+                S.face([p(ra, za, t) for t in th[:-1]], top, 0)
             else:
                 for k in range(n):
-                    S.face([p(ra, za, th[k]), p(ra, za, th[k + 1]), (0.0, 0.0, zb)],
-                           cap_top, 0, group="dome")
+                    S.face([p(ra, za, th[k]), p(ra, za, th[k + 1]), (x, 0.0, zb)],
+                           top, 0, group="dome")
             continue
         for k in range(n):
             quad = [p(ra, za, th[k]), p(ra, za, th[k + 1]), p(rb, zb, th[k + 1]),
@@ -881,8 +923,9 @@ def gate(S, g, level):
 
 def build_lod(name, piece, level):
     """One tier as an unlinked object: its closed solids, which touch
-    nothing, triangulated and checked closed with no zero-area face. A left
-    gate is the right one mirrored in x."""
+    nothing (a run's slab and rail pass through its posts, as laid bays'
+    ends stand in theirs), triangulated and checked closed with no
+    zero-area face. A left gate is the right one mirrored in x."""
     import bmesh
     from asset_build import to_object
     S = Solids()
@@ -898,6 +941,8 @@ def build_lod(name, piece, level):
     else:
         slab(S, piece, 0.0, Z_MESH, HT)
         rail(S, piece, RAIL_SIDES[level])
+    for x in getattr(piece, "posts", ()):
+        post(S, level, x)
     S.finish()
     bm = S.B.bm
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
@@ -915,8 +960,8 @@ def build_lod(name, piece, level):
 # ==================================================================== facts
 def footprint(piece):
     """The plan outline at ground level, build frame: a bay's slab, the
-    post's tube (LOD0); a gate's, the rectangle round what stands on the
-    ground (the guide's legs and the carriages; the leaf rides above it)."""
+    post's tube (LOD0), a run's both as one outline; a gate's, the
+    rectangle round what stands on the ground (the guide's legs and the carriages; the leaf rides above it)."""
     if isinstance(piece, Gate):
         hx = CARRIAGE[0] / 2.0
         x0, x1 = GUIDE_X[0], piece.carriages[1] + hx
@@ -926,6 +971,20 @@ def footprint(piece):
         n = POST_SIDES[0]
         return [(R_POST * math.cos(2 * math.pi * k / n), R_POST * math.sin(2 * math.pi * k / n))
                 for k in range(n)]
+    if isinstance(piece, Run):
+        # along the street side from the -X end and back along the yard's:
+        # each tube's 12-gon, cut where the slab's face enters its first edge
+        # either side of the slab
+        n = POST_SIDES[0]
+        ring = [(R_POST * math.cos(2 * math.pi * k / n), R_POST * math.sin(2 * math.pi * k / n))
+                for k in range(1, n // 2)]                 # above the slab, +X to -X
+        cut = R_POST + (ring[0][0] - R_POST) * HT / ring[0][1]
+        side = []
+        for i, a in enumerate(piece.posts):
+            side += [(a - (cut if i else R_POST), HT if i else 0.0)]
+            side += [(a + x, y) for x, y in reversed(ring)] + [(a + cut, HT)]
+        side.append((piece.x1, HT))
+        return [(x, 0.0 - y) for x, y in side] + side[:0:-1]
     return [(piece.x0, -HT), (piece.x1, -HT), (piece.x1, HT), (piece.x0, HT)]
 
 
@@ -951,17 +1010,23 @@ def line(piece):
 
 def facts(piece):
     """The facts sidecar's per-piece half: no storeys, dwellings or doors;
-    the line (a gate's with its gate block)."""
-    return {"hero": False, "dwellings": 0, "footprint": footprint(piece), "storeys": [],
-            "doors": [], "line": line(piece)}
+    the line (a gate's with its gate block). A run states none, as the brick
+    runs do: LINE_KEYS has no key for posts inside a piece, and its joint
+    rule is check_layout()'s and its notes.md's."""
+    out = {"hero": False, "dwellings": 0, "footprint": footprint(piece), "storeys": [],
+           "doors": []}
+    if not isinstance(piece, Run):
+        out["line"] = line(piece)
+    return out
 
 
 # ==================================================================== asset
 def piece_asset(here, role):
     """(Asset, build_all, facts) for the piece of *role* (ROLES); the pivot
     is authored at the origin (asset_build.Asset's pivot=), which is also
-    the plan's centre for a bay or post, and on the opening's edge plane,
-    outside the piece, for a gate. The bays and gates carry the cutout."""
+    the plan's centre for a bay or post (a run's -X post reaches a radius
+    past its joint axis), and on the opening's edge plane, outside the
+    piece, for a gate. The bays, runs and gates carry the cutout."""
     import asset_build
     asset_build.check_toolchain()
     piece = ROLES[role]
