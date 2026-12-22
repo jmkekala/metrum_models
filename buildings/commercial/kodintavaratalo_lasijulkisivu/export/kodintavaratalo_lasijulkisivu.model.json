@@ -3,7 +3,7 @@
   "version": 4,
   "name": "kodintavaratalo_lasijulkisivu",
   "path": "buildings/commercial/kodintavaratalo_lasijulkisivu",
-  "source": {"commit": "70d831c9913d10a36f86151427d25782ee3b7744", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "6b99c4ea3ebd5cd0ce03559d7ec03043d8ba11d3", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-18.0, 0.0, -13.84], "max": [18.0, 8.8, 13.84]},
   "footprint": [
