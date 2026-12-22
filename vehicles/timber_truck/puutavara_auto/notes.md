@@ -46,8 +46,9 @@ the leaf from 1.16 to 3.12 m over two painted steps in the bumper block.
 Disjoint closed solids, each turned outward by its signed volume and checked
 closed and consistently wound (`timber_unit.check_solids()`). The shared half
 is `scripts/timber_unit.py` (atlas sheet, twin wheels, bunks, rear lamp rows,
-logs); `cab_atlas.py` keeps the cab's plan rings and pictures, `build.py` the
-stations.
+logs); `scripts/truck_cab.py` keeps the cab's plan rings, pictures and
+solids, which the peat truck shares; `cab_atlas.py` the headboard, crane and
+far pictures, `build.py` the stations.
 
 - Cab: one loft through nine plan rings from the floor line to the roof
   (seven on `LOD1`, six on `LOD2`), front corners of radius 0.20 m in four
@@ -225,7 +226,8 @@ removed without opening a solid.
 One 1024 atlas, `atlas.SS` 4. Rows 0–640 are the timber units' shared sheet,
 painted by `scripts/timber_unit.py` (log pictures, bark, wheel, frame, bunk,
 stanchion and lamp regions; the same as the dolly's and the trailer's); the
-rows from 640 are this truck's, painted by `cab_atlas.py`: the cab's side and
+rows from 640 are this truck's, painted by `cab_atlas.py` (the cab's by
+`scripts/truck_cab.py`): the cab's side and
 its unrolled front at 88 texels/m, back and roof at 64, the windscreen and
 side pane as all-glass regions at 64, the headboard at 48, the far tier's
 chassis picture at 28 (the whole length), and flat patches for trim, crane and visor alone in their
