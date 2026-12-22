@@ -3,7 +3,7 @@
   "version": 4,
   "name": "elementtitalo_parveketornit",
   "path": "buildings/residential/elementtitalo_parveketornit",
-  "source": {"commit": "9d9726e9becf966091108d6d14eee99e1bc84abe", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "242153a76711fa84366cb0c588095ddf63fd7b9b", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-30.65, 0.0, -6.9], "max": [30.65, 22.9, 6.9]},
   "footprint": [
