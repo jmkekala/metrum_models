@@ -1,0 +1,42 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "mokki_hewn_log",
+  "path": "buildings/residential/mokki_hewn_log",
+  "source": {"commit": "d06b7347e0121d16fd71b4f3c3e6224640b75c23", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-4.79, 0.0, -4.3], "max": [4.79, 5.5, 4.3]},
+  "footprint": [
+    [-4.11, -2.0],
+    [4.29, -2.0],
+    [4.29, 3.8],
+    [-4.11, 3.8]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.36, "area_m2": 48.72}
+  ],
+  "dwellings": 1,
+  "doors": [
+    {"id": "front", "kind": "entrance", "position": [1.29, 0.36, 3.8], "facing": [0.0, 0.0, 1.0], "width_m": 0.9, "height_m": 2.0, "floor_y_m": 0.36, "storey": 0, "main": true},
+    {"id": "veranda", "kind": "service", "position": [0.69, 0.36, -2.0], "facing": [0.0, 0.0, -1.0], "width_m": 0.9, "height_m": 2.0, "floor_y_m": 0.36, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "mokki_hewn_log_lod0.glb", "triangles": 1436, "sha256": "6b1aa7908dbe27a85e95b6f423fb86b8f4a63155a97ed39fbccef99aad88fbbc"},
+    {"file": "mokki_hewn_log_lod1.glb", "triangles": 1328, "sha256": "51bd64f2429ddd404db1c0983e44d703ba2e95128306b8a4e997935393279090"},
+    {"file": "mokki_hewn_log_lod2.glb", "triangles": 1040, "sha256": "f5d6b6f5cefad3aeb33112e0208273bc5ae44551ea0c66e479940901865860e6"},
+    {"file": "mokki_hewn_log_lod3.glb", "triangles": 452, "sha256": "102fe1cc39f93536f5e3aa72011fa66d2198b3396cec286b35b437f8e131ac3b"}
+  ],
+  "textures": {
+    "orm": {"file": "mokki_hewn_log_orm.png", "sha256": "fdf088f530e4e2e7b30d264a9a0517f9c76cff68c4633167466c83980252b04c"},
+    "normal": {"file": "mokki_hewn_log_normal.png", "sha256": "9ae64faadb7b1597650a40b00840dcd1d580ee7307f1e72f11ee265d00badb2b"},
+    "emission": {"file": "mokki_hewn_log_emission.png", "sha256": "95c190ef0650f7cd9219c91df0f1af105cb61d16c59c570c870f14bd78088f9a"}
+  },
+  "variants": [
+    {"id": "tar_brown", "albedo": "mokki_hewn_log_albedo_tar_brown.png", "sha256": "b4c219c7274ef2e8325350eb55cd09744d4a9ce9124e9baa29b673956382eb9d"},
+    {"id": "red_ochre", "albedo": "mokki_hewn_log_albedo_red_ochre.png", "sha256": "bdeafed47561df75cd24ee15432ff63a3e9f2d7d6fd1dfbf1fccb474ef03a7fe"},
+    {"id": "grey_green", "albedo": "mokki_hewn_log_albedo_grey_green.png", "sha256": "1d1493c5611c0a9725709daf3beff07168b799176c01f4d6b051f8b806d1a37e"}
+  ],
+  "default_variant": "tar_brown",
+  "preview": {"file": "../preview.png", "sha256": "45faa2c7c7c449e205a8c47f9b34cfab37df9f1194c0289673a3786a188e6a8e"},
+  "hero": false
+}

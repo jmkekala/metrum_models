@@ -1,0 +1,797 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+"""The log walls of the lakeside cottages and their saunas, and the parts that
+come with them: the atlas painters, the sheet they are laid out on, and the
+closed solids a build.py joins.
+
+An asset keeps what describes it: its sizes and palette in facade_atlas.py,
+its massing, elevations and checks in build.py. What log buildings share is
+here, in two halves.
+
+The texture half (numpy alone at import; painting needs scipy and Pillow):
+
+    PROFILES        hewn, round and smooth logs: relief, how the face curves
+                    to its joints, how far the joints wander, checks, adze
+                    facets
+    paint_logs()    a band of courses, *course* px each, counted from *y_ref*
+    paint_ends()    a crossed corner's upright strip of log ends
+    paint_fieldstone()  a base of field stones, periodic in U
+    paint_boards()  boards along U: decking with gaps, or a tight ceiling
+    paint_window(), paint_door()    a cased opening from its table entry
+    Sheet           the atlas layout of one building from its sizes: bands
+                    that wrap in U (WALL with V its height from the ground,
+                    DECK, TRIM, PINE, ROOF) and shelf-packed regions above
+                    them; paint(), export() and run()
+    HEWN            the palette the hewn set's cottage and sauna share
+
+The mesh half (inside Blender):
+
+    Kit             walls with their openings, log_run() (a parapet, a tie
+                    beam), cross() (a wall's crossed end), beam() (a post, a
+                    purlin), corner_stone(), gable_roof(), purlins(),
+                    stack(), box(), and tier(), the union and its cleanup
+
+    import log_cabin
+    SHEET = log_cabin.Sheet("mokki_hewn_log", base=0.41, wall_h=4.55, ...)
+    if __name__ == "__main__":
+        log_cabin.run(SHEET, HERE)
+
+    K = log_cabin.Kit(L.SHEET)              # in build.py
+    K.wall(B, p0, p1, outline, items, "ring")
+    obj = K.tier(B, [(K.gable_roof(...), "tmp_roof"), ...], loose, level)
+
+A course is whole pixels (0.1875 m is 12 px) and every wall, corner strip,
+parapet and beam takes its V from height, so the courses run round the
+corners and meet. U is the position along the wall, so solids that lie in one
+plane agree and the cleanup can merge them.
+"""
+
+import math
+import os
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import atlas  # noqa: E402
+import glazing  # noqa: E402
+
+# relief: metres from joint to face; power: the face's curve across a course
+# (2 round, high flat); gap: the dark joint's half width, px; warp: how far
+# the joints wander, px; tone: log to log; check: drying cracks; facet: the
+# adze's marks, metres; end: the superellipse of a log's end
+PROFILES = {
+    "hewn": dict(relief=0.026, power=5.0, gap=1.0, warp=0.55, tone=0.20, check=0.42,
+                 facet=0.0022, end=7.0),
+    "round": dict(relief=0.060, power=2.0, gap=1.3, warp=0.20, tone=0.14, check=0.34,
+                  facet=0.0, end=2.0),
+    "smooth": dict(relief=0.012, power=12.0, gap=0.7, warp=0.0, tone=0.08, check=0.20,
+                   facet=0.0, end=12.0),
+}
+
+(BLANK, STONE, STONE2, JOINT, LOG, END, ROOF, PINE, DECK, TRIM, CASE, SASH, GLASS, DOOR,
+ HANDLE, BRICK, BRICK2, MORTAR, RENDER) = range(19)
+SURFACE = {
+    BLANK: (0.95, 0.0), STONE: (0.88, 0.0), STONE2: (0.88, 0.0), JOINT: (0.96, 0.0),
+    LOG: (0.76, 0.0), END: (0.86, 0.0), ROOF: (0.52, 0.0), PINE: (0.70, 0.0),
+    DECK: (0.84, 0.0), TRIM: (0.58, 0.0), CASE: (0.62, 0.0), SASH: (0.52, 0.0),
+    GLASS: (glazing.ROUGHNESS, 0.0), DOOR: (0.62, 0.0), HANDLE: (0.42, 0.80),
+    BRICK: (0.88, 0.0), BRICK2: (0.88, 0.0), MORTAR: (0.94, 0.0), RENDER: (0.90, 0.0),
+}
+FIXED = {
+    BLANK: (48, 46, 44), STONE: (134, 132, 126), STONE2: (143, 132, 121), JOINT: (74, 71, 66),
+    ROOF: (87, 85, 82), PINE: (154, 124, 90), DECK: (142, 131, 116), GLASS: glazing.BASE,
+    HANDLE: (58, 56, 54), BRICK: (142, 82, 64), BRICK2: (112, 66, 54), MORTAR: (158, 150, 138),
+    RENDER: (198, 192, 180),
+}
+PALETTE_IDS = {"log": LOG, "end": END, "trim": TRIM, "case": CASE, "sash": SASH, "door": DOOR}
+HEWN = {
+    # tar and brown stain, white sashes in casings of the walls' own colour
+    "tar_brown": {"log": (83, 63, 49), "end": (90, 70, 55), "trim": (203, 197, 183),
+                  "case": (93, 72, 56), "sash": (221, 217, 206), "door": (78, 62, 50)},
+    # red ochre with white trim
+    "red_ochre": {"log": (121, 53, 41), "end": (125, 61, 48), "trim": (220, 216, 205),
+                  "case": (218, 214, 203), "sash": (225, 222, 212), "door": (92, 72, 58)},
+    # a grey green stain with white trim
+    "grey_green": {"log": (110, 115, 101), "end": (118, 123, 108), "trim": (221, 219, 208),
+                   "case": (219, 217, 206), "sash": (226, 224, 214), "door": (82, 90, 79)},
+}
+
+
+# ============================================================== painters
+def paint_logs(c, x0, x1, y0, y1, mid, course, y_ref, profile="hewn", seed=31):
+    """Horizontal logs over a rect, *course* px each, counted from *y_ref*,
+    where the first one's straight foot lies."""
+    p = PROFILES[profile]
+    sy, sx, Y, X = c.field(x0, x1, y0, y1)
+
+    def nz(k, su, sv):
+        return atlas.noise(c, seed + k, su, sv)[sy, sx]
+    q = Y - y_ref
+    if p["warp"]:
+        q = q + p["warp"] * nz(1, 40.0, 4.0) * np.clip(q / 5.0, 0.0, 1.0)
+    k = np.floor(q / course).astype(np.int64)
+    t = np.abs(2.0 * (q / course - k) - 1.0)
+    d = (1.0 - t) * course / 2.0                    # px to the nearest joint
+    face = np.sqrt(np.clip(1.0 - t * t, 0.0, 1.0)) if p["power"] == 2.0 else 1.0 - t ** p["power"]
+    lit = atlas.smoothstep(p["gap"] * 0.45, p["gap"] + 1.0, d)
+    tone = 1.0 + p["tone"] * (atlas.hash_unit(k, seed) - 0.5)
+    tone = tone * (1.0 + 0.045 * nz(2, 70.0, 5.0) + 0.040 * nz(3, 30.0, 0.45))
+    crack = atlas.smoothstep(1.7, 2.7, nz(4, 26.0, 0.34)) * (d > 1.6)
+    c.mid[sy, sx] = mid
+    c.shade[sy, sx] = tone * (0.40 + 0.60 * lit) * (1.0 - p["check"] * crack)
+    c.ao[sy, sx] = 0.45 + 0.55 * np.clip(d / 2.6, 0.0, 1.0)
+    h = p["relief"] * face - 0.004 * crack
+    if p["facet"]:
+        adze = nz(5, 4.5, 2.2)
+        h = h + p["facet"] * adze
+        c.shade[sy, sx] *= 1.0 + 0.030 * adze
+    c.height[sy, sx] = h
+
+
+def paint_ends(c, x, y, w, h, mid, course, y_ref, profile="hewn", bleed=4, seed=61):
+    """The stacked ends of a corner's crossed logs, *w* px wide, on the same
+    courses as the walls: end grain, with dark notches between."""
+    n = PROFILES[profile]["end"]
+    sy, sx, Y, X = c.field(x - bleed, x + w + bleed, y - bleed, y + h + bleed)
+    u = np.clip(np.abs(2.0 * (X - x) / w - 1.0), 0.0, 1.0)
+    k = np.floor((Y - y_ref) / course).astype(np.int64)
+    v = np.abs(2.0 * ((Y - y_ref) / course - k) - 1.0)
+    r = ((u * 0.97) ** n + (v * 1.13) ** n) ** (1.0 / n)
+    solid = atlas.smoothstep(1.04, 0.92, r)
+    ring = np.sin(9.0 * np.hypot(u, v) + 5.0 * atlas.hash_unit(k, seed))
+    grain = atlas.noise(c, seed, 1.0)[sy, sx]
+    c.mid[sy, sx] = mid
+    c.shade[sy, sx] = (0.34 + 0.66 * solid) * (0.92 + 0.16 * atlas.hash_unit(k, seed + 1)
+                                               + 0.05 * ring + 0.04 * grain)
+    c.ao[sy, sx] = 0.45 + 0.55 * solid
+    c.height[sy, sx] = 0.030 * solid
+
+
+def paint_fieldstone(c, x0, x1, y0, y1, mids, joint, seed=71, size=(0.34, 0.20)):
+    """Rough field stones laid dry with a little mortar, about *size* metres
+    each: jittered cells, periodic when the rect spans the canvas."""
+    sy, sx, Y, X = c.field(x0, x1, y0, y1)
+    nx = max(1, int(round((x1 - x0) / (size[0] * c.ppm))))
+    px, py = (x1 - x0) / nx, size[1] * c.ppm
+    j0, i0 = np.floor((Y - y0) / py).astype(np.int64), np.floor((X - x0) / px).astype(np.int64)
+    asp = px / py                                   # so cells keep their shape
+    best = [np.full(Y.shape, 1e9, np.float32) for _ in range(2)]
+    pos = [[np.zeros(Y.shape, np.float32) for _ in range(2)] for _ in range(2)]
+    who = np.zeros(Y.shape, np.int64)
+    for dj in (-1, 0, 1):
+        for di in (-2, -1, 0, 1, 2):
+            j, i = j0 + dj, i0 + di
+            key = (i % nx) * 131 + (j + 7)
+            cx = x0 + (i + 0.5 * (j % 2) + 0.5 + 0.62 * (atlas.hash_unit(key, seed) - 0.5)) * px
+            cy = y0 + (j + 0.5 + 0.55 * (atlas.hash_unit(key, seed + 1) - 0.5)) * py
+            d2 = ((X - cx) / asp) ** 2 + (Y - cy) ** 2
+            near, second = d2 < best[0], (d2 >= best[0]) & (d2 < best[1])
+            best[1] = np.where(near, best[0], np.where(second, d2, best[1]))
+            for a, v in ((0, cx), (1, cy)):
+                pos[1][a] = np.where(near, pos[0][a], np.where(second, v, pos[1][a]))
+                pos[0][a] = np.where(near, v, pos[0][a])
+            best[0] = np.where(near, d2, best[0])
+            who = np.where(near, key, who)
+    gap = np.hypot((pos[0][0] - pos[1][0]) / asp, pos[0][1] - pos[1][1])
+    d = (best[1] - best[0]) / (2.0 * np.maximum(gap, 1e-3))     # px to the border
+    d = d + 0.35 * atlas.noise(c, seed + 2, 2.5)[sy, sx]
+    dome = 1.0 - (1.0 - np.clip((d - 0.7) / 3.6, 0.0, 1.0)) ** 2
+    stone = d > 0.7
+    c.mid[sy, sx] = np.where(stone, np.where(atlas.hash_unit(who, seed + 3) < 0.36, mids[1],
+                                             mids[0]), joint)
+    rough = atlas.noise(c, seed + 4, 1.6)[sy, sx]
+    c.shade[sy, sx] = np.where(stone, (0.80 + 0.36 * atlas.hash_unit(who, seed + 5))
+                               * (0.88 + 0.12 * dome) * (1.0 + 0.05 * rough), 1.0)
+    c.ao[sy, sx] = np.where(stone, 0.66 + 0.34 * dome, 0.55)
+    c.height[sy, sx] = np.where(stone, 0.034 * dome + 0.002 * rough, 0.0)
+
+
+def paint_boards(c, y0, h, mid, pitch, seed, gap, dark, spread, depth, length=256.0):
+    """Boards along U, *pitch* px each with a *gap* px joint of shade *dark*,
+    cut every *length* px, staggered from row to row."""
+    sy, sx, Y, X = c.field(0, c.size, y0 - 2, y0 + h + 2)
+    r = np.floor((Y - y0) / pitch).astype(np.int64)
+    d = (Y - y0) - r * pitch
+    s = X + 97.0 * r
+    q = np.floor(s / length).astype(np.int64) % int(c.size / length)
+    cut = (d < gap) | ((s % length) < 0.8)
+    c.mid[sy, sx] = mid
+    c.shade[sy, sx] = np.where(cut, dark, 1.0 - spread / 2.0
+                               + spread * atlas.hash_unit(r + 8, q, seed)) * (
+        1.0 + 0.045 * atlas.noise(c, seed, 30.0, 0.4)[sy, sx])
+    c.ao[sy, sx] = np.where(cut, 0.60, 1.0)
+    c.height[sy, sx] = np.where(cut, -depth, 0.0)
+
+
+def paint_roof(c, y0, h, over, ppm, pitch):
+    """Standing-seam sheet, its eave at row *y0* and its ridge *h* rows up,
+    then *over* rows of plain sheet: the metal strip a roof kit samples."""
+    top = y0 + h
+    c.paint(0, c.size, y0 - 4, top + over, ROOF, 1.0, 1.0, height=0.0)
+    sy, sx, Y, X = c.field(0, c.size, y0 - 4, top)
+    b = np.floor(X / pitch).astype(np.int64)
+    u = X - b * pitch
+    seam = u < 2.0
+    c.shade[sy, sx] = (0.95 + 0.10 * atlas.hash_unit(b, 23)) * np.where(
+        seam, 1.10, np.where((u < 3.8) | (u > pitch - 1.4), 0.76, 1.0))
+    c.ao[sy, sx] = np.where(seam, 1.0, np.where(u < 3.8, 0.82, 1.0))
+    c.height[sy, sx] = np.where(seam, 0.028 * np.clip(np.minimum(u, 2.0 - u) / 0.6, 0, 1), 0.0)
+    r0 = top - 0.14 * ppm
+    c.paint(0, c.size, r0, top + over, ROOF, 1.03, 1.0, height=0.010)
+    c.mul(0, c.size, r0 - 0.9, r0, 0.74, ao=0.76)
+
+
+def paint_trim(c, y0, h, bleed):
+    """The roof's edge, at eaves and gables alike: a light board under the
+    sheet's folded drip, with more of the board below it for the mips."""
+    k = y0 + h - 2.6
+    c.paint(0, c.size, y0 - bleed, k, TRIM, 1.0, 1.0, height=0.0)
+    c.mul(0, c.size, y0, y0 + 0.9, 0.86, ao=0.86)
+    c.mul(0, c.size, k - 1.0, k, 0.72, ao=0.72)
+    c.paint(0, c.size, k, y0 + h + 2, ROOF, 1.0, 1.0, height=0.024)
+    sy, sx, _Y, X = c.field(0, c.size, y0 - bleed, k)
+    c.shade[sy, sx] *= np.where((X % 256.0) < 0.9, 0.72, 1.0)
+
+
+def _pane(c, x0, x1, y0, y1):
+    c.paint(x0, x1, y0, y1, GLASS, 1.0, 0.9, height=0.0)
+    c.mul(x0, x1, y1 - 1.0, y1, 0.84, ao=0.82)
+
+
+def _casing(c, x, y, spec, mid):
+    """The boards round an opening, raised on the logs; returns the opening's
+    own rect in pixels."""
+    w, h, cs, cb, ct = (v * c.ppm for v in spec)
+    x1, y1 = x + w + 2 * cs, y + h + cb + ct
+    c.paint(x - 3, x1 + 3, y - 3, y1 + 3, mid, 1.0, 1.0, height=0.024)
+    c.bevel(x, x1, y, y1, 0.030, 1.0, base=0.018)
+    ox, oy = x + cs, y + cb
+    for a in (ox, ox + w):                          # the head runs over the sides
+        c.mul(a - (cs if a == ox else 0.0), a + (0.0 if a == ox else cs), oy + h - 0.4,
+              oy + h + 0.4, 0.72, ao=0.80)
+    if cb:                                          # a sill board
+        c.paint(x - 3, x1 + 3, y - 3, oy, mid, 1.05, 1.0, height=0.040)
+        c.mul(x, x1, y - 3, y + 0.8, 0.74, ao=0.76)
+    return ox, ox + w, oy, oy + h
+
+
+def paint_window(c, x, y, art):
+    """A casement window: *lights* side by side in white sashes, each cut into
+    *rows* by thin bars and *cols* by others."""
+    x0, x1, y0, y1 = _casing(c, x, y, art["size"], art.get("case", CASE))
+    c.paint(x0, x1, y0, y1, SASH, 0.96, 0.92, height=0.0)
+    n = art.get("lights", 1)
+    f, g, bar = 0.060 * c.ppm, 0.045 * c.ppm, 0.028 * c.ppm
+    lw = (x1 - x0) / n
+    for k in range(n):
+        a, b = x0 + k * lw, x0 + (k + 1) * lw
+        if k:
+            c.mul(a - 0.45, a + 0.45, y0, y1, 0.66, ao=0.75)
+        ga, gb = a + (f if k == 0 else g), b - (f if k == n - 1 else g)
+        gy0, gy1 = y0 + f * 1.15, y1 - f
+        c.lift(ga - 1.6, gb + 1.6, gy0 - 1.6, gy1 + 1.6, 0.010)
+        _pane(c, ga, gb, gy0, gy1)
+        for r in range(1, art.get("rows", 1)):
+            v = gy0 + (gy1 - gy0) * r / art["rows"]
+            c.paint(ga, gb, v - bar / 2, v + bar / 2, SASH, 0.98, 0.95, height=0.010)
+        for q in range(1, art.get("cols", 1)):
+            u = ga + (gb - ga) * q / art["cols"]
+            c.paint(u - bar / 2, u + bar / 2, gy0, gy1, SASH, 0.98, 0.95, height=0.010)
+    c.mul(x0, x1, y1 - 0.9, y1, 0.78, ao=0.78)
+    c.mul(x0, x0 + 0.7, y0, y1, 0.84, ao=0.84)
+
+
+def paint_door(c, x, y, art):
+    """A leaf of upright boards in a cased frame, with a glazed part when the
+    table gives one: *glass* = (x0, x1, z0, z1, cols, rows) in metres from the
+    leaf's lower left corner."""
+    x0, x1, y0, y1 = _casing(c, x, y, art["size"], art.get("case", TRIM))
+    c.paint(x0, x1, y0 - 3, y1, DOOR, 1.0, 1.0, height=0.0)
+    n = max(1, int(round((x1 - x0) / (0.115 * c.ppm))))
+    for k in range(n):
+        a, b = x0 + (x1 - x0) * k / n, x0 + (x1 - x0) * (k + 1) / n
+        c.mul(a, b, y0 - 3, y1, 0.94 + 0.12 * float(atlas.hash_unit(k, 5)))
+        if k:
+            c.paint(a - 0.45, a + 0.45, y0 - 3, y1, None, 0.58, 0.7, height=-0.008)
+    for a, b in ((x0, x0 + 0.8), (x1 - 0.8, x1)):
+        c.mul(a, b, y0, y1, 0.60, ao=0.70)
+    c.mul(x0, x1, y1 - 1.0, y1, 0.60, ao=0.70)
+    c.paint(x0, x1, y0 - 3, y0 + 1.6, DECK, 0.72, 0.8, height=0.010)      # the threshold
+    p = c.ppm
+    if art.get("glass"):
+        ga, gb, gc, gd, cols, rows = art["glass"]
+        ga, gb, gc, gd = x0 + ga * p, x0 + gb * p, y0 + gc * p, y0 + gd * p
+        fr = art.get("bead", SASH)
+        c.paint(ga - 0.045 * p, gb + 0.045 * p, gc - 0.045 * p, gd + 0.045 * p, fr, 0.98, 1.0,
+                height=0.012)
+        _pane(c, ga, gb, gc, gd)
+        bar = 0.028 * p
+        for r in range(1, rows):
+            v = gc + (gd - gc) * r / rows
+            c.paint(ga, gb, v - bar / 2, v + bar / 2, fr, 0.98, 0.95, height=0.012)
+        for q in range(1, cols):
+            u = ga + (gb - ga) * q / cols
+            c.paint(u - bar / 2, u + bar / 2, gc, gd, fr, 0.98, 0.95, height=0.012)
+    hx = x0 + 0.10 * p if art.get("handle", "left") == "left" else x1 - 0.10 * p
+    c.paint(hx - 1.0, hx + 1.0, y0 + 0.92 * p, y0 + 1.12 * p, HANDLE, 1.0, height=0.02)
+    c.mul(hx - 1.0, hx + 1.0, y0 + 0.92 * p - 1.0, y0 + 0.92 * p, 0.70, ao=0.85)
+
+
+# ================================================================= sheet
+class Sheet:
+    """One log building's atlas. Every size is in metres; V of WALL is height
+    from the ground, so rows need no second set of numbers.
+
+    base        the stone base's top, where the first log lies
+    wall_h      the highest wall the band must cover (a gable's peak)
+    course      one log, whole pixels; profile a PROFILES name
+    slope       the roof's length from eave edge to ridge, along the slope
+    roof_t      the roof edge's upright height
+    ceiling, deck   the depth of the porch's ceiling and floor
+    openings    name -> dict(kind "window" or "door", size (w, h, casing at
+                the sides, below, above), and the painter's own keys)
+    stack       (width, height, "brick" or "render"); width with its corbel
+    log_t       a log's thickness, the corner strip's width
+    ends_top    how high the corner strip reaches
+    variants    name -> palette (PALETTE_IDS)
+    """
+    BLEED = 8.0
+    GAP = 12.0
+
+    def __init__(self, name, base, wall_h, slope, roof_t, ceiling, deck, openings, stack,
+                 variants, ends_top, course=0.1875, profile="hewn", log_t=0.171875,
+                 fixed=None, size=1024, ppm=64.0, roof_ppm=40.0):
+        self.name, self.base, self.course, self.profile = name, base, course, profile
+        self.size, self.ppm, self.roof_ppm, self.log_t = size, ppm, roof_ppm, log_t
+        self.roof_t, self.openings, self.stack = roof_t, openings, stack
+        self.variants, self.default = variants, next(iter(variants))
+        self.fixed = dict(FIXED, **(fixed or {}))
+        y = 4.0
+        self.WALL_Y0, self.WALL_H = y, wall_h * ppm
+        y = math.ceil(y + self.WALL_H) + 10.0
+        self.DECK_Y0, self.DECK_H = y, deck * ppm
+        y = math.ceil(y + self.DECK_H) + 8.0 + self.BLEED
+        self.TRIM_Y0, self.TRIM_H = y, roof_t * ppm
+        y = math.ceil(y + self.TRIM_H) + 10.0
+        self.PINE_Y0, self.PINE_H = y, ceiling * ppm
+        y = math.ceil(y + self.PINE_H) + 12.0
+        self.ROOF_Y0, self.ROOF_H, self.OVER = y, slope * roof_ppm, 22.0
+        y = y + self.ROOF_H
+        self.PIPE_STRIP = (y + 6.0, y + 16.0)       # plain sheet over the ridge
+        self.top = math.ceil(y + self.OVER)
+        self.regions = {}
+        self._pack(ends_top)
+
+    # ------------------------------------------------------------- layout
+    def _pack(self, ends_top):
+        p = self.ppm
+        todo = []
+        for n, art in self.openings.items():
+            w, h, cs, cb, ct = art["size"]
+            todo.append((n, (w + 2 * cs) * p, (h + cb + ct) * p))
+        todo.append(("stack", self.stack[0] * p, self.stack[1] * p))
+        self.ends_z0 = self.base
+        todo.append(("ends", self.log_t * p, (ends_top - self.base) * p))
+        todo += [("block", 40.0, 28.0), ("slab", 96.0, 32.0)]
+        todo += [(n, 10.0, 10.0) for n in ("blank", "soot", "rim", "tread", "reveal", "cap")]
+        shelves = []                                # [x, y, height]
+        y = self.top + self.GAP
+        for n, w, h in sorted(todo, key=lambda t: -t[2]):
+            own = 8.0 if n == "ends" else 0.0       # dark and narrow: more of its own bleed
+            for s in shelves:
+                if s[0] + w + 2 * own + 6 <= self.size and h <= s[2]:
+                    break
+            else:
+                s = [8.0, y, h]
+                shelves.append(s)
+                y = math.ceil(y + h) + self.GAP
+            self.regions[n] = (s[0] + own, s[1], w, h)
+            s[0] = math.ceil(s[0] + w + 2 * own) + self.GAP
+        bad = atlas.region_problems(self.regions, self.size, bands_top=self.top)
+        if bad:
+            raise ValueError("%s: atlas layout: %s" % (self.name, "; ".join(bad)))
+
+    def bands(self):
+        return {
+            "WALL": ((0, self.WALL_Y0 + self.WALL_H + 2), {STONE, STONE2, JOINT, LOG}),
+            "DECK": ((self.DECK_Y0 - 2, self.DECK_Y0 + self.DECK_H + 2), {DECK}),
+            "TRIM": ((self.TRIM_Y0 - self.BLEED, self.TRIM_Y0 + self.TRIM_H + 2), {TRIM, ROOF}),
+            "PINE": ((self.PINE_Y0 - 2, self.PINE_Y0 + self.PINE_H + 2), {PINE}),
+            "ROOF": ((self.ROOF_Y0 - 4, self.top), {ROOF}),
+        }
+
+    # ----------------------------------------------------------- painting
+    def paint(self, ss=atlas.SS):
+        """Ids, shade, AO and height once; colour comes later, per variant."""
+        import brickwork
+        import weathering
+        c = atlas.Canvas(self.size, ss, self.ppm)
+        p, n = self.ppm, self.size
+        yb = self.WALL_Y0 + self.base * p
+        paint_logs(c, 0, n, yb, self.WALL_Y0 + self.WALL_H + 5, LOG, self.course * p, yb,
+                   self.profile)
+        paint_fieldstone(c, 0, n, 0, yb, (STONE, STONE2), JOINT)
+        c.mul(0, n, yb - 2.2, yb, 0.66, ao=0.66)            # under the sill log
+        paint_boards(c, self.DECK_Y0, self.DECK_H, DECK, 0.125 * p, 9, 0.9, 0.45, 0.20, 0.006)
+        paint_boards(c, self.PINE_Y0, self.PINE_H, PINE, 0.095 * p, 19, 0.7, 0.66, 0.18, 0.004)
+        paint_trim(c, self.TRIM_Y0, self.TRIM_H, self.BLEED)
+        paint_roof(c, self.ROOF_Y0, self.ROOF_H, self.OVER, self.roof_ppm, n / 28.0)
+        for name, art in self.openings.items():
+            x, y, _w, _h = self.regions[name]
+            (paint_door if art["kind"] == "door" else paint_window)(c, x, y, art)
+        x, y, w, h = self.regions["ends"]
+        paint_ends(c, x, y, w, h, END, self.course * p, y, self.profile, bleed=10)
+        x, y, w, h = self.regions["block"]
+        paint_fieldstone(c, x - 5, x + w + 5, y - 5, y + h + 5, (STONE, STONE2), JOINT, seed=88,
+                         size=(0.60, 0.62))
+        c.mul(x - 5, x + w + 5, y - 5, y + h + 5, 0.84)      # as dark as a course of stones
+        x, y, w, h = self.regions["stack"]
+        if self.stack[2] == "brick":
+            brickwork.paint(c, x - 4, x + w + 4, y - 4, y + h + 4, (BRICK, BRICK2, MORTAR),
+                            tone_courses=48, seed=5, y_ref=y + h, arris=0.003)
+        else:
+            c.paint(x - 4, x + w + 4, y - 4, y + h + 4, RENDER, 1.0, 1.0, height=0.0)
+            sy, sx, _Y, _X = c.field(x - 4, x + w + 4, y - 4, y + h + 4)
+            c.shade[sy, sx] *= 1.0 + 0.04 * atlas.noise(c, 91, 5.0)[sy, sx]
+            c.height[sy, sx] = 0.0015 * atlas.noise(c, 92, 1.2)[sy, sx]
+        x, y, w, h = self.regions["slab"]
+        c.paint(x - 4, x + w + 4, y - 4, y + h + 4, STONE, 1.05, 1.0, height=0.0)
+        sy, sx, _Y, _X = c.field(x - 4, x + w + 4, y - 4, y + h + 4)
+        worn = atlas.noise(c, 93, 9.0)[sy, sx]
+        c.shade[sy, sx] *= 1.0 + 0.05 * worn + 0.04 * atlas.noise(c, 94, 1.2)[sy, sx]
+        c.height[sy, sx] = 0.004 * worn
+        atlas.paint_patches(c, self.regions, {
+            "blank": (BLANK, 1.0, 0.5), "soot": (BLANK, 0.42, 0.35),
+            "rim": (BRICK2 if self.stack[2] == "brick" else RENDER, 0.92, 1.0),
+            "tread": (DECK, 0.86, 0.90), "reveal": (SASH, 0.86, 0.80), "cap": (LOG, 1.16, 1.0)})
+        c.check_bands(self.bands())
+        c.shade *= 1.0 + 0.020 * atlas.noise(c, 3, 40.0)
+        self._weather(weathering.Weather(c, clean=(GLASS,), steel=(ROOF, HANDLE)), yb)
+        c.pad()
+        return c
+
+    def _weather(self, w, yb):
+        """Moderate, a cottage looked after for sixty summers: the stones and
+        the sill log take the splash, the roof its runs, the deck its wear."""
+        p, n = self.ppm, self.size
+        w.grime(0.025)
+        w.fade((LOG, END, TRIM, CASE, SASH, DOOR), amount=0.09, base=0.02)
+        w.wash((LOG,), amount=0.018)
+        w.plinth(0, n, self.WALL_Y0, yb, (STONE, STONE2, JOINT))
+        w.splash(0, n, yb, yb + 0.8 * p, (LOG,), amount=0.12, specks=0.10)
+        w.roof(0, n, self.ROOF_Y0, self.ROOF_H, self.ROOF_H / self.roof_ppm, (ROOF,))
+        w.add("D", 0, n, self.DECK_Y0 - 2, self.DECK_Y0 + self.DECK_H + 2,
+              lambda Y, X, nz: 0.06 + 0.14 * nz("blotch"), (DECK,))
+        w.add("D", 0, n, self.TRIM_Y0 - self.BLEED, self.TRIM_Y0 + self.TRIM_H,
+              lambda Y, X, nz: 0.05 * nz("blotch") + 0.03, (TRIM,))
+        x, y, sw, sh = self.regions["stack"]
+        w.add("D", x - 4, x + sw + 4, y + sh - 0.35 * p, y + sh + 4,
+              lambda Y, X, nz: 0.30 * atlas.smoothstep(y + sh - 0.35 * p, y + sh, Y))
+        for name in ("block", "slab"):
+            x, y, bw, bh = self.regions[name]
+            w.add("D", x - 5, x + bw + 5, y - 5, y + bh + 5,
+                  lambda Y, X, nz: 0.06 + 0.14 * nz("blotch"))
+
+    def lut(self, variant):
+        t = np.zeros((256, 3), np.float32)
+        for i, col in self.fixed.items():
+            t[i] = col
+        for key, i in PALETTE_IDS.items():
+            t[i] = self.variants[variant][key]
+        return t
+
+    def export(self, out_dir, ss=atlas.SS):
+        """Every map into *out_dir*; returns the files written."""
+        c = self.paint(ss)
+        cav = atlas.cavity(c, radius_px=1.5, depth_m=0.014)
+        c.weather.dust(cav, (STONE, STONE2), amount=0.10)
+        os.makedirs(out_dir, exist_ok=True)
+        path = os.path.join(out_dir, self.name)
+        glass = atlas.coverage(c, GLASS)
+        rough = 0.03 * atlas.noise(c, 13, 20.0)
+        out = [atlas.save(atlas.orm(c, SURFACE, rough, 0.5 * cav), path + "_orm.png"),
+               atlas.save(atlas.normal_map(c, flat_ids=(GLASS,)), path + "_normal.png"),
+               atlas.save(glazing.night_rooms(glass > 0, atlas.emission(c, GLASS)),
+                          path + "_emission.png")]
+        for v in self.variants:
+            rgb = glazing.rooms(glass >= 0.5, atlas.albedo(c, self.lut(v), grime=0.20 * cav))
+            out.append(atlas.save(rgb, "%s_albedo_%s.png" % (path, v)))
+        return out
+
+
+def run(sheet, here):
+    """A facade_atlas.py's command line: `export` writes every map."""
+    if sys.argv[1:] == ["export"]:
+        for f in sheet.export(os.path.join(here, "export")):
+            print(f)
+    else:
+        print("usage: python3 facade_atlas.py export")
+
+
+# ================================================================== mesh
+class Kit:
+    """The closed solids of one log building, mapped onto its Sheet. Runs
+    inside Blender only. Walls are walked counter-clockwise seen from above,
+    outward on the right, as shell_build's frames are."""
+    DEPTH = {"window": 0.08, "door": 0.10}
+    CROSS = 0.20                # a crossed log's end past the wall it crosses
+
+    def __init__(self, sheet):
+        import asset_build
+        import shell_build
+        self.S, self.SB, self.AB = sheet, shell_build, asset_build
+        self.ppm = sheet.ppm
+
+    def builder(self):
+        return self.SB.Builder(self.S.size)
+
+    # ---------------------------------------------------------------- UVs
+    def patch(self, name):
+        return self.SB.uv_patch(self.S.regions[name])
+
+    def uv_logs(self, fr):
+        """Courses by height, U by position along the wall's direction, with
+        a shift per direction so that no two walls show the same logs."""
+        t, p, y0 = fr.t, self.ppm, self.S.WALL_Y0
+        off = 32.0 + 3.7 * round(t.x + 2.0 * t.y)
+        return lambda co: ((co.x * t.x + co.y * t.y + off) * p, y0 + co.z * p)
+
+    def uv_ends(self, fr):
+        x, y, w, _h = self.S.regions["ends"]
+        z0, p = self.S.ends_z0, self.ppm
+        return lambda co: (x + fr.s_of(co) / fr.L * w, y + (co.z - z0) * p)
+
+    def uv_length(self, along, across, origin, course=5):
+        """One log laid along *along*, its width *across* centred on a course
+        of the wall band: for a post, a purlin, a rail."""
+        s = self.S
+        yc = s.WALL_Y0 + (s.base + (course + 0.5) * s.course) * self.ppm
+        return lambda co: ((co - origin).dot(along) * self.ppm + 77.0 * course,
+                           yc + (co - origin).dot(across) * self.ppm * 0.94)
+
+    def uv_band(self, y0, along, across, zero, sign=1.0):
+        """A board band, U along the build frame's *along* axis and V from
+        *zero* on its *across* axis."""
+        p = self.ppm
+        return lambda co: ((getattr(co, along) + 32.0) * p,
+                           y0 + (getattr(co, across) - zero) * sign * p)
+
+    # -------------------------------------------------------------- walls
+    def rects(self, name, s, z):
+        return self.SB.item_rects(self.S.openings[name]["size"], s, z)
+
+    def opening(self, B, fr, name, s, z, mode):
+        """An opening centred on *s* with its sill at *z*; returns the outline
+        its wall gives up. "ring": casing on the wall, the leaf or sash set
+        back inside it; "flush": one flat face."""
+        rect_poly = self.SB.rect_poly
+        (ol, orr, ob, ot), (il, ir, ib, it) = self.rects(name, s, z)
+        fn = self.SB.uv_region(fr, self.S.regions[name], ol, ob, self.ppm)
+        o, i = rect_poly((ol, orr, ob, ot)), rect_poly((il, ir, ib, it))
+        kind = self.S.openings[name]["kind"]
+        if mode == "flush":
+            B.face([fr.P(*q) for q in o], fn)
+            return o
+        for k in range(4):
+            B.face([fr.P(*o[k]), fr.P(*o[(k + 1) % 4]), fr.P(*i[(k + 1) % 4]), fr.P(*i[k])], fn)
+        rev = self.patch("reveal")
+        self.SB.recess(B, fr, i, 0.0, self.DEPTH[kind], fn,
+                       [self.patch("tread") if kind == "door" else rev, rev, rev, rev])
+        if ob == ib:
+            return [(ol, ob), (il, ib), (ir, ib), (orr, ob), (orr, ot), (ol, ot)]
+        return o
+
+    def wall(self, B, p0, p1, outline, items=(), mode="ring"):
+        """One wall face of a body: *outline* in (s, z), *items* (name, s, z)."""
+        fr = self.SB.InwardFrame(p0, p1)
+        holes = [self.opening(B, fr, *i, mode) for i in items]
+        self.SB.fill_region(B, fr, outline, holes, self.uv_logs(fr))
+        return fr
+
+    # --------------------------------------------------------------- logs
+    def log_run(self, p0, p1, z0, z1, ext=(0.0, 0.0), ends=(True, True), top="cap",
+                bottom="blank", thick=None):
+        """Logs one thick from *p0* to *p1* on the wall plane between them,
+        *ext* metres longer at each end, where *ends* shows their end grain: a
+        parapet, a beam, or the crossed end of a wall."""
+        t = self.S.log_t if thick is None else thick
+        fr = self.SB.Frame(p0, p1)
+        a, b = -ext[0], fr.L + ext[1]
+        ring = [fr.P(a, 0.0)[:2], fr.P(b, 0.0)[:2], fr.P(b, 0.0, -t)[:2], fr.P(a, 0.0, -t)[:2]]
+        fns = [self.uv_ends(self.SB.Frame(p, q)) if k in (1, 3) and ends[k == 1]
+               else self.uv_logs(self.SB.Frame(p, q))
+               for k, (p, q) in enumerate(self.SB.edges(ring))]
+        return self.SB.prism(self.builder(), ring, z0, z1, fns, self.patch(top),
+                             self.patch(bottom))
+
+    def cross(self, p0, p1, at, z0, z1, grain=True):
+        """The end of wall *p0*-*p1* run past its corner: *at* 0 its start, 1
+        its end. It overlaps its own wall by 0.1 m for the union. Without
+        *grain* its end samples the wall band like its sides, so one that
+        runs to the ground keeps the stones' line."""
+        fr = self.SB.Frame(p0, p1)
+        s0, s1 = (0.0, 0.1) if at == 0 else (fr.L - 0.1, fr.L)
+        ext = (self.CROSS, 0.0) if at == 0 else (0.0, self.CROSS)
+        return self.log_run(fr.xy(s0), fr.xy(s1), z0, z1, ext,
+                            (grain and at == 0, grain and at == 1))
+
+    def beam(self, lo, hi, axis, course=3):
+        """A squared log filling the box *lo*..*hi*, its grain along *axis*
+        (0, 1, 2): a post, a purlin."""
+        from mathutils import Vector
+        lo, hi = Vector(lo), Vector(hi)
+        mid = (lo + hi) / 2.0
+        ax = [Vector((1.0, 0.0, 0.0)), Vector((0.0, 1.0, 0.0)), Vector((0.0, 0.0, 1.0))]
+        x, y, w, _h = self.S.regions["ends"]
+        ey = y + (4 + 0.5) * self.S.course * self.ppm
+
+        def fn(n):
+            if n == axis:
+                a, b = [k for k in range(3) if k != axis]
+                sa, sb = hi[a] - lo[a], hi[b] - lo[b]
+                return lambda co: (x + w / 2 + (co[a] - mid[a]) / sa * w * 0.94,
+                                   ey + (co[b] - mid[b]) / sb * self.S.course * self.ppm * 0.9)
+            across = next(k for k in range(3) if k not in (n, axis))
+            return self.uv_length(ax[axis], ax[across], mid, course + n)
+        side = [fn(1), fn(0), fn(1), fn(0)]
+        return self.SB.box(self.builder(), lo.x, hi.x, lo.y, hi.y, lo.z, hi.z, side, fn(2), fn(2))
+
+    def corner_stone(self, x0, x1, y0, y1, z1, taper=0.03):
+        """A big squared stone under a corner, a little wider at its foot."""
+        B, t = self.builder(), taper
+        lo = [(x0 - t, y0 - t), (x1 + t, y0 - t), (x1 + t, y1 + t), (x0 - t, y1 + t)]
+        hi = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+        x, y, w, h = self.S.regions["block"]
+        for (a, b), (d, e) in zip(self.SB.edges(lo), self.SB.edges(hi)):
+            B.face([a + (0.0,), b + (0.0,), e + (z1,), d + (z1,)],
+                   [(x, y), (x + w, y), (x + w - 2, y + h), (x + 2, y + h)])
+        B.face([q + (z1,) for q in hi], [(x + 2, y + 2), (x + w - 2, y + 2),
+                                         (x + w - 2, y + h - 2), (x + 2, y + h - 2)])
+        B.face([q + (0.0,) for q in reversed(lo)], self.patch("blank"))
+        return B
+
+    def box(self, r, z0, z1, side, top, bottom=None):
+        """A plain box over (x0, x1, y0, y1), its faces' UV functions given."""
+        return self.SB.box(self.builder(), *r, z0, z1, side, top, bottom or self.patch("blank"))
+
+    # --------------------------------------------------------------- roof
+    def gable_roof(self, ridge, a0, a1, w0, w1, half, out, z_wall, tan):
+        """A gable roof as one closed slab, its ridge along *ridge* ("x" or
+        "y") over the plan's centre line: *a0*..*a1* its ends, *w0*..*w1* the
+        gable walls, *half* the span to the eave walls' faces, *out* the
+        eaves, *z_wall* its underside at those faces. The underside is split
+        at the walls, so eaves and gables have boards of their own."""
+        S, p = self.S, self.ppm
+        B, t, be = self.builder(), S.roof_t, half + out
+        slope = math.sqrt(1.0 + tan * tan)
+
+        def P(a, b, z):
+            return (a, b, z) if ridge == "x" else (-b, a, z)
+
+        def ab(co):
+            return (co.x, co.y) if ridge == "x" else (co.y, -co.x)
+
+        def low(b):
+            return z_wall + (half - abs(b)) * tan
+
+        def sheet(co):
+            a, b = ab(co)
+            return ((a + 32.0) * p, S.ROOF_Y0 + (be - abs(b)) * slope * S.roof_ppm)
+
+        def eave_edge(co):
+            a, b = ab(co)
+            return ((a + 32.0) * p, S.TRIM_Y0 + (co.z - low(b)) * p)
+
+        def gable_edge(co):
+            _a, b = ab(co)
+            return ((b * slope + 32.0) * p, S.TRIM_Y0 + (co.z - low(b)) * p)
+
+        def under_eave(co):
+            a, b = ab(co)
+            return ((a + 32.0) * p, S.PINE_Y0 + (be - abs(b)) * p)
+
+        def under_gable(end):
+            def fn(co):
+                a, b = ab(co)
+                return ((b * slope + 32.0) * p, S.PINE_Y0 + abs(a - end) * p)
+            return fn
+
+        def below(plan, fn):
+            area = sum(q[0] * r[1] - r[0] * q[1] for q, r in self.SB.edges(plan))
+            B.face([P(a, b, low(b)) for a, b in (reversed(plan) if area > 0 else plan)], fn)
+        B.face([P(a0, -be, low(be) + t), P(a1, -be, low(be) + t), P(a1, 0.0, low(0) + t),
+                P(a0, 0.0, low(0) + t)], sheet)
+        B.face([P(a1, be, low(be) + t), P(a0, be, low(be) + t), P(a0, 0.0, low(0) + t),
+                P(a1, 0.0, low(0) + t)], sheet)
+        B.face([P(a0, -be, low(be)), P(a1, -be, low(be)), P(a1, -be, low(be) + t),
+                P(a0, -be, low(be) + t)], eave_edge)
+        B.face([P(a1, be, low(be)), P(a0, be, low(be)), P(a0, be, low(be) + t),
+                P(a1, be, low(be) + t)], eave_edge)
+        for a, g in ((a1, 1.0), (a0, -1.0)):        # walked with outside on the right
+            b0, b1, hb = -be * g, be * g, half * g
+            B.face([P(a, b0, low(be)), P(a, -hb, low(half)), P(a, 0.0, low(0)),
+                    P(a, 0.0, low(0) + t), P(a, b0, low(be) + t)], gable_edge)
+            B.face([P(a, 0.0, low(0)), P(a, hb, low(half)), P(a, b1, low(be)),
+                    P(a, b1, low(be) + t), P(a, 0.0, low(0) + t)], gable_edge)
+        for g in (-1.0, 1.0):
+            e, h = be * g, half * g
+            below([(a0, e), (a1, e), (a1, h), (w1, h), (w0, h), (a0, h)], under_eave)
+            below([(a0, h), (w0, h), (w0, 0.0), (a0, 0.0)], under_gable(a0))
+            below([(w1, h), (a1, h), (a1, 0.0), (w1, 0.0)], under_gable(a1))
+            below([(w0, h), (w1, h), (w1, 0.0), (w0, 0.0)], self.patch("blank"))
+        return B
+
+    def purlins(self, ridge, walls, half, z_wall, tan, at, out=0.38, size=0.20):
+        """The ends of the ridge log and the purlins under a gable's overhang,
+        *at* their places across the span; *walls* is ((a, outward sign), ...)."""
+        solids = []
+        for a, g in walls:
+            for b in at:
+                zc = z_wall + (half - abs(b)) * tan
+                drop = size / 2.0 * tan
+                a_lo, a_hi = sorted((a - 0.1 * g, a + out * g))
+                z_lo, z_hi = zc - drop - size * 0.9, zc + (0.03 if b == 0.0 else drop + 0.03)
+                r = ((a_lo, b - size / 2), (a_hi, b + size / 2))
+                if ridge == "y":
+                    r = ((-b - size / 2, a_lo), (-b + size / 2, a_hi))
+                solids.append(self.beam(r[0] + (z_lo,), r[1] + (z_hi,), 0 if ridge == "x" else 1))
+        return solids
+
+    # -------------------------------------------------------------- stack
+    def stack(self, x0, x1, y0, y1, zb, zt, wall, depth, corbel=None):
+        """A chimney open at the top round a sooted flue, its head *corbel*
+        (out, height) wider than its shaft when given."""
+        B, SB = self.builder(), self.SB
+        rx, ry, rw, rh = self.S.regions["stack"]
+        o, ch = corbel or (0.0, 0.0)
+
+        def ring(d):
+            return [(x0 - d, y0 - d), (x1 + d, y0 - d), (x1 + d, y1 + d), (x0 - d, y1 + d)]
+        mid = ((x0 + x1) / 2.0, (y0 + y1) / 2.0)
+
+        def side(k):
+            return lambda co: (rx + rw / 2 + ((co.x - mid[0]) if k % 2 == 0 else (co.y - mid[1]))
+                               * self.ppm, ry + rh - (zt - co.z) * self.ppm)
+        shaft, head, flue = ring(0.0), ring(o), ring(-wall)
+        zf, zc = zt - depth, zt - ch
+        rim, soot = self.patch("rim"), self.patch("soot")
+        for k in range(4):
+            a, b = SB.edges(shaft)[k]
+            d, e = SB.edges(head)[k]
+            f, g = SB.edges(flue)[k]
+            B.face([a + (zb,), b + (zb,), b + (zc,), a + (zc,)], side(k))
+            if corbel:
+                B.face([a + (zc,), b + (zc,), e + (zc,), d + (zc,)], rim)
+                B.face([d + (zc,), e + (zc,), e + (zt,), d + (zt,)], side(k))
+            B.face([d + (zt,), e + (zt,), g + (zt,), f + (zt,)], rim)
+            B.face([g + (zf,), f + (zf,), f + (zt,), g + (zt,)], soot)
+        B.face([q + (zf,) for q in flue], soot)
+        B.face([q + (zb,) for q in reversed(shaft)], self.patch("blank"))
+        return B
+
+    # ----------------------------------------------------------- assembly
+    def tier(self, body, solids, loose, level):
+        """*body* and *solids* joined by one exact union, welded, coplanar
+        faces merged where their UVs allow; *loose*, the lean roof kit,
+        appended after it and checked clear of everything."""
+        import bmesh
+        import roof_safety
+        AB = self.AB
+        base = AB.to_object(body, "tmp_body")
+        obj = AB.union(base, [AB.to_object(b, "tmp_%d" % i) for i, b in enumerate(solids)],
+                       snap=AB.SNAP)
+        obj.name = "{}_LOD{}".format(self.S.name, level)
+        obj.data.name = obj.name + "_mesh"
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-4)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        bmesh.ops.dissolve_limit(bm, angle_limit=0.001, verts=bm.verts[:], edges=bm.edges[:],
+                                 delimit={'UV', 'MATERIAL'})
+        bm.to_mesh(obj.data)
+        bm.free()
+        roof_safety.append(obj, loose, check=True)
+        return obj
