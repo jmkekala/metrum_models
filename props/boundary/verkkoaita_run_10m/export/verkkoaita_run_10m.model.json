@@ -3,7 +3,7 @@
   "version": 4,
   "name": "verkkoaita_run_10m",
   "path": "props/boundary/verkkoaita_run_10m",
-  "source": {"commit": "2015a8a21c22f2015b3cbcae537eded0c26e2023", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "c9d227be056228c751b2c3a2fbbc1e14ab62c0f0", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-5.033, 0.0, -0.033], "max": [5.0, 2.06, 0.033]},
   "footprint": [
