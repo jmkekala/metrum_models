@@ -3,7 +3,7 @@
   "version": 4,
   "name": "kaasukello_soihtu",
   "path": "buildings/industrial/kaasukello_soihtu",
-  "source": {"commit": "c374755cdfaec59d56efb339639316b49566c1c4", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "2290f1135c65fa33ab45d0c52df9fdc10bd9ae96", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-4.48, 0.0, -4.48], "max": [4.48, 6.0, 4.48]},
   "footprint": [
