@@ -86,8 +86,9 @@ Z_BLEND = dict(front=(0.34, 1.10), crease=0.84, rear=(3.22, 3.62))
 # the mouth, then the lamps, leaning back to the bonnet's leading edge,
 # 0.12 behind the bumper: tall at their inner ends (0.585 to 0.80), their
 # feet climbing round the corner to a tip on the wing (0.76 to 0.87), where
-# the shoulder crease starts. Between the lamps the nose is plain paint:
-# no upper grille.
+# the shoulder crease starts. Between the lamps the painted nose carries a
+# slim upper grille: one slot 0.84 wide and 75 mm tall, 30 mm under the
+# bonnet's edge, its ends leaning with the lamps' inner ends.
 #
 # The tail: square corners close behind the rear wheels (the rows reach the
 # sides 0.22 to 0.25 ahead of the bumper line). The bumper's face from the
@@ -133,6 +134,11 @@ PLATE_REST = {"front": "intake"}    # the front plate stands on the mouth
 # ---------------------------------------------------------------- cap cells
 REFLECTOR = (0.624, 0.660, 0.520, 0.605)    # the bumper's upright red reflectors (LOD0)
 _MOUTH = ("R3", "R2", "R1", "RE")
+# the upper grille: its share of the band between the lamps' feet and the
+# bonnet's edge, and of the cell next to each lamp (LOD0: from the R1
+# column; LOD1: from the centre line), which leaves a painted post
+GRILLE_B = (0.52, 0.87)
+GRILLE_A = {0: 0.50, 1: 0.88}
 CAP_CELLS = {
     "front": [
         # the mouth, three rows of it, out to its slanted ends (the RE column)
@@ -142,9 +148,15 @@ CAP_CELLS = {
         # the daytime strip beside each end of the mouth: whole cells of the
         # slim band, so every tier that keeps the band has the same lens
         dict(rows=("S2", "S3"), co=("K3", "GT"), kind=("lamp", 9)),
-        # the band under the bonnet's edge: the plain nose, then each lamp
+        # the band under the bonnet's edge: the slim upper grille in the
+        # painted nose (LOD2 reads it from the island), then each lamp
         # from its tall inner end out: low beam, high beam, the indicator
         # round the corner and up the wing
+        dict(hi="SH", co=("R2", "R1"), levels=(0,), inset=(0.0, 1.0) + GRILLE_B, kind="grille"),
+        dict(hi="SH", cols=("R1", "RE"), levels=(0,), inset=(0.0, GRILLE_A[0]) + GRILLE_B,
+             kind="grille"),
+        dict(hi="SH", cols=("RC", "RE"), levels=(1,), inset=(0.0, GRILLE_A[1]) + GRILLE_B,
+             kind="grille"),
         dict(hi="SH", co=("K3", "GT"), kind=("lamp", 7)),
         dict(hi="SH", co=("K2", "GB"), kind=("lamp", 8)),
         dict(hi="SH", co=("K1", "SIDE"), kind="ind"),

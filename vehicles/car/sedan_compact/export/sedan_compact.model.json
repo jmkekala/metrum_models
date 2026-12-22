@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "sedan_compact",
   "path": "vehicles/car/sedan_compact",
-  "source": {"commit": "f86ce6b09d6def555aec6bec0be52e39eed24ec6", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "ca2712f5f54a0793589e9296028d008ec4000ba8", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.0, 0.0, -2.2425], "max": [1.0, 1.44, 2.2425]},
   "body": {
@@ -53,7 +53,7 @@
   "glass": [
     {"group": "glass_windscreen", "id": 32, "area_m2": 1.231},
     {"group": "glass_front_side", "id": 33, "area_m2": 0.444},
-    {"group": "glass_rear_side", "id": 34, "area_m2": 0.589},
+    {"group": "glass_rear_side", "id": 34, "area_m2": 0.48},
     {"group": "glass_rear", "id": 35, "area_m2": 0.806}
   ],
   "cargo": null,
@@ -67,19 +67,19 @@
   "coupling": null,
   "interior": null,
   "lods": [
-    {"file": "sedan_compact_lod0.glb", "triangles": 2778, "sha256": "7589f8287bd8f126fc9d2cc340d3790cfa1d24216841b19b1c6317093a82488a", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
-    {"file": "sedan_compact_lod1.glb", "triangles": 864, "sha256": "bb14f1177c87aec64c420f7395ab79cc5b4595e3612ca081b7dab54a0a064431", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
-    {"file": "sedan_compact_lod2.glb", "triangles": 218, "sha256": "4d8e349ebab2205ad4b533c1a5147e58d4e4fc98ce30bc3fb8bdde9b0f337794", "wheel_parts": false, "lamp_ids": true, "glass_ids": true},
+    {"file": "sedan_compact_lod0.glb", "triangles": 2778, "sha256": "7599d32027f1d0be7e9eab40613c7f8eb8f2059675e149342732f870d8260470", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
+    {"file": "sedan_compact_lod1.glb", "triangles": 864, "sha256": "b0673f0a7dcab34763b95af05be9147574388041fb3694eb13a09a8ffb1cd71b", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
+    {"file": "sedan_compact_lod2.glb", "triangles": 218, "sha256": "d5bad336abe2ea72566e3de0c7bda6711a852b0e5f1993b419db8fa44b9a324c", "wheel_parts": false, "lamp_ids": true, "glass_ids": true},
     {"file": "sedan_compact_lod3.glb", "triangles": 40, "sha256": "1fbf937b9adaab7db9c1e4f39b58fb47096d0121896f5af628702032bea4accc", "wheel_parts": false, "lamp_ids": false, "glass_ids": false}
   ],
   "textures": {
-    "orm": {"file": "sedan_compact_orm.png", "sha256": "8a76a8872b912feb9b37ff294a21d3848406d416632d371ac597cd8930f4faf8"},
-    "emission": {"file": "sedan_compact_emission.png", "sha256": "a379bd047c78cb1a4989625e21ed47765c332812e206e10610e8858af98ab3f9"},
-    "normal": {"file": "sedan_compact_normal.png", "sha256": "1bc27052ea833ee6ac3e0a7721ef7984fe38bb0dcca1d047291abeee4e2d6b38"}
+    "orm": {"file": "sedan_compact_orm.png", "sha256": "22362709d377c843124bb2e69241070fcaa045abb01c77c748ee2a7e905bb01e"},
+    "emission": {"file": "sedan_compact_emission.png", "sha256": "01ac3a7dae595d20b9f104fa8737fa9eb34d320e66de44c8c3be2fada98c843a"},
+    "normal": {"file": "sedan_compact_normal.png", "sha256": "1a28d30080784248b28b87b9db8fe373318840a0a9c5c49239a52345a33ef599"}
   },
   "variants": [
-    {"name": "plain", "albedo": {"file": "sedan_compact_albedo_plain.png", "sha256": "a369746f5b48d7990d531ade3c658409c11706a63560746455fefd409b0a1ef2"}, "paint": true}
+    {"name": "plain", "albedo": {"file": "sedan_compact_albedo_plain.png", "sha256": "35ab4ea3dbf1997fe96e45fdc4e859006eea35d6ba86de5bed9bbd97261af3e4"}, "paint": true}
   ],
   "default_variant": "plain",
-  "preview": {"file": "preview.png", "sha256": "59bcfa18d30455c54abc7a219d644417147b110a550e5ca1e654dd68510d4288"}
+  "preview": {"file": "preview.png", "sha256": "a8ea1690c449b4e53779f994c2dcf64fdc6528365b03efbbef016affe6700861"}
 }

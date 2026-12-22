@@ -1,0 +1,44 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "soodakattila_piippu",
+  "path": "buildings/industrial/soodakattila_piippu",
+  "source": {"commit": "d10122476e984e1da2504f37cdd3e40a6f376ac5", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-11.5, 0.0, -8.3], "max": [11.5, 58.0, 8.3]},
+  "footprint": [
+    [-11.5, -7.2],
+    [3.5, -7.2],
+    [3.5, 8.3],
+    [0.5, 8.3],
+    [0.5, 7.8],
+    [-11.5, 7.8]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 196.75},
+    {"floor_y_m": 4.0, "area_m2": 196.75}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [-1.1, 0.0, 7.8], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "service", "kind": "vehicle", "position": [-7.1, 0.0, 7.8], "facing": [0.0, 0.0, 1.0], "width_m": 3.0, "height_m": 3.0, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "soodakattila_piippu_lod0.glb", "triangles": 8470, "sha256": "0876045392078dab5a4cdac2cf18d33a0cc60a087b7a7ce13be12bdf402e7f46"},
+    {"file": "soodakattila_piippu_lod1.glb", "triangles": 3832, "sha256": "4e8c7f52536872ad07d35cce4d2562abdae9ed60c738bd6eeb6a19e20aea9087"},
+    {"file": "soodakattila_piippu_lod2.glb", "triangles": 1134, "sha256": "945b3dcfe13c01489257d99d394348c3f39ea1610a6fecee08b2e40f622b4baa"},
+    {"file": "soodakattila_piippu_lod3.glb", "triangles": 498, "sha256": "522f20278b2b1909cbfe47cbb2f10cb0d8f3b02fabde87edca72fe3d76622501"}
+  ],
+  "textures": {
+    "orm": {"file": "soodakattila_piippu_orm.png", "sha256": "be457baa28d782d2c174c4e76a5e87ba0b3e2f01be9aabb3d8ceb1af8a6a988b"},
+    "normal": {"file": "soodakattila_piippu_normal.png", "sha256": "0c17ef7a2dd74b602388986a8ab3c2d9c8104fb19a1998f7d5b5f63037572012"},
+    "emission": {"file": "soodakattila_piippu_emission.png", "sha256": "51404dcab0de5af136998b7c0ce779aa837084d1ba0071704292e509b396f985"}
+  },
+  "variants": [
+    {"id": "white_grey", "albedo": "soodakattila_piippu_albedo_white_grey.png", "sha256": "b4125bcecdbe9e6cb299155081bc4382c315cac1cde4cede57600b141afc66e4"},
+    {"id": "sand_brown", "albedo": "soodakattila_piippu_albedo_sand_brown.png", "sha256": "423bb4e31a8abb7fe8a334391c2e77a4af32e42aaf80dbf37f9f59a6c4900d53"}
+  ],
+  "default_variant": "white_grey",
+  "preview": {"file": "../preview.png", "sha256": "141b98c96f95e1d5a095ae3c1ab2271fe5ad670ed1373775d9d840250de3225b"},
+  "hero": false
+}

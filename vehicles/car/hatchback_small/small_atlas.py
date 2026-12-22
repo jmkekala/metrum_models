@@ -31,8 +31,12 @@ CAR = S.CAR
 ASSET = S.ASSET
 VARIANTS = [("plain", True)]
 DEFAULT_VARIANT = "plain"
-# a seven-spoke wheel on a small rim, its nuts under the centre cap
+# a seven-spoke wheel on a small rim, its nuts under the centre cap; the
+# pillars' black-outs gloss black, like the glass; the grown trim and glass
+# outlines filled whole
 OPTS = dict(gb_s=(1.04, 3.62, 80), row_x=(0.0, 0.865, 40),
+            grow_exact=True,
+            rough={"pillar": (0.10, 0.0)},
             side_rim=(0.215, 0.045),
             wheel=dict(roll=0.281, rib=0.248, bead=(0.205, 0.213), lip=0.192, wall=0.181,
                        window=(0.066, 0.174), spoke=(0.013, 0.027, 0.108), spokes=7,
@@ -52,7 +56,7 @@ _ARCH_S = _ARCH[0] - math.sqrt(_DOOR_R ** 2 - (DOOR_FOOT + 0.035 - _ARCH[1]) ** 
 # the bumper covers' joints on the flanks, level: from the front corner
 # under the headlamp to the front arch, and from the rear arch to the tail
 _JF = 0.615
-_JR = 0.652
+_JR = S.CAP["rear"]["rows"]["S3"][0] - 0.008      # the height of the same joint across the tail
 
 
 def _arch_s(axle, z, sign):
@@ -83,6 +87,20 @@ def mouth(P):
     P.put(mesh, mid=M["rim_dark"], height=-0.002)
 
 
+def upper_grille(P):
+    """The upper grille: a slim slot of upright fins over darkness in a
+    dark grey rim. Fins two texels wide every five, one centred on the
+    centre line and no wider than the rest: no slats, no lattice and no
+    centre mark."""
+    x, z = P.u, P.v
+    g = P.mid() == M["grille"]
+    gin = car_atlas.eroded(g, 1.5)
+    t = 1.0 / S.PPM
+    P.put(g, mid=M["rim_dark"], height=0.003)
+    P.put(gin, mid=M["grille"], height=-0.006)
+    P.put(gin & (np.mod(x + t, 5.0 * t) < 2.0 * t), mid=M["rim_dark"], height=0.002)
+
+
 ART = {
     "side": [
         # door cut lines; the rear door's follows the arch
@@ -95,7 +113,7 @@ ART = {
         ("line_v", DOOR_FOOT, DOOR_S[0], _ARCH_S),
         # the bumper covers' joints
         ("line_v", _JF, CAR.cap_d("front", "S5") - 0.01, _arch_s(0, _JF, -1)),
-        ("line_v", _JR, _arch_s(1, _JR, 1), 3.76),
+        ("line_v", _JR, _arch_s(1, _JR, 1), None),      # round the corner, whose outer cells map here
         # handles, under the shoulder crease
         ("handle", 1.895, 2.075),
         ("handle", 2.985, 3.165),
@@ -136,6 +154,7 @@ ART = {
     ],
     "front": [
         ("band", None, 0.274, dict(mid="lip", on=None)),      # the lip, and under it
+        upper_grille,
         # the plate stands on the mouth: mesh round it
         ("rrect", -1.0, S.PLATE_W / 2.0 + 0.02, _F3 + 0.002, _F4 - 0.002, 0.003,
          dict(mid="intake")),

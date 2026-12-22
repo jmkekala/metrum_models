@@ -69,6 +69,13 @@ glass faces are whole cells of those grids, or a cell split at a stated
 height (the daytime strip over the beams, the rear lamp's three cells).
 The front plate stands in a shallow recess in the bumper; the rear plate
 and the two door handles are rectangles cut into the doors' cells. The
+nose bumper's upper strip, from the grille's edge out round each corner,
+is a trim kind of its own (`bumper`, LOD0 and LOD1) whose faces map to a
+uniform black patch: its top edge climbs 0.09 m round the corner under
+the painted posts and lamps, and on the projected island that edge was a
+slanted line of texels, seen stepped at close range. Now it is the
+mesh's own edge. LOD2 has no such strip and reads the bumper there from
+the island, a texel under the edge. The
 arches are cut by exact booleans whose cutter faces become the dark
 liners. The mirrors are their own closed solids (`van_shape.mirror`): a
 black housing 0.35 m tall with an upper and a lower mirror glass, on two
@@ -262,7 +269,15 @@ pressed line -3 mm, the track -8 mm, handle scoops -10 mm under grips
 +10 mm, the roof's ribs +7 mm, the hinges +10 mm, grille slats +4 mm over
 -6 mm, the window seal +3 mm; glass and lens faces flat. The black trim is
 carried one texel up onto the paint over it, so a slanted trim edge finds
-no half-light texel. Weathering through `scripts/weathering.py` at the
+no half-light texel. The grown trim and glass outlines are filled whole
+(`grow_exact`): the kit's default left a strip inside one edge of each
+cell to the neighbour's trim, which showed as a ragged foot under the
+grille and a ragged intake slot; slivers under a texel wide at the
+intake cells' joints are tidied before its frame is drawn. The bumper's
+uniform patch (32 px) is toned to the island's black beside it (sRGB 43
+to 45), so the strip's joints do not show. One bonnet gap is drawn, on
+the top island, from wing to wing; nothing is drawn over the grille's
+head and the lamps. Weathering through `scripts/weathering.py` at the
 moderate level (the kit's: road film falling off above the sills, spray
 behind each wheel, dust on the lower tail), resolved neutral so the paint
 stays neutral.
@@ -328,6 +343,14 @@ this asset.
 
 ## Revision log
 
+- 2026-12-22, second round, the nose: the second bonnet edge painted
+  across the grille's head and over the lamps, which stopped short of the
+  corner, is removed (one bonnet gap remains, on the top island); the
+  grille's foot and the intake slot are clean (grown outlines filled
+  whole, slats moved off the foot rail); the bumper's upper edge under
+  the posts and the lamps is a mesh edge over a uniform patch instead of
+  a stepped line of texels. Triangles, bounds, wheels, doors, ids and
+  lenses unchanged.
 - 2026-12-22, finishing pass: the black trim carried one texel onto the
   paint (a dashed light line had run along the cab doors' foot and the
   bumpers' slanted edges); the rear doors' outer edges moved 0.087 m
