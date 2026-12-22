@@ -1,0 +1,35 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "ilmastusallas_kolme_linjaa",
+  "path": "buildings/industrial/ilmastusallas_kolme_linjaa",
+  "source": {"commit": "c81959f03b4a1c42e296743646135dfe679465d4", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-15.0, 0.0, -7.5], "max": [15.0, 4.5, 7.5]},
+  "footprint": [
+    [-14.9, -6.96],
+    [14.35, -6.96],
+    [14.35, 6.366],
+    [-14.9, 6.366]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "ilmastusallas_kolme_linjaa_lod0.glb", "triangles": 3236, "sha256": "c24806c97cda3d4c54b8b7faaf3439d722a27c96e4e50967c77470735ce208e9"},
+    {"file": "ilmastusallas_kolme_linjaa_lod1.glb", "triangles": 2680, "sha256": "39d01bc3a3b002882b52ba97de50ccd38fdaf37fd57ad3e28ccccac8271b149c"},
+    {"file": "ilmastusallas_kolme_linjaa_lod2.glb", "triangles": 1322, "sha256": "27be309d73aa87fde5ec1a771376956ca7e43bb6f8e2e0219f33d6db7714a849"},
+    {"file": "ilmastusallas_kolme_linjaa_lod3.glb", "triangles": 498, "sha256": "985c2615d5879d4b5575c17590d0d2bba430f0c7965ca69ceaf241e6ce02c892"}
+  ],
+  "textures": {
+    "orm": {"file": "ilmastusallas_kolme_linjaa_orm.png", "sha256": "48b9090136cf45dda05a1302683fa6ea30df34bb5f2f35388d69010fc23b0316"},
+    "normal": {"file": "ilmastusallas_kolme_linjaa_normal.png", "sha256": "dc9549975cadb1b510ae06172d9b5a7327805b258a5031d7485d731bd4f25fe3"},
+    "emission": {"file": "ilmastusallas_kolme_linjaa_emission.png", "sha256": "853e17a17be4300bdeb54d9726a2568512629ce70fad4e8906b0e93d6edf3651"}
+  },
+  "variants": [
+    {"id": "pale_concrete", "albedo": "ilmastusallas_kolme_linjaa_albedo_pale_concrete.png", "sha256": "b329462efe8bd207fa1c391ec1cb0ef38496022c22840ab91e18aa1eccd3e32a"}
+  ],
+  "default_variant": "pale_concrete",
+  "preview": {"file": "../preview.png", "sha256": "5f42cd113f643cfe5b7ab0e718811a7b6045eb693d07cd4a574cb96c361f106c"},
+  "hero": false
+}

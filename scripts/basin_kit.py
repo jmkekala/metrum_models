@@ -7,6 +7,7 @@ painters) and scripts/mill_build.py (the solids).
     # facade_atlas.py
     BK.water(c, rect, BK.ID_STILL)
     BK.flecks(c, rect, lambda X, Y: density, BK.ID_FOAM)
+    BK.water(c, rect, BK.ID_AERATED); BK.froth(c, rect, lambda X, Y: mat, seed)
     BK.coping(c, y0, h)
     BK.export(ASSET, out_dir, paint())
     # build.py, with K = mill_build.Kit(...)
@@ -18,7 +19,8 @@ numpy only at import: the solids half is handed the Kit and needs nothing of
 Blender's itself. An asset keeps its walls' solids, its layout and its plan.
 
 Water is a closed shell's opaque face that says what the water is, never what
-it reflects. It is not glazing: no emission, no weather, no relief.
+it reflects. It is not glazing: no emission, no weather, and no relief but an
+aerated basin's chop.
 
 Material ids 28 to 34 are this kit's; an asset's own stay below 28, the mill
 kit's start at 40. The solids take the flat cells of PATCH_SPEC. Every solid is
@@ -73,6 +75,56 @@ def flecks(c, rect, density, mid=ID_FOAM, size=1.6, seed=62, over=WATER, clump=6
     hit = (n > t) & np.isin(c.mid[sy, sx], over)
     c.mid[sy, sx][hit] = mid
     c.shade[sy, sx][hit] = 0.72 + 0.20 * np.clip(n[hit] - t[hit], 0.0, 1.4)
+
+
+def froth(c, rect, mat, seed, ppm=None, cell=1.5, thread=0.10, chop=0.0025, mid=ID_FOAM, over=(ID_AERATED,)):
+    """What fine bubbles make of water() of ID_AERATED: where they well up the
+    surface is a little paler and clear, and they drive the foam aside into
+    soft swirling threads, broken more often than not, between wells of very
+    unequal size about *cell* metres apart, *thread* wide at the most.
+    *mat*(X, Y), 0..1, X and Y in pixels, is the share of foam gathered there
+    besides, as at a wall. *chop* is the ripples' height in metres: export()
+    keeps it for the ids left out of its *flat*."""
+    from scipy.spatial import cKDTree
+    p = ppm or c.ppm
+    sy, sx, Y, X = c.field(*rect)
+    Y, X = np.broadcast_arrays(Y, X)
+
+    def noise(k, metres):
+        return atlas.noise(c, seed * 16 + k, metres * p)[sy, sx]
+    rs = np.random.RandomState(seed)
+    # turned about by the slow currents first, then ruffled
+    x = X / p + 0.24 * cell * noise(0, 0.62) + 0.05 * noise(1, 0.16)
+    y = Y / p + 0.24 * cell * noise(2, 0.62) + 0.05 * noise(3, 0.16)
+    slow, broad, curd, chops = noise(4, 0.45), noise(7, 1.5), noise(5, 0.05), noise(6, 0.10)
+    # mostly finer than a pixel, so that foam thins out softly and not in crumbs
+    fine = 0.35 * curd + 0.94 * rs.standard_normal(x.shape).astype(np.float32)
+
+    def wells(size):
+        """Metres to the nearest well, and past it to the border with the next."""
+        x0, x1, y0, y1 = (v / p for v in rect)
+        n = int((x1 - x0 + 2 * size) * (y1 - y0 + 2 * size) / size ** 2)
+        q = np.stack([rs.uniform(x0 - size, x1 + size, n), rs.uniform(y0 - size, y1 + size, n)], 1)
+        d, _i = cKDTree(q).query(np.stack([x.ravel(), y.ravel()], 1).astype(np.float32), k=2, workers=-1)
+        return d[:, 0].reshape(x.shape), (d[:, 1] - d[:, 0]).reshape(x.shape)
+    near, edge = wells(cell)
+    _n, small = wells(0.45 * cell)
+    here = 0.18 + 0.82 * atlas.smoothstep(-1.1, 1.5, slow + 0.25 * broad)     # how much of a border is foam at all
+    line = 0.52 * here * np.exp(-(edge / (thread * (0.25 + 0.65 * here))) ** 1.3)
+    haze = 0.09 * here * np.exp(-(edge / (4.0 * thread)) ** 1.5) + 0.015
+    lace = 0.20 * (1.1 - here) * np.exp(-(small / (0.45 * thread)) ** 1.3)
+    # in a gathered mat the wells still show, as thinner foam
+    m = np.clip(mat(X, Y) * (0.42 + 0.50 * np.exp(-(edge / (0.32 * cell)) ** 1.5) + 0.22 * here + 0.07 * curd), 0.0, 1.0)
+    share = 1.0 - (1.0 - line) * (1.0 - haze) * (1.0 - lace) * (1.0 - m)
+    well = np.exp(-(near / (0.45 * cell)) ** 2)
+    wet = np.isin(c.mid[sy, sx], over)
+    c.shade[sy, sx] *= np.where(wet, 0.96 + 0.08 * well + 0.05 * here + 0.02 * chops, 1.0)
+    # fine is a normal field: over the threshold with probability share
+    k = np.clip(share, 1e-6, 1.0 - 1e-6)
+    hit = wet & (fine > np.where(share < 0.02, 9.0, -0.60 * np.log(k / (1.0 - k))))
+    c.mid[sy, sx][hit] = mid
+    c.shade[sy, sx][hit] = (0.84 + 0.14 * share + 0.04 * curd)[hit]
+    c.height[sy, sx] += np.where(wet, p / c.ppm * chop * (chops + 1.5 * well), 0.0)
 
 
 def coping(c, y0, h, track=None, seed=71, ppm=64.0):
@@ -142,11 +194,12 @@ def treads(c, r, n):
         c.paint(a, b, y - MK.PAD, y + h + MK.PAD, ID_GALV, 0.95, 1.0)
 
 
-def export(asset, out_dir, c, variants=None, surface={}, fixed={}, emit=None,
+def export(asset, out_dir, c, variants=None, surface={}, fixed={}, emit=None, flat=WATER,
            dusty=(MK.ID_CONC, ID_GALV, ID_GRATE, MK.ID_STEEL, MK.ID_CAB)):
     """mill_kit.export() for an asset with water and no glass: water keeps
     its own roughness, as the kit's uneven sheen would leave its band. The
-    emission mask holds the lamps."""
+    normal map leaves the ids of *flat* without relief. The emission mask
+    holds the lamps."""
     os.makedirs(out_dir, exist_ok=True)
     cav = atlas.cavity(c, radius_px=1.5, depth_m=0.012)
     c.weather.dust(cav, dusty, amount=0.10)
@@ -155,7 +208,7 @@ def export(asset, out_dir, c, variants=None, surface={}, fixed={}, emit=None,
     rough[np.isin(c.mid, WATER)] *= 0.2
     path = os.path.join(out_dir, asset)
     out = [atlas.save(atlas.orm(c, {**MK.SURFACE, **SURFACE, **surface}, rough, 0.4 * cav), path + "_orm.png"),
-           atlas.save(atlas.normal_map(c, flat_ids=WATER), path + "_normal.png"),
+           atlas.save(atlas.normal_map(c, flat_ids=flat), path + "_normal.png"),
            atlas.save(atlas.emission_colours(c, emit or MK.EMIT), path + "_emission.png")]
     for v, palette in (variants or VARIANTS).items():
         rgb = atlas.albedo(c, MK.lut(palette, {**FIXED, **fixed}), grime=0.12 * cav)
