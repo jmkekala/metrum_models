@@ -7,10 +7,12 @@ class below the catalog's compact hatchback and read as one at a glance: a
 short nose, a cabin that is tall for the car's length, the rear wheel at
 the corner with the tail standing almost over it, and only two side panes
 ahead of a thick body-colour C-pillar. A composite with no recognisable
-make: no badge, script or centre mark anywhere, and no upper grille at all.
+make: no badge, script or centre mark anywhere.
 Its own face: tall headlamp units (0.585-0.80 at their inner ends) whose
-feet climb round the corner to a tip on the wing, a plain painted nose
-between them, and one upright-ended mouth in the bumper with a diagonal
+feet climb round the corner to a tip on the wing, between them a slim
+upper grille in the painted nose (one slot of upright fins, 0.84 m wide
+and 75 mm tall, 30 mm under the bonnet's edge), and one upright-ended
+mouth in the bumper with a diagonal
 mesh, the plate on its upper half and a straight daytime strip beside each
 end. Its own tail: upright lamps high on the corners (0.74-1.00), stacked
 clear, amber and red, with a red wrap round the corner; a plain tailgate
@@ -72,7 +74,13 @@ Lamp and glass faces are cells of the grids, cut where the tables say. Each
 headlamp is the band under the bonnet's edge from its tall inner end out:
 low beam, high beam, and the indicator in the tip that runs up the wing to
 a point. The daytime strip is the slim row at 0.372-0.410 in the bumper,
-the two cells beside the mouth's end. The mouth is the cells from the lip
+the two cells beside the mouth's end. The upper grille is a share of the
+band between the lamps (0.52 to 0.87 of its height: 0.697-0.772 on the
+centre line, rising 25 mm to its ends with the bonnet's edge), from the
+centre line to half way across the cell next to each lamp, which leaves a
+painted post 0.05 wide; its ends lean with the lamps' inner ends. LOD1
+keeps it as one cut cell a side; LOD2 has no faces for it and reads it,
+dark, from the island under its painted nose. The mouth is the cells from the lip
 to 0.54 between the fourth columns, with the plate cut into its upper
 half. At the rear the corner cell from 0.74 to 1.00 is one stack (reverse
 the lowest fifth, the indicator to 0.46, the tail and brake lamp above),
@@ -165,7 +173,7 @@ cabin is `glazing.night_rooms()` at 0.25 on the glass texels.
 Painted panels (B = 1) are neutral grey 228 sRGB before wear: the panel
 field (the area-weighted median of the painted texels, LOD0 and LOD1)
 measures 0.761 linear. The area-weighted painted mean per tier, linear:
-LOD0 0.718, LOD1 0.715 (-0.4 %), LOD2 0.685 (-4.7 %), LOD3 0.710 (-1.2 %).
+LOD0 0.716, LOD1 0.713 (-0.4 %), LOD2 0.678 (-5.4 %), LOD3 0.710 (-0.9 %).
 Panel gaps (doors, tailgate, fuel flap on the right rear quarter, the
 bumpers' joints, the roof's hinge line) and the bonnet's shut lines are
 dark gap lines with a groove in the height channel. Drawn on the paint: the
@@ -175,7 +183,10 @@ C-pillar behind the rear pane, the waist seal, the roof's ditches, the
 tailgate's handle recess, the front lip's chamfer. Unpainted: the black
 sill trim and bumper lips (body rows of their own on every tier), the cowl,
 the mouth (a diagonal lattice of 10 mm bars on a 44 mm pitch over darkness
-in a dark grey frame), the B-pillar's black-out, the mirror sail, the
+in a dark grey frame), the upper grille (upright fins 16 mm wide on a
+39 mm pitch over darkness in a dark grey rim, one fin on the centre line
+and no wider than the rest), the B-pillar's black-out (gloss black,
+roughness 0.10, as the glass beside it), the mirror sail, the
 spoiler's underside, the reflectors, lamps, glass and plates. Plates are
 blank white 0.52 x 0.11, unpainted, both in the bumpers: the front one on
 the mouth at 0.42-0.53, the rear one at 0.35-0.46. The preview multiplies
@@ -186,14 +197,15 @@ the paint by linear (0.0482, 0.1620, 0.1812), dull teal sRGB
 
 | Tier | Triangles | Ceiling |
 | --- | --- | --- |
-| LOD0 | 2,672 | 3,000 |
-| LOD1 | 866 | 900 |
+| LOD0 | 2,708 | 3,000 |
+| LOD1 | 886 | 900 |
 | LOD2 | 202 | 220 |
 | LOD3 | 40 | 40 |
 
 LOD0: the body's 16 stations on all rows, both end grids, the arches'
-18-sided cuts and liners, four 16-sided wheels, mirrors, wiper and fin; 200
-fewer than the compact hatchback, which has two more stations for its third
+18-sided cuts and liners, four 16-sided wheels, mirrors, wiper and fin
+(the upper grille's cells cost 36 triangles, and 20 on LOD1); fewer
+than the compact hatchback, which has two more stations for its third
 pane and a tailpipe. LOD1 keeps 11 stations (the roll station, two bonnet
 stations, the windscreen station and the one over the front seats go) on
 eight rows, the glass's foot among them (36 triangles, so its panes lie in
@@ -244,6 +256,7 @@ cheaper than two wheels), LOD3 0. No seats, no interior.
 
 Textured, not modelled: panel gaps, bonnet shut lines, handles, window and
 waist seals, the glass's printed bands, the mouth's frame and mesh, the
+upper grille's rim and fins, the
 front wipers (on the cowl), the fuel flap, bumper joints, the lip's
 chamfer, the tailgate's handle recess, the roof's ditches. No washer jets,
 tow eye, brake discs, fog lamps or tailpipe. Glass is opaque. Wheels have
@@ -336,6 +349,16 @@ this asset.
 
 ## Revision log
 
+- 2026-12-22, second round: an upper grille between the headlamps, where
+  the nose had been plain paint: a slim slot of upright fins under the
+  bonnet's edge, its own shape and pattern in the catalog, no centre
+  mark; faces on LOD0 and LOD1 (+36 and +20 triangles), a dark area on
+  LOD2. The mouth is unchanged. The B-pillar's black-out is gloss black
+  (it had shone light grey from behind). The rear bumper's joint runs
+  round the tail's corners at one height (it had stopped on the flank,
+  35 mm high). Grown trim and glass outlines are filled whole
+  (`grow_exact`). Bounds, wheels, doors, ids, lenses and glass areas
+  unchanged.
 - 2026-12-22, second critique round: the bumpers' profiles rounded under
   the lip and over the mouth (the front lip set back 0.110, the rows over
   the mouth leaning back sooner; the rear lip 0.068), the plate's row left

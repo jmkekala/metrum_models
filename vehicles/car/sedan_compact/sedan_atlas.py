@@ -32,8 +32,11 @@ ASSET = S.ASSET
 VARIANTS = [("plain", True)]
 DEFAULT_VARIANT = "plain"
 # the wheel face: seven spokes that widen toward a 16 inch rim, a plain hub
-# under a small cap (no nuts showing)
+# under a small cap (no nuts showing); the B-pillar's black-out gloss black,
+# like the glass; the grown trim and glass outlines filled whole
 OPTS = dict(gb_s=(1.14, 4.00, 80),
+            grow_exact=True,
+            rough={"pillar": (0.10, 0.0)},
             wheel=dict(roll=0.300, rib=0.264, bead=(0.215, 0.223), lip=0.203, wall=0.192,
                        window=(0.074, 0.184), spoke=(0.017, 0.030, 0.110), spokes=7,
                        hub=0.066, cap=0.028, nut=(0.046, 0.0, 0.0)))
@@ -52,7 +55,7 @@ _ARCH_S = _ARCH[0] - math.sqrt(_DOOR_R ** 2 - (DOOR_FOOT + 0.035 - _ARCH[1]) ** 
 # the bumper covers' joints on the flanks, level: from under the headlamp's
 # tip to the front arch, and from the rear arch to the tail
 _JF = CAR.cap_ze("front", "S5") - 0.020
-_JR = 0.655
+_JR = S.CAP["rear"]["rows"]["S3"][0] - 0.008      # the height of the same joint across the tail
 
 
 def _arch_s(axle, z, sign):
@@ -63,12 +66,21 @@ _BELT = ("belt", -0.004)
 _SEAL = (("belt", S.GB_LIFT - 0.016), ("belt", S.GB_LIFT + 0.010))   # the waist seal
 _FRAME = ("glass_top", 0.012)
 _COWL = (1.10, 0.045, 0.70)         # the cowl: s on the centre line, its bow, over this half-width
-(_SF, _LIFT), _SLIVER_HEAD = S.SLIVER
-_SLIVER_FOOT = (_SF, CAR.belt(_SF) + _LIFT)
-_C2 = (3.385, CAR.glass_top(3.385))               # the sliver's front upper corner
-# the rear door's glass has a straight head between the B- and the C-pillar,
-# which the seal follows
-_B2, _C1 = ((s, CAR.glass_top(s)) for s in (2.46, 3.315))
+# the side glass's head as the mesh has it: straight from station to
+# station, from the A-pillar's top to the rear door glass's upper rear
+# corner; the seal follows it. The pane's rear edge leans from that corner
+# down to the belt, where it meets the rear door's shut line: the seal on
+# it is the door's edge above the belt
+_ST = dict(CAR.key_stations())
+_HEAD = [_ST[n]["GT"][1:] for n in ("HD", "B1", "B2", "C1")]
+_PANE_FOOT = S.PANE_END[0]
+# the seals are drawn on the paint beside the glass over two texels and
+# more, so their cores stay solid along a slanted edge: the head's 18 mm
+# above the mesh's edge (the roof's rail leans, so that is 28 mm on it),
+# the rear edge's 26 mm behind it, and each 12 mm past the edge on the
+# glass's side, so the painted face finds no light texel on its edge
+_EDGE = 0.010                       # the rear edge's seal: its centre line this far behind the edge, in s
+_EDGE_FOOT = (DOOR_S[2] + 0.004, CAR.belt(DOOR_S[2]) - 0.004)
 # the boot lid: its shut line's half-width on the deck, through the lamps
 # and at the bumper's top (build.py's facts() states the lid from LID_X)
 _Z3, _Z4, _Z5, _ZH = (S.CAP["rear"]["rows"][r][0] for r in ("S3", "S4", "S5", "SH"))
@@ -100,28 +112,26 @@ ART = {
         ("line_v", DOOR_FOOT, DOOR_S[0], _ARCH_S),
         # the bumper covers' joints
         ("line_v", _JF, CAR.cap_d("front", "S5") - 0.01, _arch_s(0, _JF, -1)),
-        ("line_v", _JR, _arch_s(1, _JR, 1), S.L - 0.29),
+        ("line_v", _JR, _arch_s(1, _JR, 1), None),      # round the corner, whose outer cells map here
         # handles, under the shoulder crease
         ("handle", 2.045, 2.225),
         ("handle", 2.985, 3.165),
         # the doors' lower break, pressed a little deeper than the mesh has it
         ("press", "S3", 1.34, 3.05, dict(above=DOOR_FOOT + 0.01)),
-        # the door gaps carried up the pillars' black-outs
+        # the door gap carried up the B-pillar's black-out
         ("line_u", DOOR_S[1], ("belt",), _FRAME, dict(w=0.009, mid="rim_dark", on=("pillar",))),
-        ("line_u", DOOR_S[2], ("belt",), _FRAME, dict(w=0.009, mid="rim_dark", on=("pillar",))),
-        # window surround: the waist seal on the strip under the glass,
-        # black rubber above the glass and round the sliver's rear end
-        # (LOD1's pillars, which reach the belt, are painted over under it)
-        ("band", ("belt", -0.014), _SEAL[0], 1.20, _SF + 0.01,
-         dict(mid="paint", on=("pillar", "sail"))),
-        ("band", _SEAL[0], _SEAL[1], 1.20, _SF + 0.01,
+        # window surround: the waist seal on the strip under the glass (the
+        # far tiers' pillar, which reaches the belt, is black rubber under
+        # it), black rubber along the glass's head from station to station,
+        # and down the rear door glass's leaning rear edge to the belt
+        ("band", ("belt", -0.014), _SEAL[0], 1.20, _PANE_FOOT + 0.012,
+         dict(mid="seal", on=("pillar", "sail"))),
+        ("band", _SEAL[0], _SEAL[1], 1.20, _PANE_FOOT + 0.012,
          dict(mid="seal", add_h=0.002, on=("paint", "pillar", "sail"))),
-        ("band", ("glass_top", -0.01), ("glass_top", 0.012), S.A_GT_TOP - 0.02, _B2[0],
+    ] + [("seg", (a[0], a[1] + 0.003), (b[0], b[1] + 0.003), 0.015, dict(mid="seal"))
+         for a, b in zip(_HEAD[:-1], _HEAD[1:])] + [
+        ("seg", (_HEAD[-1][0] + _EDGE, _HEAD[-1][1] + 0.007), _EDGE_FOOT, 0.019,
          dict(mid="seal")),
-        ("seg", (_B2[0], _B2[1] + 0.005), (_C1[0], _C1[1] + 0.005), 0.016, dict(mid="seal")),
-        ("seg", (_C1[0], _C1[1] + 0.005), (_C2[0], _C2[1] + 0.005), 0.016, dict(mid="seal")),
-        ("seg", _C2, _SLIVER_HEAD, 0.011, dict(mid="seal")),
-        ("seg", _SLIVER_FOOT, _SLIVER_HEAD, 0.011, dict(mid="seal")),
         # fuel flap on the right rear quarter, behind the arch's crown
         ("ring", 3.72, 3.87, 0.800, 0.910, 0.02, 0.012, dict(only="side_r")),
     ],
@@ -164,9 +174,8 @@ ART = {
         ("rrect", -1.0, 0.20, 0.974, 0.985, 0.005, dict(mid="lip", height=-0.006, ao=0.6)),
         ("plate",),
         # the bumper's black lower insert under the reflectors (faces of
-        # their own), and its upper edge run on as the bumper's lower break
-        ("rrect", -1.0, 0.62, 0.300, 0.392, 0.014, dict(mid="lip", height=-0.002)),
-        ("line_v", 0.392, 0.62, 0.84),
+        # their own), its ends rounded
+        ("rrect", -1.0, 0.62, 0.300, 0.392, 0.040, dict(mid="lip", height=-0.002)),
     ],
 }
 

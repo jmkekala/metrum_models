@@ -49,6 +49,8 @@ What a new car supplies (upper-case names of its spec)
 ------------------------------------------------------
 * ASSET, BODY_CLASS, and the atlas rects R_* with PPM, SC, LENS_PPM,
   LENS_CELLS and PROJ (the islands' origins and the glass planes).
+  FLAT_KINDS may name further trim words that map to a uniform patch of
+  their own, as "sail" does: {kind: (rect name, material)}.
 * Dimensions: L, HW, WHEEL_R, TYRE_W, TRACK, S_AXLE, ARCH_R, ARCH_DZ,
   LINER_X.
 * The section: W_MID, TAPER_F, TAPER_R, TAPER_S, FLARE, FLARE_LEN, Z_MID,
@@ -111,6 +113,9 @@ DEFAULTS = dict(
     POLY_KINDS=False,               # a polygon cap cell takes a whole-cell kind= rule too
     MIRROR_SOLID=None,              # (car, level, sign) -> a mirror of the spec's own
     TUBE_CELLS=(), TOP_GLASS={}, STOP_LAMP=None, COWL_SEG=None,
+    # kind -> (rect, material): its faces squeeze onto that uniform patch, so
+    # their edge is the mesh's own and no neighbour finds them in its island
+    FLAT_KINDS={"sail": ("R_SAIL", "sail")},
     TIP_STATION=None,               # the station a lamp's tip ends at: the second, or named
     FLAT_STATIONS=(), STRIP_COLS={}, WIDE_SILL={}, CREASE={},
     GLASS_ISLAND={32: "glass_ws", 33: "glass_side", 34: "glass_side", 35: "glass_tg"},
@@ -1265,9 +1270,9 @@ class Car:
                 f.island = "reflector"
                 f.uv = small_uv(self.R_REFLECTOR, f, (0, 2))
                 continue
-            if f.kind == "sail":
-                f.island = "sail"
-                f.uv = small_uv(self.R_SAIL, f)
+            if f.kind in self.FLAT_KINDS:
+                f.island = f.kind
+                f.uv = small_uv(getattr(self, self.FLAT_KINDS[f.kind][0]), f)
                 continue
             isl = self.island_of(f)
             if isl == "glass_side" and getattr(faces, "level", 0) in self.GLASS_BAND_LEVELS:

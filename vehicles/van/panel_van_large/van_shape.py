@@ -178,6 +178,7 @@ INTAKE = (0.18, 0.82)
 _LAMP_B = (0.2 / 0.48, 0.34 / 0.48)   # the rear lamps' joints in the cell from S4 to SW
 _GRILLE = ("R3", "R2", "R1")        # the grille's cells: to the R1 column, x 0.50
 _G35 = ("glass", 35)
+_BUMPER_CO = ("K3", "GT", "K2", "GB", "K1", "SIDE")     # the cells from the lamps' inner edge out
 CAP_CELLS = {
     "front": [
         # the black bumper: an intake slot across its foot, the plate over it
@@ -186,6 +187,11 @@ CAP_CELLS = {
         dict(rows=("S1", "S2"), cols=("RC", "RE"), levels=(1, 2),
              inset=(0.0, _A_GR) + INTAKE, kind="intake", rest="lip"),
         dict(rows=("S1", "S2"), kind="lip"),
+        # the bumper's upper strip under the posts and the lamps, where its
+        # top edge climbs round the corner under paint: a kind of its own on
+        # a uniform patch (FLAT_KINDS), so the edge is the mesh's
+        dict(rows=("S2", "S3"), cols=("R1", "RE"), levels=(0,), kind="bumper"),
+        dict(rows=("S2", "S3"), co=_BUMPER_CO, levels=(0, 1), kind="bumper"),
         dict(rows=("S2", "S3"), kind="lip"),
         dict(rows=("SB", "S2"), kind="lip"),
         dict(rows=("S1", "S3"), kind="lip"),
@@ -439,6 +445,8 @@ R_SAIL = (96, 816, 32, 32)
 R_RAIL = (144, 816, 32, 32)
 R_FLAT_PAINT = (192, 816, 32, 32)
 R_MIRROR_GLASS = (240, 816, 24, 24)
+R_BUMPER = (400, 816, 32, 32)       # the nose bumper's upper strip beside the grille: uniform
+FLAT_KINDS = {"sail": ("R_SAIL", "sail"), "bumper": ("R_BUMPER", "lip")}
 R_REFLECTOR = (288, 816, 24, 24)
 R_WHEEL_INNER = (336, 816, 48, 48)
 R_L3_PAINT = (16, 912, 64, 64)
