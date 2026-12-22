@@ -641,10 +641,16 @@ class Asset:
         nodes, so the export writes no normalTexture. Buildings always have
         one (validate_asset.py warns if a building's is missing). The
         emission mask is attached default-off (window_emission) when the
-        asset is night-lit.
+        asset is night-lit. A variant that changes the pattern ships its own
+        <name>_orm_<variant>.png and <name>_normal_<variant>.png (CLAUDE.md,
+        Color & Material Variants), used here where they exist; the tiers
+        reference the default variant's, which carry no suffix.
         """
         variant = variant or self.default_variant
-        normal_fn = "{}_normal.png".format(self.name)
+        orm_fn, normal_fn = (
+            own if os.path.isfile(os.path.join(self.export_dir, own)) else shared
+            for own, shared in (("{}_{}_{}.png".format(self.name, k, variant),
+                                 "{}_{}.png".format(self.name, k)) for k in ("orm", "normal")))
         has_normal = os.path.isfile(os.path.join(self.export_dir, normal_fn))
         mat = bpy.data.materials.get(self.name) or bpy.data.materials.new(self.name)
         if mat.node_tree is None:        # use_nodes is deprecated in 5.x, gone in 6.0
@@ -663,7 +669,7 @@ class Asset:
             nmap.space = 'TANGENT'
             nmap.inputs["Strength"].default_value = 1.0
         self._image(t_alb, "{}_albedo_{}.png".format(self.name, variant), 'sRGB')
-        self._image(t_orm, "{}_orm.png".format(self.name), 'Non-Color')
+        self._image(t_orm, orm_fn, 'Non-Color')
         if has_normal:
             self._image(t_nrm, normal_fn, 'Non-Color')
         nt.links.new(t_alb.outputs["Color"], bsdf.inputs["Base Color"])
