@@ -1,0 +1,51 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "puhdistamon_prosessihalli",
+  "path": "buildings/industrial/puhdistamon_prosessihalli",
+  "source": {"commit": "7b8e52b8f827d635389320b019e4730f127718d3", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-13.0, 0.0, -6.99], "max": [13.0, 10.5, 6.99]},
+  "footprint": [
+    [-13.0, -6.71],
+    [-6.0, -6.71],
+    [-6.0, -6.41],
+    [6.9, -6.41],
+    [6.9, -1.21],
+    [10.55, -1.21],
+    [10.55, 5.79],
+    [-6.0, 5.79],
+    [-6.0, 6.09],
+    [-13.0, 6.09]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 251.68},
+    {"floor_y_m": 5.2, "area_m2": 79.95}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [-4.4, 0.0, 5.79], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "loading", "kind": "vehicle", "position": [8.0, 0.0, 5.79], "facing": [0.0, 0.0, 1.0], "width_m": 3.5, "height_m": 4.0, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "container", "kind": "vehicle", "position": [-9.5, 0.0, 6.09], "facing": [0.0, 0.0, 1.0], "width_m": 4.0, "height_m": 4.5, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "service_rear", "kind": "service", "position": [-4.85, 0.0, -6.41], "facing": [0.0, 0.0, -1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "puhdistamon_prosessihalli_lod0.glb", "triangles": 4170, "sha256": "185fcbe7b7332eeb3f75e342bf0153493d2368a38ccdc99be5c6c73e0c36c323"},
+    {"file": "puhdistamon_prosessihalli_lod1.glb", "triangles": 2970, "sha256": "b080e62c49c09402698ad1d19b8c97da737295a665834edc51721fb401b7639f"},
+    {"file": "puhdistamon_prosessihalli_lod2.glb", "triangles": 1492, "sha256": "3047b12c41aa1a8c7d130c4ebba5c2ecc5b9a69283fc095536552031e27add4b"},
+    {"file": "puhdistamon_prosessihalli_lod3.glb", "triangles": 494, "sha256": "19a8b7eb5434fea4d36464352bc58751bc8548314b861bbba3fb6e92210e9113"}
+  ],
+  "textures": {
+    "orm": {"file": "puhdistamon_prosessihalli_orm.png", "sha256": "bae6cbd483a6234c30f764a542bd38b8c93ee337c9c5a98623090120e89b034b"},
+    "normal": {"file": "puhdistamon_prosessihalli_normal.png", "sha256": "081f6d7a937c711188b3478ffe9c1b1dffbdce8af8a01d592aa7348c90f00c0a"},
+    "emission": {"file": "puhdistamon_prosessihalli_emission.png", "sha256": "c84c5cb18d70eff7f7a19e4b39fb635227f25308bd88779ba4f1d51d7b191a9b"}
+  },
+  "variants": [
+    {"id": "greyed_pine", "albedo": "puhdistamon_prosessihalli_albedo_greyed_pine.png", "sha256": "205637c476541a5da647035fb29f4a5833eff2975f248aea154437c77904b342"},
+    {"id": "dark_boards", "albedo": "puhdistamon_prosessihalli_albedo_dark_boards.png", "sha256": "69cfb4937e9bf121c1c6b3434de39f77dad79810da1867c81a4387f938870d7d"},
+    {"id": "light_cassette", "albedo": "puhdistamon_prosessihalli_albedo_light_cassette.png", "sha256": "faa3e8fbb3db6754cdecf4876d338712839dd62050dd5e89724da20709491307"}
+  ],
+  "default_variant": "greyed_pine",
+  "preview": {"file": "../preview.png", "sha256": "bf91839a022c2fb5fe3a8ffeeb9916d69289ba2e9006d522fa15bfa477d5d31f"},
+  "hero": false
+}
