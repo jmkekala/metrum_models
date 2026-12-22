@@ -3,7 +3,7 @@
   "version": 4,
   "name": "rivitalo_varikas_lauta",
   "path": "buildings/residential/rivitalo_varikas_lauta",
-  "source": {"commit": "fa746ab9632a6bec30c99751c0a33d0dbaa48eed", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "5708213108a2e938a8115fa28e77d35c52bb698f", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-18.05, 0.0, -7.41], "max": [18.05, 9.05, 7.41]},
   "footprint": [
