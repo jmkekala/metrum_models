@@ -1,0 +1,55 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "huonekalutehdas_lautaverhous",
+  "path": "buildings/industrial/huonekalutehdas_lautaverhous",
+  "source": {"commit": "9ad8a692baf7ebe1f2e6646346e8751e0a17d36e", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-23.14, 0.0, -13.74], "max": [23.14, 11.5, 13.74]},
+  "footprint": [
+    [-22.74, -13.16],
+    [19.26, -13.16],
+    [19.26, -3.16],
+    [19.11, -3.16],
+    [19.11, -13.01],
+    [13.26, -13.01],
+    [13.26, 1.84],
+    [-4.64, 1.84],
+    [-4.64, 3.44],
+    [-8.84, 3.44],
+    [-8.84, 1.84],
+    [-11.74, 1.84],
+    [-11.74, 12.84],
+    [-22.74, 12.84]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 634.24}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "office", "kind": "entrance", "position": [-17.24, 0.24, 12.84], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.24, "storey": 0, "main": true},
+    {"id": "dock", "kind": "vehicle", "position": [-6.74, 1.2, 3.44], "facing": [0.0, 0.0, 1.0], "width_m": 2.6, "height_m": 2.6, "floor_y_m": 1.2, "storey": null, "main": false},
+    {"id": "dock_side", "kind": "service", "position": [-8.84, 1.2, 2.59], "facing": [-1.0, 0.0, 0.0], "width_m": 0.96, "height_m": 2.1, "floor_y_m": 1.2, "storey": null, "main": false},
+    {"id": "boards", "kind": "vehicle", "position": [13.26, 0.0, -5.26], "facing": [1.0, 0.0, 0.0], "width_m": 3.6, "height_m": 3.6, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "rear", "kind": "service", "position": [-8.74, 0.0, -13.16], "facing": [0.0, 0.0, -1.0], "width_m": 0.96, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "huonekalutehdas_lautaverhous_lod0.glb", "triangles": 5784, "sha256": "583b69cca9371451bba3c15603a90ddc522c65ac91830ddd76f0528081d16997"},
+    {"file": "huonekalutehdas_lautaverhous_lod1.glb", "triangles": 3732, "sha256": "d11012a5fbd7d7bda9e117fc883f7c5a8cc3f490032019b88f9673f4115ab98f"},
+    {"file": "huonekalutehdas_lautaverhous_lod2.glb", "triangles": 1458, "sha256": "ff7672ba3ec6f02f1d707444fe08698a7499a017252e80c5ba3bb84f9ff08156"},
+    {"file": "huonekalutehdas_lautaverhous_lod3.glb", "triangles": 494, "sha256": "d9a799bd932af068b987845292047232faf6ecb12168ed9d16bc8c6d2e4df62c"}
+  ],
+  "textures": {
+    "orm": {"file": "huonekalutehdas_lautaverhous_orm.png", "sha256": "993e5a02d7c635a25c17b804b0ace17b264dd9ed8d5f4fa0cfc7ec0b5846a45a"},
+    "normal": {"file": "huonekalutehdas_lautaverhous_normal.png", "sha256": "c7b342cb4ca7e850dcd2ab8426da7c068d768d2d21ee136d2f4ac5b5babd38c6"},
+    "emission": {"file": "huonekalutehdas_lautaverhous_emission.png", "sha256": "8c577e4f44d7b37f7e54e052c572adf332ee9f083e8d79a420641cc74428c6f5"}
+  },
+  "variants": [
+    {"id": "straw_yellow", "albedo": "huonekalutehdas_lautaverhous_albedo_straw_yellow.png", "sha256": "472d0792fc461b5e0d7ea77636c1325270d701e813d19278063bce2cc6b85b83"},
+    {"id": "light_grey_boards", "albedo": "huonekalutehdas_lautaverhous_albedo_light_grey_boards.png", "sha256": "b4507abaa6a4005c2b78a62be083f4e7542259cc389f602e61906db348794b3d"},
+    {"id": "dark_brown_boards", "albedo": "huonekalutehdas_lautaverhous_albedo_dark_brown_boards.png", "sha256": "46c39503ab93ff62b9162211d36e02a0782f2c2d46f5ef787e01b16fcf824cbd"}
+  ],
+  "default_variant": "straw_yellow",
+  "preview": {"file": "../preview.png", "sha256": "e8d202400b08c10c6c689bb570db964535e000a47a6fd550ba91078dcd142497"},
+  "hero": false
+}
