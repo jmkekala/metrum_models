@@ -3,7 +3,7 @@
   "version": 4,
   "name": "ulkokeittio",
   "path": "props/yard/ulkokeittio",
-  "source": {"commit": "c1a256c6177a5d563a6bd2ca40794fd3a4244aad", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "011d0cccbe3b35511c75dbc71baa0c1369681976", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.5, 0.0, -0.375], "max": [1.5, 1.8, 0.375]},
   "footprint": [
