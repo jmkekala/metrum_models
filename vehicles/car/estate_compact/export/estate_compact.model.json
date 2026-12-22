@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "estate_compact",
   "path": "vehicles/car/estate_compact",
-  "source": {"commit": "5eff59450db6f1c28f3c7e43252c70e9202d24a5", "dirty": false, "blender": "5.3.0"},
+  "source": {"commit": "935e711e77b199d20cf64b8005c5990ff5b8ba91", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.01, 0.0, -2.24], "max": [1.01, 1.468, 2.24]},
   "body": {
