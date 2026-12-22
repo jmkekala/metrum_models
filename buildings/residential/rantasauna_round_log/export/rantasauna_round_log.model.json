@@ -3,7 +3,7 @@
   "version": 4,
   "name": "rantasauna_round_log",
   "path": "buildings/residential/rantasauna_round_log",
-  "source": {"commit": "de781f07ee24ea20af9907b3840b2dd40982eebd", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "623d31eef0b3b78f0970bb6e6cdf9170893f81eb", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-3.19, 0.0, -3.6], "max": [3.19, 4.5, 3.6]},
   "footprint": [
