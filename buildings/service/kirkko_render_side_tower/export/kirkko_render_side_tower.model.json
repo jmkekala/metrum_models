@@ -1,0 +1,52 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "kirkko_render_side_tower",
+  "path": "buildings/service/kirkko_render_side_tower",
+  "source": {"commit": "0e805e7ab081232e20463bd9a8cd2fc149f996ca", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-9.22, 0.0, -13.215], "max": [9.22, 28.5, 13.215]},
+  "footprint": [
+    [-3.08, 11.235],
+    [-8.08, 11.235],
+    [-8.08, 6.235],
+    [-3.08, 6.235],
+    [-3.08, -5.415],
+    [-8.08, -5.415],
+    [-8.08, -12.415],
+    [-3.08, -12.415],
+    [-3.08, -12.915],
+    [8.92, -12.915],
+    [8.92, 11.085],
+    [-3.08, 11.085]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.45, "area_m2": 348.0}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "main", "kind": "entrance", "position": [2.92, 0.47, 11.085], "facing": [0.0, 0.0, 1.0], "width_m": 1.8, "height_m": 2.4, "floor_y_m": 0.47, "storey": 0, "main": true},
+    {"id": "tower", "kind": "service", "position": [-8.08, 0.32, 8.735], "facing": [-1.0, 0.0, 0.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.32, "storey": 0, "main": false},
+    {"id": "vestry", "kind": "entrance", "position": [-5.58, 0.32, -5.415], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.32, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "kirkko_render_side_tower_lod0.glb", "triangles": 2076, "sha256": "ec2e89242d1834349985a275a7cf7a7c9ef4caf1b59e5d5253bba5dd9629e11d"},
+    {"file": "kirkko_render_side_tower_lod1.glb", "triangles": 1652, "sha256": "eb0320eab379b2ad8ef31f1be352ebd61386ad60053775401362995fe918f996"},
+    {"file": "kirkko_render_side_tower_lod2.glb", "triangles": 1436, "sha256": "71ae74d063a307ebb47e88e2b1e9a9eb85252da1037a8587b36095c14436e4af"},
+    {"file": "kirkko_render_side_tower_lod3.glb", "triangles": 486, "sha256": "9d4d3c15bf71aa461adc54a48d272200c8492f5a59fb7794db134a46beaccd90"}
+  ],
+  "textures": {
+    "orm": {"file": "kirkko_render_side_tower_orm.png", "sha256": "7cee86b67bbdf22f2d80cfde0981017d3fc06c4844419b823ddd5fe5d75271c8"},
+    "normal": {"file": "kirkko_render_side_tower_normal.png", "sha256": "46fa38ef5c547129f0ec575e4be7655ec1390e32e88aa07244fdd57726f61057"},
+    "emission": {"file": "kirkko_render_side_tower_emission.png", "sha256": "42d071780af0ea63761d5de0b8cbd9c9191349c2f71e68d8e3a3c6fee7ee0220"}
+  },
+  "variants": [
+    {"id": "white", "albedo": "kirkko_render_side_tower_albedo_white.png", "sha256": "f39333c0f2a07f2344534067a44c969a9f1bc0fe0a3d6ad3ee5cc3680c679398"},
+    {"id": "cream", "albedo": "kirkko_render_side_tower_albedo_cream.png", "sha256": "b23caee4c20f6460e1cc5be79c2308b7cf575e98ef8ae46f559e7b7e993a1dec"},
+    {"id": "pale_apricot", "albedo": "kirkko_render_side_tower_albedo_pale_apricot.png", "sha256": "cb8037fb024862af1d5de0dca42d97209874e911be54c03b198b53ec382b70e6"},
+    {"id": "light_grey", "albedo": "kirkko_render_side_tower_albedo_light_grey.png", "sha256": "c797d8d9de3dd04369470c3493fcf093962d02b279840e1d98b40e0183edb265"}
+  ],
+  "default_variant": "white",
+  "preview": {"file": "../preview.png", "sha256": "f99f7246af1f9767536e636a457da955bba5d62b0dc37ff4fe7bd6b113b60648"},
+  "hero": false
+}

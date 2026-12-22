@@ -1,0 +1,39 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "laituri_t_head",
+  "path": "props/shore/laituri_t_head",
+  "source": {"commit": "e38386abd2f925474f69d56dc9e473326556f6d2", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.5, -1.85, -7.2], "max": [1.5, 1.07, 0.0]},
+  "footprint": [
+    [-0.6, -4.9],
+    [-1.5, -4.9],
+    [-1.5, -7.1],
+    [1.5, -7.1],
+    [1.5, -4.9],
+    [0.6, -4.9],
+    [0.6, 0.0],
+    [-0.6, 0.0]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "laituri_t_head_lod0.glb", "triangles": 576, "sha256": "923d94332b695a3e77c3a0831f0ef1fc6c6b453ca884c7e711fee9239d695018"},
+    {"file": "laituri_t_head_lod1.glb", "triangles": 224, "sha256": "455095ecabb3de5f7846955abff62ac0793417b88fce0ca7d9d7323dcea035eb"},
+    {"file": "laituri_t_head_lod2.glb", "triangles": 120, "sha256": "f686fb06f310c99a5561e5306a4e02ca457474c13189875e24df07c14b9494ff"},
+    {"file": "laituri_t_head_lod3.glb", "triangles": 48, "sha256": "bdfd63b9d30293d9280a9c5d90eae444a7469b823585b2da8e322d6d38ad58fa"}
+  ],
+  "textures": {
+    "orm": {"file": "laituri_t_head_orm.png", "sha256": "53290247758f893d95e2e98e865f4901921ebc1c03beff3fb30cf77cfa92e8a2"},
+    "normal": {"file": "laituri_t_head_normal.png", "sha256": "eea68d3f9f0bf4850b35ebee01d23a578df75eb7c69ca70bf7c4307581bc0094"}
+  },
+  "variants": [
+    {"id": "brown_treated", "albedo": "laituri_t_head_albedo_brown_treated.png", "sha256": "4012b3d585107e94525c9c7a30408ad73fd2e08e6b7778675c7ec103cd16c750"},
+    {"id": "silvered", "albedo": "laituri_t_head_albedo_silvered.png", "sha256": "35d0e3d719b3d412c1bb39148a4bf568b85584ac40fe0e5a656203ca85e9d7ae"}
+  ],
+  "default_variant": "brown_treated",
+  "preview": {"file": "../preview.png", "sha256": "36ed2ef2bb5e116bf2ea329a38dff4bf5c11f0240e70ac7911138e626b797849"},
+  "hero": false
+}

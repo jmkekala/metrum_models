@@ -80,6 +80,8 @@ GLYPHS = {
                  + arc(0.33, 0.24, 0.33, 0.24, 180, 360, 12)
                  + [(0.66, 1.00)]]),
     "V": (0.70, [[(0.00, 1.00), (0.35, 0.00), (0.70, 1.00)]]),
+    "Y": (0.70, [[(0.00, 1.00), (0.35, 0.46), (0.70, 1.00)],
+                 [(0.35, 0.46), (0.35, 0.00)]]),
     # The A with two dots over the cap line, each a stroke as long as it is
     # thick at most, so it sets as a round dot of the word's own weight.
     "Ä": (0.70, [[(0.00, 0.00), (0.35, 1.00), (0.70, 0.00)],
