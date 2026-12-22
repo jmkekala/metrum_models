@@ -204,10 +204,11 @@ class Kit:
         B.smooth = True
         return B
 
-    def hoop(self, ring, z, w, h, uv, inset=0.0, sides=3):
+    def hoop(self, ring, z, w, h, uv, inset=0.0, sides=3, skip=None):
         """A bar round the closed plan outline *ring* (convex, anticlockwise),
         *inset* inside it, its top at *z*, *w* wide and *h* deep: a railing's
-        rail. Three-sided, its outer face and top full; or four-sided."""
+        rail. Three-sided, its outer face and top full; or four-sided. Its
+        side *skip* is left out and the two ends closed, where a bridge lands."""
         def shrunk(e):
             out, m = [], len(ring)
             for i in range(m):
@@ -222,7 +223,11 @@ class Kit:
         for (a, za), (b, zb) in SB.edges(sec):
             for k in range(m):
                 j = (k + 1) % m
-                B.face([(*a[k], za), (*a[j], za), (*b[j], zb), (*b[k], zb)], uv)
+                if k != skip:
+                    B.face([(*a[k], za), (*a[j], za), (*b[j], zb), (*b[k], zb)], uv)
+        if skip is not None:
+            for k in (skip, (skip + 1) % m):
+                B.face([(*a[k], za) for a, za in sec], uv)
         return B
 
     def thin(self, a, b, w, patch="rail"):
@@ -247,16 +252,17 @@ class Kit:
                       self.P("steeld" if k else "rail"))
         return S.build(self.builder())
 
-    def railing(self, ring, z, level):
-        """Round a platform: a rail, a knee rail and posts, thinned by tier."""
+    def railing(self, ring, z, level, skip=None, middles=True):
+        """Round a platform: a rail, a knee rail and posts, thinned by tier.
+        None along its side *skip*; *middles* off, posts at the corners only."""
         w = 0.06
-        out = [self.hoop(ring, z + RAIL_H, w, w, self.P("rail"), 0.04)]
+        out = [self.hoop(ring, z + RAIL_H, w, w, self.P("rail"), 0.04, skip=skip)]
         if level < 2:
-            out.append(self.hoop(ring, z + 0.58, 0.04, 0.05, self.P("rail"), 0.12))
+            out.append(self.hoop(ring, z + 0.58, 0.04, 0.05, self.P("rail"), 0.12, skip=skip))
             m = Vector((sum(q[0] for q in ring), sum(q[1] for q in ring))) / len(ring)
             posts = []
             for a, b in SB.edges(ring):
-                posts += [a] + ([((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)] if level == 0 else [])
+                posts += [a] + ([((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)] if level == 0 and middles else [])
             for q in posts:
                 d = (Vector(q) - m).normalized()
                 x, y = Vector(q) - d * 0.07
@@ -265,6 +271,35 @@ class Kit:
                     out.append(self.bar(a, b, 0.05, 0.05, self.P("rail"), up=(d.x, d.y, 0.0), sides=3))
                 else:
                     out.append(self.thin(a, b, 0.055))
+        return out
+
+    def rails(self, line, z, level, step=1.6):
+        """A railing along the plan points *line*, square to each other, at
+        height *z*, on posts at most about *step* apart, thinned by tier."""
+        out, w = [], 0.06
+        p = [Vector(q) for q in line]
+        for k, (a, b) in enumerate(zip(p, p[1:])):
+            d = (b - a).normalized()
+            e = d * (w / 2 + GAP)                   # every second run stops against the others' sides
+            if k % 2:
+                a1, b1 = a - d * w / 2, b + d * w / 2 if k < len(p) - 2 else b
+            else:
+                a1, b1 = a + e if k else a, b - e
+            for h, t in ((RAIL_H - w / 2, w), (0.55, 0.045))[:2 if level < 2 else 1]:
+                out.append(self.bar((*a1, z + h), (*b1, z + h), t, t, self.P("rail"), sides=4 if level == 0 else 3))
+            if level > 1:
+                continue
+            m = max(1, int(round((b - a).length / (step * (1 + level)))))
+            for i in range(m + (k == len(p) - 2)):
+                q = a + (b - a) * i / m
+                foot, head = (*q, z + GAP), (*q, z + RAIL_H - w - GAP)
+                for lo, hi in ((foot[2], z + 0.52), (z + 0.58, head[2])):
+                    if level == 0:
+                        out.append(self.bar((*q, lo), (*q, hi), 0.05, 0.05, self.P("rail"), up=(d.x, d.y, 0.0),
+                                            sides=3))
+                if level == 1:
+                    q = q + Vector((d.y, -d.x)) * 0.07 + d * (0.10 if k and not i else 0.0)
+                    out.append(self.thin((*q, foot[2]), (*q, z + RAIL_H - 0.02), 0.055))
         return out
 
     def mouth(self, fr, s0, s1, z0, z1, frame, depth, inner="dark", skins=("soffit", "wall", "edge", "wall"),

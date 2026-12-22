@@ -1,0 +1,36 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "hakekasa_kuljetin",
+  "path": "buildings/industrial/hakekasa_kuljetin",
+  "source": {"commit": "fb6ace801996e958a4701ebc57a386f10b29fdb8", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-15.4, 0.0, -8.9], "max": [15.4, 12.704, 8.9]},
+  "footprint": [
+    [-15.4, -8.9],
+    [15.4, -8.9],
+    [15.4, 8.9],
+    [-15.4, 8.9]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "hakekasa_kuljetin_lod0.glb", "triangles": 1838, "sha256": "441843ffd3f5df8336cff90600d11d4f7a71386b7a2f75d91d58243a6f39c65d"},
+    {"file": "hakekasa_kuljetin_lod1.glb", "triangles": 1234, "sha256": "255828b9b5c8935481f10763d82f4227a5f11ef01ba231f70f6d3305dbc8f8ee"},
+    {"file": "hakekasa_kuljetin_lod2.glb", "triangles": 780, "sha256": "69e57e8865817bb894c5b8e59ca702195a3c7c42d6e810091e6f82dba20aaec1"},
+    {"file": "hakekasa_kuljetin_lod3.glb", "triangles": 484, "sha256": "a743ab1e4128ee1f15cc9969b3c817968331b4f1dd2f2ab966e55201ec8e66c5"}
+  ],
+  "textures": {
+    "orm": {"file": "hakekasa_kuljetin_orm.png", "sha256": "e4187243dc92296113cf642ba70c78f239b2dbb502265e1b636cf03e29d483bf"},
+    "normal": {"file": "hakekasa_kuljetin_normal.png", "sha256": "2d5dfd3de9969df764aae13e52117e63d854f3563aad06cfa86a344a8b87a21e"},
+    "emission": {"file": "hakekasa_kuljetin_emission.png", "sha256": "3dbfd5440276983e365d07bcc38c5f752f4019f88394aa9aeb297aff2d72c21b"}
+  },
+  "variants": [
+    {"id": "white_grey", "albedo": "hakekasa_kuljetin_albedo_white_grey.png", "sha256": "c8bf500d66f6ac8ce9d10e3f5f62c7ce9dc28786e1829be5eac21175e7a9a2aa"},
+    {"id": "sand_brown", "albedo": "hakekasa_kuljetin_albedo_sand_brown.png", "sha256": "82fc874f950539817b40e913864ffd1e424aa3387647f40376c14ae162b9205e"}
+  ],
+  "default_variant": "white_grey",
+  "preview": {"file": "../preview.png", "sha256": "4788737c223e8af4a6889747777e61ec6b206edf52c8c8351c2a6bbd9936c8dc"},
+  "hero": false
+}
