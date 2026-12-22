@@ -3,7 +3,7 @@
   "version": 4,
   "name": "madattamo_torni",
   "path": "buildings/industrial/madattamo_torni",
-  "source": {"commit": "7c0aac0be6512a29a10ccd10f2854fd9fdf88a50", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "b5064b55334d079e365bff84dcc69ff6de37b17c", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-7.0, 0.0, -6.5], "max": [7.0, 12.55, 6.5]},
   "footprint": [
