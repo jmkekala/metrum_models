@@ -3,7 +3,7 @@
   "version": 4,
   "name": "vesilaitos_lasinauha",
   "path": "buildings/industrial/vesilaitos_lasinauha",
-  "source": {"commit": "fe3d9260e98d90171e3f346d415ceb7b0db348d0", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "26c4304ebc53148543ec34cd5eff3511b002664c", "dirty": true, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-21.0, 0.0, -9.99], "max": [21.0, 11.0, 9.99]},
   "footprint": [
@@ -35,11 +35,11 @@
     "emission": {"file": "vesilaitos_lasinauha_emission.png", "sha256": "c3f39d502d16de134e64a335b3e3e427659db432c5d1fb20e0ab2695d8872430"}
   },
   "variants": [
-    {"id": "greyed_pine", "albedo": "vesilaitos_lasinauha_albedo_greyed_pine.png", "sha256": "8cb0f641d8c464f9db530984b624a4fc247f33ccdfb5ebfcf3732d65b777c9d5"},
+    {"id": "greyed_pine", "albedo": "vesilaitos_lasinauha_albedo_greyed_pine.png", "sha256": "29acfceed48a9ab39660575960d18e5db020737051e5fc8440f73c674a9fadaa"},
     {"id": "dark_boards", "albedo": "vesilaitos_lasinauha_albedo_dark_boards.png", "sha256": "4e1776207e06dfd25c37eb0d6bf887ba1b0eccd7cb2890dc43fa0d966d8552ae"},
     {"id": "light_cassette", "albedo": "vesilaitos_lasinauha_albedo_light_cassette.png", "sha256": "82ee9d0ea1034cf0428a33a7ad5ad0cff30051aadabb5e8d906cf68c4c15b725"}
   ],
   "default_variant": "greyed_pine",
-  "preview": {"file": "../preview.png", "sha256": "69369bdcd0ae8a44f8dcfad5ab428b985945fa517799ce23f9d502beed1cfd25"},
+  "preview": {"file": "../preview.png", "sha256": "24cd3d138542767f158e9fd2867eaeaf3ac5f0d7f042dc26da4387e3ae1ce95a"},
   "hero": false
 }
