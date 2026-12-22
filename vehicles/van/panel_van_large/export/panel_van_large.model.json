@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "panel_van_large",
   "path": "vehicles/van/panel_van_large",
-  "source": {"commit": "3720ca7bf8a08d304263e0678345d4bddc769edd", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "4b16dcce7fbd2bb3e65faef189b82fea09aadbcb", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.215, 0.0, -2.975], "max": [1.215, 2.6, 2.975]},
   "body": {
