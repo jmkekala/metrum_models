@@ -78,12 +78,13 @@ Z_BLEND = dict(front=(0.38, 1.20), crease=0.90, rear=(3.58, 3.90))
 # the face, the distance D from the bumper line at which the row reaches the
 # body side, and the plan corner's superellipse exponent.
 #
-# The nose: the bumper fullest at 0.57 over a wide slot of an intake
-# (0.275 to 0.44) and the plate; a short shelf, then the lamps (0.61 to
-# 0.78) leaning back to the bonnet's leading edge, 0.13 behind the bumper.
-# Between the lamps the face is painted, with a slim grille let into it.
-# The lamps' inner ends lean in toward their heads, and their feet climb
-# round the corner to the shoulder crease.
+# The nose: the bumper fullest at 0.57 over one low intake (0.275 to 0.44),
+# a trapezium widest at its foot, and the plate; a short shelf, then the
+# lamps (0.61 to 0.78) leaning back to the bonnet's leading edge, 0.13
+# behind the bumper. Between the lamps a mesh grille fills the band's
+# height from post to post, so lamps and grille read as one dark band
+# under the bonnet's edge. The lamps' inner ends lean in toward their
+# heads, and their feet climb round the corner to the shoulder crease.
 #
 # The tail: the bumper fullest at 0.50, its top (the tailgate's foot) at
 # 0.625; the tailgate leans forward about 19 degrees to the lamps' heads at
@@ -101,7 +102,7 @@ CAP = {
                   SH=(0.780, None, 0.130, 0.075, 0.46, 3.0)),
         inner=dict(RC=0.0, R3=0.14, R2=0.29,
                    R1=dict(SB=0.40, S1=0.42, S2=0.42, S3=0.40, S4=0.38, S5=0.36, SH=0.36),
-                   RE=dict(SB=0.50, S1=0.54, S2=0.54, S3=0.50, S4=0.48, S5=0.46, SH=0.42)),
+                   RE=dict(SB=0.50, S1=0.58, S2=0.50, S3=0.50, S4=0.48, S5=0.46, SH=0.42)),
         outer=dict(K3=20.0, GT=38.0, K2=54.0, GB=68.0, K1=80.0),
         rise=dict(S4=3.0, S5=3.0), rise_default=2.2),
     "rear": dict(
@@ -125,27 +126,33 @@ PLATE_Z = {"front": (0.452, 0.562), "rear": (0.672, 0.782)}     # the rear one o
 PLATE_DEPTH = 0.012
 
 # ---------------------------------------------------------------- cap cells
-DRL_B = 0.24              # the daytime strip's share of the lamp's height, from its foot
-GRILLE = (0.44, 0.84)     # the slim grille's share of the band between the lamps: 0.69 to 0.75
-SLOT = (0.30, 0.72)       # the intake's outer slots, a share of its height
+IND_B = 0.24              # the indicator strip's share of the lamp's height, from its foot
+# the grille: its share of the band between the lamps' feet and the bonnet's
+# edge, and of LOD0's cell next to each lamp, which leaves a painted post
+# beside the lamp (LOD1's one wide cell runs to the lamp: the post is under
+# a pixel there)
+GRILLE_B = (0.10, 0.88)
+GRILLE_A = 0.62
 LOWER_B = 0.40            # the tail lamps' lower band (reverse, indicator), a share of their height
 REFLECTOR = (0.430, 0.560, 0.405, 0.437)    # the bumper's red reflectors: x0, x1, z0, z1 (LOD0)
 CAP_CELLS = {
     "front": [
-        # the intake: one wide slot, and a slimmer slot run on at each end
+        # the intake: one low opening out to its slanted ends (the RE column)
         dict(rows=("S1", "S2"), co=("R3", "R2", "R1", "RE"), kind="intake"),
-        dict(rows=("S1", "S2"), co=("K3",), inset=(0.0, 1.0) + SLOT, kind="intake"),
-        dict(rows=("S1", "S2"), co=("GT",), inset=(0.0, 0.75) + SLOT, kind="intake"),
-        # the band under the bonnet's edge: the slim grille in the painted
-        # face, then each lamp from its inner end out: low beam, high beam,
-        # the indicator in the swept tip; the daytime strip along the foot
-        # of both beams
-        dict(hi="SH", co=("R3", "R2", "R1"), inset=(0.0, 1.0) + GRILLE, kind="grille"),
-        # (the far tiers' one wide cell is painted: their grille is the texture's)
+        # the band under the bonnet's edge: the grille from post to post
+        # (LOD2 reads it from the island), then each lamp from its inner
+        # end out: low beam, high beam, and the daytime lamp in the swept
+        # tip; the indicator a slim strip along the foot of both beams
+        dict(hi="SH", co=("R3", "R2", "R1"), levels=(0,), inset=(0.0, 1.0) + GRILLE_B,
+             kind="grille"),
+        dict(hi="SH", cols=("R1", "RE"), levels=(0,), inset=(0.0, GRILLE_A) + GRILLE_B,
+             kind="grille"),
+        dict(hi="SH", cols=("RC", "RE"), levels=(1,),
+             stack=((GRILLE_B[0], "paint"), (GRILLE_B[1], "grille"), (1.0, "paint"))),
         dict(hi="SH", co=("RE",), kind="paint"),
-        dict(hi="SH", co=("K3", "GT"), split_b=(DRL_B, ("lamp", 9), ("lamp", 7))),
-        dict(hi="SH", co=("K2", "GB"), split_b=(DRL_B, ("lamp", 9), ("lamp", 8))),
-        dict(hi="SH", co=("K1", "SIDE"), kind="ind"),
+        dict(hi="SH", co=("K3", "GT"), split_b=(IND_B, "ind", ("lamp", 7))),
+        dict(hi="SH", co=("K2", "GB"), split_b=(IND_B, "ind", ("lamp", 8))),
+        dict(hi="SH", co=("K1", "SIDE"), kind=("lamp", 9)),
     ],
     "rear": [
         # a red reflector low in each corner of the bumper (LOD0 only)
@@ -263,9 +270,9 @@ def stations(car):
 TUBE_CELLS = [
     # the tail lamp's wrap runs out to a point on the shoulder crease
     dict(rows=("S4", "S5"), seg=("RG", "R0"), cut="taper", kind=("lamp", 1)),
-    # the headlamp's end on the wing, the indicator's
-    dict(hi="SH", seg=("F0", "FR"), levels=(0, 1), kind="ind"),
-    dict(hi="SH", seg0="F0", levels=(0, 1), cut="tip", kind="ind"),
+    # the headlamp's end on the wing, the daytime lamp's
+    dict(hi="SH", seg=("F0", "FR"), levels=(0, 1), kind=("lamp", 9)),
+    dict(hi="SH", seg0="F0", levels=(0, 1), cut="tip", kind=("lamp", 9)),
     # under the spoiler's edge, down to the glass: black
     dict(rows=("RE", "R1"), seg=("RK", "RG"), kind="sail"),
     dict(rows=("R1", "RC"), seg=("RK", "RG"), kind="sail"),
@@ -273,6 +280,10 @@ TUBE_CELLS = [
 ]
 COWL_SEG = ("F4", "CW")
 FLAT_STATIONS = ("F0", "FR", "F1", "F2", "F3", "F4")
+# the rear pillar's rounding turns from the side to the tail in one face a
+# row: above the belt, a painted face its island sees at under half its
+# area lies on the plain paint patch
+SQUEEZED = (0.5, 1.0)
 _G33, _G34 = ("glass", 33), ("glass", 34)
 _SIDE = {("CW", "A1"): "sail", ("A1", "HD"): _G33, ("HD", "B1"): _G33, ("B1", "B2"): "pillar",
          ("B2", "C1"): _G34, ("C1", "C2"): "pillar", ("C2", "D1"): _G34}
