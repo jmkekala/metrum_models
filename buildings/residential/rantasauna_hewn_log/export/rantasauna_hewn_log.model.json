@@ -1,0 +1,41 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "rantasauna_hewn_log",
+  "path": "buildings/residential/rantasauna_hewn_log",
+  "source": {"commit": "d06b7347e0121d16fd71b4f3c3e6224640b75c23", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-2.29, 0.0, -3.2], "max": [2.29, 4.1, 3.2]},
+  "footprint": [
+    [-1.71, -1.2],
+    [1.89, -1.2],
+    [1.89, 2.8],
+    [-1.71, 2.8]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.3, "area_m2": 14.4}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "porch", "kind": "entrance", "position": [0.59, 0.3, -1.2], "facing": [0.0, 0.0, -1.0], "width_m": 0.8, "height_m": 2.0, "floor_y_m": 0.3, "storey": 0, "main": true}
+  ],
+  "lods": [
+    {"file": "rantasauna_hewn_log_lod0.glb", "triangles": 1002, "sha256": "44d5d3a7b48fa714d54db04721cc2f921ebeef8139480631c0d9a79575984520"},
+    {"file": "rantasauna_hewn_log_lod1.glb", "triangles": 898, "sha256": "1d37f576070bef5515aa62ef90c3b4518e57174e576be16f291e9385150fa15b"},
+    {"file": "rantasauna_hewn_log_lod2.glb", "triangles": 738, "sha256": "52754678442ee0f34ebba573c87f1601e618767027dba13f135ac32367439c65"},
+    {"file": "rantasauna_hewn_log_lod3.glb", "triangles": 452, "sha256": "b93e4e6cefa4f9e258540d7fca8dc21e8112a328b9415f704836ac1b09cdb3bf"}
+  ],
+  "textures": {
+    "orm": {"file": "rantasauna_hewn_log_orm.png", "sha256": "9646db0de950da0122d07416e0797c3a09a892fe6da1e406584c349ff1d63e48"},
+    "normal": {"file": "rantasauna_hewn_log_normal.png", "sha256": "963910c01a35fad62106fd5f3719611585c2741466b9d0740a1f923ae311f68b"},
+    "emission": {"file": "rantasauna_hewn_log_emission.png", "sha256": "062f1685841353c91c4f519946982233218771665f4468e611d82254b09b1c9d"}
+  },
+  "variants": [
+    {"id": "tar_brown", "albedo": "rantasauna_hewn_log_albedo_tar_brown.png", "sha256": "d2a2cab2ce2c511b35cf11c01f0e9449fb890a21e00290f1961c18c5187690f6"},
+    {"id": "red_ochre", "albedo": "rantasauna_hewn_log_albedo_red_ochre.png", "sha256": "c37ccc2c3d7784ed6f171e8db1419db5aefff5016560c27629d0810c8e87f0e4"},
+    {"id": "grey_green", "albedo": "rantasauna_hewn_log_albedo_grey_green.png", "sha256": "2336588b6e095bd8e3cfc58eafce360170241be72b1ccbe7acfbb477e9ca2b78"}
+  ],
+  "default_variant": "tar_brown",
+  "preview": {"file": "../preview.png", "sha256": "bbf1964cf36513dbded12185a594dd92ab5dee0b9bfc916242acfdaca91a89d4"},
+  "hero": false
+}
