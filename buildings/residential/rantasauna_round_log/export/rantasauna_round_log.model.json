@@ -1,0 +1,42 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "rantasauna_round_log",
+  "path": "buildings/residential/rantasauna_round_log",
+  "source": {"commit": "623d31eef0b3b78f0970bb6e6cdf9170893f81eb", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-3.19, 0.0, -3.6], "max": [3.19, 4.5, 3.6]},
+  "footprint": [
+    [-2.51, -1.3],
+    [2.69, -1.3],
+    [2.69, 3.1],
+    [-2.51, 3.1]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.36, "area_m2": 22.88}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "porch", "kind": "entrance", "position": [-1.11, 0.36, -1.3], "facing": [0.0, 0.0, -1.0], "width_m": 0.9, "height_m": 2.0, "floor_y_m": 0.36, "storey": 0, "main": true},
+    {"id": "porch_side", "kind": "service", "position": [1.79, 0.36, -1.3], "facing": [0.0, 0.0, -1.0], "width_m": 0.8, "height_m": 2.0, "floor_y_m": 0.36, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "rantasauna_round_log_lod0.glb", "triangles": 3876, "sha256": "add2ba5abf4db5660ea65a3ef221e205c7d0fd76688addc112cb50c0f3e6bbfe"},
+    {"file": "rantasauna_round_log_lod1.glb", "triangles": 2740, "sha256": "4ce12518eac8ac6a1e1c95b0530c69c9fc6ba685c737a85029b4f7e3243435ca"},
+    {"file": "rantasauna_round_log_lod2.glb", "triangles": 838, "sha256": "d4423abe450e37a02166ce354c087598ce139d32f6463631d354655b508f471e"},
+    {"file": "rantasauna_round_log_lod3.glb", "triangles": 452, "sha256": "0ba4263c7b128818a9549ba3ea749cfd9b39c703e86c8d61f28fe28898fcb88c"}
+  ],
+  "textures": {
+    "orm": {"file": "rantasauna_round_log_orm.png", "sha256": "341785801ec20d02793199ae32ee9b472beb224a182d5fcfbd04843a1b667aa5"},
+    "normal": {"file": "rantasauna_round_log_normal.png", "sha256": "b2d6e1e10f1502f287c7a6190efc7e4b9c6fd268e744afbcd60b17b7f459ae0d"},
+    "emission": {"file": "rantasauna_round_log_emission.png", "sha256": "c5b6e59052314241bde71caa499ab8a8149e9f03330d6ff53dc71170dca7229d"}
+  },
+  "variants": [
+    {"id": "red_brown", "albedo": "rantasauna_round_log_albedo_red_brown.png", "sha256": "f4bb103da1f0fe9c02c8c66e3d9ce07138f328c0d1e6e087bc2b1668ddfba26c"},
+    {"id": "blue_black", "albedo": "rantasauna_round_log_albedo_blue_black.png", "sha256": "5fc3c989d05d7e8b9e76a51d69d6346596744d25ece73fe47d51561779c7c034"},
+    {"id": "honey", "albedo": "rantasauna_round_log_albedo_honey.png", "sha256": "19aaf7d343c8d76c904947d81e3c055c92c8a822cfa1fcca9767478c63edad61"}
+  ],
+  "default_variant": "red_brown",
+  "preview": {"file": "../preview.png", "sha256": "993c48e5ac52c14e1c44f42c7b90e8668cb25fda7a1ddd3bf035ba5d39d91b9f"},
+  "hero": false
+}
