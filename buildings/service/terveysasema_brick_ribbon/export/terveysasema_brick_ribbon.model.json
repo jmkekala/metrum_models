@@ -1,0 +1,45 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "terveysasema_brick_ribbon",
+  "path": "buildings/service/terveysasema_brick_ribbon",
+  "source": {"commit": "de781f07ee24ea20af9907b3840b2dd40982eebd", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-10.25, 0.0, -8.515], "max": [10.25, 9.14, 8.515]},
+  "footprint": [
+    [-10.2, -8.285],
+    [10.2, -8.285],
+    [10.2, 6.115],
+    [-10.2, 6.115]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 293.76},
+    {"floor_y_m": 3.3, "area_m2": 293.76}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "main", "kind": "entrance", "position": [3.0, 0.0, 6.115], "facing": [0.0, 0.0, 1.0], "width_m": 1.9, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "stair", "kind": "service", "position": [10.2, 0.0, 4.315], "facing": [1.0, 0.0, 0.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "staff", "kind": "service", "position": [7.8, 0.0, -8.285], "facing": [0.0, 0.0, -1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "terveysasema_brick_ribbon_lod0.glb", "triangles": 1092, "sha256": "5661fe540d148197d0f1f99efaf025116ff469cbecd168de8059ad1c2ece7e46"},
+    {"file": "terveysasema_brick_ribbon_lod1.glb", "triangles": 874, "sha256": "038f9d9d1a5a4f6308c44301187ea575416506e5f3e3d72a11d37b607d4016fb"},
+    {"file": "terveysasema_brick_ribbon_lod2.glb", "triangles": 700, "sha256": "fdccf231c8ac3a12761291bf6bc18d241ddd648ac3a2096d5740ac54f572f151"},
+    {"file": "terveysasema_brick_ribbon_lod3.glb", "triangles": 500, "sha256": "d4d854cd145cae69c5fd8e3ffce5f7ee163250a78ca3a370fe132ff37e213980"}
+  ],
+  "textures": {
+    "orm": {"file": "terveysasema_brick_ribbon_orm.png", "sha256": "b3eb5fa02c91fb2434faaf1f693836aa3c8ab1d5d0e7cb8df7e1e59737933ebd"},
+    "normal": {"file": "terveysasema_brick_ribbon_normal.png", "sha256": "5f380fb8e6d65e504337373fbdb5c840cae335c59bea4947282706baa0bde4e4"},
+    "emission": {"file": "terveysasema_brick_ribbon_emission.png", "sha256": "2afbdd97b021d250cc3d717bf53818e5625b929159bcb23e965550724658cd4c"}
+  },
+  "variants": [
+    {"id": "white_brick", "albedo": "terveysasema_brick_ribbon_albedo_white_brick.png", "sha256": "57584869b7eaf885369afc1c7e1f3bdf7064cda9886b9db6983a6bce02f5d3f6"},
+    {"id": "red_brick", "albedo": "terveysasema_brick_ribbon_albedo_red_brick.png", "sha256": "14886d3e8bf6924c2977d70531535c535e56ae801a808b0178d8ddec2d1a3987"},
+    {"id": "pale_tile", "albedo": "terveysasema_brick_ribbon_albedo_pale_tile.png", "sha256": "70d29d890c219cfef7ecb65d4c99d09f4ef3767cc736bade4b57e5a3baa09829"},
+    {"id": "yellow_brick", "albedo": "terveysasema_brick_ribbon_albedo_yellow_brick.png", "sha256": "52356b3ef5c39d9ec6b6c6308f078f58d2237eccd35d38684dc1fca093c2d396"}
+  ],
+  "default_variant": "white_brick",
+  "preview": {"file": "../preview.png", "sha256": "e883315c5d4512cf7c26d36fc85b8cd1de8699a4dbfde2fa831e6f6585a96b0c"},
+  "hero": false
+}
