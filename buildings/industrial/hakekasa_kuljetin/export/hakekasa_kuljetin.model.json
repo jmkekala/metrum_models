@@ -3,7 +3,7 @@
   "version": 4,
   "name": "hakekasa_kuljetin",
   "path": "buildings/industrial/hakekasa_kuljetin",
-  "source": {"commit": "6e649d8e95253d5094076e8d4302ae23adc20467", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "fb6ace801996e958a4701ebc57a386f10b29fdb8", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-15.4, 0.0, -8.9], "max": [15.4, 12.704, 8.9]},
   "footprint": [
