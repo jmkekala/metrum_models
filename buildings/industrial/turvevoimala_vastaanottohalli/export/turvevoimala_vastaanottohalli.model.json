@@ -3,7 +3,7 @@
   "version": 4,
   "name": "turvevoimala_vastaanottohalli",
   "path": "buildings/industrial/turvevoimala_vastaanottohalli",
-  "source": {"commit": "19df1e890291e3ab0919f874ab555c1ee97399c5", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "8562975b9a1c8b39fa3e1658564249462fecfdbd", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-19.98, 0.0, -5.98], "max": [19.98, 10.46, 5.98]},
   "footprint": [
