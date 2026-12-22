@@ -1,0 +1,46 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "sellukeittamo_torni",
+  "path": "buildings/industrial/sellukeittamo_torni",
+  "source": {"commit": "ff0b159e193a6b7a986a51537289ca4ff1f0dd43", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-10.25, 0.0, -8.6], "max": [10.25, 41.0, 8.6]},
+  "footprint": [
+    [-9.45, -8.6],
+    [10.05, -8.6],
+    [10.05, -2.8],
+    [-3.05, -2.8],
+    [-3.05, 7.6],
+    [-9.45, 7.6]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 153.06},
+    {"floor_y_m": 3.5, "area_m2": 153.06},
+    {"floor_y_m": 7.0, "area_m2": 153.06}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [-4.3, 0.0, 7.6], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "service", "kind": "vehicle", "position": [-7.4, 0.0, 7.6], "facing": [0.0, 0.0, 1.0], "width_m": 3.0, "height_m": 3.0, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "exit", "kind": "service", "position": [10.05, 0.0, -6.4], "facing": [1.0, 0.0, 0.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "sellukeittamo_torni_lod0.glb", "triangles": 7492, "sha256": "95f95ca6d2adfe97abc28b6dbddb689cd0bbeab82b49bc7f67cc7521b6419908"},
+    {"file": "sellukeittamo_torni_lod1.glb", "triangles": 3988, "sha256": "8ec50a937eae6a69c3667221250db69911562e78201f7e470fa4b2e2191e4ecd"},
+    {"file": "sellukeittamo_torni_lod2.glb", "triangles": 1490, "sha256": "2edbff4ecc6388b9642b679246dc80a42620ca9fc0abf21de6193135e13053e2"},
+    {"file": "sellukeittamo_torni_lod3.glb", "triangles": 498, "sha256": "df77d820093182a14d6a3d853d3229a53ce7c254c2e6247f98d78533fb0f99c8"}
+  ],
+  "textures": {
+    "orm": {"file": "sellukeittamo_torni_orm.png", "sha256": "ea1d6a90738bdb8e929430f331f2bdd897db93d0c87cc8a919e83dcdd34c935b"},
+    "normal": {"file": "sellukeittamo_torni_normal.png", "sha256": "fe35fba6025cdd6a33ec807dfd6c022c42dd80e0afa4c3ab73f8df3c9ec6fff7"},
+    "emission": {"file": "sellukeittamo_torni_emission.png", "sha256": "10e2270049603e1cd69a1878cb4486c879340f21a2c8eb147e2a97f5ebd9dfc0"}
+  },
+  "variants": [
+    {"id": "white_grey", "albedo": "sellukeittamo_torni_albedo_white_grey.png", "sha256": "c91ebd23900a88261348891ef6f8b635736450cd076e9405fd2887c9cb915dd7"},
+    {"id": "sand_brown", "albedo": "sellukeittamo_torni_albedo_sand_brown.png", "sha256": "5fdb1798cb286da2c2d0f91a806a1546531fb4bc20a511b1e7e21060d4482cb0"}
+  ],
+  "default_variant": "white_grey",
+  "preview": {"file": "../preview.png", "sha256": "20e9fc8ee15b377dbbc7e0908b04a2494591aab62869e3de9c1cabd1642cc05f"},
+  "hero": false
+}

@@ -15,6 +15,7 @@ Runs inside Blender only.
 """
 
 import functools
+import math
 
 import bmesh
 import bpy
@@ -123,16 +124,96 @@ class Kit:
         B.face(list(reversed(pts[0])), top)
         return B
 
-    def mouth(self, fr, s0, s1, z0, z1, frame, depth, inner="dark"):
+    def turned(self, cx, cy, rings, n, skins, top, bottom, phase=0.5, smooth=True):
+        """An upright solid of *n* sides through the (radius, z) *rings*, from
+        the bottom up; a level ledge is two rings at one height. *skins*, one
+        a band between two rings: a UV function of a point, or ("wrap", fn)
+        with fn(t, z), t the share of the way round, 0..1, which has no seam; or
+        a list of functions, one a side.
+        *smooth* shades it round, its rings sharp."""
+        B = self.builder()
+        pts = [[(x, y, z) for x, y in SB.circle(cx, cy, r, n, phase)] for r, z in rings]
+        for a, b, skin in zip(pts, pts[1:], skins):
+            for k in range(n):
+                j = (k + 1) % n
+                q = [a[k], a[j], b[j], b[k]]
+                if isinstance(skin, tuple):
+                    t = (k / n, (k + 1) / n, (k + 1) / n, k / n)
+                    B.face(q, [skin[1](u, co[2]) for u, co in zip(t, q)], smooth)
+                else:
+                    B.face(q, skin[k] if isinstance(skin, list) else skin, smooth)
+        B.face(pts[-1], top)
+        B.face(list(reversed(pts[0])), bottom)
+        return self._round(B) if smooth else B
+
+    def pipe(self, path, r, n, uv, smooth=True):
+        """A round pipe of radius *r* and *n* sides along the points *path*,
+        mitred at its bends, its ends square."""
+        p = [Vector(q) for q in path]
+        d = [(b - a).normalized() for a, b in zip(p, p[1:])]
+        u = d[0].orthogonal().normalized() if abs(d[0].z) > 0.99 else d[0].cross(Vector((0, 0, 1))).normalized()
+        w = d[0].cross(u)
+        a = [(i + 0.5) * 2.0 * math.pi / n for i in range(n)]
+        ring = [p[0] + (u * math.cos(t) + w * math.sin(t)) * r for t in a]
+        rings = [ring]
+        for i in range(1, len(p)):              # along each leg to the plane of its far end
+            m = d[i - 1] if i == len(p) - 1 else (d[i - 1] + d[i]).normalized()
+            ring = [q + d[i - 1] * ((p[i] - q).dot(m) / d[i - 1].dot(m)) for q in ring]
+            rings.append(ring)
+        B = self.builder()
+        for g, h in zip(rings, rings[1:]):
+            for k in range(n):
+                j = (k + 1) % n
+                B.face([tuple(g[k]), tuple(g[j]), tuple(h[j]), tuple(h[k])], uv, smooth)
+        B.face([tuple(q) for q in rings[-1]], uv)
+        B.face([tuple(q) for q in reversed(rings[0])], uv)
+        return self._round(B, rings) if smooth else B
+
+    @staticmethod
+    def _round(B, rings=None):
+        """Mark *B* to stay smooth in assemble(), sharp where its section
+        turns: at its rings, level ones by default."""
+        keys = None if rings is None else [{B.cache[B.key(q)] for q in g} for g in rings]
+        for e in B.bm.edges:
+            v, o = e.verts
+            e.smooth = not (abs(v.co.z - o.co.z) < 1e-6 if keys is None else
+                            any(v in g and o in g for g in keys))
+        B.smooth = True
+        return B
+
+    def hoop(self, ring, z, w, h, uv, inset=0.0, sides=3):
+        """A bar round the closed plan outline *ring* (convex, anticlockwise),
+        *inset* inside it, its top at *z*, *w* wide and *h* deep: a railing's
+        rail. Three-sided, its outer face and top full; or four-sided."""
+        def shrunk(e):
+            out, m = [], len(ring)
+            for i in range(m):
+                a, b, c = (Vector(ring[(i + k) % m]) for k in (-1, 0, 1))
+                p, q = (b - a).normalized(), (c - b).normalized()
+                np, nq = Vector((-p.y, p.x)), Vector((-q.y, q.x))
+                out.append(b + (np + nq) * (e / (1.0 + np.dot(nq))))
+            return out
+        o, i = shrunk(inset), shrunk(inset + w)
+        sec = [(o, z - h), (o, z), (i, z)] + ([(i, z - h)] if sides == 4 else [])
+        B, m = self.builder(), len(ring)
+        for (a, za), (b, zb) in SB.edges(sec):
+            for k in range(m):
+                j = (k + 1) % m
+                B.face([(*a[k], za), (*a[j], za), (*b[j], zb), (*b[k], zb)], uv)
+        return B
+
+    def mouth(self, fr, s0, s1, z0, z1, frame, depth, inner="dark", skins=("soffit", "wall", "edge", "wall"),
+              face="edge"):
         """A closed casing standing *depth* back from wall plane *fr*, the
         plane two models share: on it a dark painted opening s0..s1, z0..z1
-        within a *frame* that wide. Nothing passes the plane."""
+        within a *frame* that wide. Nothing passes the plane. *skins* are the
+        casing's patches, bottom, right, top and left; *face*, the frame's."""
         S = Shell()
         a, b, lo, hi = s0 - frame, s1 + frame, z0 - frame, z1 + frame
-        S.rect(fr.P, a, b, lo, hi, self.P("edge"), [SB.rect_poly((s0, s1, z0, z1))])
+        S.rect(fr.P, a, b, lo, hi, self.P(face), [SB.rect_poly((s0, s1, z0, z1))])
         S.rect(fr.P, s0, s1, z0, z1, self.P(inner))
         ring = [(a, lo), (b, lo), (b, hi), (a, hi)]
-        for (p, q), fn in zip(SB.edges(ring), ("soffit", "wall", "edge", "wall")):
+        for (p, q), fn in zip(SB.edges(ring), skins):
             S.add(lambda t, o, p=p, q=q: fr.P(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, o),
                   [(0.0, 0.0), (1.0, 0.0), (1.0, -depth), (0.0, -depth)], self.P(fn))
         S.add(lambda s, z: fr.P(s, z, -depth), ring, self.P("dark"))
@@ -202,7 +283,8 @@ def assemble(name, parts, kit=()):
         if bm.calc_volume(signed=True) <= 0.0:
             raise ValueError("%s: solid %d faces inward" % (name, i))
         for f in bm.faces:
-            f.smooth = False
+            if not getattr(B, "smooth", False):
+                f.smooth = False
             if f.calc_area() < 1e-8:
                 raise ValueError("%s: solid %d has a zero-area triangle" % (name, i))
     obj = asset_build.to_object(parts[0], name)
