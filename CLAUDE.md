@@ -219,7 +219,7 @@ metrum_models/
     lighting/
       <asset_name>/           # same per-asset layout as street_furniture/
     boundary/
-      <asset_name>/           # as street_furniture/, plus _lod2.glb, _lod3.glb and the facts sidecar; a chain-link bay or gate adds _cutout_albedo_<variant>.png and _cutout_orm.png
+      <asset_name>/           # as street_furniture/, plus _lod2.glb, _lod3.glb and the facts sidecar; a chain-link bay, run or gate adds _cutout_albedo_<variant>.png and _cutout_orm.png
     plinth/
       <asset_name>/           # as street_furniture/ but _lod0.glb only, plus _normal.png, _emission.png on glazed pieces and the facts sidecar
     yard/
@@ -324,7 +324,7 @@ to `vehicle_build.VehicleAsset`, its subclass).
 | `shell_build.py` | The mesh kit a building's `build.py` builds its closed solids with: `Builder` (a bmesh with a position-keyed vertex cache, faces with UVs in atlas pixels and a double-precision area test; `digits`, `snap`, `uv_point`), `Frame`/`InwardFrame` (a wall plane), `fill_planar()`/`fill_region()` (regions with holes, slivers repaired), `recess()`, `prism()`/`box()`/`circle()`, `rim_loops()`/`cap()`/`close_solid()`, `uv_patch()`/`uv_region()`, `rect_poly()`, `dedupe()`, `overlap()`, `item_rects()`, and `render_views()` (the six working views plus `orbit()`/`look()` views and a 1.8 m `figure()`). Face and vertex order match the copies it replaced, so a migrated asset exports byte-identically. Runs inside Blender only. |
 | `model_facts.py` | The facts sidecar `export/<asset_name>.model.json`: its schema, the build-frame to glTF conversion, `wall_door()` (`floor=` and `storey=` override a door's measured floor and derived storey), `lane_passage()` and `roof_clear_width()` for a `build.py`'s `facts()`, `compose()` (its `floor_of` measures each door's floor, `storey_of()` derives its storey)/`write()`, and `check()`, which `validate_asset.py` runs on the file: version 4 for buildings, boundary props and plinth pieces (with a cutout's texture set and its measured `cutout` block, `cutout_facts()`, and a fence piece's `line`, `LINE_KEYS`, a gate's with its `gate`, `GATE_KEYS`); version 3 (`kind: vehicle`) with `compose_vehicle()`, `wheel_part()`, `lamp_lens()`, `glass_group()`, `cargo_box()`, `side_doors()`, `rear_door()` and `interior_file()` for vehicles; a plant's `vegetation` block (`VEGETATION_KEYS`), measured from the exported tiers and PNGs by `vegetation_facts()` and again by `check_vegetation()`, with `plant_tier()`, `card_faces()`, `card_pairs()` and `stem_footprint()` (the stems' hull at the ground), and its `cutout` block's `cell_px`/`cell_m` null. Pure Python (numpy for vehicles, cutouts and plants). |
 | `boundary_wall.py` | The brick perimeter wall pieces of `props/boundary/`: their shared 512 atlas (`export`, written into each piece's `export/`), the joint rule, `Run`/`Pier`/`Gate` and their four tiers, layout checks and facts; each piece's `build.py` names its piece and calls `piece_asset()`. |
-| `verkkoaita.py` | The chain-link fence kit of `props/boundary/`: the frame's 512 atlas (rows from 200 the sliding gates') and the mesh's 256 cutout tile (`export`; `coverage` prints the tile's alpha-tested coverage per mip), the bays, the post and the sliding gates and their four tiers, the joint rule, layout checks and facts with the `line` block; each piece's `build.py` names its role and calls `piece_asset()`. |
+| `verkkoaita.py` | The chain-link fence kit of `props/boundary/`: the frame's 512 atlas (rows from 200 the sliding gates') and the mesh's 256 cutout tile (`export`; `coverage` prints the tile's alpha-tested coverage per mip), the bays, the post, the 10 m run and the sliding gates and their four tiers, the joint rule, layout checks and facts with the `line` block (the run's without); each piece's `build.py` names its role and calls `piece_asset()`. |
 | `lauta_aita.py` | The board fence kit of `props/boundary/`: its atlas (`export`), the two bays and the square post with their four tiers, the joint rule, layout checks and facts with the `line` block; each piece's `build.py` names its role and calls `piece_asset()`. |
 | `plinth_kit.py` | The plinth storey kits of `props/plinth/`: each kit's shared atlas (written into each piece's `export/`), the panel, post, door and garage solids, the tiling and bounds checks and the facts; each piece's `build.py` names its kit and role. |
 | `rintamamiestalo.py` | The four `buildings/residential/rintamamiestalo_*` houses' shared half: their atlas (`Layout`, each house's optional regions and band rows; `paint()`/`export()`, run by each house's `facade_atlas.py`) and, inside Blender, `Kit` (walls and openings from `Wall` tables, gable slabs, the open chimney, canopy, steps, `tier()` with the union and cleanup, the common layout checks, `door()` for `facts()`); the tier policy (`ITEM_MODES`, `CANOPY_LAST`, `RAMP_FROM`, `DISSOLVE_FROM`), the ORM table (`SURFACE`) and the night `TINT` live here once. Each house's `build.py` names its layout and keeps its own massing. |
@@ -1008,6 +1008,13 @@ orientation, budgets and variants differ:
     `line` (`model_facts.LINE_KEYS`): `role` (`bay` or `post`), `pitch_m`,
     `joints_x`, `joint_rule` (`post`), `post_diameter_m`, `scale_x` and
     `shear_max`. A bay's mesh is an approved cutout (Texture Requirements).
+    - **Its run** (`run_10m`) is four full bays with their posts in one
+      mesh, for a long straight and level stretch: joint axes at
+      `x = ±5.00`, posts at -5.00, -2.50, 0 and 2.50 and none at +5.00,
+      which the next run or a `post` closes; no `post` goes on its `-X`
+      joint. It is neither scaled nor sheared, has no front, and its
+      sidecar states no `line`. Its own ceilings: `LOD0` 550, `LOD1` 300,
+      `LOD2` 160, `LOD3` 80.
     - **Its gates** are cantilever sliders, one piece per opening and
       hand (`gate_4_5m_left`, `gate_4_5m_right`, `gate_6m_left`,
       `gate_6m_right`), parked open: the consumer keeps openings clear.

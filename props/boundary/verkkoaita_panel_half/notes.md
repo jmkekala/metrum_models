@@ -48,9 +48,9 @@ All coordinates in these notes are in the exported glTF frame: metres, +Y up, +Z
 
 The sidecar states this in `line` (`model_facts.LINE_KEYS`): `role` `bay`, `pitch_m` 1.25, `joints_x` [−0.625, 0.625], `joint_rule` `post`, `post_diameter_m` 0.066, `scale_x` [0.8, 1.2], `shear_max` 0.15. `model_facts.check()` holds the bay's LOD0 bounds to its joints in x and within the post's radius in z.
 
-### No multi-bay run
+### The 10 m run
 
-A longer piece (say four bays with posts) was considered and not built: its interior posts would be scaled and sheared with it (no longer plumb or round), its `LOD3` would not hold four bays' worth of mesh and posts in 48 triangles, and the consumer instances bays and posts anyway, so it would save nothing but placements.
+`verkkoaita_run_10m` is four full bays with their posts as one piece, for a long straight and level stretch, under ceilings of its own. It is neither scaled nor sheared, since its posts would no longer stand plumb and round; slopes, odd lengths and short edges stay with the bays.
 
 ## Per-tier triangle counts
 
