@@ -10,7 +10,7 @@ hatchback_shape.py's and the painting car_atlas's: every body face of every
 tier is rasterised into its projected island in its kind's material. This
 file lists what is the hatchback's own, drawn over that in each island's
 metres: the shut lines, the handles, the seals, the bonnet and the cowl,
-the slats of its grille and intake, and which picture each lens takes.
+the mesh of its grille and intake, and which picture each lens takes.
 """
 
 import math
@@ -30,7 +30,9 @@ CAR = S.CAR
 ASSET = S.ASSET
 VARIANTS = [("plain", True)]
 DEFAULT_VARIANT = "plain"
-OPTS = dict(gb_s=(1.12, 3.90, 80))
+# the pillars' black-outs gloss black, like the glass; the grown trim and
+# glass outlines filled whole
+OPTS = dict(gb_s=(1.12, 3.90, 80), grow_exact=True, rough={"pillar": (0.10, 0.0)})
 
 M = car_atlas.M
 SEAM = car_atlas.SEAM
@@ -46,7 +48,7 @@ _ARCH_S = _ARCH[0] - math.sqrt(_DOOR_R ** 2 - (DOOR_FOOT + 0.035 - _ARCH[1]) ** 
 # the bumper covers' joints on the flanks, level: from under the headlamp's
 # tip to the front arch, and from the rear arch to the tail
 _JF = CAR.cap_ze("front", "S5") - 0.020
-_JR = 0.655
+_JR = S.CAP["rear"]["rows"]["S3"][0] - 0.008      # the height of the same joint across the tail
 
 
 def _arch_s(axle, z, sign):
@@ -62,25 +64,41 @@ GATE_X = 0.655                      # the tailgate's half-width at the bumper's 
 _Z3, _Z4, _Z5, _ZH = (S.CAP["rear"]["rows"][r][0] for r in ("S3", "S4", "S5", "SH"))
 
 
-def slats(P, kind="intake", frame=2.2, pitch=0.034, phase=0.290, bar=0.010, proud=0.003):
-    """Plain horizontal slats over darkness in the cells of *kind*, inside
-    a dark grey frame: no mesh and no centre mark."""
-    z = P.v
+# the side glass's head as the mesh has it: straight from station to
+# station, from the A-pillar's top to the third pane's rear edge; the seal
+# follows it
+_ST = dict(CAR.key_stations())
+_HEAD = [_ST[n]["GT"][1:] for n in ("HD", "B1", "B2", "C1", "C2", "D1")]
+_HEAD_X = [_ST[n]["GT"][:2] for n in ("HD", "B1", "B2", "C1", "C2", "D1")]    # (x, s), for the top
+
+
+def mesh(P, kind, frame, cell):
+    """A honeycomb mesh over darkness in the cells of *kind*, inside a dark
+    grey frame *frame* texels wide all round (the slanted ends too, so no
+    hole is cut by an edge): rows of round holes *cell* apart, each row
+    half a cell along from the last. No slats, no bars and no centre mark."""
+    from scipy import ndimage
+    import atlas
+    x, z = P.u, P.v
     g = P.mid() == M[kind]
-    gin = car_atlas.eroded(g, frame)
-    P.put(g, mid=M["rim_dark"], height=0.003)
-    P.put(gin, mid=M[kind], height=-0.006)
-    P.put(gin & (np.mod(z - phase, pitch) < bar), mid=M["rim_dark"], height=proud)
+    gin = ndimage.binary_erosion(g, iterations=max(1, int(round(frame * atlas.SS))))
+    pitch = cell * 0.866
+    row = np.floor(z / pitch)
+    odd = 0.5 * np.mod(row, 2.0)
+    cx = (np.floor(x / cell - odd) + 0.5 + odd) * cell
+    hole = np.hypot(x - cx, z - (row + 0.5) * pitch) < 0.37 * cell
+    P.put(g, mid=M["rim_dark"], height=0.001)
+    P.put(gin & hole, mid=M[kind], height=-0.002)
 
 
 def grille(P):
-    """The slim grille's three slats."""
-    slats(P, kind="grille", frame=1.8, pitch=0.0245, phase=0.689, bar=0.010)
+    """The grille between the lamps: mesh from post to post."""
+    mesh(P, "grille", 1.5, 0.036)
 
 
 def intake(P):
-    """The intake's four slats, in the wide slot and its outer ends."""
-    slats(P, kind="intake", frame=2.2, pitch=0.041, phase=0.300, bar=0.011)
+    """The low intake: the same mesh."""
+    mesh(P, "intake", 1.8, 0.036)
 
 
 ART = {
@@ -95,7 +113,7 @@ ART = {
         ("line_v", DOOR_FOOT, DOOR_S[0], _ARCH_S),
         # the bumper covers' joints
         ("line_v", _JF, CAR.cap_d("front", "S5") - 0.01, _arch_s(0, _JF, -1)),
-        ("line_v", _JR, _arch_s(1, _JR, 1), 4.02),
+        ("line_v", _JR, _arch_s(1, _JR, 1), None),      # round the corner, whose outer cells map here
         # handles, under the shoulder crease
         ("handle", 2.035, 2.215),
         ("handle", 2.945, 3.125),
@@ -106,10 +124,10 @@ ART = {
         ("line_v", _FRAME, S.A_GT_TOP + 0.04, DOOR_S[2] + 0.01, dict(w=0.010, depth=0.003)),
         ("line_u", DOOR_S[1], ("belt",), _FRAME, dict(w=0.009, mid="rim_dark", on=("pillar",))),
         ("line_u", DOOR_S[2], ("belt",), _FRAME, dict(w=0.009, mid="rim_dark", on=("pillar",))),
-        # window surround: black rubber above the glass and down the third
-        # pane's rear edge
-        ("band", ("glass_top", -0.01), ("glass_top", 0.018), S.A_GT_TOP - 0.02, 3.612,
-         dict(mid="seal")),
+        # window surround: black rubber along the glass's head from station
+        # to station, and down the third pane's rear edge
+    ] + [("seg", (a[0], a[1] + 0.003), (b[0], b[1] + 0.003), 0.015, dict(mid="seal"))
+         for a, b in zip(_HEAD[:-1], _HEAD[1:])] + [
         ("seg", (3.662, 1.052), (3.602, 1.318), 0.010, dict(mid="seal")),
         # fuel flap on the right rear quarter
         ("ring", 3.63, 3.78, 0.815, 0.925, 0.02, 0.012, dict(only="side_r")),
@@ -125,7 +143,8 @@ ART = {
          dict(mid="seal", height=0.008, on=None, clip=(None, None, None, 0.66))),
         # the waist seal at the glass's foot; the roof side's window surround
         ("band", ("gb", -0.010), ("gb", 0.008), 1.165, 3.672, dict(mid="seal", add_h=0.002)),
-        ("band", S.GT_X - 0.016, S.GT_X + 0.003, S.A_GT_TOP - 0.02, 3.612, dict(mid="seal")),
+    ] + [("seg", (a[1], a[0] - 0.007), (b[1], b[0] - 0.007), 0.010, dict(mid="seal"))
+         for a, b in zip(_HEAD_X[:-1], _HEAD_X[1:])] + [
         # the tailgate's hinge line across the roof, ahead of the spoiler
         ("line_u", 3.715, None, 0.585),
         # the roof's ditch inside each edge
@@ -153,19 +172,19 @@ ART = {
         ("rrect", -1.0, 0.31, 0.832, 0.852, 0.008, dict(mid="handle", height=0.005)),
         ("plate",),
         # the bumper's black lower insert under the reflectors (faces of
-        # their own), and its upper edge run on as the bumper's lower break
-        ("rrect", -1.0, 0.62, 0.300, 0.392, 0.014, dict(mid="lip", height=-0.002)),
-        ("line_v", 0.392, 0.62, 0.84),
+        # their own), its ends rounded
+        ("rrect", -1.0, 0.62, 0.300, 0.392, 0.040, dict(mid="lip", height=-0.002)),
     ],
 }
 
 # The lamp pictures: a projector and a reflector behind clear lenses over one
-# daytime strip, the indicator a bulb behind the clear swept tip; at the
+# ribbed amber indicator strip, the daytime lamp a light guide in the clear
+# swept tip; at the
 # rear, on the tailgate a clear reverse lamp under a ribbed fog lamp, on the
 # quarter a ribbed amber cell under the barred tail and brake lamp, and the
 # tail lamp's light guide round the corner.
 LENS_STYLE = {(7, "front"): "projector", (8, "front"): "reflector", (9, "front"): "strip",
-              (4, "front"): "bulb", (1, "rear"): "guide", (3, "rear"): "bars",
+              (4, "front"): "indicator", (1, "rear"): "guide", (3, "rear"): "bars",
               (4, "rear"): "ribs", (6, "rear"): "clear", (11, "rear"): "ribs",
               (2, "rear"): "dots", (4, "mirror"): "plain"}
 UNITS = {"front": (4, 7, 8, 9), "rear": (1, 3, 4, 6, 11)}     # ids of one lamp unit (5 maps as 4)

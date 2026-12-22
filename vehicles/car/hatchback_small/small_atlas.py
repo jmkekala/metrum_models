@@ -66,6 +66,12 @@ def _arch_s(axle, z, sign):
 _BELT = ("belt", -0.004)
 _FRAME = ("glass_top", 0.034)
 _COWL = (1.00, 0.045, 0.68)         # the cowl: s on the centre line, its bow, over this half-width
+# the side glass's head along the mesh's own stations: (s, z) for the side,
+# (x, s) for the top. The head seal is drawn on the glass's own faces, just
+# under the edge: the roof's edge over it is seen edge-on by the side island
+_ST = dict(CAR.key_stations())
+_HEAD = [_ST[n]["GT"][1:] for n in ("HD", "H1", "B1", "B2", "C1")]
+_HEAD_X = [_ST[n]["GT"][:2] for n in ("HD", "H1", "B1", "B2", "C1")]
 _PANE = S.PANE_END                  # the rear door glass's rear edge: s at its foot and head
 _REH = CAR.cap_x("rear", "SH", "RE")                 # the rear glass's lower corner
 _GT4, _GT5 = (CAR.cap_x("rear", r, "GT") for r in ("S4", "S5"))   # the lamps' inner edges
@@ -122,14 +128,17 @@ ART = {
         # the doors' frames: the shut line to the roof above the window seal,
         # down the C-pillar behind the glass's rear edge to the belt, and the
         # door gap carried up the B-pillar's black-out
-        ("line_v", _FRAME, S.A_GT_TOP + 0.04, _PANE[1] + 0.045, dict(w=0.010, depth=0.003)),
+        # (no frame line over the glass: the side island sees the roof's edge
+        # there edge-on, and a line on it breaks into steps)
         ("seg", (_PANE[1] + 0.045, 1.372), (DOOR_S[2], 1.060), SEAM / 2.0),
         ("line_u", DOOR_S[1], ("belt",), _FRAME, dict(w=0.009, mid="rim_dark", on=("pillar",))),
         # window surround: black rubber above the glass and down the rear
         # door glass's rear edge
-        ("band", ("glass_top", -0.01), ("glass_top", 0.018), S.A_GT_TOP - 0.02, _PANE[1] + 0.006,
-         dict(mid="seal")),
-        ("seg", (_PANE[0] + 0.004, 1.078), (_PANE[1] + 0.004, 1.352), 0.010, dict(mid="seal")),
+    ] + [("seg", (a[0], a[1] - 0.007), (b[0], b[1] - 0.007), 0.014,
+          dict(mid="seal", on=("glass", "glass_dark")))
+         for a, b in zip(_HEAD[:-1], _HEAD[1:])] + [
+        ("seg", (_PANE[0] - 0.007, 1.078), (_PANE[1] - 0.007, 1.345), 0.014,
+         dict(mid="seal", on=("glass", "glass_dark"))),
         # fuel flap on the right rear quarter, between the door and the lamp
         ("ring", 3.44, 3.58, 0.800, 0.910, 0.02, 0.012, dict(only="side_r")),
     ],
@@ -145,8 +154,8 @@ ART = {
         # the waist seal at the glass's foot; the roof side's window surround
         ("band", ("gb", -0.010), ("gb", 0.008), 1.085, _PANE[0] + 0.008,
          dict(mid="seal", add_h=0.002)),
-        ("band", S.GT_X - 0.016, S.GT_X + 0.003, S.A_GT_TOP - 0.02, _PANE[1] + 0.006,
-         dict(mid="seal")),
+    ] + [("seg", (a[1], a[0] - 0.007), (b[1], b[0] - 0.007), 0.010, dict(mid="seal"))
+         for a, b in zip(_HEAD_X[:-1], _HEAD_X[1:])] + [
         # the tailgate's hinge line across the roof, ahead of the spoiler
         ("line_u", 3.435, None, 0.565),
         # the roof's ditch inside each edge

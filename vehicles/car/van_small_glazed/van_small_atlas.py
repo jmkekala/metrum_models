@@ -36,6 +36,7 @@ DEFAULT_VARIANT = "plain"
 # large cap (no nuts showing); the pillars' black-outs gloss black, like the
 # glass between them, so the panes read as one band
 OPTS = dict(gb_s=(1.09, 4.10, 80),
+            grow_exact=True,
             wheel=dict(roll=0.300, rib=0.262, bead=(0.205, 0.213), lip=0.193, wall=0.182,
                        window=(0.088, 0.172), spoke=(0.030, 0.050, 0.110), spokes=6,
                        hub=0.074, cap=0.040, nut=(0.050, 0.0, 0.0)),

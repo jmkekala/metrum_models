@@ -197,6 +197,9 @@ or tow eye. `LOD2` has no high-mounted stop lamp.
 
 ## Texture set
 
+The grown trim and glass outlines are filled whole (`grow_exact`), so the
+edges of the grille, the intakes and the lamps are straight.
+
 One 1024 atlas at 128 texels/m: albedo `plain`, ORM, normal, emission and
 `glass_texels.png`, all 1024, no alpha; five unique textures, four
 shipped. The layout is the kit's (`van_small_shape.py`, `R_*`): both sides
@@ -274,6 +277,9 @@ this asset.
 
 ## Revision log
 
+- 2026-12-22, third pass: grown trim and glass outlines filled whole
+  (`grow_exact`): the grille's outline is straight, and the notch in the
+  headlamp's outer upper corner is gone.
 - 2026-12-22, second pass: `LOD1`'s pillar feet under the waist seal made
   black rubber, where a light foot showed as a pale speck under each
   pillar in a dark paint; the sliding doors' track channels made shallower

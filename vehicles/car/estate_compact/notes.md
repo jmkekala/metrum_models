@@ -322,8 +322,8 @@ ends), so it reads as a soft pressed line above the mouldings.
 The doors' frames are drawn too: their shut line to the roof above the
 window seal, the doors' lower edge over the sill cover (0.337 m), and the
 door gaps carried up the B- and C-pillars' black-outs as lighter lines;
-the black-outs are satin (sRGB 26, roughness 0.42), apart from the glossy
-glass. Painted
+the black-outs are gloss black (sRGB 26, roughness 0.10), reading as one
+dark band with the glass beside them. Painted
 on the panels in dark trim grey (so they take a paint colour as near
 black): the side mouldings and the bumpers' rub strips, one line at
 0.462-0.50 m from the nose to the tail, broken by the arches; an 8 mm trim
@@ -517,3 +517,9 @@ colours on the real shader, tangents for the normal map, performance.
 
 Blender 5.3.0, headless (`--background`); the MCP addon was not used for
 this asset.
+
+## Revision log
+
+- 2026-12-22: the B- and C-pillars' black-outs gloss black (roughness 0.10
+  from 0.42), so they no longer shine light grey between the panes. Only
+  the ORM changed: mesh, albedo and grille are as they were.

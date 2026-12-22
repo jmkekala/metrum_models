@@ -10,8 +10,8 @@ sedan_shape.py's and the painting car_atlas's: every body face of every
 tier is rasterised into its projected island in its kind's material. This
 file lists what is the saloon's own, drawn over that in each island's
 metres: the shut lines of four doors, a bonnet and a boot lid, the handles,
-the seals, the cowl, the grille's bright frame and slats, the wheel's seven
-spokes, and which picture each lens takes.
+the seals, the cowl, the grille's bright frame and its two bright bars, the
+intake's bars, the wheel's seven spokes, and which picture each lens takes.
 """
 
 import math
@@ -90,14 +90,30 @@ _DECK = S.GLASS_FOOT[0] + 0.032     # the lid's front edge, behind the stop lamp
 
 
 def grille(P):
-    """The grille: plain dark slats over darkness inside a slim bright
-    frame, whatever the cells' outline; no mesh and no centre mark."""
+    """The saloon's grille: a black opening inside a slim bright frame,
+    crossed by two level bright bars, whatever the cells' outline: each
+    bar three texels tall between gaps of two, their edges on the island's
+    texel rows, so no bar breaks into steps. No slats, no mesh and no
+    centre mark."""
     z = P.v
     g = P.mid() == M["grille"]
     gin = car_atlas.eroded(g, 2.2)
     P.put(g, mid=M["chrome"], height=0.003)
-    P.put(gin, mid=M["grille"], height=-0.006)
-    P.put(gin & (np.mod(z - 0.6465, 0.029) < 0.012), mid=M["rim_dark"], height=0.002)
+    P.put(gin, mid=M["grille"], height=-0.008)
+    row = lambda k: S.PROJ["front_z"] + k / S.PPM     # noqa: E731  the island's texel rows
+    for k0, k1 in ((67, 70), (72, 75)):
+        P.put(gin & (z > row(k0)) & (z < row(k1)), mid=M["chrome"], height=0.003)
+
+
+def intake(P):
+    """The lower intake: a black slot in a dark grey frame, crossed by two
+    plain dark bars. No mesh."""
+    z = P.v
+    g = P.mid() == M["intake"]
+    gin = car_atlas.eroded(g, 2.2)
+    P.put(g, mid=M["rim_dark"], height=0.004)
+    P.put(gin, mid=M["intake"], height=-0.006)
+    P.put(gin & (np.mod(z - 0.300, 0.047) < 0.013), mid=M["rim_dark"], height=0.002)
 
 
 ART = {
@@ -154,7 +170,7 @@ ART = {
     "front": [
         ("band", None, 0.269, dict(mid="lip", on=None)),      # the lip, and under it
         grille,
-        ("intake", dict(frame=2.2, pitch=0.046, phase=0.288, bar=0.009)),
+        intake,
         ("plate",),
         # the lip's upper edge: a lighter chamfer
         ("band", 0.251, 0.269, dict(mid="rim_dark", height=0.004, on=("lip",))),
@@ -180,12 +196,12 @@ ART = {
 }
 
 # The lamp pictures: a reflector (high beam, inboard) and a projector (low
-# beam) behind clear lenses under one daytime strip, the swept tip an amber
-# indicator cell; at the rear, on the lid a clear reverse lamp beside a plain
+# beam) behind clear lenses under one daytime strip, the swept tip a clear
+# indicator with a fluted bowl of its own (no amber shows unlit); at the rear, on the lid a clear reverse lamp beside a plain
 # amber cell, on the wing the tail and brake lamp's light guide, and the
 # barred tail lamp round the corner.
 LENS_STYLE = {(7, "front"): "projector", (8, "front"): "reflector", (9, "front"): "strip",
-              (4, "front"): "indicator", (1, "rear"): "bars", (3, "rear"): "guide",
+              (4, "front"): "reflector", (1, "rear"): "bars", (3, "rear"): "guide",
               (4, "rear"): "indicator", (6, "rear"): "clear", (2, "rear"): "dots",
               (4, "mirror"): "plain"}
 UNITS = {"front": (4, 7, 8, 9), "rear": (1, 3, 4, 6)}     # ids of one lamp unit (5 maps as 4)

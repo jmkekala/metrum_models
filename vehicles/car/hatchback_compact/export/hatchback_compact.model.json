@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "hatchback_compact",
   "path": "vehicles/car/hatchback_compact",
-  "source": {"commit": "5e9a6ba3939593b104c879eeafb00f20bd1f01a5", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "99de82093c7a89e5fc45f7020fde5641798b2d78", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.005, 0.0, -2.15], "max": [1.005, 1.455, 2.15]},
   "body": {
@@ -35,11 +35,11 @@
     {"group": "brake", "lamp": 2, "side": "centre", "position": "rear", "colour": "red", "centre": [0.0, 1.3503, -1.7557], "facing": [0.0, 0.1229, -0.9924], "width_m": 0.3, "height_m": 0.0264},
     {"group": "tail_brake", "lamp": 3, "side": "left", "position": "rear", "colour": "red", "centre": [0.7274, 0.9194, -1.9449], "facing": [0.3839, 0.3246, -0.8645], "width_m": 0.1888, "height_m": 0.1129},
     {"group": "tail_brake", "lamp": 3, "side": "right", "position": "rear", "colour": "red", "centre": [-0.7274, 0.9194, -1.9449], "facing": [-0.3839, 0.3246, -0.8645], "width_m": 0.1888, "height_m": 0.1129},
+    {"group": "indicator_left", "lamp": 4, "side": "left", "position": "front", "colour": "amber", "centre": [0.6431, 0.6776, 1.994], "facing": [0.2644, 0.5675, 0.7798], "width_m": 0.4024, "height_m": 0.1076},
     {"group": "indicator_left", "lamp": 4, "side": "left", "position": "rear", "colour": "amber", "centre": [0.7349, 0.8329, -1.9738], "facing": [0.3983, 0.3232, -0.8584], "width_m": 0.1957, "height_m": 0.0771},
-    {"group": "indicator_left", "lamp": 4, "side": "left", "position": "side", "colour": "amber", "centre": [0.82, 0.752, 1.7499], "facing": [0.8747, 0.4646, 0.138], "width_m": 0.3098, "height_m": 0.1624},
     {"group": "indicator_left", "lamp": 4, "side": "left", "position": "side", "colour": "amber", "centre": [1.005, 1.0282, 0.669], "facing": [1.0, 0.0, 0.0], "width_m": 0.0286, "height_m": 0.0546},
+    {"group": "indicator_right", "lamp": 5, "side": "right", "position": "front", "colour": "amber", "centre": [-0.6431, 0.6776, 1.994], "facing": [-0.2644, 0.5675, 0.7798], "width_m": 0.4024, "height_m": 0.1076},
     {"group": "indicator_right", "lamp": 5, "side": "right", "position": "rear", "colour": "amber", "centre": [-0.7349, 0.8329, -1.9738], "facing": [-0.3983, 0.3232, -0.8584], "width_m": 0.1957, "height_m": 0.0771},
-    {"group": "indicator_right", "lamp": 5, "side": "right", "position": "side", "colour": "amber", "centre": [-0.82, 0.752, 1.7499], "facing": [-0.8747, 0.4646, 0.138], "width_m": 0.3098, "height_m": 0.1624},
     {"group": "indicator_right", "lamp": 5, "side": "right", "position": "side", "colour": "amber", "centre": [-1.005, 1.0282, 0.669], "facing": [-1.0, 0.0, 0.0], "width_m": 0.0286, "height_m": 0.0546},
     {"group": "reverse", "lamp": 6, "side": "left", "position": "rear", "colour": "white", "centre": [0.5736, 0.8298, -2.0259], "facing": [0.1851, 0.3551, -0.9163], "width_m": 0.1555, "height_m": 0.0775},
     {"group": "reverse", "lamp": 6, "side": "right", "position": "rear", "colour": "white", "centre": [-0.5736, 0.8298, -2.0259], "facing": [-0.1851, 0.3551, -0.9163], "width_m": 0.1555, "height_m": 0.0775},
@@ -47,8 +47,8 @@
     {"group": "low_beam", "lamp": 7, "side": "right", "position": "front", "colour": "white", "centre": [-0.5561, 0.7352, 1.9863], "facing": [-0.205, 0.5345, 0.8199], "width_m": 0.264, "height_m": 0.1634},
     {"group": "high_beam", "lamp": 8, "side": "left", "position": "front", "colour": "white", "centre": [0.7349, 0.753, 1.9028], "facing": [0.4483, 0.6127, 0.6509], "width_m": 0.163, "height_m": 0.1536},
     {"group": "high_beam", "lamp": 8, "side": "right", "position": "front", "colour": "white", "centre": [-0.7349, 0.753, 1.9028], "facing": [-0.4483, 0.6127, 0.6509], "width_m": 0.163, "height_m": 0.1536},
-    {"group": "daytime", "lamp": 9, "side": "left", "position": "front", "colour": "white", "centre": [0.6431, 0.6776, 1.994], "facing": [0.2644, 0.5675, 0.7798], "width_m": 0.4024, "height_m": 0.1076},
-    {"group": "daytime", "lamp": 9, "side": "right", "position": "front", "colour": "white", "centre": [-0.6431, 0.6776, 1.994], "facing": [-0.2644, 0.5675, 0.7798], "width_m": 0.4024, "height_m": 0.1076},
+    {"group": "daytime", "lamp": 9, "side": "left", "position": "side", "colour": "white", "centre": [0.82, 0.752, 1.7499], "facing": [0.8747, 0.4646, 0.138], "width_m": 0.3098, "height_m": 0.1624},
+    {"group": "daytime", "lamp": 9, "side": "right", "position": "side", "colour": "white", "centre": [-0.82, 0.752, 1.7499], "facing": [-0.8747, 0.4646, 0.138], "width_m": 0.3098, "height_m": 0.1624},
     {"group": "fog_rear", "lamp": 11, "side": "left", "position": "rear", "colour": "red", "centre": [0.5727, 0.9179, -1.992], "facing": [0.1776, 0.3556, -0.9176], "width_m": 0.1517, "height_m": 0.1143},
     {"group": "fog_rear", "lamp": 11, "side": "right", "position": "rear", "colour": "red", "centre": [-0.5727, 0.9179, -1.992], "facing": [-0.1776, 0.3556, -0.9176], "width_m": 0.1517, "height_m": 0.1143}
   ],
@@ -69,19 +69,19 @@
   "coupling": null,
   "interior": null,
   "lods": [
-    {"file": "hatchback_compact_lod0.glb", "triangles": 2872, "sha256": "3460192ae710865ad437648df6b080715dc673fe6f41272c904f048f51ec85a3", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
-    {"file": "hatchback_compact_lod1.glb", "triangles": 886, "sha256": "1978306ee861e2ea015a3d3e8ca51c27570351159f239e127c77d4886362b0f4", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
-    {"file": "hatchback_compact_lod2.glb", "triangles": 210, "sha256": "8f37a7b16645cf8dd2c8a76ea4e0ecc59649f5d2962af8dc461b02e3f1be8728", "wheel_parts": false, "lamp_ids": true, "glass_ids": true},
+    {"file": "hatchback_compact_lod0.glb", "triangles": 2856, "sha256": "3ea6216940f745f50f25c0b8ce6dcf3702186e2ccbcbb7222b6e36c128c9f631", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
+    {"file": "hatchback_compact_lod1.glb", "triangles": 898, "sha256": "1ee92039db4e4476618a26c023357947beaa84d9e0c80a7e6cb2992e2730fe63", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
+    {"file": "hatchback_compact_lod2.glb", "triangles": 210, "sha256": "7e8e00c58b323ba556303e836634a5a7acb5c56c44c7743001a5dd7874edbbf5", "wheel_parts": false, "lamp_ids": true, "glass_ids": true},
     {"file": "hatchback_compact_lod3.glb", "triangles": 40, "sha256": "43cabc1961e4c6f1c4cdf783ec94c99dda070372917e3f7f24f514f74be353e6", "wheel_parts": false, "lamp_ids": false, "glass_ids": false}
   ],
   "textures": {
-    "orm": {"file": "hatchback_compact_orm.png", "sha256": "662a18d2c915d3225ad7b84de6510399a76120561e11826b7a45f3ffa6c295ab"},
-    "emission": {"file": "hatchback_compact_emission.png", "sha256": "eb6f901f7d764b3b63682d9facf28f7e7253edc50c69388d8ade85f9492ba88c"},
-    "normal": {"file": "hatchback_compact_normal.png", "sha256": "a14bc1f61dbb4be9e773fb85c178637443f35f3c99bd1ecb802988e159beabe4"}
+    "orm": {"file": "hatchback_compact_orm.png", "sha256": "b963b5077d210a16b7a017335d95882b66b62bd79752315476be909ed249e2a9"},
+    "emission": {"file": "hatchback_compact_emission.png", "sha256": "573acb1b16f0a8320a7253f04b0f87dddf958680ae8f79063ee3e06b5b39769f"},
+    "normal": {"file": "hatchback_compact_normal.png", "sha256": "f95965cfe411ae5ca7e529f0569fd154b1ffd26abf3202344cde0b2d1115ecec"}
   },
   "variants": [
-    {"name": "plain", "albedo": {"file": "hatchback_compact_albedo_plain.png", "sha256": "0f735dcc9a53e128cc9f91a65a0b5f651088d410d14170f084e72ec3fe9dc0a6"}, "paint": true}
+    {"name": "plain", "albedo": {"file": "hatchback_compact_albedo_plain.png", "sha256": "c48c45f694548dd68e5d3d880432cd4daadc328d2331b8fe3f8136d7931129c8"}, "paint": true}
   ],
   "default_variant": "plain",
-  "preview": {"file": "preview.png", "sha256": "d2a15b24394a2701748e3b45588d2cde3aa5f7be919296b58539d87f3cf009e1"}
+  "preview": {"file": "preview.png", "sha256": "12e3c32e6743283c926ad72882f0c034118d84e6e46c6924dd726ed096fe3377"}
 }

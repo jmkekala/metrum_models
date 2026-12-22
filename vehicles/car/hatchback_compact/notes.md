@@ -9,9 +9,11 @@ tailgate glass leaning well forward over a short, upright tail, and a third
 side pane that is short and blunt under a glass line that falls as the belt
 rises. A composite with no recognisable make: no badge, script or centre
 mark anywhere. Its own face: headlamp units 0.60-0.78 high swept back
-along the wings to s 0.56, a slim three-slat grille between them that
-touches neither lamp, a wide four-slat lower intake with a slimmer slot run
-on at each end, and the plate on the bumper between the two. Its own tail:
+along the wings to s 0.56 and a honeycomb mesh grille that fills the band
+between them from post to post, so lamps and grille read as one dark band
+under the bonnet's edge; an amber indicator strip along the foot of each
+lamp and the daytime lamp in its clear swept tip; one low mesh intake, a
+trapezium widest at its foot, and the plate on the bumper between the two. Its own tail:
 two-part lamps with straight edges in two bands (clear and amber below, red
 above) cut by the tailgate's shut line, a red wrap round the corner, the
 plate on the tailgate under a slim handle garnish, the stop lamp in the
@@ -69,10 +71,12 @@ pivot on the ground at the centre of the body's plan box.
 
 Lamp and glass faces are cells of the grids, cut where the tables say:
 each headlamp is the band under the bonnet's edge from its inner end out
-(low beam, high beam, the indicator in the swept tip, which runs out to a
-point on the wing), with the daytime strip split off along the foot of both
-beams; the grille is an inset of the painted band between the lamps, the
-intake the row over the lip with inset slots at its ends. At the rear the
+(low beam, high beam, the daytime lamp in the swept tip, which runs out to
+a point on the wing), with the indicator strip split off along the foot of
+both beams (0.24 of the height); the grille is an inset of the band between
+the lamps (0.10 to 0.88 of its height, out to a painted post 30 mm from
+each lamp on LOD0; one wide cell on LOD1), the intake the row over the lip
+out to a column that leans from x 0.58 at its foot to 0.50 at its head. At the rear the
 lamp band (0.79-0.97) is three cells a side: on the tailgate the reverse
 lamp under the fog lamp, on the quarter the indicator under the tail and
 brake lamp (both split at 0.40 of the height), and the tail lamp round the
@@ -124,8 +128,8 @@ part 0 and paint only.
 | --- | --- | --- | --- | --- |
 | `low_beam` | 7 | 2 | white | headlamp, inner part, over the strip |
 | `high_beam` | 8 | 2 | white | headlamp, outer part, over the strip |
-| `daytime` | 9 | 2 | white | one straight strip along the foot of both beams |
-| `indicator_left`, `_right` | 4, 5 | 6 | amber | the headlamp's swept tip; the quarter lamp's lower band; the mirror housing's front |
+| `daytime` | 9 | 2 | white | the headlamp's swept tip, round the corner to a point on the wing |
+| `indicator_left`, `_right` | 4, 5 | 6 | amber | one strip along the foot of both beams; the quarter lamp's lower band; the mirror housing's front |
 | `reverse` | 6 | 2 | white | tailgate lamp, lower band |
 | `fog_rear` | 11 | 2 | red | tailgate lamp, upper band, both sides |
 | `tail_brake` | 3 | 2 | red | quarter lamp, upper band |
@@ -133,8 +137,8 @@ part 0 and paint only.
 | `brake` | 2 | 1 | red | the spoiler's edge, centre line |
 
 Unlit pictures at 224 texels/m: a projector and a reflector bowl behind
-clear lenses over the strip, a bulb behind the clear swept tip, a clear
-reverse lamp, ribbed amber and fog cells, a barred tail and brake lamp, a
+clear lenses over a ribbed amber strip, a light guide in the clear swept
+tip, a clear reverse lamp, ribbed amber and fog cells, a barred tail and brake lamp, a
 light guide in the wrap, a row of dots in the stop lamp. The lit colours are
 the groups' own. LOD0 and LOD1 carry every lamp face. LOD2 keeps ids 1,
 3-9 and 11 on flat faces inside the same lens rectangles; it has no stop
@@ -167,16 +171,19 @@ cabin is `glazing.night_rooms()` at 0.25 on the glass texels.
 Painted panels (B = 1) are neutral grey 228 sRGB before wear: the panel
 field (the area-weighted median of the painted texels, LOD0 and LOD1)
 measures 0.761 linear. The area-weighted painted mean per tier, linear:
-LOD0 0.712, LOD1 0.693 (-2.7 %), LOD2 0.670 (-5.9 %), LOD3 0.713 (+0.1 %). Panel gaps (doors, tailgate, fuel flap on the right rear quarter,
+LOD0 0.712, LOD1 0.698 (-1.9 %), LOD2 0.667 (-6.2 %), LOD3 0.713 (+0.1 %). Panel gaps (doors, tailgate, fuel flap on the right rear quarter,
 the bumpers' joints, the roof's hinge line) and the bonnet's shut lines are
 13.5 mm dark gap lines with a 4 mm groove in the height channel. Drawn on
 the paint: the handles (a raised grip over a scallop) under the shoulder
 crease, the doors' lower break, the door frames above the window seal, the
 waist seal, the roof's ditches, the tailgate's handle recess under a slim
-garnish, the front lip's chamfer and the rear bumper's lower break.
-Unpainted: the black sill trim and bumper lips, the cowl, the grille and
-the intake (plain horizontal slats over darkness in a dark grey frame), the
-B- and C-pillars' black-outs, the mirror sail, the spoiler's underside, the
+garnish and the front lip's chamfer. The bumper covers' joints run level
+from each arch round the corner and across the end at one height.
+Unpainted: the black sill trim and bumper lips, the rear bumper's black
+lower insert with rounded ends, the cowl, the grille and the intake (a
+honeycomb mesh of round holes 36 mm apart over darkness, in a dark grey
+frame all round), the B- and C-pillars' black-outs (gloss black, roughness
+0.10, as dark as the glass beside them), the mirror sail, the spoiler's underside, the
 reflectors, lamps, glass and plates. Plates are blank white 0.52 x 0.11,
 unpainted, the front one on the bumper at 0.45-0.56, the rear one on the
 tailgate at 0.67-0.78 in a shallow recess. The preview multiplies the paint
@@ -186,8 +193,8 @@ by linear (0.2159, 0.0194, 0.0176), dark red sRGB (128, 38, 36).
 
 | Tier | Triangles | Ceiling |
 | --- | --- | --- |
-| LOD0 | 2,872 | 3,000 |
-| LOD1 | 886 | 900 |
+| LOD0 | 2,856 | 3,000 |
+| LOD1 | 898 | 900 |
 | LOD2 | 210 | 220 |
 | LOD3 | 40 | 40 |
 
@@ -212,8 +219,7 @@ review sheet's tier rows (the four tiers side by side at 30, 100 and
 and rear three-quarter and the side, the same camera and light, in the
 preview's dark red: 
 - LOD0 to LOD1 at 30 m: outline and brightness hold in all three views.
-  The bumper reflectors go and the grille becomes the painted band's
-  texture. From the rear three-quarter LOD1's third pane, one flat face,
+  The bumper reflectors go and the grille loses its painted posts. From the rear three-quarter LOD1's third pane, one flat face,
   catches the studio sun as a glint that LOD0's pane does not at that angle:
   a specular highlight on flat glass, view dependent.
 - LOD1 to LOD2 at 100 m: the mirrors and the wheel solids go, the side glass
@@ -235,13 +241,13 @@ cheaper than two wheels), LOD3 0. No seats, no interior.
 
 Textured, not modelled: panel gaps, bonnet shut lines, handles, window and
 waist seals, the glass's printed bands, the grille's and the intake's
-frames and slats, the front wipers (on the cowl), the fuel flap, bumper
+frames and mesh, the front wipers (on the cowl), the fuel flap, bumper
 joints, the lip's chamfer, the tailgate's handle recess and garnish, the
 roof's ditches. The third pane's blunt rear edge is a black seal drawn on
 the glass's island edge. No washer jets, tow eye, brake discs or front fog
 lamps. Glass is opaque. Wheels have no tread or hub geometry. LOD1 and
-LOD2 have no bumper reflectors, and their grille is the painted band's
-texture. LOD2's roof is flat between the header and the third pane's rear
+LOD2 have no bumper reflectors, LOD1's grille runs to the lamps without
+the posts, and LOD2's grille is the painted band's texture. LOD2's roof is flat between the header and the third pane's rear
 edge, 0.05 m under LOD0's crown (0.4 px at 100 m), and it shows the wheels'
 upper parts as pictures on its side faces. LOD2 has no stop lamp (Lamps).
 
@@ -257,12 +263,18 @@ one; plate, wheel face (294 texels/m), tread, mirror, reflector, sail and
 under-body patches, and LOD3's three uniform blocks. Paint islands stand a
 free 64-texel block apart from every dark or coloured patch. Every tier's
 faces are mapped by the same projections, so the tiers share the artwork.
+Above the belt, a painted face that its island sees at under half its area
+(the rear pillar's rounding, turning from the side to the tail) lies on the
+plain paint patch by its own plane (`SQUEEZED`), so its highlight is not
+broken up by squeezed texels. The grown trim and glass outlines are filled
+whole (`grow_exact`), and the side glass's head seal is drawn from station
+to station along the mesh's own edge, on the side and on the roof.
 Deviations: uniform patches carry no density; 45 degree faces stretch up to
 1.4x in their projection. Painted with `scripts/atlas.py` at SS 4. Heights
 for the normal map: panel gaps -4 mm (the bonnet's -6 mm), handle grips
 +8 mm over scallops -12 mm, the doors' lower break -4 mm, the tailgate's
-recess -6 mm under a +5 mm garnish, grille and intake slats +3 mm over
--6 mm, headlamp bowls -5 mm, rim lip and hub +3 mm, spoke openings -12 mm;
+recess -6 mm under a +5 mm garnish, the grille's and the intake's mesh
++1 mm over holes -2 mm, headlamp bowls -5 mm, rim lip and hub +3 mm, spoke openings -12 mm;
 glass and lens faces flat. Weathering through `scripts/weathering.py` at
 the moderate level (road film falling off above the sills, spray behind
 each wheel, dust on the lower tailgate), resolved neutral so the paint
@@ -308,8 +320,12 @@ white, dark grey and red paint, the tiers at 30, 100 and 400 m, the 1.8 m
 figure and the bay); frames of each adjacent tier pair at each switch;
 frames beside `estate_compact` at 30, 100 and 400 m (the two read as
 different cars by nose, side glass, roof and tail); the mip review; panel
-gaps read at 30 m on the sheet's tile. A generic composite: no badge,
-centre mark or signature shape.
+gaps read at 30 m on the sheet's tile; the fourth pass's close views of
+the nose, the tail, the valance, the rear pillar and the glass's head
+before and after, in red, white and dark grey, on LOD0 and LOD1 and at 30
+and 100 m, with the lamp and night frames of the review sheet and mip 2
+and mip 4 renders at 60 and 200 m (no amber or red bleeds into the paint).
+A generic composite: no badge, centre mark or signature shape.
 
 Pending in the consumer: tier switching and screen-size thresholds, texture
 filtering and compression, paint multiplication through B, lamp and cabin
@@ -322,6 +338,15 @@ this asset.
 
 ## Revision log
 
+- 2026-12-22, fourth pass: a face of its own: a honeycomb mesh grille from
+  lamp to lamp in place of the slim slatted one, the indicator a strip
+  along the foot of each lamp and the daytime lamp in the swept tip (the
+  two changed places), one trapezium intake in the same mesh in place of
+  the slatted slot with stepped ends. The pillars' black-outs gloss black;
+  the side glass's head seal drawn along the mesh's edge; the rear pillar's
+  rounding on the plain paint patch; the rear bumper's insert with rounded
+  ends, the stub of its lower break removed, and the bumper's joint run
+  round the tail's corners at one height.
 - 2026-12-22, third pass: a black lower insert in the rear bumper under the
   reflectors, its upper edge run on as the bumper's lower break.
 - 2026-12-22, second pass: the tail lamps recut in two bands on the kit's

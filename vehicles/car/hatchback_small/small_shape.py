@@ -295,6 +295,9 @@ TUBE_CELLS = [
 ]
 COWL_SEG = ("F3", "CW")
 FLAT_STATIONS = ("F0", "FR", "F1", "F2", "F3")
+# above the belt, a painted face that the side island sees at under half its
+# area (the rear pillar's rounding) lies on the plain paint patch
+SQUEEZED = (0.5, 1.0)
 _G33, _G34 = ("glass", 33), ("glass", 34)
 _SIDE = {("CW", "A1"): "sail", ("A1", "HD"): _G33, ("HD", "H1"): _G33, ("H1", "B1"): _G33,
          ("HD", "B1"): _G33, ("B1", "B2"): "pillar", ("B2", "C1"): _G34}
