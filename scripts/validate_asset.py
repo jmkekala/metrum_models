@@ -10,8 +10,10 @@ Run inside Blender, because the interior-geometry check needs a BVH:
     blender -b -P scripts/validate_asset.py -- vehicles/timber_dolly/your_asset vehicle_timber_dolly
 
 The vehicle classes (vehicle_car, vehicle_van, vehicle_truck, vehicle_bus,
-and the timber combination's vehicle_timber_truck, vehicle_timber_dolly and
-vehicle_timber_trailer) add the contract's vehicle checks from
+the timber combination's vehicle_timber_truck, vehicle_timber_dolly and
+vehicle_timber_trailer, the peat train's vehicle_peat_truck and
+vehicle_peat_trailer, and vehicle_tractor, vehicle_harvester_wagon and
+vehicle_wheel_loader) add the contract's vehicle checks from
 scripts/vehicle_checks.py, which read the exported accessors, the sidecar,
 the PNGs and glass_texels.png directly. On a timber truck and trailer the
 interior-geometry test takes the vehicle with its load hidden: a face only
@@ -122,7 +124,7 @@ SHORE = "prop_shore"
 SHORE_LENGTH = (6.0, 10.0)      # metres out from the shore line, on glTF -Z
 SHORE_ROOT = 0.10               # the dock's root: its vertices this near the line
 # Vehicles: four required tiers with the class's ceilings and atlas size
-# (scripts/vehicle_ids.py), one material, a version 3 sidecar and the
+# (scripts/vehicle_ids.py), one material, a version 3 (or 5) sidecar and the
 # vehicle checks; kind -> body class.
 VEHICLE_KINDS = {"vehicle_" + c: c for c in vehicle_ids.CLASSES}
 for _kind, _cls in VEHICLE_KINDS.items():

@@ -52,9 +52,11 @@ Buildings, boundary props and plinth pieces write version 4: version 1 with
 floor_y_m and storey in every door. A plinth piece (props/plinth/) states one
 tier, no storeys and no dwellings, and its garage's vehicle door is not main
 (check()). Vehicles write version 3 with "kind": "vehicle"
-(compose_vehicle(), the helpers under "vehicles" below). The versions are
+(compose_vehicle(), the helpers under "vehicles" below), a wheel loader
+version 5, which is version 3 with its joints. The versions are
 one sequence for the one schema (1 buildings, 2 and 3 vehicles, 4
-buildings), so a number names one document shape whatever its kind.
+buildings, 5 a vehicle with joints), so a number names one document shape
+whatever its kind.
 dumps(), write() and check() take either kind; check() refuses any other
 version. A vehicle
 build.py's facts() is completed by scripts/vehicle_build.py's VehicleAsset,
@@ -1684,14 +1686,20 @@ def _close(a, b, tol=1.5e-3):
 # ================================================================= vehicles
 # Version 3, "kind": "vehicle" (CLAUDE.md, Vehicles): version 2 with the
 # doors list added after cargo and nothing else changed. The field order is
-# the contract's example's. numpy and scripts/vehicle_ids.py are imported inside
+# the contract's example's. Version 5 is version 3 with the joints list added
+# after coupling, on a class with moving parts (vehicle_ids.CLASSES, a wheel
+# loader) and on no other. numpy and scripts/vehicle_ids.py are imported inside
 # the functions that need them, so the building path stays standard-library.
 VEHICLE_VERSION = 3
+JOINTED_VERSION = 5
 VEHICLE_KIND = "vehicle"
 VEHICLE_KEYS = ("schema", "version", "kind", "name", "path", "source", "license",
                 "bounds", "body", "axles", "wheels", "attributes", "lamps", "glass",
                 "cargo", "doors", "coupling", "interior", "lods", "textures", "variants",
                 "default_variant", "preview")
+JOINTED_KEYS = tuple(k for key in VEHICLE_KEYS
+                     for k in ((key, "joints") if key == "coupling" else (key,)))
+JOINT_KEYS = ("part", "parent", "point", "axis", "min_deg", "max_deg", "carries")
 BODY_KEYS = ("class", "length_m", "width_m", "width_mirrors_m", "height_m",
              "wheelbase_m", "front_overhang_m", "rear_overhang_m",
              "ground_clearance_m")
@@ -1759,15 +1767,56 @@ def glass_group(glass_id, area):
     return {"id": int(glass_id), "area": float(area)}
 
 
+def vehicle_schema(cls):
+    """(version, keys) of a vehicle sidecar of body class *cls*."""
+    import vehicle_ids as vi
+    if vi.CLASSES.get(cls, {}).get("joints"):
+        return JOINTED_VERSION, JOINTED_KEYS
+    return VEHICLE_VERSION, VEHICLE_KEYS
+
+
+def joint(part, point, min_deg, max_deg, axis=None):
+    """One joint of a wheel loader's moving part *part* (vehicle_ids.MOVING:
+    10 the front frame, 11 the lifting arms, 12 the bucket), build frame:
+    the *point* it turns about, on the centre line, and its limits in
+    degrees from the pose as built, positive by the right-hand rule about
+    *axis*. None takes the part's own: up for the front frame (positive: a
+    left bend), +X for the arms and the bucket, about which a positive angle
+    lowers what lies in front of the joint; axis=(-1, 0, 0) makes raising
+    positive. The parent and the wheels carried are the class's. Give it to
+    vehicle_build.Piece(..., joint=)."""
+    import vehicle_ids as vi
+    if part not in vi.MOVING:
+        raise ValueError("part %r is not a moving part, %s" % (part, list(vi.MOVING)))
+    if axis is None:
+        axis = vi.to_build(vi.MOVING[part]["axis"])
+    return {"part": int(part), "point": tuple(float(c) for c in point),
+            "axis": tuple(float(c) for c in axis),
+            "min_deg": float(min_deg), "max_deg": float(max_deg)}
+
+
+def joint_entry(j):
+    """The sidecar's entry for a joint() record: the exported frame, with
+    the class's parent and carried wheels."""
+    import vehicle_ids as vi
+    rule = vi.MOVING[j["part"]]
+    return {"part": j["part"], "parent": rule["parent"],
+            "point": [_r(c) for c in vi.to_gltf(j["point"])],
+            "axis": [_r(c) for c in vi.to_gltf(j["axis"])],
+            "min_deg": _r(j["min_deg"]), "max_deg": _r(j["max_deg"]),
+            "carries": list(rule["carries"])}
+
+
 def cargo_box(lo, hi, door="rear"):
-    """The load box of a van or truck, build-frame corners, and its door.
+    """The load box of a van or truck, build-frame corners, and its door; on
+    a peat truck and trailer the inside of the closed body.
     A timber truck's and a timber trailer's is the space between the
     stanchions, which has no door: door=None."""
     return {"lo": tuple(lo), "hi": tuple(hi), "door": door}
 
 
 def coupling(eye=None, tow=None):
-    """A timber unit's coupling points as built, build frame: *eye*, which
+    """A coupled unit's coupling points as built, build frame: *eye*, which
     is pinned to the leader's tow point, and *tow*, where the follower's eye
     is pinned; the one a unit lacks is left out. check_vehicle() holds them
     to the class's exact points (vehicle_ids.COUPLING)."""
@@ -1780,8 +1829,10 @@ def side_doors(row, y0, y1, x=None, sides=("left", "right")):
     """The doors of one *row* (front, rear, or cargo for a side load door),
     one a side: the opening from *y0* to *y1* along the body (build-frame
     y, between the shut lines at their widest), on the body's skin at half
-    width *x* there; None takes the plan box's side. *sides* names one side
-    for a door without a mirror (a van's single sliding door)."""
+    width *x* there; None takes the plan box's side, but an off-road
+    machine's cab stands well inside it and needs its own *x*. *sides* names
+    one side for a door without a mirror (a van's single sliding door, a
+    wheel loader's cab door)."""
     return [{"side": s, "row": row, "y": (y0 + y1) / 2.0, "width": abs(y1 - y0),
              "x": None if x is None else abs(x) * (1 if s == "left" else -1)}
             for s in sides]
@@ -1819,7 +1870,8 @@ def tier_ids(path):
 
 
 def compose_vehicle(name, here, variants, default_variant, levels, facts, blender):
-    """The version 3 document, from the vehicle facts and the files on disk.
+    """The version 3 document (5 on a class with joints), from the vehicle
+    facts and the files on disk.
 
     *variants* is [(name, paint), ...]: paint false for a livery that paints
     its panels in full colour. *facts* (build frame) holds "class", "body"
@@ -1828,14 +1880,15 @@ def compose_vehicle(name, here, variants, default_variant, levels, facts, blende
     (lamp_lens()), "glass" (glass_group()), "cargo" (cargo_box() or None),
     "doors" (side_doors() and rear_door(); listed front row first, left
     before right, the rear's last, each centre at ground level),
-    "coupling" (coupling() on a timber unit, None on every other class) and
+    "coupling" (coupling() on a class that couples, None on every other),
+    "joints" (joint(), one per moving part, on a wheel loader alone) and
     "interior" (interior_file()). Bounds, triangle
     counts, per-tier id flags and hashes are read from the exported files.
     """
     import vehicle_ids as vi
     edir = os.path.join(here, "export")
     unknown = set(facts) - {"class", "body", "wheels", "lamps", "glass", "cargo",
-                            "doors", "coupling", "interior"}
+                            "doors", "coupling", "joints", "interior"}
     if unknown:
         raise ValueError("vehicle facts have unknown keys: %s" % sorted(unknown))
     cls = facts["class"]
@@ -1903,7 +1956,7 @@ def compose_vehicle(name, here, variants, default_variant, levels, facts, blende
         c, f = vi.to_gltf(ln["centre"]), vi.to_gltf(ln["facing"])
         n = math.sqrt(sum(x * x for x in f))
         f = [x / n for x in f]
-        allowed = vi.lens_colours(ln["lamp"])
+        allowed = vi.lens_colours(ln["lamp"], cls)
         colour = ln.get("colour") or (allowed[0] if len(allowed) == 1 else None)
         if colour not in allowed:
             raise ValueError("a %s lens at %s needs its colour, one of %s, not %r "
@@ -1926,9 +1979,9 @@ def compose_vehicle(name, here, variants, default_variant, levels, facts, blende
         cargo = {"min": [_r(min(p, q)) for p, q in zip(a, bb)],
                  "max": [_r(max(p, q)) for p, q in zip(a, bb)],
                  "door": cargo["door"]}
-    joint = facts.get("coupling")
-    if joint is not None:
-        joint = {k: g(joint[k]) for k in COUPLING_KEYS if joint.get(k) is not None}
+    points = facts.get("coupling")
+    if points is not None:
+        points = {k: g(points[k]) for k in COUPLING_KEYS if points.get(k) is not None}
     # doors: each centre at ground level, on the skin the build.py states or
     # on the plan box (its rear is build-frame +y, the exported zmin)
     doors = []
@@ -1936,6 +1989,9 @@ def compose_vehicle(name, here, variants, default_variant, levels, facts, blende
         x, y = d["x"], d["y"]
         if d["side"] == "rear":
             y = -zmin if y is None else y
+        elif x is None and cls in vi.DOORS_ON_CAB:
+            raise ValueError("a %s's cab stands inside its plan box: its doors need the "
+                             "cab's half width there, side_doors(..., x=)" % cls)
         elif x is None:
             x = abs(hi[0] - lo[0]) / 2.0 * (1 if d["side"] == "left" else -1)
         doors.append({"side": d["side"], "row": d["row"], "centre": g((x, y, 0.0)),
@@ -1959,14 +2015,19 @@ def compose_vehicle(name, here, variants, default_variant, levels, facts, blende
                 "normal": entry(normal) if os.path.isfile(os.path.join(edir, normal))
                 else None}
     rel, src = source(here, name, blender)
+    version, keys = vehicle_schema(cls)
+    joints = facts.get("joints") or ()
+    if joints and "joints" not in keys:
+        raise ValueError("joints: a %s has none" % cls)
     doc = {
-        "schema": SCHEMA, "version": VEHICLE_VERSION, "kind": VEHICLE_KIND,
+        "schema": SCHEMA, "version": version, "kind": VEHICLE_KIND,
         "name": name, "path": rel, "source": src, "license": LICENSE,
         "bounds": {"min": [_r(v) for v in lod0["min"]],
                    "max": [_r(v) for v in lod0["max"]]},
         "body": body, "axles": axles, "wheels": wheel_docs,
         "attributes": dict(ATTRIBUTES), "lamps": lamps, "glass": glass,
-        "cargo": cargo, "doors": doors, "coupling": joint,
+        "cargo": cargo, "doors": doors, "coupling": points,
+        "joints": [joint_entry(j) for j in sorted(joints, key=lambda j: j["part"])],
         "interior": facts.get("interior"),
         "lods": lods, "textures": textures,
         "variants": [{"name": v, "albedo": entry("%s_albedo_%s.png" % (name, v)),
@@ -1975,7 +2036,7 @@ def compose_vehicle(name, here, variants, default_variant, levels, facts, blende
         "preview": {"file": "preview.png",
                     "sha256": sha256(os.path.join(here, "preview.png"))},
     }
-    return {k: doc[k] for k in VEHICLE_KEYS}
+    return {k: doc[k] for k in keys}
 
 
 def _door_order(d):
@@ -1993,7 +2054,7 @@ def _dumps_vehicle(doc):
     for i, (k, v) in enumerate(items):
         comma = "," if i + 1 < len(items) else ""
         if isinstance(v, list) and v and k in ("axles", "wheels", "lamps", "glass",
-                                               "doors", "lods", "variants"):
+                                               "doors", "joints", "lods", "variants"):
             out.append("  %s: [" % flat(k))
             out += ["    %s%s" % (flat(e), "," if j + 1 < len(v) else "")
                     for j, e in enumerate(v)]
@@ -2020,14 +2081,16 @@ def _doors(doc, cls):
     keys, side and row (a rear door is a cargo door; the front and rear
     rows are side doors), its centre at ground level on the body's skin
     (the plan box's side or rear, or up to DOOR_INSET inside it, never
-    outside), its opening within the body's length or width, the list in
+    outside; on a class of vehicle_ids.DOORS_ON_CAB anywhere inside it,
+    scripts/vehicle_checks.py measuring the cab), its opening within the
+    body's length or width, the list in
     order (front row first, left before right, the rear's last) without
     repeats, the front row on both sides and every left and right pair
     mirrored within GEOM_TOL. A car, van or truck has both front doors, a
     bus at least one door; a van or truck has a cargo door, on the rear or
-    a side as cargo.door says and no wider than the load box. A timber
-    truck's doors are its two front doors and no other; a timber dolly and
-    a timber trailer list none (vehicle_ids.DOORS_CLASS, CARGO_CLASS)."""
+    a side as cargo.door says and no wider than the load box. The timber,
+    peat and off-road classes list the doors their word names and no other
+    (vehicle_ids.DOORS_CLASS, DOORS_EXACT, CARGO_CLASS)."""
     import vehicle_ids as vi
     problems = []
     doors, body = doc["doors"], doc["body"]
@@ -2067,7 +2130,11 @@ def _doors(doc, cls):
             if (c[0] > 0) != (side == "left"):
                 problems.append("%s: x %s is on the other side (+x is the driver's left)"
                                 % (what, c[0]))
-            if not -GEOM_TOL <= half - abs(c[0]) <= DOOR_INSET + GEOM_TOL:
+            if cls in vi.DOORS_ON_CAB:
+                if abs(c[0]) > half + GEOM_TOL:
+                    problems.append("%s: centre.x %s is outside the plan box's side, %s"
+                                    % (what, c[0], half))
+            elif not -GEOM_TOL <= half - abs(c[0]) <= DOOR_INSET + GEOM_TOL:
                 problems.append("%s: centre.x %s is not on the plan box's side, %s"
                                 % (what, c[0], half))
             if c[2] - w / 2.0 < lo[2] - GEOM_TOL or c[2] + w / 2.0 > hi[2] + GEOM_TOL:
@@ -2085,22 +2152,24 @@ def _doors(doc, cls):
                     or abs(a["width_m"] - b["width_m"]) > GEOM_TOL):
                 problems.append("doors: the %s row's left and right doors are not mirrored"
                                 % row)
-        elif (a or b) and row == "front":
+        elif (a or b) and row == "front" and vi.DOORS_CLASS.get(cls) != "front_left":
             problems.append("doors: the front row has a door on one side only")
     rule = vi.DOORS_CLASS.get(cls)
-    if rule in ("front", "front_only") and ("front", "left") not in by \
+    if rule in ("front", "front_only", "front_rear") and ("front", "left") not in by \
             and ("front", "right") not in by:
         problems.append("doors: a %s has a front door on each side" % cls)
     if rule == "any" and not good:
         problems.append("doors: a %s has at least one door" % cls)
-    if rule == "front_only" and [n for n in names if n[0] != "front"]:
-        problems.append("doors: a %s's doors are its two front doors; it also lists %s"
-                        % (cls, [n for n in names if n[0] != "front"]))
+    exact = vi.DOORS_EXACT.get(rule)
+    if exact and set(names) != set(exact):
+        problems.append("doors: a %s's doors are %s and no other; it lists %s"
+                        % (cls, " and ".join("%s %s" % n for n in exact),
+                           ", ".join("%s %s" % n for n in names) or "none"))
     if rule == "none" and doors:
         problems.append("doors: a %s lists no doors; it lists %d" % (cls, len(doors)))
     cargo = doc["cargo"]
     cargo_doors = [d for d in good if d["row"] == "cargo"]
-    if vi.CARGO_CLASS.get(cls) == "box" and not cargo_doors:
+    if vi.CARGO_CLASS.get(cls) in ("box", "rear_box") and not cargo_doors:
         problems.append("doors: a %s has a cargo door" % cls)
     if isinstance(cargo, dict) and cargo.get("door") in ("rear", "side") and cargo_doors:
         want = ("rear",) if cargo["door"] == "rear" else ("left", "right")
@@ -2121,13 +2190,13 @@ def _doors(doc, cls):
 
 def _coupling(joint, cls):
     """Every problem with a vehicle document's coupling: null on every class
-    but the timber units, whose eye and tow are the class's exact points
+    but the units of a train, whose eye and tow are the class's exact points
     (vehicle_ids.COUPLING), each present or absent as the class has it."""
     import vehicle_ids as vi
     want = vi.COUPLING.get(cls)
     if want is None:
         return [] if joint is None else [
-            "coupling must be null on a %s: only the timber units couple (it is %s)"
+            "coupling must be null on a %s: only the units of a train couple (it is %s)"
             % (cls or "vehicle of this class", joint)]
     keys = tuple(k for k in COUPLING_KEYS if k in want)
     if not isinstance(joint, dict) or tuple(joint) != keys:
@@ -2144,8 +2213,87 @@ def _coupling(joint, cls):
     return problems
 
 
+def _joints(doc, cls):
+    """Every problem with the joints of a class that has moving parts
+    (vehicle_ids.CLASSES, MOVING): one entry per part in part order, its
+    keys, its parent and the wheels it carries the class's; its point on
+    the centre line inside LOD0's bounds, the front frame's midway between
+    the axles; its axis a unit vector along the part's own; its limits
+    about 0, the pose as exported, the front frame's the class's."""
+    import vehicle_ids as vi
+    joints, want = doc["joints"], list(vi.CLASSES[cls]["joints"])
+    if not isinstance(joints, list) or \
+            [j.get("part") if isinstance(j, dict) else j for j in joints] != want:
+        return ["joints: a %s states one entry per moving part, in part order, %s; it has %s"
+                % (cls, want, [j.get("part") if isinstance(j, dict) else j for j in joints]
+                   if isinstance(joints, list) else joints)]
+    problems = []
+    lo, hi = doc["bounds"]["min"], doc["bounds"]["max"]
+    zs = [a["z"] for a in doc["axles"] if isinstance(a, dict) and _number(a.get("z"))]
+    for i, j in enumerate(joints):
+        rule = vi.MOVING[j["part"]]
+        what = "joints[%d] (%d, %s)" % (i, j["part"], rule["name"])
+        if tuple(j) != JOINT_KEYS:
+            problems.append("%s: keys %s, not %s" % (what, list(j), list(JOINT_KEYS)))
+            continue
+        if j["parent"] != rule["parent"]:
+            problems.append("%s: parent %r, not %d" % (what, j["parent"], rule["parent"]))
+        if j["carries"] != list(rule["carries"]):
+            problems.append("%s: carries %r, not the wheel parts %s"
+                            % (what, j["carries"], list(rule["carries"])))
+        p, a = j["point"], j["axis"]
+        if not _vec(p):
+            problems.append("%s: point %r is not [x, y, z]" % (what, p))
+        else:
+            if abs(p[0]) > GEOM_TOL:
+                problems.append("%s: point.x %s is off the centre line" % (what, p[0]))
+            if any(c < l - GEOM_TOL or c > h + GEOM_TOL for c, l, h in zip(p, lo, hi)):
+                problems.append("%s: point %s is outside LOD0's bounds" % (what, p))
+            if j["part"] == vi.PART_BEND and zs and \
+                    abs(p[2] - (zs[0] + zs[-1]) / 2.0) > AXLE_TOL:
+                problems.append("%s: point.z %s is not midway between the axles, %.4f"
+                                % (what, p[2], (zs[0] + zs[-1]) / 2.0))
+        if not _vec(a):
+            problems.append("%s: axis %r is not [x, y, z]" % (what, a))
+        elif abs(math.sqrt(sum(c * c for c in a)) - 1.0) > GEOM_TOL:
+            problems.append("%s: axis %s is not a unit vector (length %.4f)"
+                            % (what, a, math.sqrt(sum(c * c for c in a))))
+        elif abs(abs(sum(c * w for c, w in zip(a, rule["axis"]))) - 1.0) > 1e-6:
+            problems.append("%s: axis %s is not along %s" % (what, a, list(rule["axis"])))
+        n, x = j["min_deg"], j["max_deg"]
+        if not (_number(n) and _number(x) and -180 <= n <= 0 <= x <= 180 and n < x):
+            problems.append("%s: min_deg %r and max_deg %r are not a range about 0, the "
+                            "pose as exported" % (what, n, x))
+        elif rule["limits"] and (n, x) != rule["limits"]:
+            problems.append("%s: turns %s to %s degrees, not the class's %g to %g"
+                            % (what, n, x, *rule["limits"]))
+    return problems
+
+
+def _schema_problems(doc):
+    """Why *doc* is not its body class's schema, as text: its version, and
+    joints where the class has none or none where it has them."""
+    body = doc.get("body")
+    cls = body.get("class") if isinstance(body, dict) else None
+    version, keys = vehicle_schema(cls)
+    problems = []
+    if "joints" in doc and "joints" not in keys:
+        problems.append("joints: a %s has no moving parts, so it states none (version %d has "
+                        "no such list)" % (cls or "vehicle of this class", version))
+    if "joints" in keys and "joints" not in doc:
+        problems.append("joints are missing: a %s states them" % cls)
+    if doc.get("version") != version:
+        problems.append("version is %r: a %s's sidecar is version %d"
+                        % (doc.get("version"), cls or "vehicle of this class", version))
+    if tuple(k for k in doc if k != "joints") != VEHICLE_KEYS or \
+            ("joints" in doc and "joints" in keys and tuple(doc) != keys):
+        problems.append("keys are %s, not the vehicle schema's %s" % (list(doc), list(keys)))
+    return problems
+
+
 def check_vehicle(doc, export_dir):
-    """Every problem with a version 3 vehicle document against the files
+    """Every problem with a vehicle document (version 3, or a wheel loader's
+    5 with its joints, _joints()) against the files
     beside it: the schema's keys in order, each record's keys, ids and
     names against the tables in scripts/vehicle_ids.py, the body block
     against the bounds and the axles, wheels resting on the ground, the
@@ -2155,16 +2303,16 @@ def check_vehicle(doc, export_dir):
     there: its lamps and where they are, glass or none, the cargo, the
     coupling (_coupling()), a wheel's steer equal to its axle's and none
     steering where the class has none, the load part on a timber truck and
-    trailer. Whether a lens lies on its faces is scripts/vehicle_checks.py's."""
+    trailer, the moving parts on a wheel loader. Whether a lens lies on its faces is scripts/vehicle_checks.py's."""
     import vehicle_ids as vi
     problems = []
-    if not isinstance(doc, dict) or tuple(doc) != VEHICLE_KEYS:
-        return ["keys are %s, not the vehicle schema's %s"
-                % (list(doc) if isinstance(doc, dict) else doc, list(VEHICLE_KEYS))]
-    if (doc["schema"], doc["version"], doc["kind"]) != (SCHEMA, VEHICLE_VERSION,
-                                                        VEHICLE_KIND):
-        problems.append("schema %r version %r kind %r"
-                        % (doc["schema"], doc["version"], doc["kind"]))
+    if not isinstance(doc, dict):
+        return ["the document is %r, not a vehicle's" % (doc,)]
+    problems += _schema_problems(doc)
+    if problems:
+        return problems
+    if (doc["schema"], doc["kind"]) != (SCHEMA, VEHICLE_KIND):
+        problems.append("schema %r kind %r" % (doc["schema"], doc["kind"]))
     name = doc["name"]
     if os.path.basename(doc["path"]) != name:
         problems.append("path %r does not end in the name %r" % (doc["path"], name))
@@ -2299,9 +2447,9 @@ def check_vehicle(doc, export_dir):
         lamp_ids.add(lid)
         if ln["side"] not in vi.SIDES or ln["position"] not in vi.POSITIONS:
             problems.append("lamps[%d]: side %r position %r" % (i, ln["side"], ln["position"]))
-        if ln["colour"] not in vi.lens_colours(lid) and i not in uncoloured:
+        if ln["colour"] not in vi.lens_colours(lid, cls) and i not in uncoloured:
             problems.append("lamps[%d] (%s): colour %r, not one of %s"
-                            % (i, ln["group"], ln["colour"], list(vi.lens_colours(lid))))
+                            % (i, ln["group"], ln["colour"], list(vi.lens_colours(lid, cls))))
         if not (_vec(ln["centre"]) and _vec(ln["facing"])):
             problems.append("lamps[%d]: centre or facing is not [x, y, z]" % i)
             continue
@@ -2334,6 +2482,11 @@ def check_vehicle(doc, export_dir):
         if off:
             problems.append("lamps: a %s has lenses at the %s only, not at the %s"
                             % (cls, " and ".join(where), " and ".join(off)))
+        places = {}
+        for ln in doc["lamps"]:
+            if isinstance(ln, dict):
+                places.setdefault(ln.get("lamp"), set()).add(ln.get("position"))
+        problems += ["lamps: " + m for m in vi.misplaced_lamps(cls, places)]
 
     glass_ids = []
     for i, gl in enumerate(doc["glass"]):
@@ -2370,10 +2523,20 @@ def check_vehicle(doc, export_dir):
                                     "stanchions, its door null" % (cargo["door"], cls))
             elif cargo["door"] not in CARGO_DOORS:
                 problems.append("cargo door %r is not one of %s" % (cargo["door"], CARGO_DOORS))
-    elif rule in ("box", "bunks"):
+            elif rule == "rear_box":
+                if cargo["door"] != "rear":
+                    problems.append("cargo door %r: a %s's is the rear" % (cargo["door"], cls))
+                if _vec(cargo["min"]) and _vec(cargo["max"]) and any(
+                        a < l or b > h for a, b, l, h in
+                        zip(cargo["min"], cargo["max"], lo, hi)):
+                    problems.append("cargo %s to %s is not inside LOD0's bounds: it is the "
+                                    "inside of the closed body" % (cargo["min"], cargo["max"]))
+    elif rule in ("box", "bunks", "rear_box"):
         problems.append("cargo is null; a %s states its load box" % cls)
     problems += _doors(doc, cls)
     problems += _coupling(doc["coupling"], cls)
+    if "joints" in doc:
+        problems += _joints(doc, cls)
     interior = doc["interior"]
     if interior is not None and keyed("interior", interior, INTERIOR_KEYS):
         hashed("interior", interior["file"], interior["sha256"])
@@ -2428,7 +2591,8 @@ def check_vehicle(doc, export_dir):
         if listed - in_mesh:
             problems.append("listed lamp or glass ids missing from LOD0: %s"
                             % sorted(listed - in_mesh))
-        want = set(range(len(wheels) + 1))
+        moving = set(vi.CLASSES[cls]["joints"]) if cls else set()
+        want = set(range(len(wheels) + 1)) | moving
         loaded = cls is not None and vi.CLASSES[cls]["load"]
         if vi.PART_LOAD in parts and not loaded:
             problems.append("LOD0 carries part %d, the load: only a timber truck and a "
@@ -2437,8 +2601,9 @@ def check_vehicle(doc, export_dir):
             problems.append("LOD0 has no load (part %d): a %s carries it on every tier"
                             % (vi.PART_LOAD, cls))
         if parts - {vi.PART_LOAD} != want:
-            problems.append("LOD0 parts are %s, the wheels list says %s"
-                            % (sorted(parts - {vi.PART_LOAD}), sorted(want)))
+            problems.append("LOD0 parts are %s, the wheels%s list says %s"
+                            % (sorted(parts - {vi.PART_LOAD}), " and joints" if moving else "",
+                               sorted(want)))
 
     tex = doc["textures"]
     if not isinstance(tex, dict) or tuple(tex) != ("orm", "emission", "normal"):

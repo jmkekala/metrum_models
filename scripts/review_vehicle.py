@@ -7,7 +7,7 @@ Run in a separate background Blender, never in an authoring session:
     blender -b -P scripts/review_vehicle.py -- ASSET_DIR OUTPUT_DIR [--variant NAME]
     blender -b -P scripts/review_vehicle.py -- ASSET_DIR OUTPUT_DIR --cycles \
         [--samples N] [--device cpu]
-    blender -b -P scripts/review_vehicle.py -- TIMBER_UNIT_DIR OUTPUT_DIR \
+    blender -b -P scripts/review_vehicle.py -- TRAIN_UNIT_DIR OUTPUT_DIR \
         --with OTHER_UNIT_DIR [OTHER_UNIT_DIR]
 
 The sheet renders in EEVEE; --cycles renders it in Cycles instead, on the AMD
@@ -30,19 +30,28 @@ settings and the frame list):
               crop enlarged to the tile with the true pixel size labelled
 
 Every scene has a 1.8 m standing figure and the class's parking bay outline
-(car 2.5 x 5.0 m, van and truck 3.0 x 8.0 m, bus 3.0 x 13.0 m; a timber
-unit its class box, laid where the class puts it about the origin).
+(car 2.5 x 5.0 m, van and truck 3.0 x 8.0 m, bus 3.0 x 13.0 m; a timber,
+peat or machine class its class box, laid where the class puts it about the
+origin).
 
-A timber unit (CLAUDE.md, The timber combination) adds:
+A wheel loader (CLAUDE.md, Off-road machines) adds:
 
-    load      a unit with a load (R 9) without it: side, top, three-quarter,
-              and the tier rows a second time
-    train     the train coupled, straight and with every follower turned 60
-              degrees either way about its eye; --with names the other
-              units' asset folders, in any order
+    joints    bent to both limits, top and three-quarter; the arms and the
+              bucket at each pair of their limits, from the side, and with
+              the arms at their highest, three-quarter
+
+A unit of a coupled train (vehicle_ids.TRAINS: the timber train, the peat
+train, the tractor with its wagon) adds:
+
+    load      a timber unit with a load (R 9) without it: side, top,
+              three-quarter, and the tier rows a second time
+    train     the train coupled, straight and with every follower turned as
+              far as its class turns (60 degrees; the wagon 45) either way
+              about its eye; --with names the other units' asset folders, in
+              any order, and decides whose train the shared dolly is in
 
 and prints, as TRAIN lines, the check that nothing comes nearer than 10 mm
-while a follower turns from -60 to +60 degrees about its eye
+while a follower turns through that range about its eye
 (vehicle_checks.train_report(), also in <asset>_review.json). A unit that
 is not given, or whose folder has no readable sidecar and LOD0, is named as
 MISSING and its pairs as SKIP; the sheet is still made.
@@ -85,9 +94,9 @@ DISTANCES = (30.0, 100.0, 400.0)
 TIER_FOV = 75.0
 FALSE = {"plain": (0.30, 0.30, 0.30), "paint": (0.75, 0.75, 0.72),
          "wheel": (0.10, 0.12, 0.35), "glass": (0.05, 0.55, 0.75),
-         "load": (0.45, 0.28, 0.08)}
-TRAIN_POSES = (("straight", (0.0, 0.0)), ("turned_left", (vi.TRAIN_TURN, vi.TRAIN_TURN)),
-               ("turned_right", (-vi.TRAIN_TURN, -vi.TRAIN_TURN)))
+         "load": (0.45, 0.28, 0.08), "front_frame": (0.55, 0.35, 0.05),
+         "arms": (0.35, 0.55, 0.10), "bucket": (0.50, 0.15, 0.45)}
+TRAIN_POSES = (("straight", 0.0), ("turned_left", 1.0), ("turned_right", -1.0))
 FALSE_LAMP = {"red": (0.9, 0.05, 0.05), "amber": (1.0, 0.45, 0.0), "white": (1.0, 1.0, 0.85)}
 
 
@@ -162,8 +171,8 @@ def box_object(name, lo, hi, mat):
 
 def props(body_class):
     """Ground, the bay outline and the 1.8 m figure (Blender frame). The
-    bay lies on the class's z run: about the origin, but for a towed timber
-    unit, whose middle is at Blender y *yc*."""
+    bay lies on the class's z run: about the origin, but for a towed unit,
+    whose middle is at Blender y *yc*."""
     ground = box_object("ground", (-3000, -3000, -0.02), (3000, 3000, -0.001),
                         flat_material("ground", (0.14, 0.145, 0.15)))
     line = flat_material("bay line", (0.85, 0.85, 0.80))
@@ -308,9 +317,10 @@ def tier_material(edir, js, surfaces, variant_file):
     return m
 
 
-def false_material(lamp_ids, glass_ids, parts, load=False):
+def false_material(body_class, lamp_ids, glass_ids, parts, load=False):
     """Flat colours from the ids: wheels, lamps in their colours, glass,
-    painted and plain body, and a timber unit's load."""
+    painted and plain body, a timber unit's load and a wheel loader's moving
+    parts."""
     m = bpy.data.materials.new("false colour")
     if m.node_tree is None:
         m.use_nodes = True
@@ -356,8 +366,10 @@ def false_material(lamp_ids, glass_ids, parts, load=False):
         col = layer(col, r255, p, tuple(c * shade for c in FALSE["wheel"]))
     if load:
         col = layer(col, r255, vi.PART_LOAD, FALSE["load"])
+    for p in vi.CLASSES[body_class]["joints"]:
+        col = layer(col, r255, p, FALSE[vi.MOVING[p]["name"]])
     for k in lamp_ids:
-        base_rgb = FALSE_LAMP[vi.lamp_colour(k)]
+        base_rgb = FALSE_LAMP[vi.lamp_colour(k, body_class)]
         f = 0.55 + 0.45 * ((k * 37) % 7) / 6.0
         col = layer(col, g255, k, tuple(c * f for c in base_rgb))
     for k in glass_ids:
@@ -480,7 +492,7 @@ def main(args):
             bare[lv].hide_render = True
     lamp_ids = sorted({ln["lamp"] for ln in doc["lamps"]})
     glass_ids = sorted({g["id"] for g in doc["glass"]})
-    fmat = false_material(lamp_ids, glass_ids, [w["part"] for w in doc["wheels"]],
+    fmat = false_material(cls, lamp_ids, glass_ids, [w["part"] for w in doc["wheels"]],
                           load=bool(bare))
     _ground, (bw, bl, fx, yc) = props(cls)
     lo, hi = Vector(doc["bounds"]["min"]), Vector(doc["bounds"]["max"])
@@ -569,6 +581,38 @@ def main(args):
              dist=length * 1.2)
         shot("steer_%+d_three_quarter.png" % angle, "front wheels %+d deg" % angle)
     steer(0.0)
+    # ---- a wheel loader's joints at their limits
+    joints = {j["part"]: j for j in doc.get("joints", ())}
+    if joints:
+        part0 = np.round(tiers[0]["color"][:, 0] * 255).astype(int)
+
+        def posed(angles):
+            """LOD0 with its joints at *angles*; its lowest and highest point."""
+            pts = gltf_to_blender(vi.pose(tiers[0]["positions"], part0, doc["joints"], angles))
+            me0.vertices.foreach_set("co", pts.ravel())
+            me0.update()
+            return pts.min(axis=0), pts.max(axis=0)
+        bend, arms, bucket = sorted(joints)
+        for angle in (joints[bend]["max_deg"], joints[bend]["min_deg"]):
+            a, b = posed({bend: angle})
+            view(cam, "top", ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0),
+                 max(fit["top"], ortho_fit(b[1] - a[1] + 0.4, b[0] - a[0] + 0.4)))
+            shot("bend_%+.0f_top.png" % angle, "bent %+.0f deg, top" % angle)
+            view(cam, "persp", centre, span, az=-60 if angle > 0 else 60, el=25)
+            shot("bend_%+.0f_three_quarter.png" % angle, "bent %+.0f deg" % angle)
+        lifts = []
+        for a in (joints[arms]["min_deg"], joints[arms]["max_deg"]):
+            for b in (joints[bucket]["min_deg"], joints[bucket]["max_deg"]):
+                p, q = posed({arms: a, bucket: b})
+                lifts.append((q[2], {arms: a, bucket: b}))
+                view(cam, "side", (0, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2),
+                     ortho_fit(q[1] - p[1] + 0.4, q[2] - p[2] + 0.4))
+                shot("lift_arms_%+.0f_bucket_%+.0f.png" % (a, b),
+                     "arms %+.0f deg, bucket %+.0f deg, side" % (a, b))
+        posed(max(lifts, key=lambda row: row[0])[1])
+        view(cam, "persp", centre, span * 1.15, az=-35, el=18)
+        shot("lift_three_quarter.png", "arms at their highest, three-quarter")
+        posed({})
     # ---- lamps, one group at a time, at night
     night(bg, sun)
     for k in lamp_ids:
@@ -597,8 +641,10 @@ def main(args):
     objs[0].data.materials[0] = fmat
     for face, az in (("front", -35), ("rear", 145)):
         view(cam, "persp", centre, span, az=az, el=20)
-        shot("ids_%s.png" % face, "ids: wheels blue, lamps in colour, glass cyan, paint light%s "
-                                  "(%s)" % (", load brown" if bare else "", face))
+        shot("ids_%s.png" % face,
+             "ids: frame orange, arms green, bucket purple, wheels blue (%s)" % face if joints else
+             "ids: wheels blue, lamps in colour, glass cyan, paint light%s (%s)"
+             % (", load brown" if bare else "", face))
     objs[0].data.materials[0] = orig
     # ---- paint
     for pname, rgb in PAINTS.items():
@@ -606,14 +652,14 @@ def main(args):
         view(cam, "persp", centre, span, az=-35, el=18)
         shot("paint_%s.png" % pname, "paint %s via B" % pname.replace("_", " "))
     set_paint(0, (1, 1, 1))
-    # ---- the timber train: the clearance check, then the coupled views
+    # ---- a coupled train: the clearance check, then the coupled views
     train = None
-    if cls in vi.TRAIN:
+    if vi.train_of((cls,)):
         units, missing = vc.load_units([str(adir)] + list(args.with_units))
         train = vc.train_report(units, missing)
         for status, msg in train:
             print("TRAIN %-7s %s" % (status, msg), flush=True)
-        if len(vc.train_points(units, (0.0, 0.0))) > 1:
+        if len(vc.train_points(units)) > 1:
             show(None)
             fixed = [o for o in scn.objects if o.name.startswith(("bay", "figure"))]
             for o in fixed:
@@ -623,11 +669,13 @@ def main(args):
                 surf = set(np.round(u["tier"]["color"][:, 1] * 255).astype(int).tolist()) - {0}
                 tmats[c] = tier_material(Path(u["dir"]) / "export", u["tier"]["json"], surf,
                                          None)
-            for pose, angles in TRAIN_POSES:
+            classes = vi.train_of(tuple(units))[0]
+            for pose, way in TRAIN_POSES:
+                angles = [way * vi.TURN_CLASS[c] for c in classes[1:]]
                 pts = vc.train_points(units, angles)
                 made, turn = [], 0.0
                 for c, P in pts.items():
-                    turn += dict(zip(vi.TRAIN[1:], angles)).get(c, 0.0) if made else 0.0
+                    turn += dict(zip(classes[1:], angles)).get(c, 0.0) if made else 0.0
                     t = dict(units[c]["tier"], positions=P,
                              normals=vi.steer(units[c]["tier"]["normals"], (0, 0, 0), turn))
                     o = tier_object("train_%s_%s" % (pose, c), t)
@@ -750,7 +798,7 @@ if __name__ == "__main__":
     p.add_argument("output")
     p.add_argument("--variant")
     p.add_argument("--with", dest="with_units", nargs="*", default=[], metavar="DIR",
-                   help="a timber unit: the other units' asset folders, for the train")
+                   help="a unit of a train: the other units' asset folders, for the train")
     p.add_argument("--cycles", action="store_true", help="Cycles instead of EEVEE")
     p.add_argument("--samples", type=int, default=32)
     p.add_argument("--device", choices=["cpu", "gpu"],
