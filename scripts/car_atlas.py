@@ -50,7 +50,9 @@ What a new car supplies (*art*: a module, class or namespace)
 * OPTS, optional: any of DEFAULT_OPTS's numbers. Its wheel dict may add
   slot=(half-width, r0, r1), a dark slot down the middle of each spoke
   (twin spokes); rough={material: (roughness, metallic)} replaces ROUGH's
-  entries for this car (gloss-black pillar tape instead of satin).
+  entries for this car (gloss-black pillar tape instead of satin);
+  grow_exact=True fills the grown trim and glass outlines whole, where
+  the default leaves a strip inside an edge to what was drawn before.
 
 Run in system Python (scipy and Pillow are imported where they are used);
 build.py imports the car's atlas module in Blender for its names alone.
@@ -115,6 +117,7 @@ DEFAULT_OPTS = dict(
     side_rim=(0.26, 0.05),      # the far tiers' wheels in the arches: rim and hub radius
     bonnet_gap=0.006,           # the bonnet's shut lines: a deeper groove, to catch the light
     row_x=(0.0, 0.89, 40),      # the ends' rows sampled across x: from, to, samples
+    grow_exact=False,           # the grown trim and glass outlines filled whole (polygon())
     gb_s=(1.30, 3.92, 80),      # the glass's foot sampled along s
     # the wheel face: radii in metres (the sidewall's roll and rib, the bead
     # gap, the rim lip, the dish wall, the spokes' windows, the hub, its cap
@@ -126,16 +129,20 @@ DEFAULT_OPTS = dict(
 
 
 # ================================================================ raster
-def polygon(c, pts, mid=None, shade=None, ao=None, height=None, grow=0.0):
+def polygon(c, pts, mid=None, shade=None, ao=None, height=None, grow=0.0, exact=False):
     """Fill a polygon given in atlas pixels (even-odd, per sample), grown
     by *grow* pixels all round its outline (a true offset: a thin sliver
-    grows across its width too)."""
+    grows across its width too). Without *exact* an edge's band joins the
+    parity count before the later edges are counted, which leaves a strip
+    just inside that edge unfilled: whatever was drawn there before shows
+    (a neighbour's grown trim, as a ragged foot under a grille)."""
     pts = np.asarray(pts, float)
     x0, y0 = pts.min(axis=0) - 1 - grow
     x1, y1 = pts.max(axis=0) + 1 + grow
 
     def test(X, Y):
         inside = np.zeros(X.shape, bool)
+        band = np.zeros(X.shape, bool) if exact else inside
         n = len(pts)
         for i in range(n):
             (ax, ay), (bx, by) = pts[i], pts[(i + 1) % n]
@@ -147,8 +154,8 @@ def polygon(c, pts, mid=None, shade=None, ao=None, height=None, grow=0.0):
                 dx, dy = bx - ax, by - ay
                 ll = max(dx * dx + dy * dy, 1e-12)
                 t = np.clip(((X - ax) * dx + (Y - ay) * dy) / ll, 0.0, 1.0)
-                inside |= np.hypot(X - ax - t * dx, Y - ay - t * dy) <= grow
-        return inside
+                band |= np.hypot(X - ax - t * dx, Y - ay - t * dy) <= grow
+        return inside | band
     c.shape(x0, x1, y0, y1, test, mid, shade, ao, height)
 
 
@@ -546,6 +553,7 @@ class Painter:
         c = atlas.Canvas(size=S.ATLAS, ss=atlas.SS, ppm=S.PPM)
         T = self.tiers()
         order = sorted(T, reverse=True)          # LOD0 last: it owns the texels
+        exact = self.o["grow_exact"]
         # the projected islands start as paint, so a face sampling past its own
         # outline (a pillar's edge by the windscreen) finds body colour there
         for rect in (S.R_SIDE_L, S.R_SIDE_R, S.R_TOP, S.R_FRONT, S.R_REAR):
@@ -567,13 +575,13 @@ class Painter:
             for f in T[lv]["body"]:
                 if f.island in ("side_l", "side_r", "top", "front", "rear") and not f.paint \
                         and f.kind in KIND_MID:
-                    polygon(c, f.uv, mid=KIND_MID[f.kind], grow=1.3)
+                    polygon(c, f.uv, mid=KIND_MID[f.kind], grow=1.3, exact=exact)
         self.lod3_gaps(c, T)
         # glass: the union of every tier's panes, a pixel wide
         for lv in order:
             for f in T[lv]["body"]:
                 if f.kind == "glass":
-                    polygon(c, f.uv, mid=M["glass"], grow=1.2)
+                    polygon(c, f.uv, mid=M["glass"], grow=1.2, exact=exact)
         for isl, rect in (("side_l", S.R_SIDE_L), ("side_r", S.R_SIDE_R)):
             P = Panel(self, c, "side", rect, isl)
             P.side_base()
@@ -593,7 +601,8 @@ class Painter:
             c.paint(x, x + w, y, y + h, mid=mid, shade=sh, height=0.0)
         for name, rect in (("paint", S.R_FLAT_PAINT), ("mirror_glass", S.R_MIRROR_GLASS),
                            ("rail", S.R_RAIL), ("under", S.R_UNDER),
-                           ("pic_red", S.R_REFLECTOR), ("sail", S.R_SAIL)):
+                           ("pic_red", S.R_REFLECTOR)) \
+                + tuple((mat, getattr(S, r)) for r, mat in S.FLAT_KINDS.values()):
             x, y, w, h = rect
             c.paint(x, x + w, y, y + h, mid=M[name])
         return c
