@@ -9,8 +9,9 @@ four tiers.
 A mechanical harvester wagon of about 45 m3 behind the works' tractor
 (vehicles/tractor/suotraktori): a tall eight-sided body on a tandem bogie
 of four wide tyres, a rear hatch hinged at the roof, a steep cleated
-conveyor from a low pickup with flared blades up to the body's front, two
-small gauge wheels behind the pickup, a hydraulic tank and cabinet on the
+conveyor up to the body's front from a low pickup (an open mouth between
+two side plates, a tined roller in it, two flared blades), two small gauge
+wheels behind the pickup, a hydraulic tank and cabinet on the
 right, and a single drawbar to the eye (EYE) that sits on the tractor's tow
 point. Lamps low on the rear bar, amber lamps on the sides, striped width
 plates behind the rear tyres.
@@ -51,11 +52,20 @@ RAIL_X = (0.76, 0.88)                     # the frame's two rails
 RAIL_Z = (1.14, L.SECTION[0][1] - 2 * G)
 RAIL_Y0 = -4.60
 DRAWBAR_Z = (0.45, 0.56)                  # over the tractor's drawbar, under its links
-PICKUP_HW = 1.15                          # the mouth, 2.30 wide
-PICKUP_Y = (-6.00, -5.05)
-PICKUP_Z = (0.10, 0.72, 0.60)             # foot, the hood's top, the top under the conveyor
-HOOD_LIP = (0.58, 0.14)                   # the hood's front face to this height, then sloped this far
-WING_TIP = (1.28, -6.25)
+PICKUP_HW = 1.15                          # 2.30 over the blades' tips
+PICKUP_Y1 = -5.05                         # the pickup's rear
+PLATE_X = (0.80, 0.86)                    # its two side plates, and their outline (y, z)
+SKID = ((-6.08, 0.10), (PICKUP_Y1, 0.10), (PICKUP_Y1, 0.62), (-5.50, 0.88), (-5.92, 0.88),
+         (-6.08, 0.62))
+DRUM = (-5.80, 0.40, 0.26, 0.32)          # the tined roller: y, z, radius, the tines' tips
+HOOD_R = (0.36, 0.40)                     # the hood over it, about the roller's axis
+HOOD_A = (-14.0, 12.0, 38.0)               # degrees from straight up, toward the rear: open in front
+PAN = (-5.46, 0.60)                       # the pan under the conveyor's foot: from y, its top
+BLADE = ((0.862, -6.06, 0.78), (PICKUP_HW, -6.35, 0.50))   # inner end, tip: |x|, y, top
+BLADE_Z0 = 0.08
+FORK_Y = -6.70                            # the drawbar forks here, over the mouth
+FAR_FOOT = -5.95                          # LOD3's conveyor bar starts here, at the roller
+CROSS = (-5.90, -5.78, 0.882, 1.015)      # the beam on the plates: y from, to, z from, to
 COVER = (-4.40, 0.455, 0.06)              # the conveyor's cover: from y, over the centre line, deep
 HEAD = (0.80, 2.90, 3.95)                 # the conveyor's head on the body: |x|, z from, to
 BAR_Y, BAR_Z, BAR_HW = (1.40, 1.50), (1.02, 1.26), 1.27
@@ -85,6 +95,10 @@ def sheets(k=1.0):
 END = S.pic("end", lambda co: co[0] + L.SECTION[1][0], lambda co: co[2] - Z_FOLD, True)
 BELT = S.pic("belt", lambda co: (co[1] - L.CONV_Y[0]) / math.cos(L.SLOPE),
              lambda co: co[0] + L.CONV_HW)
+# LOD3's one bar is longer than the belt: the picture is stretched along it
+FAR_BELT = S.pic("belt", lambda co: (co[1] - FAR_FOOT) / (L.BODY_Y[0] - FAR_FOOT)
+                 * (L.CONV_Y[1] - L.CONV_Y[0]) / math.cos(L.SLOPE) * 0.999,
+                 lambda co: co[0] + L.CONV_HW)
 
 
 def ring(y, sec):
@@ -183,41 +197,63 @@ def conveyor(B, level):
     PM.dbox((-hx, y1 + G, z0), (hx, L.BODY_Y[0] - G, z1), GALV, GALV_TOP).emit(B)
 
 
+def roller(B, level, hx):
+    """The tined roller in the mouth: a drum across it, tine bars standing
+    2 mm off it, none pointing straight down."""
+    y, z, r, tip = DRUM
+    PM.tube(0, (-hx, y, z), 2 * hx, r, (12, 8)[level], DARK, DARK, DARK, smooth=True).emit(B)
+    n = (6, 4)[level]
+    for k in range(n):
+        a = 2 * math.pi * k / n + (0.0 if n == 6 else math.pi / 4)
+        c, s = math.cos(a), math.sin(a)
+        sec = [(y + rr * c - t * s, z + rr * s + t * c)
+               for rr, t in ((r + G, -0.018), (tip, -0.018), (tip, 0.018), (r + G, 0.018))]
+        TU.loft([[(x, yy, zz) for yy, zz in sec] for x in (0.01 - hx, hx - 0.01)],
+                STEEL, STEEL, STEEL).emit(B)
+
+
 def pickup(B, level):
-    hw, (y0, y1), (z0, z1, z2) = PICKUP_HW, PICKUP_Y, PICKUP_Z
-    ym = L.CONV_Y[0]
-    # the hood over the pickup drum, and the lower box the conveyor rises from
-    if level == 2:
-        PM.dbox((-hw, y0, z0), (hw, ym - G, z1), DARK, DARK_TOP).emit(B)
-    else:
-        prof = ((y0, z0), (ym - G, z0), (ym - G, z1), (y0 + HOOD_LIP[1], z1), (y0, HOOD_LIP[0]))
-        TU.loft([[(x, y, z) for y, z in prof] for x in (-hw, hw)],
-                lambda a, i: DARK_TOP if i in (2, 3) else DARK, DARK, DARK).emit(B)
-    PM.dbox((-hw, ym + G, z0), (hw, y1, z2), DARK, DARK_TOP).emit(B)
-    # the drawbar, a single beam to the eye
+    """The pickup: an open mouth between two side plates, the tined roller
+    in it under a hood, a pan under the conveyor's foot, two flared blades
+    that gather the swath, and the drawbar forking over the mouth."""
+    hx = PLATE_X[0] - 0.005
     zc, h = sum(DRAWBAR_Z) / 2.0, DRAWBAR_Z[1] - DRAWBAR_Z[0]
-    PM.beam([(0.0, L.EYE_Y, zc), (0.0, y0 - G, zc)], 0.12, h, DARK, DARK_TOP).emit(B)
+    PM.dbox((-hx, PAN[0], SKID[0][1]), (hx, PICKUP_Y1, PAN[1]), DARK, DARK_TOP).emit(B)
     if level == 2:
+        x, y0 = PLATE_X[1], SKID[0][0]
+        PM.dbox((-x, y0, SKID[0][1]), (x, L.CONV_Y[0] - G, SKID[3][1]), DARK, DARK_TOP).emit(B)
+        PM.beam([(0.0, L.EYE_Y, zc), (0.0, y0 - G, zc)], 0.12, h, DARK, DARK_TOP).emit(B)
         return
+    roller(B, level, hx)
+    ring = []
+    for a in HOOD_A:
+        s, c = math.sin(math.radians(a)), math.cos(math.radians(a))
+        (yi, zi), (yo, zo) = [(DRUM[0] + r * s, DRUM[1] + r * c) for r in HOOD_R]
+        ring.append([(-hx, yi, zi), (hx, yi, zi), (hx, yo, zo), (-hx, yo, zo)])
+    TU.loft(ring, lambda a, i: DARK_TOP if i == 2 else DARK, DARK, DARK).emit(B)
+    # the drawbar: a single beam from the eye, then a fork to the beam on the plates
+    PM.beam([(0.0, L.EYE_Y, zc), (0.0, FORK_Y, zc)], 0.12, h, DARK, DARK_TOP).emit(B)
+    PM.dbox((-0.875, CROSS[0] + G, CROSS[2]), (0.875, CROSS[1], CROSS[3]), DARK, DARK_TOP).emit(B)
+    # the parking jack beside the drawbar, clear of the tractor's links
+    PM.dbox((-0.16, -6.86, 0.16), (-0.06 - 2 * G, -6.78, 0.80), DARK, DARK_TOP).emit(B)
     for sgn in (1, -1):
-        # the flared blades of the mouth
-        PM.beam([(sgn * 1.12, y0 - G, 0.33), (sgn * WING_TIP[0], WING_TIP[1], 0.33)], 0.04, 0.50,
-                STEEL).emit(B)
-        PM.beam([(sgn * 0.12, -6.90, zc), (sgn * 0.95, y0 - G, zc)], 0.08, h, DARK,
-                DARK_TOP).emit(B)
-        # the frame's struts down to the pickup
-        PM.beam([(sgn * 0.82, RAIL_Y0 - G, 1.22), (sgn * 0.82, -5.30, 0.67)], 0.10, 0.12, DARK,
+        TU.loft([[(x, y, z) for y, z in SKID] for x in side(sgn, *PLATE_X)],
+                lambda a, i: DARK_TOP if i in (2, 3, 4) else DARK, DARK, DARK).emit(B)
+        # a flared blade, lower toward its tip
+        TU.loft([[(sgn * x, y - 0.025, BLADE_Z0), (sgn * x, y + 0.025, BLADE_Z0),
+                  (sgn * x, y + 0.025, top), (sgn * x, y - 0.025, top)] for x, y, top in BLADE],
+                STEEL, STEEL, STEEL).emit(B)
+        PM.beam([(sgn * 0.10, FORK_Y + G, zc), (sgn * 0.83, CROSS[0], CROSS[3] - h / 2)], 0.09, h,
+                DARK, DARK_TOP).emit(B)
+        # the frame's struts down to the plates
+        PM.beam([(sgn * 0.82, RAIL_Y0 - G, 1.22), (sgn * 0.82, -5.30, 0.84)], 0.10, 0.12, DARK,
                 DARK_TOP).emit(B)
         # a gauge wheel on its arm: body, clear of the ground
-        PM.beam([(sgn * 0.98, y1 + G, 0.40), (sgn * 0.98, L.GAUGE_Y + 0.06, 0.40)], 0.06, 0.08,
+        PM.beam([(sgn * 0.895, -5.30, 0.40), (sgn * 0.895, L.GAUGE_Y + 0.06, 0.40)], 0.06, 0.08,
                 DARK).emit(B)
-        xa, xb = side(sgn, 1.02, 1.24)
+        xa, xb = side(sgn, 0.94, 1.16)
         PM.tube(0, (xa, L.GAUGE_Y, L.GAUGE_Z), xb - xa, L.GAUGE_R, (12, 8)[level], TYRE, GAUGE,
                 GAUGE, smooth=True).emit(B)
-    # the parking jack beside the drawbar, clear of the tractor's links
-    PM.dbox((-0.16, -6.72, 0.16), (-0.06 - 2 * G, -6.64, 0.80), DARK, DARK_TOP).emit(B)
-    if level == 0:
-        PM.dbox((-1.10, -6.10, 0.06), (1.10, y0 - G, 0.20), STEEL).emit(B)
 
 
 def tank(B, level):
@@ -243,7 +279,7 @@ def lamps(B, level):
         PM.lamp(B, S, ind, "amber", (sgn * 0.95, y, z), "+y", 0.14, 0.12, level, d)
         for ys in SIDE_LAMPS:
             PM.lamp(B, S, ind, "amber", (sgn * xs, ys, Z_FOLD + 0.12), "+x" if sgn > 0 else "-x",
-                    0.14, 0.07, level, d)
+                    0.20, 0.12, level, d)
 
 
 def wheels(pieces, level):
@@ -262,18 +298,19 @@ def wheels(pieces, level):
 
 def far(B):
     """LOD3: the eight-sided body to the hatch's rear, the tyres as one
-    slab, the conveyor and pickup as a wedge and the drawbar, which keeps
-    the plan box."""
+    slab, the conveyor as one sloping bar with nothing under it, and the
+    drawbar as a three-sided bar, which keeps the plan box."""
     y0 = L.BODY_Y[0]
     ends = (DARK, END, GALV)
     octa(ring(y0, L.SECTION), ring(L.REAR, L.SECTION), sheets(L.BODY_LEN / (L.REAR - y0)),
          ends, ends).emit(B)
     TU.box((-L.X - L.HW, L.AXLES[0] - L.R, 0.0), (L.X + L.HW, L.AXLES[1] + L.R, 2 * L.R),
            TYRE).emit(B)
-    hw, ya, yb = L.CONV_HW, WING_TIP[1], y0 - G
-    tri = [[(x, ya, 0.10), (x, yb, 0.10), (x, yb, 3.66)] for x in (-hw, hw)]
-    TU.loft(tri, lambda a, i: GALV_TOP if i == 2 else DARK, DARK, DARK).emit(B)
-    TU.box((-0.06, L.EYE_Y, DRAWBAR_Z[0]), (0.06, ya - G, DRAWBAR_Z[1]), DARK).emit(B)
+    ya, yb = FAR_FOOT, y0 - G
+    PM.beam([(0.0, ya, conv_z(ya)), (0.0, yb, conv_z(yb))], 2 * L.CONV_HW, 0.40, GALV,
+            FAR_BELT).emit(B)
+    TU.loft([[(-0.06, y, DRAWBAR_Z[0]), (0.06, y, DRAWBAR_Z[0]), (0.0, y, DRAWBAR_Z[1])]
+             for y in (L.EYE_Y, ya - G)], DARK, DARK, DARK).emit(B)
 
 
 def build_lod(level):
@@ -313,10 +350,14 @@ def check_layout():
     y1 = L.CONV_Y[1]
     if conv_z(y1) - 0.20 < HEAD[1] or conv_z(y1) + COVER[1] + COVER[2] / 2 > HEAD[2]:
         problems.append("the conveyor's end is not inside its head")
-    if conv_z(L.CONV_Y[0]) - 0.20 < PICKUP_Z[2] + G:
-        problems.append("the conveyor's foot is in the pickup")
-    if L.GAUGE_Z - L.GAUGE_R < 0.03 or PICKUP_Z[0] < 0.05:
+    foot = (L.CONV_Y[0], conv_z(L.CONV_Y[0]) - 0.20)
+    if conv_z(PAN[0]) - 0.20 < PAN[1] + G or \
+            math.hypot(foot[0] - DRUM[0], foot[1] - DRUM[1]) < DRUM[3] + 0.02:
+        problems.append("the conveyor's foot is in the pickup's pan or its roller")
+    if L.GAUGE_Z - L.GAUGE_R < 0.03 or min(BLADE_Z0, DRUM[1] - DRUM[3], SKID[0][1]) < 0.05:
         problems.append("the pickup or a gauge wheel does not clear the ground")
+    if DRUM[1] + HOOD_R[1] > CROSS[2] - G or HOOD_R[0] * math.cos(math.radians(15)) < DRUM[3]:
+        problems.append("the hood is in the roller's tines or the beam over it")
     return problems
 
 

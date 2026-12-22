@@ -63,13 +63,27 @@ signed volume and checked closed. Sizes are `wagon_atlas.py`'s.
 - Conveyor: a trough 1.45 m wide at 50° from `z` +5.50 to +3.46, its
   belt 1.35 m wide between two side boards, the upper run under a cover,
   ending in a head box on the body's front; two legs on the rails.
-- Pickup: a hood 2.30 m wide over the drum with a sloped front, a lower
-  box the conveyor rises from, two flared blades to `z` +6.25 and a lip.
-- Gauge wheels: twelve-sided drums of 0.35 m radius at `z` +4.25 on arms
-  from the pickup, part of the body (R 0) and 52 mm off the ground.
-- Drawbar: a single beam 0.12 x 0.11 m, 0.45–0.56 m high, from the pickup
-  to the eye (0, 0.50, 7.45), with two braces and a parking jack. It
-  passes 20 mm over the tractor's drawbar plate and under its lower links.
+- Pickup, what tells the machine from a farm trailer: two side plates at
+  x ±0.80–0.86 from `z` +6.08 to +5.05, 0.10 to 0.88 m high, and an open
+  mouth 1.59 m wide between them. In the mouth a tined roller on the axis
+  `z` +5.80, 0.40 m high: a twelve-sided drum of 0.26 m radius with six
+  tine bars to 0.32 m, standing 2 mm off it (`LOD1`: eight sides, four
+  bars), its lowest point 80 mm off the ground. A curved hood covers the
+  roller's top and rear only, from 14° ahead of the top to 38° behind,
+  so the roller shows from the front and from above. Behind it a pan
+  with its top at 0.60 m under the conveyor's foot.
+- Blades: two flared plates 50 mm thick from the side plates' front
+  corners (x ±0.86, `z` +6.06, 0.78 m high) out and forward to their
+  tips at x ±1.15, `z` +6.35 (0.50 m high), 80 mm off the ground: 2.30 m
+  over the tips.
+- Gauge wheels: twelve-sided drums of 0.35 m radius at `z` +4.25,
+  x ±0.94–1.16, on arms from the side plates, part of the body (R 0) and
+  52 mm off the ground.
+- Drawbar: a single beam 0.12 x 0.11 m, 0.45–0.56 m high, from the eye
+  (0, 0.50, 7.45) to `z` +6.70, where it forks into two braces that rise
+  to a cross beam on the side plates' tops, over the mouth; a parking
+  jack beside it at `z` +6.8. It passes 20 mm over the tractor's drawbar
+  plate and under its lower links.
 - Lamp faces: each lens is the outer face of its own pod; `LOD2` keeps
   each as one triangle of a wedge inside the same rectangle.
 - Front: toward −Y. Pivot: the ground midway between the axles.
@@ -102,11 +116,16 @@ every tier (validator).
 | --- | --- | --- |
 | 3 `tail_brake` | 2, red | the rear bar, at x ±1.14, 1.14 m high |
 | 4 `indicator_left`, 5 `indicator_right` | 1 each, amber | the rear bar, at x ±0.95 |
-| 4 `indicator_left`, 5 `indicator_right` | 2 each, amber | the body's sides just over the lower fold, at `z` +2.80 and −1.05 |
+| 4 `indicator_left`, 5 `indicator_right` | 2 each, amber | the body's sides just over the lower fold, at `z` +2.80 and −1.05; 0.20 x 0.12 m, so they show from the side |
 
 No reverse lamp and no marker lamps: neither is among the class's ids.
 `LOD0` and `LOD1` carry every lens as a pod, `LOD2` every id on one
 triangle a lens, `LOD3` none.
+
+Each group was lit in turn on the review sheet (tail and brake,
+indicator left, indicator right; front and rear three-quarter frames):
+every lens lights in its own colour, and both side indicators of a side
+show in each frame.
 
 ## Glass
 
@@ -126,35 +145,47 @@ chroma 0.0. The width plates are striped red and white, blank, unpainted.
 
 | Tier | Triangles | Ceiling |
 | --- | --- | --- |
-| `LOD0` | 2,088 | 4,000 |
-| `LOD1` | 920 | 1,200 |
+| `LOD0` | 2,248 | 4,000 |
+| `LOD1` | 1,052 | 1,200 |
 | `LOD2` | 312 | 320 |
 | `LOD3` | 60 | 60 |
 
-`LOD0`: the four wheels 1,264; gauge wheels 88; lamps 96; body and hatch
-56; the rest boxes and beams of frame, conveyor, pickup and roof. Well
-under the ceiling: the machine is large flat sheets.
+`LOD0`: the four wheels 1,264; the pickup's roller 116 (`LOD1` 76); gauge
+wheels 88; lamps 96; body and hatch 56; the rest boxes and beams of
+frame, conveyor, pickup and roof. Well under the ceiling: the machine is
+large flat sheets. `LOD3`: body 28, the tyres' slab 12, the conveyor's
+bar 12, the drawbar as a three-sided bar 8.
 
 ## LOD review
 
-Review sheet (`scripts/review_vehicle.py`, Cycles on the CPU, 8 samples,
-960x540; tier rows 1920x1080 at a 75° vertical FOV): the four tiers at 30,
-100 and 400 m.
+Tier pairs rendered with `scripts/review_asset.py`, Cycles on the CPU,
+8 samples, 1920x1080 at a 75° vertical FOV, noon light, an oblique view
+(40° round, 30° up) and the side view, both tiers of a pair in the same
+frame settings. Distances: the table's 30, 100 and 400 m, and the
+screen-size switches at 1.8, 4 and 8 times the 9.1 m length: 16.4, 36.4
+and 72.8 m. The percentages are the second tier's mean linear level
+against the first's over the same crop round the machine.
 
-- `LOD1` at 30 m: eight-sided tyres and gauge wheels; the roof's cross
-  ribs, the pickup's lip, the tank's filler and the conveyor's tie go.
-- `LOD2` at 100 m: wheels as six-sided prisms; gauge wheels, blades,
-  braces, struts, bogie beams, side boards, cover and roof rails go, so
-  the height drops 50 mm to the roof sheet.
-- `LOD3` at 100 m, nearer than its band: the body runs on to the hatch's
-  rear, the tyres are one dark slab across the machine, and conveyor and
-  pickup are one wedge that fills the open space under the conveyor. At
-  400 m the four tiers read alike.
+| Pair | Distance | Level | What changes |
+| --- | --- | --- | --- |
+| `LOD0`, `LOD1` | 16.4 m, 30 m | +0.1 to +0.2 % | eight-sided tyres and gauge wheels, four tine bars; the roof's cross ribs, the tank's filler and the conveyor's tie go. Nothing pops |
+| `LOD1`, `LOD2` | 36.4 m | +0.7 to +1.4 % | the pickup's plates, roller, hood and fork become one box on a single drawbar; blades, gauge wheels, struts, bogie beams, side boards, cover and roof rails go (the height drops 50 mm); six-sided wheels. The gauge wheels' going (13 px) and the plain pickup show from the side |
+| `LOD1`, `LOD2` | 100 m | +0.7 to +1.2 % | the same at 64 px long: not seen |
+| `LOD2`, `LOD3` | 72.8 m | +0.5 to +1.5 % | the tyres become one dark slab across the machine, the pickup's box and the tank go, the conveyor is one sloping bar with the belt's picture on top and nothing under it, to 0.07 m over the ground at `z` +5.95. Seen at this size (88 px long) |
+| `LOD2`, `LOD3` | 400 m | +0.2 % | alike (16 px long) |
+
+The conveyor's bar first took the galvanised top patch and was 3.4 %
+lighter than `LOD2` at 72.8 m; with the belt's picture it is within
+0.5 %. `LOD2` has 8 triangles left and `LOD3` none, so the pickup's box
+at 36.4 m and the slab at 72.8 m stay as visible transition limits.
+
+`scripts/review_vehicle.py`'s tier rows (the four tiers at 30, 100 and
+400 m) and the coupled frames were looked at again after the changes.
 
 ## Interior geometry
 
-No interior. The validator counts 163 of 2,088 triangles hidden on `LOD0`
-(7.8 %, 33 m2): the body's rear end against the hatch's front face, both
+No interior. The validator counts 184 of 2,248 triangles hidden on `LOD0`
+(8.2 %, 31 m2): the body's rear end against the hatch's front face, both
 whole, its front end behind the conveyor's head, and the facing faces of
 solids that stand 2 mm apart. They are kept: each closes its own solid.
 
@@ -162,8 +193,9 @@ solids that stand 2 mm apart. They are kept: each closes its own solid.
 
 - The body's posts and rails are in the texture and its normal map (the
   body is 20 mm inside the tyres' width, so nothing can stand proud).
-- No chain floor, hatch rams, hoses, drive shaft, pickup drum or tines,
-  conveyor truss or ladder; the eye is the drawbar's plain tip.
+- No chain floor, hatch rams, hoses, drive shaft, conveyor truss or
+  ladder; the eye is the drawbar's plain tip. The roller's tines are six
+  plain bars, not rows of spring tines, and the roller does not turn.
 - The body's front is flat, without the plan chamfers such bodies have.
 - The gauge wheels do not turn or follow the ground; they are body.
 - No road-width marker lamps; the width plates carry no reflector faces.
@@ -187,8 +219,15 @@ Mirrored left/right UVs throughout; no lettering. Relief in the height
 channel: posts 30 mm, rails 20 mm, belt cleats 40 mm, tyre lugs 22 mm.
 Peat dust is `weathering.Weather`'s settled-dust field in (113, 88, 66),
 on unpainted regions only: 0.78 on the roof and the ledge patch, 0.50 on
-the upper folds, 0.60 on the belt, 0.16 on the lower folds. Mip review:
-pending in the consumer.
+the upper folds, 0.60 on the belt, 0.16 on the lower folds.
+
+Mip review: `scripts/review_atlas_mips.py` levels 3, 5 and 6, rendered
+with `review_asset.py --texture-dir` (75°, 1920x1080, oblique and side)
+against the same frames unfiltered: `LOD1` at 30 m on mip 3, `LOD2` at
+100 m on mip 5, `LOD3` at 400 m on mip 6. Mean level within 0.2 % in
+every frame; no paint, dust or dark colour leaks across a region's edge.
+On mip 5, a level past what 100 m asks for (about 4), the wheel discs
+blur into the tyres. Shipping mips and filtering are the consumer's.
 
 ## Variant list
 
@@ -210,16 +249,21 @@ copies stripped. Sidecar version 3: `cargo` null, no doors,
 ## Review status
 
 Done here: validator `vehicle_harvester_wagon` 0 FAIL; the review sheet
-looked at in two rounds (after the first: the pickup hood's sloped front,
-larger blades, the conveyor's cover, the parking jack); tail lamps seen
-lit; white, dark grey and red paint; the four tiers at 30, 100 and 400 m.
-The pair with the tractor: `vehicle_checks.py --train` passes, nearest
-20.0 mm (the two drawbars, the wagon turned 45°) through −45° to +45° in
-5° steps, 14.600 m coupled and straight; the coupled frames straight and
-turned both ways looked at.
+looked at in three rounds (after the first: larger blades, the conveyor's
+cover, the parking jack; in the third: the pickup's side plates, open
+mouth, tined roller and flared blades, `LOD3`'s conveyor as a bar with
+nothing under it, larger side indicators); every lamp group lit in turn
+and looked at; white, dark grey and red paint; tier pairs either side of
+each switch at 16.4, 30, 36.4, 72.8, 100 and 400 m (LOD review); mip
+stress renders on levels 3, 5 and 6 (Texture set). The pair with the
+tractor: `vehicle_checks.py --train` passes, nearest 20.0 mm (the two
+drawbars, the wagon turned 45°) through −45° to +45° in 5° steps,
+14.600 m coupled and straight; the coupled frames straight and turned
+both ways looked at.
 
-Pending in the consumer: mip filtering, tier switches in motion, the eye
-on a moving tow point, the gauge wheels and pickup over uneven ground.
+Pending in the consumer: its own mips and filtering, tier switches in
+motion, the eye on a moving tow point, the gauge wheels and pickup over
+uneven ground.
 
 ## Tooling versions
 

@@ -119,6 +119,10 @@ every tier (validator).
 `LOD0` and `LOD1` carry every lens as a pod; `LOD2` every id on one flat
 triangle a lens (the beacon as a four-sided prism); `LOD3` none.
 
+Each group was lit in turn on the review sheet (13 frames: 3, 4, 5, 6,
+7, 8, 9, 13 and 16, front and rear where a group has both): every lens
+lights in its own colour and shows from its side of the machine.
+
 ## Glass
 
 | Group | Area | Panes |
@@ -155,18 +159,27 @@ cab and roof 228; the rest hood, chassis, steps, exhaust and mirrors.
 
 ## LOD review
 
-Review sheet (`scripts/review_vehicle.py`, Cycles on the CPU, 8 samples,
-960x540; tier rows 1920x1080 at a 75° vertical FOV): the four tiers at 30,
-100 and 400 m (160, 48 and 12 px long).
+Tier pairs rendered with `scripts/review_asset.py`, Cycles on the CPU,
+8 samples, 1920x1080 at a 75° vertical FOV, noon light, an oblique view
+(40° round, 30° up) and the side view, both tiers of a pair in the same
+frame settings. Distances: the table's 30, 100 and 400 m (160, 48 and
+12 px long), and the screen-size switches at 1.8, 4 and 8 times the
+5.8 m length: 10.4, 23.2 and 46.4 m. The percentages are the second
+tier's mean linear level against the first's over the same crop round
+the machine.
 
-- `LOD1` at 30 m: the eight-sided tyres are the visible change; the lift
-  rods, the mirror arms and the steps' back plates go.
-- `LOD2` at 100 m: wheels as six-sided prisms without the twin groove,
-  flat mudguards, no steps, tanks, mirrors or axle stubs.
-- `LOD3` at 100 m, nearer than its band: each axle's wheels are one dark
-  slab across the machine, the front one only 1.10 m high so the hood
-  stays over it; hood, cab and tail are boxes. At 400 m (12 px) the four
-  tiers read alike.
+| Pair | Distance | Level | What changes |
+| --- | --- | --- | --- |
+| `LOD0`, `LOD1` | 10.4 m, 30 m | +0.1 to +1.0 % | the eight-sided tyres, seen at 10.4 m from the side; the lift rods, the mirror arms and the steps' back plates go |
+| `LOD1`, `LOD2` | 23.2 m | −0.5 to +0.3 % | wheels as six-sided prisms without the twin groove; flat mudguards, whose painted arc over the rear tyres goes; no steps, tanks, mirrors or axle stubs. The mudguards show at this size |
+| `LOD1`, `LOD2` | 100 m | −0.2 to +0.2 % | the same at 48 px long: not seen |
+| `LOD2`, `LOD3` | 46.4 m | −0.9 to +0.3 % | each axle's wheels are one dark slab across the machine, the front one only 1.10 m high so the hood stays over it; hood, cab and tail are boxes; lamps and beacon go. Seen at this size (88 px long) |
+| `LOD2`, `LOD3` | 400 m | 0.0 % | alike (12 px long) |
+
+Levels and dominant colours hold at every switch. The shapes at 23.2 m
+(flat mudguards) and 46.4 m (boxes) are the tiers' ceilings at a
+screen-size switch, and stay as visible transition limits: `LOD2` has 18
+triangles left, `LOD3` none.
 
 ## Interior geometry
 
@@ -204,7 +217,16 @@ Mirrored left/right UVs throughout; no lettering. Relief in the height
 channel: tyre lugs 22 mm (14 mm on the sidewall), rim flange 6 mm, hood
 slats −12 mm, seams −2 mm, grille mesh. Peat dust is
 `weathering.Weather`'s settled-dust field in (113, 88, 66), on unpainted
-regions only. Mip review: pending in the consumer.
+regions only.
+
+Mip review: `scripts/review_atlas_mips.py` levels 3, 5 and 6, rendered
+with `review_asset.py --texture-dir` (75°, 1920x1080, oblique and side)
+against the same frames unfiltered: `LOD1` at 30 m on mip 3, `LOD2` at
+100 m on mip 5, `LOD3` at 400 m on mip 6. Mean level within 0.3 % in
+every frame; the white hood, the dark cab and the glass keep their
+colours, with no leak across a region's edge. On mip 5, a level past
+what 100 m asks for (about 4), the wheel discs blur into the tyres.
+Shipping mips and filtering are the consumer's.
 
 ## Variant list
 
@@ -226,13 +248,18 @@ stripped. Sidecar version 3: `cargo` null, two doors, `coupling.tow`.
 Done here: validator `vehicle_tractor` 0 FAIL; the review sheet looked at
 in two rounds (after the first: thicker mudguards, deeper outer rims,
 20-sided tyres, less dust on the tyres, the ballast's shape, the screen's
-lower corners); lamps, night set and lit cabin seen lit; white, dark grey
-and red paint; steer ±35°. The pair with the wagon: `vehicle_checks.py
---train` passes, nearest 20.0 mm through −45° to +45°, 14.600 m coupled
-and straight; the coupled frames straight and turned both ways looked at.
+lower corners); every lamp group lit in turn and looked at, with the
+night set and the lit cabin; white, dark grey and red paint; steer ±35°;
+tier pairs either side of each switch at 10.4, 23.2, 30, 46.4, 100 and
+400 m (LOD review); mip stress renders on levels 3, 5 and 6 (Texture
+set). None of them found a fault in the geometry. The pair with the
+wagon: `vehicle_checks.py --train` passes, nearest 20.0 mm through −45°
+to +45°, 14.600 m coupled and straight; the coupled frames straight and
+turned both ways looked at.
 
-Pending in the consumer: mip filtering, tier switches in motion, the twin
-pairs' steering about their middle, the tow point with a moving wagon.
+Pending in the consumer: its own mips and filtering, tier switches in
+motion, the twin pairs' steering about their middle, the tow point with
+a moving wagon.
 
 ## Tooling versions
 

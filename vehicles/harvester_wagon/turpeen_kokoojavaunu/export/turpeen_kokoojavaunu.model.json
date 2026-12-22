@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "turpeen_kokoojavaunu",
   "path": "vehicles/harvester_wagon/turpeen_kokoojavaunu",
-  "source": {"commit": "115d72fa1eecea6fe16a497f26025a1cfe371fb5", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "6d185e5a2fd129cc46037e5b6596c9e7f4f116d0", "dirty": true, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-2.01, 0.0, -1.65], "max": [2.01, 4.45, 7.45]},
   "body": {
@@ -33,11 +33,11 @@
     {"group": "tail_brake", "lamp": 3, "side": "left", "position": "rear", "colour": "red", "centre": [1.14, 1.14, -1.524], "facing": [0.0, 0.0, -1.0], "width_m": 0.16, "height_m": 0.12},
     {"group": "tail_brake", "lamp": 3, "side": "right", "position": "rear", "colour": "red", "centre": [-1.14, 1.14, -1.524], "facing": [0.0, 0.0, -1.0], "width_m": 0.16, "height_m": 0.12},
     {"group": "indicator_left", "lamp": 4, "side": "left", "position": "rear", "colour": "amber", "centre": [0.95, 1.14, -1.524], "facing": [0.0, 0.0, -1.0], "width_m": 0.14, "height_m": 0.12},
-    {"group": "indicator_left", "lamp": 4, "side": "left", "position": "side", "colour": "amber", "centre": [2.004, 2.34, 2.8], "facing": [1.0, 0.0, 0.0], "width_m": 0.14, "height_m": 0.07},
-    {"group": "indicator_left", "lamp": 4, "side": "left", "position": "side", "colour": "amber", "centre": [2.004, 2.34, -1.05], "facing": [1.0, 0.0, 0.0], "width_m": 0.14, "height_m": 0.07},
+    {"group": "indicator_left", "lamp": 4, "side": "left", "position": "side", "colour": "amber", "centre": [2.004, 2.34, 2.8], "facing": [1.0, 0.0, 0.0], "width_m": 0.2, "height_m": 0.12},
+    {"group": "indicator_left", "lamp": 4, "side": "left", "position": "side", "colour": "amber", "centre": [2.004, 2.34, -1.05], "facing": [1.0, 0.0, 0.0], "width_m": 0.2, "height_m": 0.12},
     {"group": "indicator_right", "lamp": 5, "side": "right", "position": "rear", "colour": "amber", "centre": [-0.95, 1.14, -1.524], "facing": [0.0, 0.0, -1.0], "width_m": 0.14, "height_m": 0.12},
-    {"group": "indicator_right", "lamp": 5, "side": "right", "position": "side", "colour": "amber", "centre": [-2.004, 2.34, 2.8], "facing": [-1.0, 0.0, 0.0], "width_m": 0.14, "height_m": 0.07},
-    {"group": "indicator_right", "lamp": 5, "side": "right", "position": "side", "colour": "amber", "centre": [-2.004, 2.34, -1.05], "facing": [-1.0, 0.0, 0.0], "width_m": 0.14, "height_m": 0.07}
+    {"group": "indicator_right", "lamp": 5, "side": "right", "position": "side", "colour": "amber", "centre": [-2.004, 2.34, 2.8], "facing": [-1.0, 0.0, 0.0], "width_m": 0.2, "height_m": 0.12},
+    {"group": "indicator_right", "lamp": 5, "side": "right", "position": "side", "colour": "amber", "centre": [-2.004, 2.34, -1.05], "facing": [-1.0, 0.0, 0.0], "width_m": 0.2, "height_m": 0.12}
   ],
   "glass": [],
   "cargo": null,
@@ -45,10 +45,10 @@
   "coupling": {"eye": [0.0, 0.5, 7.45]},
   "interior": null,
   "lods": [
-    {"file": "turpeen_kokoojavaunu_lod0.glb", "triangles": 2088, "sha256": "8482916cfb32a2f3c8abfa79aca88a1763d563f05edac52c3a0e10329ed8513f", "wheel_parts": true, "lamp_ids": true, "glass_ids": false},
-    {"file": "turpeen_kokoojavaunu_lod1.glb", "triangles": 920, "sha256": "ecb760613af560900c705f0fb010f7b70ec6b78c1de22b97b6d1aab5e899c18a", "wheel_parts": true, "lamp_ids": true, "glass_ids": false},
-    {"file": "turpeen_kokoojavaunu_lod2.glb", "triangles": 312, "sha256": "2656625706632cbd35073ca365b8360ff61f62698ad244cc6ef62ffbae27e4d8", "wheel_parts": false, "lamp_ids": true, "glass_ids": false},
-    {"file": "turpeen_kokoojavaunu_lod3.glb", "triangles": 60, "sha256": "dd783a9b2ff5e80d47baac0b287be320f930c1bf0279771298b07f9837d633d5", "wheel_parts": false, "lamp_ids": false, "glass_ids": false}
+    {"file": "turpeen_kokoojavaunu_lod0.glb", "triangles": 2248, "sha256": "f2952e05607f87832ae134a72d0ad726ec3c3c2a0e53e5fc9914a8a43337bfd8", "wheel_parts": true, "lamp_ids": true, "glass_ids": false},
+    {"file": "turpeen_kokoojavaunu_lod1.glb", "triangles": 1052, "sha256": "d2b1957a43141764d1778c2b9724b093d53af8de0d950942b824b8401eaf7a7d", "wheel_parts": true, "lamp_ids": true, "glass_ids": false},
+    {"file": "turpeen_kokoojavaunu_lod2.glb", "triangles": 312, "sha256": "fb80d6634681bb26f16f4503d9094c8a8f36898e4a09a883518564abf40c7e51", "wheel_parts": false, "lamp_ids": true, "glass_ids": false},
+    {"file": "turpeen_kokoojavaunu_lod3.glb", "triangles": 60, "sha256": "4cad40805ceca980174a17a0d61f41a19d82ec5a683628de258789b8e8bc3811", "wheel_parts": false, "lamp_ids": false, "glass_ids": false}
   ],
   "textures": {
     "orm": {"file": "turpeen_kokoojavaunu_orm.png", "sha256": "07d5a4fe0b57eac870a12d1945bed784db70f9ff056c05013dc38f029d00aa1f"},
@@ -59,5 +59,5 @@
     {"name": "plain", "albedo": {"file": "turpeen_kokoojavaunu_albedo_plain.png", "sha256": "3b5f445a8b67e849c87651b7ed333283f384174d241de808f008a77148be847f"}, "paint": true}
   ],
   "default_variant": "plain",
-  "preview": {"file": "preview.png", "sha256": "ca71f529c0e3920879dafc7f2e7b114f134a33286291ebe39af8c41b77306c44"}
+  "preview": {"file": "preview.png", "sha256": "49393be3851a112e008e63e597295841db102591352002e8412a8d69f4f95c7c"}
 }
