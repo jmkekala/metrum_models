@@ -3,7 +3,7 @@
   "version": 4,
   "name": "traktori_kokoojavaunu_pysakoity",
   "path": "buildings/industrial/traktori_kokoojavaunu_pysakoity",
-  "source": {"commit": "9996c50e9e0ee727bf8b80f473f079c5c1d492c8", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "26b7e1b61c91610262419dd1ed2b898a8936ca91", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-2.01, 0.0, -7.3], "max": [2.01, 4.45, 7.3]},
   "footprint": [
