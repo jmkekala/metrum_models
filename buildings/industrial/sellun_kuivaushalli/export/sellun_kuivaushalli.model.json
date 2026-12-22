@@ -3,7 +3,7 @@
   "version": 4,
   "name": "sellun_kuivaushalli",
   "path": "buildings/industrial/sellun_kuivaushalli",
-  "source": {"commit": "836d1b7ed325e2ffd4b7177bc1f35b8fff778721", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "b869d89ee1a287c74e8c26aab177dbdf31c30e68", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-11.75, 0.0, -15.8], "max": [11.75, 15.4, 15.8]},
   "footprint": [
