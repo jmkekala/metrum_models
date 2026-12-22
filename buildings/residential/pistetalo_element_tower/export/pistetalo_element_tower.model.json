@@ -1,0 +1,49 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "pistetalo_element_tower",
+  "path": "buildings/residential/pistetalo_element_tower",
+  "source": {"commit": "1674f4fe15554fb264b2403bca5816016139cd65", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-10.85, 0.0, -9.05], "max": [10.85, 26.52, 9.05]},
+  "footprint": [
+    [-10.8, -9.0],
+    [10.8, -9.0],
+    [10.8, 9.0],
+    [-10.8, 9.0]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 388.8},
+    {"floor_y_m": 3.0, "area_m2": 388.8},
+    {"floor_y_m": 6.0, "area_m2": 388.8},
+    {"floor_y_m": 9.0, "area_m2": 388.8},
+    {"floor_y_m": 12.0, "area_m2": 388.8},
+    {"floor_y_m": 15.0, "area_m2": 388.8},
+    {"floor_y_m": 18.0, "area_m2": 388.8},
+    {"floor_y_m": 21.0, "area_m2": 388.8}
+  ],
+  "dwellings": 35,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [0.0, 0.0, 9.0], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true}
+  ],
+  "lods": [
+    {"file": "pistetalo_element_tower_lod0.glb", "triangles": 3064, "sha256": "e28326200a6b0e81d7caea7280686c2de87d511fb2a16fa6349956777adb7aa0"},
+    {"file": "pistetalo_element_tower_lod1.glb", "triangles": 2764, "sha256": "16f180c4e3623649226812b502449f81cd3b006c136841b17c56419801916646"},
+    {"file": "pistetalo_element_tower_lod2.glb", "triangles": 1060, "sha256": "d75bf27f981b1eec7feaf260169baa4baa0c16645904f96c0ccad9de64e595dd"},
+    {"file": "pistetalo_element_tower_lod3.glb", "triangles": 200, "sha256": "f44cbcd19bc00d2a7f8eb0e1a283c29dfe2e841a5768437536022adbb1ef4f7d"}
+  ],
+  "textures": {
+    "orm": {"file": "pistetalo_element_tower_orm.png", "sha256": "9f4e9db753dd05b3e2c035823a61ef9cc28f8169efd0408040bebc040ca36bab"},
+    "normal": {"file": "pistetalo_element_tower_normal.png", "sha256": "90e1d166a3bf96a15cb03fdc0cb58c0500ee410dcbbe31cc59d9931ec270c821"},
+    "emission": {"file": "pistetalo_element_tower_emission.png", "sha256": "3af33409432ef7e90c68de98b4fc03eadc6e55941f5d7bd60f576327c994a13a"}
+  },
+  "variants": [
+    {"id": "white", "albedo": "pistetalo_element_tower_albedo_white.png", "sha256": "d9994995aaca229d8b4b686c1a8c21ec7f068c3796854c1492fcfdd6d095f4d2"},
+    {"id": "light_grey", "albedo": "pistetalo_element_tower_albedo_light_grey.png", "sha256": "ba7e6f4e469fa4627481d306f9c422d1d3e25d5d043fddc77b278ded6ef411dd"},
+    {"id": "pale_yellow", "albedo": "pistetalo_element_tower_albedo_pale_yellow.png", "sha256": "5fb94baca1695862b7eedcc66809871fba4fbb14f2c6619ee587e5d610ae0a4a"},
+    {"id": "white_green", "albedo": "pistetalo_element_tower_albedo_white_green.png", "sha256": "39c613e67b6b465aceb1c97b0e2cec7a2bb2836716c975ec500116e4ded12256"}
+  ],
+  "default_variant": "white",
+  "preview": {"file": "../preview.png", "sha256": "f299b6271ae98e3c4860702422d3794fb54415e0845aefaee8a0b202e87e952a"},
+  "hero": false
+}
