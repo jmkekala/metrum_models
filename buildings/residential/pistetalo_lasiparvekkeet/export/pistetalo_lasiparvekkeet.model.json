@@ -3,7 +3,7 @@
   "version": 4,
   "name": "pistetalo_lasiparvekkeet",
   "path": "buildings/residential/pistetalo_lasiparvekkeet",
-  "source": {"commit": "6cd94f76c1b2c03e2527c9b8eaae58719c86639f", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "1bba4afc0ad3b2538e80717227e00910d65e2aed", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-10.84, 0.0, -8.94], "max": [10.84, 25.6728, 8.94]},
   "footprint": [
