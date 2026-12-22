@@ -3,8 +3,10 @@
 """The vehicle checks of CLAUDE.md's Vehicles section, on the exported files.
 
 scripts/validate_asset.py runs these for the classes vehicle_car,
-vehicle_van, vehicle_truck, vehicle_bus and the timber combination's
-vehicle_timber_truck, vehicle_timber_dolly and vehicle_timber_trailer
+vehicle_van, vehicle_truck, vehicle_bus, the timber combination's
+vehicle_timber_truck, vehicle_timber_dolly and vehicle_timber_trailer, the
+peat train's vehicle_peat_truck and vehicle_peat_trailer, and the off-road
+machines' vehicle_tractor, vehicle_harvester_wagon and vehicle_wheel_loader
 (each class's rules are the tables in scripts/vehicle_ids.py), beside its
 generic tier checks
 (GLB container, external images, manifold, hidden surface, triangle
@@ -40,18 +42,26 @@ own importer is not used, because it reads COLOR_0 as an sRGB byte colour.
        tiers, plain and unpainted, its top at most 4.20 m, closed on its
        own; without it the tier is a closed shell with nothing left in the
        cargo space (check_load)
-    12 a timber unit's coupling points, the class's exactly (check_coupling)
+    12 a coupled unit's coupling points, the class's exactly (check_coupling)
+    13 a wheel loader's moving parts (R 10..12), on LOD0 and LOD1: each closed
+       on its own over a closed body, so no pose opens a hole; the front frame
+       with what it carries bent through its whole range in 5 degree steps,
+       and the arms and the bucket through theirs, keep 10 mm (check_joints)
+    14 an off-road machine's cab doors stand on the cab's side, by its side
+       glass (check_cab_doors); a harvester wagon's body clears the ground
 
-The train (truck, dolly, trailer body) is checked across units, by
-scripts/review_vehicle.py or here: each follower turned up to 60 degrees
-either way about its eye keeps 10 mm from its leader (train_report).
+A train (vehicle_ids.TRAINS: the timber one, the peat one, which has the
+timber dolly, the tractor with its wagon) is checked across units, by
+scripts/review_vehicle.py or here: each follower turned either way about its
+eye as far as its class turns (60 degrees; the wagon 45) keeps 10 mm from its
+leader (train_report). The folders given decide which train it is.
 
 A texel set of a triangle is the texels whose centres lie at least half a
 texel inside it in UV, or, for a triangle too small to hold one, the texel
 under its centroid.
 
     python3 scripts/vehicle_checks.py ASSET_DIR car     # these checks only
-    python3 scripts/vehicle_checks.py --train DIR [DIR ...]   # the train's clearance
+    python3 scripts/vehicle_checks.py --train DIR [DIR ...]   # a train's clearance
 """
 
 import json
@@ -78,6 +88,8 @@ WELD = 1e-5              # positions this close are one vertex (validate_asset's
 CARGO_INSET = 0.010      # the cargo space is taken this much smaller, a side
 TRAIN_STEP = 5.0         # degrees between the poses of a turned follower
 TRAIN_NEAR = 0.5         # distances over this are not measured, metres
+BUCKET_STEP = 10.0       # degrees between a bucket's poses at each pose of the arms
+LAST_LAMP = max(vi.LAMP_IDS)
 ORIGINS = {"axis": "its axis", "rear_axles": "the centre of its axle group"}
 
 
@@ -231,10 +243,10 @@ def check(results, asset, adir, body_class):
     try:
         with open(path, encoding="utf-8") as fh:
             doc = json.load(fh)
-        assert tuple(doc) == model_facts.VEHICLE_KEYS
+        assert tuple(doc) == model_facts.vehicle_schema(body_class)[1]
     except (OSError, ValueError, AssertionError):
         R("FAIL", "facts", "no readable version %d vehicle sidecar: the vehicle checks need it"
-          % model_facts.VEHICLE_VERSION)
+          % model_facts.vehicle_schema(body_class)[0])
         return
     if not problems:
         R("PASS", "facts", "%s: schema, hashes, tiers and id flags, %d wheels, %d lenses, "
@@ -272,11 +284,13 @@ def check(results, asset, adir, body_class):
                          "read the ids are skipped")
         return
     check_box(R, tiers, ids, doc, spec)
+    check_cab_doors(R, tiers[0], ids[0], doc, body_class)
     check_pairs(R, doc)
     check_presence(R, tiers, ids, doc, body_class)
     check_wheels(R, tiers, ids, doc)
     check_steer(R, tiers, ids, doc)
     check_load(R, tiers, ids, doc, body_class)
+    check_joints(R, tiers, ids, doc, body_class)
     check_coupling(R, doc, body_class)
     check_lamps(R, tiers, ids, doc)
     check_texels(R, asset, adir, tiers, ids, doc, spec, body_class)
@@ -300,11 +314,15 @@ def check_ids(R, level, t, doc, body_class):
     if np.any((paint != 0) & (paint != 255)):
         bad.append("B is not 0 or 255 at %d vertices" % int(np.sum((paint != 0) & (paint != 255))))
     nw = len(doc["wheels"])
-    load = part == vi.PART_LOAD
-    loaded = vi.CLASSES[body_class]["load"]
-    if np.any((part < 0) | ((part > nw) & ~load)):
+    load, moving = part == vi.PART_LOAD, np.isin(part, list(vi.MOVING))
+    loaded, joints = vi.CLASSES[body_class]["load"], vi.CLASSES[body_class]["joints"]
+    stray = (part > nw) & ~load & ~moving
+    if stray.any():
         bad.append("R holds parts %s; the sidecar lists %d wheels"
-                   % (sorted(set(part[(part > nw) & ~load].tolist())), nw))
+                   % (sorted(set(part[stray].tolist())), nw))
+    if moving.any() and not joints:
+        bad.append("R holds parts %s, a wheel loader's moving parts: a %s has none"
+                   % (sorted(set(part[moving].tolist())), body_class))
     if load.any() and not loaded:
         bad.append("R holds part %d, the load, on %d vertices: only a timber truck and a "
                    "timber trailer carry a load, not a %s"
@@ -318,7 +336,7 @@ def check_ids(R, level, t, doc, body_class):
     allowed = {0} | set(vi.LAMP_IDS) | set(vi.GLASS_IDS)
     stray = sorted(set(surf.tolist()) - allowed)
     if stray:
-        bad.append("G holds ids outside 0, 1..15, 32..47: %s" % stray)
+        bad.append("G holds ids outside 0, 1..16, 32..47: %s" % stray)
     tri = t["triangles"]
     for ch, name in ((part, "R"), (surf, "G"), (paint, "B")):
         c = ch[tri]
@@ -418,6 +436,11 @@ def check_box(R, tiers, ids, doc, spec):
                 if sel.any() and abs(P[sel, 1].min()) > vi.GROUND_TOL:
                     bad.append("wheel %s's lowest point is y %.4f, not 0"
                                % (w["id"], P[sel, 1].min()))
+        if level <= 1 and level in ids and spec["clear"]:
+            body0 = P[ids[level]["part"] == vi.PART_BODY]
+            if len(body0) and body0[:, 1].min() <= vi.GROUND_TOL:
+                bad.append("the body touches the ground (y %.4f): only a %s's wheel parts "
+                           "stand on it" % (body0[:, 1].min(), doc["body"]["class"]))
         for b in bad:
             R("FAIL", tag, "box: " + b)
         if not bad:
@@ -428,6 +451,36 @@ def check_box(R, tiers, ids, doc, spec):
                  "LOD0's" if level else "centred" if kind == "plan" else
                  "z %.3f to %.3f within %.2f to %.2f about %s"
                  % (bhi[2], blo[2], z1, z0, ORIGINS[kind])))
+
+
+def check_cab_doors(R, t, ids0, doc, body_class):
+    """Check 14: on a class whose cab stands inside its plan box
+    (vehicle_ids.DOORS_ON_CAB) each side door is on the cab's side: LOD0's
+    front side glass (33) on the door's side reaches the cab's half width
+    there, and the door's centre lies within DOOR_INSET of it and within the
+    glass's length."""
+    if body_class not in vi.DOORS_ON_CAB or model_facts._doors(doc, body_class):
+        return
+    P, tri = t["positions"], t["triangles"]
+    glass = P[tri[ids0["tsurf"] == vi.GLASS_GROUP["glass_front_side"]]].reshape(-1, 3)
+    bad, shown = [], []
+    for d in doc["doors"]:
+        sgn = 1.0 if d["side"] == "left" else -1.0
+        pane = glass[glass[:, 0] * sgn > 0]
+        if not len(pane):
+            bad.append("no front side glass (33) on the %s, where a door is" % d["side"])
+            continue
+        x, z, cab = d["centre"][0] * sgn, d["centre"][2], float((pane[:, 0] * sgn).max())
+        z0, z1 = pane[:, 2].min(), pane[:, 2].max()
+        if abs(x - cab) > model_facts.DOOR_INSET or not z0 <= z <= z1:
+            bad.append("the %s cab door at x %.3f, z %.3f is not on the cab's side, x %.3f "
+                       "and z %.3f to %.3f by its side glass"
+                       % (d["side"], d["centre"][0], z, sgn * cab, z0, z1))
+        shown.append("%s x %.3f (glass to %.3f)" % (d["side"], d["centre"][0], sgn * cab))
+    for b in bad:
+        R("FAIL", "doors", b)
+    if not bad:
+        R("PASS", "doors", "cab doors on the cab's side: %s" % ", ".join(shown))
 
 
 def check_pairs(R, doc):
@@ -491,6 +544,7 @@ def check_presence(R, tiers, ids, doc, body_class):
     lamps = {ln["lamp"] for ln in doc["lamps"]}
     glass = {g["id"] for g in doc["glass"]}
     may = vi.allowed_lamps(body_class)
+    moving = set(vi.CLASSES[body_class]["joints"])
     for level, t in sorted(tiers.items()):
         tag = "LOD%d" % level
         every = set(ids[level]["tpart"].tolist())
@@ -507,6 +561,10 @@ def check_presence(R, tiers, ids, doc, body_class):
             bad.append("glass ids %s: a %s has no glass"
                        % (sorted(s for s in surfs if s in vi.GLASS_IDS), body_class))
         if level <= 1:
+            for k in sorted(moving - parts):
+                bad.append("part %d, the %s, is missing: a %s carries it on LOD0 and LOD1"
+                           % (k, vi.MOVING[k]["name"].replace("_", " "), body_class))
+            parts -= moving
             if parts != set(range(nw + 1)):
                 bad.append("wheel parts %s, not 1..%d" % (sorted(parts - {0}), nw))
             missing = vi.required_lamps(body_class, surfs)
@@ -522,8 +580,9 @@ def check_presence(R, tiers, ids, doc, body_class):
                     bad.append("wheel %s has %d sides, not %d to %d" % (w["id"], n, lo, hi))
         elif level == 2:
             if parts != {0}:
-                bad.append("wheel parts %s: from LOD2 the wheels are body (part 0)"
-                           % sorted(parts - {0}))
+                bad.append("%s parts %s: from LOD2 the wheels%s are body (part 0)"
+                           % ("wheel or moving" if moving else "wheel", sorted(parts - {0}),
+                              " and the moving parts" if moving else ""))
             if lamps - surfs:
                 warn.append("lamp ids %s are not kept on flat faces" % sorted(lamps - surfs))
         else:
@@ -558,7 +617,7 @@ def check_wheels(R, tiers, ids, doc):
                 bad.append("%d vertices of wheel %s lie outside its cylinder, e.g. %s "
                            "(radius %.4f, offset %.4f)"
                            % (int(out.sum()), w["id"], _fmt(P[k]), rad[k], ax[k]))
-            intr = ((part == 0) | (part == vi.PART_LOAD)) & (rad < r - vi.GROUND_TOL) \
+            intr = ((part == 0) | (part > vi.MAX_WHEELS)) & (rad < r - vi.GROUND_TOL) \
                 & (ax < hw - vi.GROUND_TOL)
             if intr.any():
                 k = np.flatnonzero(intr)[0]
@@ -575,10 +634,11 @@ def check_wheels(R, tiers, ids, doc):
 def check_steer(R, tiers, ids, doc):
     """Check 6: every steering wheel turned +-STEER_DEG, and every wheel
     straight ahead (the arch clears the spinning wheel), keeps CLEARANCE
-    from every body triangle (the load's too). The wheel is sampled at its
+    from every body triangle (the load's and a loader's moving parts' too).
+    The wheel is sampled at its
     vertices and at three points inside each of its edges. Where nothing
-    steers (a timber dolly, a timber trailer) only straight ahead is
-    checked."""
+    steers (a trailer, a wheel loader, whose bend is check_joints') only
+    straight ahead is checked."""
     steers = any(w["steer"] for w in doc["wheels"])
     for level in (0, 1):
         if level not in tiers:
@@ -586,7 +646,7 @@ def check_steer(R, tiers, ids, doc):
         t = tiers[level]
         P, tri = t["positions"], t["triangles"]
         tp = ids[level]["tpart"]
-        body = P[tri[(tp == 0) | (tp == vi.PART_LOAD)]]
+        body = P[tri[(tp == 0) | (tp > vi.MAX_WHEELS)]]
         worst, bad = [], []
         for w in doc["wheels"]:
             wt = tri[tp == w["part"]]
@@ -674,8 +734,126 @@ def check_load(R, tiers, ids, doc, body_class):
                  ", nothing in the cargo space" if cargo is not None else ""))
 
 
+def _steps(lo, hi, step):
+    """The angles from *lo* to *hi* at every multiple of *step*, both limits
+    and 0 among them."""
+    k = np.arange(math.ceil(lo / step - 1e-9), math.floor(hi / step + 1e-9) + 1)
+    return sorted({float(lo), 0.0, float(hi)} | {float(a) for a in k * step})
+
+
+def _submesh(P, tri, keep):
+    """The triangles *keep* of a mesh with only the points they use."""
+    used, inv = np.unique(tri[keep], return_inverse=True)
+    return P[used], inv.reshape(-1, 3), used
+
+
+def check_joints(R, tiers, ids, doc, body_class):
+    """Check 13, on a class with moving parts (their joints' entries are the
+    sidecar check's, model_facts._joints; the parts there or missing
+    check_presence's): on LOD0 and LOD1 each moving part is closed on its
+    own and so is the body without them, so that no pose opens a hole; and
+    in every pose CLEARANCE is kept, measured exactly (mesh_gap):
+
+      bend   the front frame and all that moves with it, the arms and the
+             bucket as exported, against the body and the wheels it does
+             not carry, through its joint's range in JOINT_STEP steps
+      lift   the arms (JOINT_STEP) and at each pose the bucket (BUCKET_STEP)
+             through their ranges: both against the body with the loader
+             straight and bent to its limits, the arms against the carried
+             wheels, the bucket against those and the front frame
+
+    Two parts that a joint joins, the arms with the frame and the bucket
+    with the arms, may touch."""
+    want = vi.CLASSES[body_class]["joints"]
+    if not want:
+        return
+    broken = model_facts._joints(doc, body_class)
+    for level in (0, 1):
+        if level not in tiers:
+            continue
+        tag, t = "LOD%d" % level, tiers[level]
+        P, tri, tp = t["positions"], t["triangles"], ids[level]["tpart"]
+        have = [k for k in want if np.any(tp == k)]
+        bad = []
+        for k in [vi.PART_BODY] + have:
+            n, at = open_edges(P, tri[tp == k])
+            if n:
+                bad.append("%s is not closed on its own: %d open edges, e.g. at %s"
+                           % ("the body behind the moving parts" if k == vi.PART_BODY else
+                              "part %d, the %s," % (k, vi.MOVING[k]["name"].replace("_", " ")),
+                              n, _fmt(at)))
+        for b in bad:
+            R("FAIL", tag, "joints: " + b)
+        if not bad:
+            R("PASS", tag, "joints: the body and parts %s each closed on their own" % have)
+        if broken or set(have) != set(want):
+            R("SKIP", tag, "joints: not moved: %s" % (
+                "the sidecar's joints are wrong" if broken else "a moving part is missing"))
+            continue
+        _sweep_joints(R, tag, P, tri, tp, doc["joints"])
+
+
+def _sweep_joints(R, tag, P, tri, tp, joints):
+    """The poses of check_joints() on one tier."""
+    by = {j["part"]: j for j in joints}
+    bend, (arms, bucket) = vi.PART_BEND, [k for k in sorted(by) if k != vi.PART_BEND]
+    carried = list(by[bend]["carries"])
+    moves = set(by) | set(carried)
+    rest = [k for k in np.unique(tp).tolist() if k not in moves]
+    mesh = {}
+
+    def group(parts, angles):
+        key = tuple(parts)
+        if key not in mesh:
+            keep = np.isin(tp, key)
+            pts, t, _used = _submesh(P, tri, keep)
+            of = np.zeros(len(P), int)
+            of[tri[keep]] = tp[keep][:, None]
+            mesh[key] = (pts, t, of[np.unique(tri[keep])])
+        pts, t, of = mesh[key]
+        return vi.pose(pts, of, joints, angles), t
+
+    def limits(k, step):
+        return _steps(by[k]["min_deg"], by[k]["max_deg"], step)
+
+    def sweep(what, poses):
+        best = (np.inf, None, None, None)
+        n = len(poses)
+        for angles, movers, others in poses:
+            if best[0] <= 0.0:
+                break
+            # only a gap under the smallest so far matters
+            d, at = mesh_gap(*group(movers, angles), *group(others, angles),
+                             near=min(TRAIN_NEAR, best[0]))
+            if d < best[0]:
+                best = (d, at, angles, (movers, others))
+        d, at, angles, pair = best
+        if at is None:
+            R("PASS", tag, "joints: %s: more than %.0f mm clear in %d poses"
+              % (what, TRAIN_NEAR * 1000, n))
+            return
+        R("PASS" if d >= vi.CLEARANCE else "FAIL", tag,
+          "joints: %s: nearest %.1f mm, at %s with %s, parts %s to %s (%d poses); %.0f mm "
+          "wanted" % (what, d * 1000, _fmt(at),
+                      ", ".join("%s %+.0f deg" % (vi.MOVING[k]["name"].replace("_", " "), a)
+                                for k, a in sorted(angles.items())),
+                      pair[0], pair[1], n, vi.CLEARANCE * 1000))
+    sweep("bent %+.0f to %+.0f deg in %g deg steps, the front frame and what it carries from "
+          "the body" % (by[bend]["min_deg"], by[bend]["max_deg"], vi.JOINT_STEP),
+          [({bend: a}, sorted(moves), rest) for a in limits(bend, vi.JOINT_STEP)])
+    lift = [(a, b) for a in limits(arms, vi.JOINT_STEP) for b in limits(bucket, BUCKET_STEP)]
+    sweep("arms %+.0f to %+.0f and bucket %+.0f to %+.0f deg, from the body, straight and bent"
+          % (by[arms]["min_deg"], by[arms]["max_deg"], by[bucket]["min_deg"],
+             by[bucket]["max_deg"]),
+          [({bend: c, arms: a, bucket: b}, [arms, bucket], rest) for a, b in lift
+           for c in (by[bend]["min_deg"], 0.0, by[bend]["max_deg"])])
+    sweep("the same, the bucket from the front frame and its wheels, the arms from the wheels",
+          [({arms: a, bucket: b}, [bucket], [bend] + carried) for a, b in lift]
+          + [({arms: a}, [arms], carried) for a in limits(arms, vi.JOINT_STEP)])
+
+
 def check_coupling(R, doc, body_class):
-    """Check 12: a timber unit's coupling points are the class's, exactly
+    """Check 12: a coupled unit's coupling points are the class's, exactly
     (the sidecar check reports a wrong or missing one, and a coupling on any
     other class)."""
     want = vi.COUPLING.get(body_class)
@@ -700,7 +878,7 @@ def check_lamps(R, tiers, ids, doc):
         P, tri, ts = t["positions"], t["triangles"], ids[level]["tsurf"]
         hits = np.zeros(len(lenses), int)
         bad = []
-        lamp_tris = np.flatnonzero((ts >= 1) & (ts <= 15))
+        lamp_tris = np.flatnonzero((ts >= 1) & (ts <= LAST_LAMP))
         for k in lamp_tris:
             lid = int(ts[k])
             cand = [i for i, ln in enumerate(lenses) if ln["lamp"] == lid]
@@ -776,7 +954,7 @@ def check_texels(R, asset, adir, tiers, ids, doc, spec, body_class):
         if lv not in tiers:
             continue
         ts = ids[lv]["tsurf"]
-        for k in np.flatnonzero((ts >= 1) & (ts <= 15)):
+        for k in np.flatnonzero((ts >= 1) & (ts <= LAST_LAMP)):
             lamp_texels[sets[lv][k]] = True
     grid = lamp_texels.reshape(size, size)
     grow = grid.copy()
@@ -794,7 +972,7 @@ def check_texels(R, asset, adir, tiers, ids, doc, spec, body_class):
         dark_lens, glass_off, glass_dark, unmarked, glow = [], [], [], [], []
         for k, s in enumerate(sets[lv]):
             g = int(ts[k])
-            if 1 <= g <= 15:
+            if 1 <= g <= LAST_LAMP:
                 if np.any(~lit[s]):
                     dark_lens.append((g, cen[k]))
             elif g >= 32:
@@ -895,10 +1073,10 @@ def check_lens_colours(R, t, ids0, sets0, emit, doc):
     """Check 7, colour: each lens's stated colour is one its group allows
     (vehicle_ids.lens_colours) and the commonest lit colour among the
     emission texels its LOD0 faces sample (vehicle_ids.lit_colour)."""
-    lenses = doc["lamps"]
+    lenses, cls = doc["lamps"], doc["body"]["class"]
     P, tri, ts = t["positions"], t["triangles"], ids0["tsurf"]
     texels = [[] for _ in lenses]
-    for k in np.flatnonzero((ts >= 1) & (ts <= 15)):
+    for k in np.flatnonzero((ts >= 1) & (ts <= LAST_LAMP)):
         i = nearest_lens(lenses, int(ts[k]), P[tri[k]].mean(axis=0))
         if i is not None:
             texels[i].append(sets0[k])
@@ -909,9 +1087,9 @@ def check_lens_colours(R, t, ids0, sets0, emit, doc):
         if stated is None:
             unstated += 1
             continue
-        if stated not in vi.lens_colours(ln["lamp"]):
+        if stated not in vi.lens_colours(ln["lamp"], cls):
             bad.append("lens %s states colour %r, not one of %s"
-                       % (where, stated, list(vi.lens_colours(ln["lamp"]))))
+                       % (where, stated, list(vi.lens_colours(ln["lamp"], cls))))
             continue
         if not texels[i]:
             continue                      # check_lamps reports a lens without a face
@@ -991,12 +1169,48 @@ def place(points, eye, tow, angle_deg):
     return vi.steer(points, eye, angle_deg) + (np.asarray(tow, float) - np.asarray(eye, float))
 
 
+def mesh_cross(Pa, Ta, Pb, Tb):
+    """A point where an edge of mesh a passes through a triangle of mesh b,
+    exactly, or None. (Moeller and Trumbore's test, bounds first.)"""
+    e = np.unique(np.sort(np.concatenate([Ta[:, [0, 1]], Ta[:, [1, 2]], Ta[:, [2, 0]]]),
+                          axis=1), axis=0)
+    p, q = Pa[e[:, 0]], Pa[e[:, 1]]
+    lo, hi = np.minimum(p, q), np.maximum(p, q)
+    tris = Pb[Tb]
+    tlo, thi = tris.min(axis=1), tris.max(axis=1)
+    step = max(1, 4000000 // max(1, len(tris)))
+    for s in range(0, len(e), step):
+        near = np.ones((len(lo[s:s + step]), len(tris)), bool)
+        for k in range(3):
+            near &= lo[s:s + step, None, k] <= thi[None, :, k]
+            near &= hi[s:s + step, None, k] >= tlo[None, :, k]
+        i, j = np.nonzero(near)
+        if not len(i):
+            continue
+        a, d = p[s + i], q[s + i] - p[s + i]
+        v0, e1, e2 = tris[j, 0], tris[j, 1] - tris[j, 0], tris[j, 2] - tris[j, 0]
+        h = np.cross(d, e2)
+        det = np.einsum("ij,ij->i", e1, h)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            f = np.where(np.abs(det) > 1e-14, 1.0 / det, np.nan)
+            w = a - v0
+            u = f * np.einsum("ij,ij->i", w, h)
+            g = np.cross(w, e1)
+            v = f * np.einsum("ij,ij->i", d, g)
+            t = f * np.einsum("ij,ij->i", e2, g)
+            hit = np.flatnonzero((u >= 0) & (v >= 0) & (u + v <= 1) & (t >= 0) & (t <= 1))
+        if len(hit):
+            return a[hit[0]] + d[hit[0]] * t[hit[0]]
+    return None
+
+
 def mesh_gap(Pa, Ta, Pb, Tb, near=TRAIN_NEAR, k=7):
     """The smallest distance between two triangle meshes that are no more
     than *near* apart, and a point where it is found: each mesh's vertices
     and *k* points inside each edge against the other's triangles, exactly
     (closest_distance), over the part of both inside their overlapping
-    bounds grown by *near*. (inf, None) where they are farther apart."""
+    bounds grown by *near*; 0 where they pass through each other
+    (mesh_cross). (inf, None) where they are farther apart."""
     best, where = np.inf, None
     lo = np.maximum(Pa.min(axis=0), Pb.min(axis=0)) - near
     hi = np.minimum(Pa.max(axis=0), Pb.max(axis=0)) + near
@@ -1009,6 +1223,10 @@ def mesh_gap(Pa, Ta, Pb, Tb, near=TRAIN_NEAR, k=7):
     Ta, Tb = within(Pa, Ta), within(Pb, Tb)
     if not len(Ta) or not len(Tb):
         return best, where
+    for P1, T1, P2, T2 in ((Pa, Ta, Pb, Tb), (Pb, Tb, Pa, Ta)):
+        at = mesh_cross(P1, T1, P2, T2)
+        if at is not None:
+            return 0.0, at
     for P1, T1, P2, T2 in ((Pa, Ta, Pb, Tb), (Pb, Tb, Pa, Ta)):
         pts = edge_samples(P1, T1, k)
         pts = pts[np.all((pts >= lo) & (pts <= hi), axis=1)]
@@ -1023,44 +1241,62 @@ def mesh_gap(Pa, Ta, Pb, Tb, near=TRAIN_NEAR, k=7):
 
 
 def load_units(dirs):
-    """The timber units among asset folders *dirs*: {class: unit}, a unit
-    its "dir", "name", sidecar "doc" and LOD0 "tier"; and what is missing,
-    as text: a folder that is not there, one without a readable sidecar or
-    LOD0, one that is no timber unit, and each class of vehicle_ids.TRAIN no
-    folder gives."""
-    units, missing = {}, []
+    """The units of one train among asset folders *dirs*: {class: unit}, a
+    unit its "dir", "name", sidecar "doc" and LOD0 "tier"; and what is
+    missing, as text: a folder that is not there, one without a readable
+    sidecar or LOD0, one that is no unit of the train, and each class of the
+    train no folder gives. The train is the one most of the folders belong
+    to (vehicle_ids.train_of())."""
+    found, missing = [], []
     for d in dirs:
         d = os.path.abspath(d)
         name = os.path.basename(d.rstrip("/"))
         try:
             with open(model_facts.sidecar_path(d, name), encoding="utf-8") as fh:
                 doc = json.load(fh)
-            cls = doc["body"]["class"]
-            if cls not in vi.TRAIN:
-                missing.append("%s is a %s, not a unit of the train" % (d, cls))
-                continue
-            if not isinstance(doc.get("coupling"), dict):
-                missing.append("%s states no coupling" % d)
-                continue
-            tier = vi.tier(os.path.join(d, "export", "%s_lod0.glb" % name))
+            found.append((doc["body"]["class"],
+                          {"dir": d, "name": name, "doc": doc}))
         except (OSError, ValueError, KeyError, TypeError) as exc:
             missing.append("%s: no readable sidecar and LOD0 (%s)" % (d, exc))
+    train = _train(cls for cls, _unit in found)[0]
+    units = {}
+    for cls, unit in found:
+        if cls not in train:
+            missing.append("%s is a %s, not a unit of the train" % (unit["dir"], cls))
             continue
-        units[cls] = {"dir": d, "name": name, "doc": doc, "tier": tier}
-    missing += ["no %s among the folders given" % c for c in vi.TRAIN if c not in units]
+        if not isinstance(unit["doc"].get("coupling"), dict):
+            missing.append("%s states no coupling" % unit["dir"])
+            continue
+        try:
+            unit["tier"] = vi.tier(os.path.join(unit["dir"], "export",
+                                                "%s_lod0.glb" % unit["name"]))
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            missing.append("%s: no readable sidecar and LOD0 (%s)" % (unit["dir"], exc))
+            continue
+        units[cls] = unit
+    missing += ["no %s among the folders given" % c for c in train if c not in units]
     return units, missing
+
+
+def _train(classes):
+    """(units, length) of the train *classes* belong to; the timber train's
+    where they belong to none."""
+    return vi.train_of(tuple(classes)) or vi.TRAINS[0]
 
 
 def train_report(units, missing=(), step=TRAIN_STEP):
     """(status, message) lines for the train of *units* (load_units()):
-    each follower turned from -TRAIN_TURN to +TRAIN_TURN about its eye, in
-    *step* degrees, against its leader, LOD0 with the loads on, the
-    smallest distance (mesh_gap) held to CLEARANCE; and, with all three,
+    each follower turned either way about its eye as far as its class turns
+    (vehicle_ids.TURN_CLASS), in *step* degrees, against its leader, LOD0
+    with the loads on, the
+    smallest distance (mesh_gap) held to CLEARANCE; and, with every unit,
     the coupled train's length straight. A pair with a unit missing is
     reported as not checked."""
     lines = [("MISSING", m) for m in missing]
-    angles = np.arange(-vi.TRAIN_TURN, vi.TRAIN_TURN + 1e-9, step)
-    for lead, follow in zip(vi.TRAIN, vi.TRAIN[1:]):
+    train, longest = _train(units)
+    for lead, follow in zip(train, train[1:]):
+        limit = vi.TURN_CLASS[follow]
+        angles = np.arange(-limit, limit + 1e-9, step)
         if lead not in units or follow not in units:
             lines.append(("SKIP", "%s and %s: not checked, %s missing"
                           % (lead, follow, " and ".join(c for c in (lead, follow)
@@ -1090,24 +1326,26 @@ def train_report(units, missing=(), step=TRAIN_STEP):
                       "%+.0f deg (%+.0f to %+.0f deg about its eye in %g deg steps); %.0f mm "
                       "wanted" % (lead, follow, d * 1000, _fmt(at), lead, follow, ang,
                                   angles[0], angles[-1], step, vi.CLEARANCE * 1000)))
-    if all(c in units for c in vi.TRAIN):
-        z = train_points(units, (0.0, 0.0))
+    if all(c in units for c in train):
+        z = train_points(units)
         length = max(p[:, 2].max() for p in z.values()) - min(p[:, 2].min() for p in z.values())
-        lines.append(("PASS" if length <= vi.TRAIN_LENGTH + 1e-3 else "FAIL",
+        lines.append(("PASS" if length <= longest + 1e-3 else "FAIL",
                       "coupled and straight the train is %.3f m long (at most %.2f)"
-                      % (length, vi.TRAIN_LENGTH)))
+                      % (length, longest)))
     return lines
 
 
-def train_points(units, angles):
+def train_points(units, angles=()):
     """{class: LOD0 positions} of the *units* present, coupled, in the
-    frame of the first of them: *angles* (dolly, trailer) are each
-    follower's turn about its eye, degrees. A unit whose leader is missing
-    is left out, but for the first."""
+    frame of the first of them: *angles* (dolly, trailer; the wagon) are each
+    follower's turn about its eye, degrees, 0 where none is given. A unit
+    whose leader is missing is left out, but for the first."""
     out, chain = {}, []                 # chain: (eye, tow, angle) from the root down
-    turn = dict(zip(vi.TRAIN[1:], angles))
+    train = _train(units)[0]
+    turn = dict.fromkeys(train, 0.0)
+    turn.update(zip(train[1:], angles))
     prev = None
-    for cls in vi.TRAIN:
+    for cls in train:
         if cls not in units:
             if out:
                 break
