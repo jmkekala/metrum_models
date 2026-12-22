@@ -428,34 +428,6 @@ def ducts(level):
 
 
 # ==================================================== railings and small things
-def rails(line, z, level, step=1.6):
-    """A railing along the plan points *line* at height *z*, on posts."""
-    out, w = [], 0.06
-    p = [Vector(q) for q in line]
-    for k, (a, b) in enumerate(zip(p, p[1:])):
-        d = (b - a).normalized()
-        e = d * (w / 2 + GAP)                   # every second run stops against the others' sides
-        if k % 2:
-            a1, b1 = a - d * w / 2, b + d * w / 2 if k < len(p) - 2 else b
-        else:
-            a1, b1 = a + e if k else a, b - e
-        for h, t in ((RAIL_H - w / 2, w), (0.55, 0.045))[:2 if level < 2 else 1]:
-            out.append(K.bar((*a1, z + h), (*b1, z + h), t, t, P("rail"), sides=4 if level == 0 else 3))
-        if level > 1:
-            continue
-        m = max(1, int(round((b - a).length / (step * (1 + level)))))
-        for i in range(m + (k == len(p) - 2)):
-            q = a + (b - a) * i / m
-            foot, head = (*q, z + GAP), (*q, z + RAIL_H - w - GAP)
-            for lo, hi in ((foot[2], z + 0.52), (z + 0.58, head[2])):
-                if level == 0:
-                    out.append(K.bar((*q, lo), (*q, hi), 0.05, 0.05, P("rail"), up=(d.x, d.y, 0.0), sides=3))
-            if level == 1:
-                q = q + Vector((d.y, -d.x)) * 0.07 + d * (0.10 if k and not i else 0.0)
-                out.append(K.thin((*q, foot[2]), (*q, z + RAIL_H - 0.02), 0.055))
-    return out
-
-
 E = 0.40                                        # a railing's line in from the walls
 HOUSE_RAIL = [(XS - 0.06, Y0 + E), (E, Y0 + E), (E, Y1 - E), (X1 - E, Y1 - E), (X1 - E, YS + 0.06)]
 FILTER_RAIL = [(FX + 1.15, FY + 0.12), (XE - 0.12, FY + 0.12), (XE - 0.12, YE - 0.12), (FX + 0.12, YE - 0.12),
@@ -466,9 +438,9 @@ CROWN_HOUSE = (3.4, 8.4, 9.2, 13.0, 2.2)        # the fan house on the roof: x, 
 def fittings(level):
     """The railings, the fan house and fans, canopy and door lamp."""
     zr = Z_ROOF if level < 3 else H
-    out = rails(HOUSE_RAIL, Z_ROOF, level)
+    out = K.rails(HOUSE_RAIL, Z_ROOF, level)
     if level < 3:
-        out += rails(FILTER_RAIL, FZ[1], level)
+        out += K.rails(FILTER_RAIL, FZ[1], level)
     x0, x1, y0, y1, h = CROWN_HOUSE
     S = MB.Shell()
     for i, (a, b) in enumerate(SB.edges([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])):
