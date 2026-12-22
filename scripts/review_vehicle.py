@@ -5,12 +5,12 @@
 Run in a separate background Blender, never in an authoring session:
 
     blender -b -P scripts/review_vehicle.py -- ASSET_DIR OUTPUT_DIR [--variant NAME]
-    blender -b -P scripts/review_vehicle.py -- ASSET_DIR OUTPUT_DIR --cycles \
+    blender -b -P scripts/review_vehicle.py -- ASSET_DIR OUTPUT_DIR --engine cycles \
         [--samples N] [--device cpu]
     blender -b -P scripts/review_vehicle.py -- TRAIN_UNIT_DIR OUTPUT_DIR \
         --with OTHER_UNIT_DIR [OTHER_UNIT_DIR]
 
-The sheet renders in EEVEE; --cycles renders it in Cycles instead, on the AMD
+The sheet renders in EEVEE; --engine cycles renders it in Cycles instead, on the AMD
 HIP device unless --device cpu asks for the CPU (review_asset.use_device():
 this process only, and an error where there is no HIP device).
 
@@ -470,12 +470,13 @@ def main(args):
         variant_file = "%s_albedo_%s.png" % (name, args.variant)
         if not (edir / variant_file).is_file():
             raise RuntimeError("no %s" % variant_file)
-    engine = 'CYCLES' if args.cycles else 'BLENDER_EEVEE'
-    if args.device and not args.cycles:
-        raise RuntimeError("--device applies to --cycles; EEVEE has no device choice")
+    cycles = args.engine == 'cycles'
+    engine = 'CYCLES' if cycles else 'BLENDER_EEVEE'
+    if args.device and not cycles:
+        raise RuntimeError("--device applies to --engine cycles; EEVEE has no device choice")
     scn, bg, sun, cam = setup(engine, args.samples)
     # After setup(): read_factory_settings() resets the preferences.
-    renderer = use_device(scn, args.device or "gpu") if args.cycles else None
+    renderer = use_device(scn, args.device or "gpu") if cycles else None
     tiers, mats, objs, bare = {}, {}, {}, {}
     for lv in vi.LEVELS:
         t = vi.tier(edir / ("%s_lod%d.glb" % (name, lv)))
@@ -799,9 +800,11 @@ if __name__ == "__main__":
     p.add_argument("--variant")
     p.add_argument("--with", dest="with_units", nargs="*", default=[], metavar="DIR",
                    help="a unit of a train: the other units' asset folders, for the train")
-    p.add_argument("--cycles", action="store_true", help="Cycles instead of EEVEE")
+    p.add_argument("--engine", choices=["eevee", "cycles"], default="eevee",
+                   help="not --cycles: the Cycles add-on reads the command line too and "
+                        "refuses that as an abbreviation of its own options")
     p.add_argument("--samples", type=int, default=32)
     p.add_argument("--device", choices=["cpu", "gpu"],
-                   help="with --cycles: gpu (the default) renders on the AMD HIP "
+                   help="with --engine cycles: gpu (the default) renders on the AMD HIP "
                         "device and fails where there is none; cpu on the CPU")
     main(p.parse_args(sys.argv[sys.argv.index("--") + 1:]))
