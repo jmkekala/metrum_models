@@ -135,8 +135,10 @@ budgets; style ambition never raises a ceiling.
   lakeside lot. Add signage, kiosks, shelters etc. only when work on them starts.
 - **Vehicles:** cars, vans, trucks and buses in `vehicles/`, with their own
   section. The animation scope is settled: no rig; the consumer spins and
-  steers the wheels and lights the lamps from ids in the mesh. Trailers,
-  emergency and service vehicles get their rules when work on them starts.
+  steers the wheels and lights the lamps from ids in the mesh. The timber
+  combination (a truck, a dolly and a trailer body; Vehicles) is the one
+  towed train; other trailers, emergency and service vehicles get their
+  rules when work on them starts.
 - **Vegetation:** garden and yard plants (a red currant bush, an apple
   tree) in `vegetation/`, with their own section. No animation: the
   consumer sways them from weights in the mesh. Forest trees, their
@@ -248,6 +250,12 @@ metrum_models/
       <asset_name>/           # same per-asset layout as car/
     bus/
       <asset_name>/           # same per-asset layout as car/
+    timber_truck/
+      <asset_name>/           # same per-asset layout as car/
+    timber_dolly/
+      <asset_name>/           # same per-asset layout as car/
+    timber_trailer/
+      <asset_name>/           # same per-asset layout as car/
   vegetation/
     shrubs/
       <asset_name>/
@@ -281,7 +289,8 @@ metrum_models/
 **Categories:** `residential/`, `commercial/`, `industrial/`, `service/`,
 `agricultural/` under `buildings/`; `street_furniture/`, `lighting/`,
 `boundary/`, `plinth/`, `yard/` and `shore/` under `props/`; the body classes `car/`, `van/`,
-`truck/` and `bus/` under `vehicles/`, fixed by the class boxes (Vehicles);
+`truck/`, `bus/`, `timber_truck/`, `timber_dolly/` and `timber_trailer/`
+under `vehicles/`, fixed by the class boxes (Vehicles);
 `shrubs/` and `trees/` under `vegetation/`. Add categories when needed. A mixed-use building
 goes under its primary category, with the secondary use recorded in
 `notes.md`.
@@ -1134,15 +1143,15 @@ reworked later.
     triangles (seat shapes, dashboard, steering wheel, optionally a driver's
     silhouette). The sidecar's `interior` is `null` until it exists; adding
     it later changes no body mesh.
-  - Not yet: trailers, emergency and service vehicles; each gets its rules
-    when work starts.
+  - Not yet: trailers other than the timber combination's, emergency and
+    service vehicles; each gets its rules when work starts.
 - **Direction (the owner's):** cars follow European and Japanese models,
   trucks European only, of 2005–2020: modern everyday vehicles. Generic
   composites with no recognisable make: no badge, signature grille, lamp
   graphic or real livery. Gather references before design in
   `reference/vehicles/` (Reference Image Policy).
-- **Layout:** `vehicles/<class>/<asset_name>/`, class `car`, `van`, `truck`
-  or `bus` (Repository Structure): the props' files with all four tiers,
+- **Layout:** `vehicles/<class>/<asset_name>/`, class `car`, `van`, `truck`,
+  `bus` or a timber class (Repository Structure): the props' files with all four tiers,
   `_emission.png` required, `_normal.png` optional, the facts sidecar, and
   `glass_texels.png` beside `notes.md` (Glass).
 - **A builder writes** each tier's parts as `vehicle_build.Piece`s (`body`,
@@ -1171,6 +1180,9 @@ box.
 | `van` | 6.00 x 2.10 x 2.70 | 0.25 | 1024 |
 | `truck` | 8.00 x 2.55 x 3.80 | 0.25 | 1024 |
 | `bus` | 12.00 x 2.55 x 3.20 | 0.25 | 1024 |
+| `timber_truck` | 10.00 x 2.55 x 4.20 | 0.25 | 1024 |
+| `timber_dolly` | 4.80 x 2.55 x 1.50 | none | 1024 |
+| `timber_trailer` | 12.90 x 2.55 x 4.20 | none | 1024 |
 
 - Width is without mirrors, and nothing but the mirrors reaches past it: the
   validator takes vertices outside it, above the lowest wheel centre and in
@@ -1201,6 +1213,45 @@ box.
   the tyre moving toward `+Z`).
 - No brake discs, suspension or tread geometry.
 
+### The timber combination
+
+A Finnish timber truck with its trailer, as three rigid models that the
+consumer couples and lets follow each other: the truck (`timber_truck`),
+the trailer's front bogie with its drawbar (`timber_dolly`) and the trailer
+body with its rear bogie (`timber_trailer`). They follow every vehicle rule
+but these. The tooling (`vehicle_ids.py`, `vehicle_checks.py`,
+`model_facts.py`, the validator's classes) comes with the first of them.
+
+- **Origins,** on the ground. The truck: the centre of its plan box, as
+  every vehicle. The dolly: the turntable's axis; its box runs from
+  `z` +3.60 (the drawbar's eye) to −1.20. The trailer body: the centre of
+  its rear axle group; its box runs from `z` +9.90 to −3.00.
+- **Coupling points,** exact, in the exported frame and stated in the
+  sidecar's `coupling`: a follower's `eye` is pinned to its leader's `tow`.
+
+| Unit | `eye` | `tow` |
+| --- | --- | --- |
+| `timber_truck` | — | (0, 0.90, −4.60) |
+| `timber_dolly` | (0, 0.90, 3.60) | (0, 1.25, 0) |
+| `timber_trailer` | (0, 1.25, 8.70) | — |
+
+- Coupled and straight the train is 24.90 m long. Nothing touches while a
+  unit turns up to 60° either way about its `eye`: truck and drawbar, dolly
+  and trailer body keep 10 mm.
+- **The logs are a part,** `load`, on the truck and the trailer body, so the
+  consumer can hide them on the empty leg: R 9, on every tier, `LOD2` and
+  `LOD3` included; no other class uses it. Unpainted, no lamp or glass
+  face, its top at most at 4.20 m. The vehicle is whole without it: bunks,
+  stanchions and frame stay, closed under the logs, with nothing of the
+  load left behind.
+- **Lamps:** the truck as class `truck`. The trailer body: 3 (or 1 and 2),
+  4, 5 and 15, at the rear and the sides only; 6 optional. The dolly: 15 at
+  the sides. Neither has glass, mirrors or a steering wheel part; dolly and
+  trailer wheels do not steer.
+- **Sidecar:** the truck's and the trailer's `cargo` is the space between
+  the stanchions, with `door` `null`; the dolly's is `null`. The truck's
+  `doors` are its two front doors; the other two units list none.
+
 ### Ids
 
 Every tier has one colour attribute, `COLOR_0`, normalised `UNSIGNED_BYTE`
@@ -1208,7 +1259,7 @@ Every tier has one colour attribute, `COLOR_0`, normalised `UNSIGNED_BYTE`
 
 | Channel | Meaning | Values |
 | --- | --- | --- |
-| R | part | 0 body; 1..8 the wheel parts |
+| R | part | 0 body; 1..8 the wheel parts; 9 a timber unit's `load` |
 | G | surface | 0 plain; 1..15 a lamp; 32..47 glass |
 | B | paint | 255 on painted body panels, 0 elsewhere |
 | A | unused | 255 |
@@ -1339,6 +1390,16 @@ about 105 px long at 30 m, 32 at 100 m, 8 at 400 m.
 | `LOD2` | 100–400 m | 220 | 260 | 350 | silhouette; wheels as body; lamp ids on flat faces; glass ids on wholly glass faces; paint |
 | `LOD3` | beyond 400 m | 40 | 40 | 60 | a box with the roofline; paint only (R 0, G 0) |
 
+The timber combination's ceilings, provisional, `load` included; `LOD3`
+keeps the outline with and without its `load`:
+
+| Tier | `timber_truck` | `timber_dolly` | `timber_trailer` |
+| --- | --- | --- | --- |
+| `LOD0` | 6,500 | 1,800 | 5,000 |
+| `LOD1` | 2,000 | 550 | 1,500 |
+| `LOD2` | 500 | 120 | 350 |
+| `LOD3` | 80 | 24 | 60 |
+
 ### Facts sidecar
 
 `export/<asset_name>.model.json`, version 3 with `"kind": "vehicle"`
@@ -1369,8 +1430,8 @@ exported frame, geometry and files only. Version 3 is version 2 with the
   m²); `cargo` (a van's or truck's load box: min, max, door), `null` for a
   car; `doors`, one per door, front row first, left before right, the
   rear's last (side left/right/rear, row front/rear/cargo, centre, width
-  of the opening along the body); `coupling`, `null` (reserved for
-  trailers); `interior`, `null` or the
+  of the opening along the body); `coupling`, `null` but on a timber unit
+  (`eye` and `tow`, each a point or absent; The timber combination); `interior`, `null` or the
   file, its triangles and hash; `lods`, all four (file, triangles, hash, and
   whether the tier has wheel parts, lamp ids, glass ids); `textures` (orm,
   emission, normal or `null`); `variants` (name, albedo file and hash,
@@ -1390,7 +1451,7 @@ exported frame, geometry and files only. Version 3 is version 2 with the
   - A car, van or truck has both front doors, a bus at least one door. The
     front row mirrors within 1 mm; the other rows mirror where both sides
     have a door (a van may have one sliding door).
-  - A van or truck has a cargo door where `cargo.door` says, no wider than
+  - A van or truck (class `truck`) has a cargo door where `cargo.door` says, no wider than
     the load box.
 - A full rebuild rewrites it; `build.py -- facts` rewrites it alone, from a
   committed tree.
@@ -1408,7 +1469,9 @@ exported frame, geometry and files only. Version 3 is version 2 with the
   low beam and brake together at night; the cabin lit; a false-colour view of
   the ids; white, dark grey and red paint through B; the four tiers side by
   side at 30, 100 and 400 m; a 1.8 m figure and the class's bay outline (car
-  2.5 x 5.0 m, van and truck 3.0 x 8.0 m, bus 3.0 x 13.0 m). It stands in for
+  2.5 x 5.0 m, van and truck 3.0 x 8.0 m, bus 3.0 x 13.0 m; a
+  timber unit its class box). A timber unit is also shown with and without
+  its `load`, and the train coupled, straight and turned. It stands in for
   the six pre-export views; the far side is the mirror check's.
 
 ## Vegetation
@@ -1868,6 +1931,8 @@ is exterior surface.
   `glass_texels.png` matches the atlas.
 - A generic composite after the owner's direction, with no recognisable make
   or real livery; the review sheet looked at, and kept out of the commit.
+- A timber unit: coupling points exact, `load` hidden leaves a whole
+  vehicle on every tier, the train clear when turned.
 
 ### Vegetation only
 
