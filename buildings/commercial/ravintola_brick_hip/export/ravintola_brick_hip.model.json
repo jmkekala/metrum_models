@@ -1,0 +1,46 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "ravintola_brick_hip",
+  "path": "buildings/commercial/ravintola_brick_hip",
+  "source": {"commit": "de781f07ee24ea20af9907b3840b2dd40982eebd", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-8.6, 0.0, -7.78], "max": [8.6, 5.7883, 7.78]},
+  "footprint": [
+    [-8.0, -7.0],
+    [8.0, -7.0],
+    [8.0, 4.0],
+    [2.0, 4.0],
+    [2.0, 7.0],
+    [-8.0, 7.0]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 206.0}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "main", "kind": "entrance", "position": [0.6, 0.0, 7.0], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "terrace", "kind": "entrance", "position": [2.0, 0.15, 5.4], "facing": [1.0, 0.0, 0.0], "width_m": 0.9, "height_m": 2.1, "floor_y_m": 0.15, "storey": 0, "main": false},
+    {"id": "kitchen", "kind": "service", "position": [1.4, 0.0, -7.0], "facing": [0.0, 0.0, -1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "ravintola_brick_hip_lod0.glb", "triangles": 2220, "sha256": "fd45134b755d3b523f81625904ca95e1b909b2b05fa5b72481f80304b0061a39"},
+    {"file": "ravintola_brick_hip_lod1.glb", "triangles": 1780, "sha256": "5de4e7cf719e56f2a16632cffcb9069d279ffdc5c420dada71182f1fcc673ad1"},
+    {"file": "ravintola_brick_hip_lod2.glb", "triangles": 946, "sha256": "25c7f52ed1acbc7143aaf6587d5178d505967dc28a4d463d4cb4857467e82216"},
+    {"file": "ravintola_brick_hip_lod3.glb", "triangles": 492, "sha256": "e79f8a70d0d26ef1af173082c811280ad59c5062c8f89e516e6e5ed0e27db1d9"}
+  ],
+  "textures": {
+    "orm": {"file": "ravintola_brick_hip_orm.png", "sha256": "3eaf569b13f915f05ce0e441b02ccac341b8b7a56ccc593d5863ac1fccd6db90"},
+    "normal": {"file": "ravintola_brick_hip_normal.png", "sha256": "b6ef1d0227554b13b5f674e6498652f0d6dc067f6426b3e20798bbf2243e05cf"},
+    "emission": {"file": "ravintola_brick_hip_emission.png", "sha256": "866b7b9ffe70b7663716d0168a4bc82717f8193d16e68882ccb3f2180cde89ef"}
+  },
+  "variants": [
+    {"id": "yellow_brick", "albedo": "ravintola_brick_hip_albedo_yellow_brick.png", "sha256": "02421963ca086d2d6b2888a3f1835331d18e245fd807381c93501b91096ec3c9"},
+    {"id": "red_brick", "albedo": "ravintola_brick_hip_albedo_red_brick.png", "sha256": "8c68d7a732c844a0e80c27b48ba8cc8b355b80dfd0c48ba30038cd03a5aa5054"},
+    {"id": "white_brick", "albedo": "ravintola_brick_hip_albedo_white_brick.png", "sha256": "a2af9dcc7660f166ab12613b5ad11c80bed0ff7a97497ff6fdf7b99fef90b5df"},
+    {"id": "brown_brick", "albedo": "ravintola_brick_hip_albedo_brown_brick.png", "sha256": "fbe3f6e6981d1915dfe66708287fd00dea5d1190031621b689037cd152ce979e"}
+  ],
+  "default_variant": "yellow_brick",
+  "preview": {"file": "../preview.png", "sha256": "6979684f07721f58568300a55a89b8fb376a4def3c90e84f2e976e8d1a5aec01"},
+  "hero": false
+}
