@@ -1,0 +1,56 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "turvevoimala_kuljetinsilta_nouseva",
+  "path": "buildings/industrial/turvevoimala_kuljetinsilta_nouseva",
+  "source": {"commit": "d1a8d58a231a73cac1850551faac51e8c1aa73bd", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-15.0, 0.0, -2.48], "max": [15.0, 12.0, 2.48]},
+  "footprint": [
+    [-15.0, -1.5],
+    [-2.85, -1.5],
+    [-2.85, -2.48],
+    [-1.95, -2.48],
+    [-1.95, -1.5],
+    [11.55, -1.5],
+    [11.55, -2.48],
+    [12.45, -2.48],
+    [12.45, -1.5],
+    [15.0, -1.5],
+    [15.0, 1.5],
+    [12.45, 1.5],
+    [12.45, 2.48],
+    [11.55, 2.48],
+    [11.55, 1.5],
+    [-1.95, 1.5],
+    [-1.95, 2.48],
+    [-2.85, 2.48],
+    [-2.85, 1.5],
+    [-15.0, 1.5]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "passages": [
+    {"id": "under_gallery", "position": [7.1705, 0.0, 2.48], "forward": [0.0, 0.0, -1.0], "width_m": 8.75, "length_m": 4.96, "clear_height_m": 5.04, "through": true}
+  ],
+  "lods": [
+    {"file": "turvevoimala_kuljetinsilta_nouseva_lod0.glb", "triangles": 1904, "sha256": "34fb634a098f865efc27240e723146335b1d45bbe344ee4c8cde9a08b93f5d95"},
+    {"file": "turvevoimala_kuljetinsilta_nouseva_lod1.glb", "triangles": 1440, "sha256": "f8537dae079e453de96967b3ee27ec874cfb6d17a13d5095e1f95f005691930b"},
+    {"file": "turvevoimala_kuljetinsilta_nouseva_lod2.glb", "triangles": 680, "sha256": "1e69b646251cf4f65e5770627635160c17ae4221812add0a84cf3ee508748014"},
+    {"file": "turvevoimala_kuljetinsilta_nouseva_lod3.glb", "triangles": 428, "sha256": "1be14ef3d1834c9eab36ee338c2f451e48aadcbcebaaf632efb3a5f87f5e2e1d"}
+  ],
+  "textures": {
+    "orm": {"file": "turvevoimala_kuljetinsilta_nouseva_orm.png", "sha256": "c57feac6b9848724c56aee8752a04caa9abc8b9f75adce7a8726e18fbf49b3ee"},
+    "normal": {"file": "turvevoimala_kuljetinsilta_nouseva_normal.png", "sha256": "45bb60ff265338fc7adfaf5f32e7fdcaa7a7dc8f127e68bbfa0fd03e22dea7c9"},
+    "emission": {"file": "turvevoimala_kuljetinsilta_nouseva_emission.png", "sha256": "64b2c4d12b48915c97fb40844a56b20f3523baa1d0ddae42d3980e1eaa31e424"}
+  },
+  "variants": [
+    {"id": "light_grey", "albedo": "turvevoimala_kuljetinsilta_nouseva_albedo_light_grey.png", "sha256": "9d3754f3b0667b51fd7623a5ac0be8385265ebd6e453f0c8a5092d785aab8610"},
+    {"id": "faded_green", "albedo": "turvevoimala_kuljetinsilta_nouseva_albedo_faded_green.png", "sha256": "3816767da184d159a9f87aee5d7acdebbfd9533366fa1e8f01a098d819f010c5"},
+    {"id": "dull_red", "albedo": "turvevoimala_kuljetinsilta_nouseva_albedo_dull_red.png", "sha256": "9a3456c5c15f578c71c02be89b087d08d6ac7c1bd244ba01a402f5f56552d00a"}
+  ],
+  "default_variant": "light_grey",
+  "preview": {"file": "../preview.png", "sha256": "c3d4ae0f74578d87e62c45cd45f68fd111b7f237586ffc27fd2170d797823f3f"},
+  "hero": false
+}
