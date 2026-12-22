@@ -92,6 +92,11 @@ PATCH_SPEC = {
     "cladd": (ID_CLAD, 0.70, 0.8), "beacon": (ID_BEACON, 1.0, 1.0),
 }
 
+# upright boards (boards()): the palette's "board", or its wall where it names none
+ID_BOARD = 59
+SURFACE[ID_BOARD], PAINTED[ID_BOARD], FALLBACK["board"] = (0.80, 0.0), "board", "wall"
+PATCH_SPEC["board"] = (ID_BOARD, 0.96, 1.0)
+
 
 # =================================================================== layout
 def size(w, h, p=PPM):
@@ -147,6 +152,27 @@ def ribs(c, x0, x1, y0, y1, x_ref=0.0, vertical=True, mid=ID_WALL):
     c.shade[sy, sx] = 0.86 + 0.14 * up
     c.ao[sy, sx] = 0.84 + 0.16 * up
     c.height[sy, sx] = 0.035 * up
+
+
+def boards(c, x0, x1, y0, y1, seed=31, width=0.125, element=16, tone=0.11):
+    """Upright boards over a rect, *width* metres each, in the palette's
+    "board" colour: fine sunk joints, every *element*-th a little wider, each
+    board a shade of its own and its grain running up it. The joints are fine
+    enough that a flat-cassette palette reads as narrow cassettes. Over the
+    full sheet it wraps in U where the boards divide it."""
+    sy, sx, Y, X = c.field(x0, x1, y0, y1)
+    w = width * PPM
+    n = np.floor((X - x0) / w).astype(int)
+    f = (X - x0) - n * w
+    d = np.minimum(f, w - f)
+    m = atlas.hash_unit(seed, n).astype(np.float32)
+    wide = np.where(f < w / 2, n, n + 1) % element == 0
+    joint = d < np.where(wide, 0.85, 0.5)
+    fibre = atlas.noise(c, seed + 1, 0.55, 26.0)[sy, sx]
+    c.mid[sy, sx] = ID_BOARD
+    c.shade[sy, sx] = (1.0 + tone * (m - 0.5) + 0.028 * fibre) * np.where(joint, 0.60, 1.0)
+    c.ao[sy, sx] = np.where(joint, 0.72, 1.0)
+    c.height[sy, sx] = np.where(joint, -0.010, 0.0)
 
 
 def felt(c, y0, h, pitch=64.0):
