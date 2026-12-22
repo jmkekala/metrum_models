@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "suv_mid",
   "path": "vehicles/car/suv_mid",
-  "source": {"commit": "621c5720009e7b339c18d83bc62c0d29188b9416", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "6b69b86267367f0d1dd4ba348399e78220833746", "dirty": true, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.007, 0.0, -2.2425], "max": [1.007, 1.6769, 2.2425]},
   "body": {
@@ -73,13 +73,13 @@
     {"file": "suv_mid_lod3.glb", "triangles": 40, "sha256": "89c7c52820ddb3fcfb17116899f0c40953131aa9081303fba016ea36933e56f1", "wheel_parts": false, "lamp_ids": false, "glass_ids": false}
   ],
   "textures": {
-    "orm": {"file": "suv_mid_orm.png", "sha256": "bb4e0f4987f141532216f0e647d156d40a98d36158b73af61309daf046ec8d83"},
-    "emission": {"file": "suv_mid_emission.png", "sha256": "215b1b6be5168b4891f6382988f725aefcbe3c25b99d55aa5be1e2866307c425"},
-    "normal": {"file": "suv_mid_normal.png", "sha256": "b36de0f855525de315a6b7a5a8364bd2bbfd071135dd163f9d256c2ba6b4e07d"}
+    "orm": {"file": "suv_mid_orm.png", "sha256": "0aedbb3f804fce1bf10133437ba240e0363985c5c20e45b2d33c946bf7caaa35"},
+    "emission": {"file": "suv_mid_emission.png", "sha256": "28e7ee6c4145f5395b62333ce983012363ba51e0f182f651ddc3e93d93118a95"},
+    "normal": {"file": "suv_mid_normal.png", "sha256": "76524782e177db594bf9c9a68ebf07e433cdfaa7c727478511f4b698d8d675d3"}
   },
   "variants": [
-    {"name": "plain", "albedo": {"file": "suv_mid_albedo_plain.png", "sha256": "8fba156ca4313f3a519e465b96667de05892f9ab5ea0e26584d9461dc4b91bae"}, "paint": true}
+    {"name": "plain", "albedo": {"file": "suv_mid_albedo_plain.png", "sha256": "575ee8ff24005ac7c3284c82540cf5d0f5e661b9e4a4d6ed127faf00f6283211"}, "paint": true}
   ],
   "default_variant": "plain",
-  "preview": {"file": "preview.png", "sha256": "9e31f333f06d8453cea18c667cda08e9eaef8a1ede11404e277e3d94c4549a48"}
+  "preview": {"file": "preview.png", "sha256": "7d62564481a21fc26b4d97a86b619aeb240fe80ce4134c22b313eb7f4322e879"}
 }

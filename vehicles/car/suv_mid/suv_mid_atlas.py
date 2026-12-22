@@ -36,6 +36,7 @@ DEFAULT_VARIANT = "plain"
 # cap (no nuts showing); the pillars' black-outs gloss black, like the glass
 # between them; the skid panels satin, not bright
 OPTS = dict(gb_s=(1.20, 4.00, 80),
+            grow_exact=True,
             wheel=dict(roll=0.340, rib=0.304, bead=(0.250, 0.258), lip=0.236, wall=0.224,
                        window=(0.086, 0.216), spoke=(0.0105, 0.0075, 0.130), spokes=10,
                        hub=0.072, cap=0.040, nut=(0.050, 0.0, 0.0)),
@@ -215,8 +216,9 @@ ART = {
         ("intake", dict(frame=2.2, pitch=0.040, phase=0.318, bar=0.009)),
         skid(0.240, 0.334, 0.42, (0.11, 0.30)),
         ("plate",),
-        # the bumper cover's joint under the lamps, from the grille out
-        ("seg", (S.X_GRILLE + 0.004, 0.7195), (0.800, 0.7330), SEAM / 2.0),
+        # no joint is drawn under the lamps: the bumper cover meets the
+        # grille's foot and the lamps' feet, and its joint is the flank's,
+        # from the headlamp's tip down to the arch band
         # the painted bumper's lower edge: a shadow line over the black
         ("band", _Z1F + 0.003, _Z1F + 0.012, dict(shade=0.80)),
     ],
