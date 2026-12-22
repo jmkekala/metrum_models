@@ -3,7 +3,7 @@
   "version": 4,
   "name": "elintarviketehdas_panel_skirt",
   "path": "buildings/industrial/elintarviketehdas_panel_skirt",
-  "source": {"commit": "f4690a6ab27ba4dfe72b5eced04c07fb2d4403bf", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "ce748c059d0ff5b8031e5d9827d540ed8c643ee0", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-20.5, 0.0, -15.565], "max": [20.5, 11.5, 15.565]},
   "footprint": [
