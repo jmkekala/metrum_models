@@ -1,0 +1,74 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "rivitalo_pulpetti_rappaus",
+  "path": "buildings/residential/rivitalo_pulpetti_rappaus",
+  "source": {"commit": "e48354ae14952396d2f9bb82137376ed5c4a0224", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-15.24, 0.0, -7.62], "max": [15.24, 7.95, 7.62]},
+  "footprint": [
+    [15.09, -4.0],
+    [15.09, 5.2],
+    [12.19, 5.2],
+    [12.19, 7.02],
+    [8.99, 7.02],
+    [8.99, 5.2],
+    [4.69, 5.2],
+    [4.69, 7.02],
+    [1.49, 7.02],
+    [1.49, 5.2],
+    [-2.81, 5.2],
+    [-2.81, 7.02],
+    [-6.01, 7.02],
+    [-6.01, 5.2],
+    [-10.31, 5.2],
+    [-10.31, 7.02],
+    [-13.51, 7.02],
+    [-13.51, 5.2],
+    [-14.91, 5.2],
+    [-14.91, -4.0]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.15, "area_m2": 299.3},
+    {"floor_y_m": 3.15, "area_m2": 276.0}
+  ],
+  "dwellings": 4,
+  "doors": [
+    {"id": "unit_1", "kind": "entrance", "position": [-11.07, 0.15, 7.02], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.15, "storey": 0, "main": false},
+    {"id": "unit_2", "kind": "entrance", "position": [-3.57, 0.15, 7.02], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.15, "storey": 0, "main": false},
+    {"id": "unit_3", "kind": "entrance", "position": [3.93, 0.15, 7.02], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.15, "storey": 0, "main": true},
+    {"id": "unit_4", "kind": "entrance", "position": [11.43, 0.15, 7.02], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.15, "storey": 0, "main": false},
+    {"id": "unit_1_back", "kind": "service", "position": [-8.7475, 0.15, -4.0], "facing": [0.0, 0.0, -1.0], "width_m": 0.95, "height_m": 2.1, "floor_y_m": 0.15, "storey": 0, "main": false},
+    {"id": "unit_2_back", "kind": "service", "position": [-1.2475, 0.15, -4.0], "facing": [0.0, 0.0, -1.0], "width_m": 0.95, "height_m": 2.1, "floor_y_m": 0.15, "storey": 0, "main": false},
+    {"id": "unit_3_back", "kind": "service", "position": [6.2525, 0.15, -4.0], "facing": [0.0, 0.0, -1.0], "width_m": 0.95, "height_m": 2.1, "floor_y_m": 0.15, "storey": 0, "main": false},
+    {"id": "unit_4_back", "kind": "service", "position": [13.7525, 0.15, -4.0], "facing": [0.0, 0.0, -1.0], "width_m": 0.95, "height_m": 2.1, "floor_y_m": 0.15, "storey": 0, "main": false},
+    {"id": "unit_1_balcony", "kind": "balcony", "position": [-8.7475, 3.15, -4.0], "facing": [0.0, 0.0, -1.0], "width_m": 0.95, "height_m": 2.1, "floor_y_m": 3.15, "storey": 1, "main": false},
+    {"id": "unit_2_balcony", "kind": "balcony", "position": [-1.2475, 3.15, -4.0], "facing": [0.0, 0.0, -1.0], "width_m": 0.95, "height_m": 2.1, "floor_y_m": 3.15, "storey": 1, "main": false},
+    {"id": "unit_3_balcony", "kind": "balcony", "position": [6.2525, 3.15, -4.0], "facing": [0.0, 0.0, -1.0], "width_m": 0.95, "height_m": 2.1, "floor_y_m": 3.15, "storey": 1, "main": false},
+    {"id": "unit_4_balcony", "kind": "balcony", "position": [13.7525, 3.15, -4.0], "facing": [0.0, 0.0, -1.0], "width_m": 0.95, "height_m": 2.1, "floor_y_m": 3.15, "storey": 1, "main": false},
+    {"id": "store_1", "kind": "store", "position": [-12.61, 0.15, 7.02], "facing": [0.0, 0.0, 1.0], "width_m": 0.9, "height_m": 2.1, "floor_y_m": 0.15, "storey": 0, "main": false},
+    {"id": "store_2", "kind": "store", "position": [-5.11, 0.15, 7.02], "facing": [0.0, 0.0, 1.0], "width_m": 0.9, "height_m": 2.1, "floor_y_m": 0.15, "storey": 0, "main": false},
+    {"id": "store_3", "kind": "store", "position": [2.39, 0.15, 7.02], "facing": [0.0, 0.0, 1.0], "width_m": 0.9, "height_m": 2.1, "floor_y_m": 0.15, "storey": 0, "main": false},
+    {"id": "store_4", "kind": "store", "position": [9.89, 0.15, 7.02], "facing": [0.0, 0.0, 1.0], "width_m": 0.9, "height_m": 2.1, "floor_y_m": 0.15, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "rivitalo_pulpetti_rappaus_lod0.glb", "triangles": 2068, "sha256": "aaa5c4b4effc19f3d6e05b36235a795230ed9abdee17ccda20bfac57592c514f"},
+    {"file": "rivitalo_pulpetti_rappaus_lod1.glb", "triangles": 1756, "sha256": "349cb5c976115a14ee4ec8e3c8804188727a41da34ad730ddb726590face59e1"},
+    {"file": "rivitalo_pulpetti_rappaus_lod2.glb", "triangles": 1456, "sha256": "23a6a8501bd13f06d5b06a18a3d216092f7098102fed3b0b344cb66bed4707d5"},
+    {"file": "rivitalo_pulpetti_rappaus_lod3.glb", "triangles": 490, "sha256": "ced07ecdfe4d8aa661ae21a1bed2d2b3a4c17371ecd25f261f94068d4205e854"}
+  ],
+  "textures": {
+    "orm": {"file": "rivitalo_pulpetti_rappaus_orm.png", "sha256": "ad340b52d329dc9bea73eb48dbfa57bc29200cdf34cd29785bb50a786c45dc15"},
+    "normal": {"file": "rivitalo_pulpetti_rappaus_normal.png", "sha256": "627928df4a18285f5f9531c16d98dc0a5fcd1e8a191e56602b5fb2f036d77606"},
+    "emission": {"file": "rivitalo_pulpetti_rappaus_emission.png", "sha256": "adc4e7fba3c79208930acc130929bf81ffceeee05ed1ea7ca80fef8811b5a51a"}
+  },
+  "variants": [
+    {"id": "white_render", "albedo": "rivitalo_pulpetti_rappaus_albedo_white_render.png", "sha256": "d838abc3322b2f7fd2d8dd42530a98a62d09596a593948ee8de4a327f05b143a"},
+    {"id": "warm_grey_render", "albedo": "rivitalo_pulpetti_rappaus_albedo_warm_grey_render.png", "sha256": "51df3e32deb67b7b8d6ffb65686f0e2d0507c7d4b2fefef29530e9d0e2accf71"},
+    {"id": "sand_render", "albedo": "rivitalo_pulpetti_rappaus_albedo_sand_render.png", "sha256": "e65297c836514da81ac680249268e0d3504eabeb6868abb38d3feaae00919e66"},
+    {"id": "green_grey_render", "albedo": "rivitalo_pulpetti_rappaus_albedo_green_grey_render.png", "sha256": "a495f94934a0f6a03218fd76a9dc725156902619870448ec3e32f7e222ceb437"}
+  ],
+  "default_variant": "white_render",
+  "preview": {"file": "../preview.png", "sha256": "4f0c2804509995d99cecc2df0b6800d6e476017fd38943f88430e60f91878013"},
+  "hero": false
+}
