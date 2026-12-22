@@ -3,7 +3,7 @@
   "version": 4,
   "name": "vesilaitos_lasinauha",
   "path": "buildings/industrial/vesilaitos_lasinauha",
-  "source": {"commit": "7c0aac0be6512a29a10ccd10f2854fd9fdf88a50", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "fe3d9260e98d90171e3f346d415ceb7b0db348d0", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-21.0, 0.0, -9.99], "max": [21.0, 11.0, 9.99]},
   "footprint": [
