@@ -3,7 +3,7 @@
   "version": 4,
   "name": "lamellitalo_brick_flat",
   "path": "buildings/residential/lamellitalo_brick_flat",
-  "source": {"commit": "ba9e0413d6de55c18c83697d846b19800cb0ee04", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "87cabe9b340e66e938bc81806e9d512e3b7f515f", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-20.34, 0.0, -6.225], "max": [20.34, 11.1, 6.225]},
   "footprint": [
