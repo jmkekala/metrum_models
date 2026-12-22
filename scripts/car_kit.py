@@ -75,6 +75,8 @@ What a new car supplies (upper-case names of its spec)
   FLAT_STATIONS (the stations of the bonnet and of a boot deck).
 * The tiers: TIERS (stations, rows and cap rows and columns per level),
   STRIP_COLS, WIDE_SILL, LOD3_PROFILE, LOD3_SIDES, CREASE.
+* Optionally SMOOTH_NORMALS: authored corner normals over a region of the
+  painted skin where few faces carry a tight bend (smooth_normals()).
 * Wheels (WHEEL_PROFILE, WHEEL_SIDES, TREAD_SEGS), mirrors (MIRROR_SECTION,
   MIRROR_LOFT, MIRROR_GLASS_SEG, MIRROR_REPEATER) and EXTRAS: per level the
   separate solids by name ("rails", "wiper", "tailpipe", "fin", with
@@ -137,6 +139,11 @@ DEFAULTS = dict(
     WIPER=None, TAILPIPE=None, FIN=None,
     LEVELS_BUILT=(0, 1, 2, 3),
     CREASE_DEG=50.0,                # an edge sharper than this shades as a crease
+    # None, or level -> a rule for smooth_normals(): where a few long faces
+    # carry a tight bend (a rear pillar running into the corner), the
+    # averaged vertex normals swing from face to face and the highlight
+    # crumples; there the painted skin takes authored normals instead
+    SMOOTH_NORMALS=None,
     LENS_DEPTH=0.045,               # a lens no deeper along its facing: the validator's
 )
 
@@ -1398,12 +1405,207 @@ class Car:
         return out
 
 
+# ================================================================ normals
+def _inside(poly, s, z):
+    """Signed distance of the points (s, z) inside the polygon *poly*:
+    positive inside, negative outside."""
+    q = np.stack([s, z], axis=1)
+    a = np.asarray(poly, float)
+    b = np.roll(a, -1, axis=0)
+    dist = np.full(len(q), np.inf)
+    odd = np.zeros(len(q), bool)
+    for p0, p1 in zip(a, b):
+        e = p1 - p0
+        t = np.clip(((q - p0) @ e) / (e @ e), 0.0, 1.0)
+        dist = np.minimum(dist, np.linalg.norm(q - (p0 + t[:, None] * e), axis=1))
+        cross = (p0[1] > q[:, 1]) != (p1[1] > q[:, 1])
+        with np.errstate(divide="ignore", invalid="ignore"):
+            xs = p0[0] + (q[:, 1] - p0[1]) / (p1[1] - p0[1]) * e[0]
+        odd ^= cross & (q[:, 0] < xs)
+    return np.where(odd, dist, -dist)
+
+
+def region_weight(rule, co, hl):
+    """A smooth_normals() rule's weight at the build-frame points *co*: 1
+    inside the side-view polygon, falling to 0 at its outline over `fade`,
+    and across the car from x1 to x0."""
+    co = np.asarray(co, float).reshape(-1, 3)
+    w = smoothstep_a(0.0, rule.get("fade", 0.08),
+                     _inside(rule["poly"], co[:, 1] + hl, co[:, 2]))
+    x0, x1 = rule.get("x", (0.0, 0.0))
+    if x1 > x0:
+        w = w * smoothstep_a(x0, x1, np.abs(co[:, 0]))
+    return w
+
+
+def smooth_field(co, tris, corner_normals, painted, rule, hl):
+    """The authored normals of smooth_normals() as arrays: the triangle
+    corners that take one (indices into the flat corner list) and their
+    unit normals. numpy only.
+
+    co: (V, 3) build-frame points; tris: (F, 3) vertex indices;
+    corner_normals: (F * 3, 3), the mesh's own; painted: (F,) bool; hl: half
+    the car's length, so s = y + hl."""
+    co = np.asarray(co, float)
+    tris = np.asarray(tris)
+    cn = np.asarray(corner_normals, float)
+    sigma = rule.get("radius", 0.30) / 2.0
+    c0, c1 = (math.cos(math.radians(a)) for a in rule.get("turn", (40.0, 75.0)))
+    w = region_weight(rule, co, hl)
+
+    # the corners that share a vertex and a normal are one smooth fan; a fan
+    # with a painted face in it, inside the region, is authored
+    lv = tris.reshape(-1)
+    key = np.concatenate([lv[:, None].astype(np.int64), np.round(cn * 2000.0).astype(np.int64)],
+                         axis=1)
+    _u, first, fan = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    fan = fan.reshape(-1)
+    fan_painted = np.zeros(len(first), bool)
+    np.logical_or.at(fan_painted, fan, np.repeat(painted, 3))
+    fan_v = lv[first]
+    target = np.nonzero(fan_painted & (w[fan_v] > 1e-4))[0]
+    if not len(target):
+        return np.zeros(0, int), np.zeros((0, 3))
+
+    # the loft's own points within reach, and the faces each belongs to
+    pts, ptris = co, tris
+    tv = co[fan_v[target]]
+    P = pts[ptris]
+    near = ((P.max(axis=1) > tv.min(axis=0) - 3.0 * sigma)
+            & (P.min(axis=1) < tv.max(axis=0) + 3.0 * sigma)).all(axis=1)
+    ptris, P = ptris[near], P[near]
+    fn = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+    ln = np.linalg.norm(fn, axis=1)
+    ptris, fn = ptris[ln > 1e-12], fn[ln > 1e-12] / ln[ln > 1e-12, None]
+    used = np.unique(ptris)
+    local = np.full(len(pts), -1)
+    local[used] = np.arange(len(used))
+    q, qt = pts[used], local[ptris]
+
+    ridge = np.diag([0.0, 0.0, 0.0, 1.0, 1.0, 1.0])
+    stiff = rule.get("stiff", 0.05)
+
+    def fit(p, n):
+        """The skin's normal at p, from a first guess n."""
+        d = q - p
+        d2 = (d * d).sum(axis=1)
+        g0 = np.where(d2 < 9.0 * sigma * sigma, np.exp(-d2 / (2.0 * sigma * sigma)), 0.0)
+        for _ in range(2):
+            # a face turned away from the guess is another panel, past a
+            # crease or round the corner: its points count only as far as
+            # some face on them looks this way
+            side = np.zeros(len(q))
+            np.maximum.at(side, qt.reshape(-1), np.repeat(smoothstep_a(c1, c0, fn @ n), 3))
+            g = g0 * side
+            if (g > 1e-3).sum() < 4:
+                break
+            u = np.cross(n, [0.0, 0.0, 1.0] if abs(n[2]) < 0.9 else [0.0, 1.0, 0.0])
+            u /= np.linalg.norm(u)
+            v = np.cross(n, u)
+            a, b, h = (d @ u) / sigma, (d @ v) / sigma, (d @ n) / sigma
+            A = np.stack([np.ones_like(a), a, b, a * a, a * b, b * b], axis=1)
+            M = A.T @ (g[:, None] * A) + stiff * g.sum() * ridge
+            try:
+                c = np.linalg.solve(M, A.T @ (g * h))
+            except np.linalg.LinAlgError:
+                break
+            m = n - c[1] * u - c[2] * v
+            n = m / np.linalg.norm(m)
+        return n
+
+    # the fans of one vertex. Where they stand close together (a marked
+    # crease, the shoulder line) they are one skin with a break in it: one
+    # fit, and each fan keeps its own lean from the middle. Further apart
+    # they are two panels, each fitted alone.
+    soft = math.cos(math.radians(rule.get("crease", 30.0)))
+    out = np.zeros((len(target), 3))
+    order = np.argsort(fan_v[target], kind="stable")
+    cuts = np.nonzero(np.diff(fan_v[target][order]))[0] + 1
+    for grp in np.split(order, cuts):
+        fs = target[grp]
+        p, ns, wv = co[fan_v[fs[0]]], cn[first[fs]], w[fan_v[fs[0]]]
+        mid = ns.sum(axis=0)
+        mid /= max(np.linalg.norm(mid), 1e-12)
+        if len(fs) > 1 and (ns @ mid).min() > soft:
+            new = fit(p, mid)[None, :] + (ns - mid)
+        else:
+            new = np.array([fit(p, n0) for n0 in ns])
+        new = (1.0 - wv) * ns + wv * new / np.linalg.norm(new, axis=1)[:, None]
+        out[grp] = new / np.linalg.norm(new, axis=1)[:, None]
+    slot = np.full(len(first), -1)
+    slot[target] = np.arange(len(target))
+    corners = np.nonzero(slot[fan] >= 0)[0]
+    return corners, out[slot[fan[corners]]]
+
+
+def smoothstep_a(e0, e1, x):
+    """smoothstep() over an array."""
+    t = np.clip((np.asarray(x, float) - e0) / (e1 - e0), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def smooth_normals(me, rule, hl, painted=None, faces=None):
+    """Author the corner normals of the painted skin inside a region of the
+    triangulated mesh *me*, as custom normals; returns those corners'
+    points and normals.
+
+    A loft through few stations turns a tight bend (a rear pillar running
+    round into the tail) on a handful of long faces that fan from one
+    vertex. Each averaged vertex normal then follows whichever faces meet
+    there, the normals swing from vertex to vertex, and the highlight
+    interpolated between them reads as a starburst or a crumple. The loft's
+    points are still samples of one smooth skin, so here every smooth fan of
+    corners in the region takes that skin's normal instead: a quadric is
+    fitted to the points about the vertex (weighted by a Gaussian of half
+    `radius`, its curvature held back by `stiff`) and its normal read at the
+    vertex, whatever faces happen to join the points. Points whose faces all
+    turn more than `turn` degrees from the fan's own normal are another
+    panel and stay out, and sharp edges split fans as they do without this,
+    so a glass edge and a trim edge keep their break; the fans either side
+    of a marked crease (within `crease` degrees of each other) share one
+    fit and keep their lean from it, so the crease still shows.
+
+    *rule*: poly, the region in side view as (s, z) points, both sides of
+    the car; fade, the depth inside its outline over which the authored
+    normal takes over from the ordinary one, so no seam shows where they
+    meet; x=(x0, x1), the same across the car (none at |x| <= x0); radius;
+    stiff; turn=(full, none) and crease in degrees. *painted*: per face, default every face;
+    only fans with a painted face are authored. *faces*: per face, the ones
+    that count at all (default all)."""
+    nf = len(me.polygons)
+    if len(me.loops) != 3 * nf:
+        raise ValueError("%s is not triangulated" % me.name)
+    co = np.zeros(len(me.vertices) * 3)
+    me.vertices.foreach_get("co", co)
+    start = np.zeros(nf, np.int32)
+    me.polygons.foreach_get("loop_start", start)
+    lv = np.zeros(nf * 3, np.int32)
+    me.loops.foreach_get("vertex_index", lv)
+    cn = np.zeros(nf * 9, np.float32)
+    me.corner_normals.foreach_get("vector", cn)
+    loops = start[:, None] + np.arange(3)[None, :]
+    use = np.ones(nf, bool) if faces is None else np.asarray(faces, bool)
+    painted = np.ones(nf, bool) if painted is None else np.asarray(painted, bool)
+    idx = np.nonzero(use)[0]
+    corners, normals = smooth_field(co.reshape(-1, 3), lv[loops[idx]],
+                                    cn.reshape(-1, 3)[loops[idx].reshape(-1)],
+                                    painted[idx], rule, hl)
+    if not len(corners):
+        return np.zeros((0, 3)), np.zeros((0, 3))
+    at = loops[idx].reshape(-1)[corners]
+    custom = np.zeros((nf * 3, 3))          # a zero vector leaves a corner its own normal
+    custom[at] = normals
+    me.normals_split_custom_set(custom.tolist())
+    return co.reshape(-1, 3)[lv[at]], normals
+
+
 # ================================================================ Blender
 class Build:
     """The Blender half of a car's build.py: the car's face lists as
     vehicle_build pieces (the body shell conformed, its wheel arches cut by
     exact booleans whose cutter faces become the dark liners, creases marked
-    sharp; the mirrors and extras as their own closed solids; the wheels as
+    sharp, normals authored where SMOOTH_NORMALS says; the mirrors and
+    extras as their own closed solids; the wheels as
     parts with their origins at the wheel centres), the layout check, and
     the VehicleAsset, `V`.
 
@@ -1416,6 +1618,7 @@ class Build:
         import vehicle_build
         asset_build.check_toolchain()
         self.car = car
+        self.smoothed = {}              # level -> the authored corners' points and normals
         self.V = vehicle_build.VehicleAsset(car.ASSET, here, variants, default_variant,
                                             car.BODY_CLASS, preview_paint=preview_paint)
 
@@ -1472,7 +1675,60 @@ class Build:
             cutters = [VB.to_object("tmp_cut", self.builder(f, conform=False))
                        for f in t["cutters"]]
             obj = asset_build.difference(obj, cutters, snap=asset_build.SNAP)
-        return self.crease(obj, self.car.crease_edges(level))
+        obj = self.crease(obj, self.car.crease_edges(level))
+        rule = (self.car.SMOOTH_NORMALS or {}).get(level)
+        if rule:
+            self.smooth(level, obj, rule)
+        return obj
+
+    def smooth(self, level, obj, rule):
+        """Author the body's normals by *rule* (smooth_normals()). They are
+        set per corner of the faces that export, so the body is
+        triangulated here, as VehicleAsset would do it (which then finds
+        triangles only and leaves them)."""
+        import bmesh
+        import vehicle_build as VB
+        me = obj.data
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method='BEAUTY', ngon_method='BEAUTY')
+        bm.to_mesh(me)
+        bm.free()
+        paint = np.zeros(len(me.polygons), np.int32)
+        me.attributes[VB.PAINT].data.foreach_get("value", paint)
+        self.smoothed[level] = smooth_normals(me, rule, self.car.HL, paint > 0)
+        if not len(self.smoothed[level][0]):
+            raise ValueError("LOD%d: SMOOTH_NORMALS' region holds no painted face" % level)
+
+    def check_smoothed(self):
+        """The authored normals on the tiers as they will export: every
+        authored corner is still there after the pieces' join, with its
+        normal."""
+        for level, (pts, normals) in sorted(self.smoothed.items()):
+            obj = self.V.lod(level)
+            me = obj.data
+            co = np.zeros(len(me.vertices) * 3)
+            me.vertices.foreach_get("co", co)
+            lv = np.zeros(len(me.loops), np.int32)
+            me.loops.foreach_get("vertex_index", lv)
+            cn = np.zeros(len(me.loops) * 3, np.float32)
+            me.corner_normals.foreach_get("vector", cn)
+            off = np.array(obj.matrix_world.translation)
+            have = {}
+            for p, n in zip(co.reshape(-1, 3)[lv] + off, cn.reshape(-1, 3)):
+                have.setdefault(tuple(np.round(p, 4)), []).append(n)
+            worst = 0.0
+            for p, n in zip(pts, normals):
+                got = have.get(tuple(np.round(p, 4)))
+                if got is None:
+                    raise ValueError("LOD%d: an authored corner at %s is not in the tier"
+                                     % (level, np.round(p, 3)))
+                worst = max(worst, float(np.linalg.norm(np.array(got) - n, axis=1).min()))
+            if worst > 2e-3:
+                raise ValueError("LOD%d: the authored normals did not survive the join "
+                                 "(%.4f off)" % (level, worst))
+            print("LOD%d: %d authored corner normals, at most %.5f off after the join"
+                  % (level, len(pts), worst))
 
     def build_lod(self, level):
         import vehicle_build as VB
@@ -1522,7 +1778,10 @@ class Build:
         return problems
 
     def build_all(self):
-        return self.V.build_all(self.check_layout, self.build_lod)
+        self.smoothed = {}
+        out = self.V.build_all(self.check_layout, self.build_lod)
+        self.check_smoothed()
+        return out
 
     def main(self, facts):
         self.V.main(self.build_all, facts)
