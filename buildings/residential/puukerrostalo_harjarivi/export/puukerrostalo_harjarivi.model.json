@@ -1,0 +1,50 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "puukerrostalo_harjarivi",
+  "path": "buildings/residential/puukerrostalo_harjarivi",
+  "source": {"commit": "88c86521c4ea5e0901a6e9c37677c9a06e1e97f1", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-20.1, 0.0, -6.8], "max": [20.1, 13.1575, 6.8]},
+  "footprint": [
+    [-19.8, -5.2],
+    [19.8, -5.2],
+    [19.8, 5.8],
+    [6.6, 5.8],
+    [6.6, 5.4],
+    [-6.6, 5.4],
+    [-6.6, 5.8],
+    [-19.8, 5.8]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.15, "area_m2": 421.68},
+    {"floor_y_m": 3.15, "area_m2": 430.32},
+    {"floor_y_m": 6.15, "area_m2": 430.32}
+  ],
+  "dwellings": 18,
+  "doors": [
+    {"id": "stair_a", "kind": "entrance", "position": [-13.2, 0.0, 5.8], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "stair_b", "kind": "entrance", "position": [0.0, 0.0, 5.4], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "stair_c", "kind": "entrance", "position": [13.2, 0.0, 5.8], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "puukerrostalo_harjarivi_lod0.glb", "triangles": 4144, "sha256": "606990a2ef3e8be4c38cfc138b0c690760f1d2c71d4f0759b7e4f953dfdcd8ae"},
+    {"file": "puukerrostalo_harjarivi_lod1.glb", "triangles": 3870, "sha256": "0616b657163bd05408192d697b12da3898b9b4aafeb1992749e1bdddacefe665"},
+    {"file": "puukerrostalo_harjarivi_lod2.glb", "triangles": 1424, "sha256": "2868eadf739f6cbf044d4dfcb496bf19defc8bb44b4d702aa16c27c7c862307a"},
+    {"file": "puukerrostalo_harjarivi_lod3.glb", "triangles": 456, "sha256": "6ce5c554a96eed1503d0616d6600078f8a2a8d3cf3cfc90fea4d12da40f38bad"}
+  ],
+  "textures": {
+    "orm": {"file": "puukerrostalo_harjarivi_orm.png", "sha256": "bcfe39a32ac87412fa33f0b54eec5fb4308fbf5895946fd7977e754d06d79ef8"},
+    "normal": {"file": "puukerrostalo_harjarivi_normal.png", "sha256": "03262d9517507c6595bd2e7e3f271a8caeeb00e4ed8911e1319d6ad479ddb101"},
+    "emission": {"file": "puukerrostalo_harjarivi_emission.png", "sha256": "fc19df87a0d3f3d1a089c2691f7e39992dee0d1d121443a97748bd9050102e20"}
+  },
+  "variants": [
+    {"id": "red_green_white", "albedo": "puukerrostalo_harjarivi_albedo_red_green_white.png", "sha256": "972aa66f63ec1c0fb6284c39bcc05488f6b4086967a55d0ba362cb710945e628"},
+    {"id": "tar_ochre", "albedo": "puukerrostalo_harjarivi_albedo_tar_ochre.png", "sha256": "bc9ac60cea6b07e025af09973261ce17eeceb983c472dcddcd7211dd2613a72d"},
+    {"id": "grey_natural", "albedo": "puukerrostalo_harjarivi_albedo_grey_natural.png", "sha256": "1a2a20232872bff8eae5d69e5fa599bf3c63254b6c4ae497bd141646930dab45"},
+    {"id": "brown_sand", "albedo": "puukerrostalo_harjarivi_albedo_brown_sand.png", "sha256": "32884f5e205fad850724c6f49181700f31dd1d3e170e0ab91b36416c7adf737e"}
+  ],
+  "default_variant": "red_green_white",
+  "preview": {"file": "../preview.png", "sha256": "634aa8b4c45225af85386b0ab1a6cb7994fcbc2e6dc224d16ed1a413b2d3a019"},
+  "hero": false
+}
