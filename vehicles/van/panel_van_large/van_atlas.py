@@ -34,6 +34,7 @@ DEFAULT_VARIANT = "plain"
 # the wheel face: a silver steel wheel on a 16 inch rim, eight slots round
 # its dish; the glass's printed bands in this atlas's texels
 OPTS = dict(row_x=(0.0, 1.02, 40),
+            grow_exact=True,
             side_rim=(0.205, 0.060),
             frit_px={32: (3.0, 6.0), 35: (2.4, 4.0)},
             wheel=dict(roll=0.336, rib=0.300, bead=(0.212, 0.221), lip=0.203, wall=0.190,
@@ -72,6 +73,7 @@ REAR_DOOR_X = 0.775                 # the leaves' outer edges: a 1.55 m opening 
 REAR_DOOR_Z = (S.CAP["rear"]["rows"]["S3"][0] + 0.012, 2.335)
 _PANE = (S.CAP["rear"]["inner"]["R3"], S.CAP["rear"]["inner"]["RE"]["SW"], WAIST,
          S.Z_MID["SG"])
+_BUMPER_X = S.CAP["front"]["inner"]["R1"] + 0.5 / S.PPM   # the grille's edge: the strip's inner end
 _COWL = (0.83, 0.12, 0.79)          # the cowl: s on the centre line, its bow, over this half-width
 
 
@@ -139,7 +141,27 @@ def grille(P):
     gin = car_atlas.eroded(g, 2.0)
     P.put(g, mid=M["rim_dark"], height=0.003)
     P.put(gin, mid=M["grille"], height=-0.006)
-    P.put(gin & (np.mod(z - 0.668, 0.047) < 0.019), mid=M["rim_dark"], height=0.004)
+    P.put(gin & (np.mod(z - 0.700, 0.047) < 0.019), mid=M["rim_dark"], height=0.004)
+
+
+def tidy_intake(P):
+    """The intake's outline before its picture is drawn: the slivers a
+    fraction of a texel wide that the cells' grown outlines leave at their
+    joints go to the side they stand in, so the frame's rails run straight."""
+    from scipy import ndimage
+    k = np.ones((1, car_atlas.atlas.SS), bool)
+    g = P.mid() == M["intake"]
+    P.put(g & ~ndimage.binary_opening(g, structure=k), mid=M["lip"])
+    g = P.mid() == M["intake"]
+    P.put(ndimage.binary_closing(g, structure=k) & ~g, mid=M["intake"], on=(M["lip"],))
+
+
+def bumper_patch(P):
+    """The upper strip's uniform patch at the level of the road film the
+    bumper carries beside it in the island, so the strip's joints with the
+    rest of the bumper do not show (sRGB 43 to 44 for the bare 40)."""
+    x, y, w, h = S.R_BUMPER
+    P.c.paint(x, x + w, y, y + h, shade=1.14)
 
 
 def hinges(P):
@@ -201,10 +223,19 @@ ART = {
     ],
     "front": [
         grille,
+        tidy_intake,
         ("intake",),
         ("plate",),
-        # the bonnet's leading edge over the grille and the lamps
-        ("line_v", ("row", "SW", 0.014), None, 0.90),
+        # the bumper's upper strip under the posts and the lamps is faces on
+        # a uniform patch on LOD0 and LOD1 (van_shape's "bumper"), so this
+        # island is paint there and the painted faces over the strip find no
+        # dark texel along its climbing edge. LOD2 has no such strip: its
+        # painted face reads the bumper from here, a texel under the edge
+        ("band", ("row", "S2", -0.012), ("row", "S3", -1.0 / S.PPM), _BUMPER_X, None,
+         dict(mid="lip")),
+        ("band", ("row", "S3", -1.0 / S.PPM), ("row", "S3", 0.030), _BUMPER_X, None,
+         dict(mid="paint", on=("lip",))),
+        bumper_patch,
     ],
     "rear": [
         # the doors: the split down the middle, their outer edges inboard

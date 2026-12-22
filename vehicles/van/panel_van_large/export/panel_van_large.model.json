@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "panel_van_large",
   "path": "vehicles/van/panel_van_large",
-  "source": {"commit": "4b16dcce7fbd2bb3e65faef189b82fea09aadbcb", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "1ea6b2160037c2b9c898dccfa09a9a1848866142", "dirty": true, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.215, 0.0, -2.975], "max": [1.215, 2.6, 2.975]},
   "body": {
@@ -61,19 +61,19 @@
   "coupling": null,
   "interior": null,
   "lods": [
-    {"file": "panel_van_large_lod0.glb", "triangles": 2382, "sha256": "f7e8909c4872012fe10bc1a5f0fa61706a4a9a89b8cac430f25b9aef231dd756", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
-    {"file": "panel_van_large_lod1.glb", "triangles": 938, "sha256": "2a931824e7cb24e1833adca81d4a40dec524014d30d9d16ed2b56d11f010b2c8", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
+    {"file": "panel_van_large_lod0.glb", "triangles": 2382, "sha256": "90cc1aa686d9694382a59f4a88a7a96d63753e936500810e0a612a24633d034b", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
+    {"file": "panel_van_large_lod1.glb", "triangles": 938, "sha256": "f92f5c9b1b2109ad4477a05388894be141365a7d5b6824374135d76405132787", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
     {"file": "panel_van_large_lod2.glb", "triangles": 258, "sha256": "8a1d05f62e791f776166f4f103fab8fea1ac92c918d31508d416d4655caaeb95", "wheel_parts": false, "lamp_ids": true, "glass_ids": true},
     {"file": "panel_van_large_lod3.glb", "triangles": 40, "sha256": "9f0a94c5c6b258e9a6e5ed9e6405bb067911b899edd96cc308e08089bb073123", "wheel_parts": false, "lamp_ids": false, "glass_ids": false}
   ],
   "textures": {
-    "orm": {"file": "panel_van_large_orm.png", "sha256": "e0ffc978ccd9799811f631ae4ae307e10056182cbfdc1afe4c6b3d0db4257ee5"},
-    "emission": {"file": "panel_van_large_emission.png", "sha256": "cf3e18ca45ed7afa9c80320490142cc077feaf3160ba02bb29bff02a42deefb8"},
-    "normal": {"file": "panel_van_large_normal.png", "sha256": "83136e512c75bb66699db996bf5fdadbf98f2b1b02669a389870887628a1212a"}
+    "orm": {"file": "panel_van_large_orm.png", "sha256": "e174bb6b72c874a8aa7774fed80e5bd389735a546e33abedfa7bef700fa35fa1"},
+    "emission": {"file": "panel_van_large_emission.png", "sha256": "32ed4d6ae52258510fb3da25db23e5acf6f2ea230f22d06026fc68a7b7c31e01"},
+    "normal": {"file": "panel_van_large_normal.png", "sha256": "1125591253bf2291925f82c121119cc7dd44e23f8fff13ebaa68bb34cfba0177"}
   },
   "variants": [
-    {"name": "plain", "albedo": {"file": "panel_van_large_albedo_plain.png", "sha256": "f760c6ba89d479ce8bf084b8563c2a57cbeb2fbd0e24016b5e4907fee3dd9c74"}, "paint": true}
+    {"name": "plain", "albedo": {"file": "panel_van_large_albedo_plain.png", "sha256": "1003f6bec02bddeb701cfb5020d9db283e99e747e9579a8663d5c529ba75c29b"}, "paint": true}
   ],
   "default_variant": "plain",
-  "preview": {"file": "preview.png", "sha256": "d0b8c0af45fe5ca450bd46f88bc8840b1ad500ccfb76823a223a71c3328399df"}
+  "preview": {"file": "preview.png", "sha256": "6aa18624242781ceb020c99cc9f96a339aba568cbd62d8fca15857577e02f8bc"}
 }
