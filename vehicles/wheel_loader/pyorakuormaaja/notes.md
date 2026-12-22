@@ -64,14 +64,19 @@ to counterweight.
   band between four corner posts, a header and the roof cap. Every lamp is on
   it.
 - **Front frame (part 10):** the frame box, the front axle, the tower (two
-  plates with round tops about the arms' pivot, a core between them), the
+  painted plates with round tops about the arms' pivot, a dark core between
+  them), the
   pivot's tube, two centre lugs, the front mudguards, and the bend's two
   plates over and under the body's hinge block.
 - **Arms (part 11):** two plates from the pivot over a knee to the bucket's
   pin, a cross tube, and the whole Z-bar linkage drawn with them: the two
   lift rams, the bellcrank on its bracket, the tilt ram and the bucket link.
 - **Bucket (part 12):** a skin 40 mm thick extruded across 3.32 m, two side
-  plates, four pin lugs round the arms' tips and two centre ears.
+  plates, and six narrow hinge ears on its back, each tapering from a 0.51 m
+  foot to a 0.15 m round end about the pin: a pair round each arm's tip
+  (40 mm plates either side of the arm) and a pair on the centre line round
+  the link's end (60 mm plates), with the pins' heads on the outer faces of
+  each pair on `LOD0`.
 - **Mirrors:** two, on the cab's front posts.
 
 ### Joints
@@ -102,10 +107,9 @@ not take it off its mount, and no rod has to change length:
   whose round top (0.48 m about the pivot) it slides along as the arms rise.
 - The tilt ram's foot is 0.21 m from the pivot, between the two centre lugs
   (0.30 m discs about the pivot).
-- The bucket link ends 0.33 m from the bucket's pin, between the bucket's two
-  centre ears, a sector of 0.42 m about the pin from 57 to 250 degrees; the
-  link's end stays 8 degrees or more inside it over the bucket's range,
-  which `check_layout()` holds.
+- The bucket link ends 0.08 m from the bucket's pin, between the centre pair
+  of hinge ears, whose round ends (0.15 m about the pin) cover it at every
+  bucket angle; `check_layout()` holds the link's end inside that radius.
 - The bend is a block on the body between two plates of the front frame, all
   round the bend's axis, 20 mm apart.
 
@@ -162,51 +166,81 @@ from the texture.
 ## Paint
 
 Painted (B 255): the hood, the cab's base and posts, the tank, the mudguards,
-the arms with the bellcrank, the cross tube and the link. Unpainted: both
-frames, the tower, the counterweight, the bucket, the roof cap and the cab's
-header, the rams, the steps, the lamp housings, the mirrors. Base grey 0.76
-linear under a thin dust film: the panel field measures 0.711 on `LOD0` and
-`LOD1`; painted means 0.651, 0.651, 0.614 and 0.669 on the four tiers
-(-5.8 % and +2.8 % at most). No plates: a works machine carries none.
+the tower's two plates, the arms with the bellcrank, the cross tube and the
+link. Unpainted: both frames, the tower's core, the counterweight, the
+bucket with its hinge ears, the roof cap and the cab's header, the rams, the
+steps, the lamp housings, the mirrors. The painted plates beside the dark
+core let the tower's two plates and the space between them be told apart.
+Base grey 0.76 linear under a thin dust film: the panel field measures 0.713
+on `LOD0` and `LOD1`; painted means 0.657, 0.656, 0.643 and 0.669 on the four
+tiers (-2.1 % and +1.9 % at most). No plates: a works machine carries none.
 `preview_paint` is a muted ochre, linear (0.50, 0.29, 0.05).
 
 ## Per-tier triangle counts
 
 | Tier | Triangles | Ceiling |
 | --- | ---: | ---: |
-| `LOD0` | 2,544 | 5,000 |
-| `LOD1` | 1,440 | 1,500 |
-| `LOD2` | 376 | 380 |
+| `LOD0` | 2,680 | 5,000 |
+| `LOD1` | 1,488 | 1,500 |
+| `LOD2` | 380 | 380 |
 | `LOD3` | 68 | 70 |
 
 `LOD0` by part: body 844, four wheels 560, front frame 396, arms and linkage
-428, bucket 316; the shapes are plates and boxes, so half the ceiling is
-enough. `LOD1` (body 604, wheels 240, front frame 236, arms 220, bucket 140)
-thins the round sections (tubes to 4 sides, wheels to 8) and the bucket's
-skin to five points, and drops the steps' treads, the grab rail, the intake's
-bowl, the mirrors' arms, the mudguards' brackets, the bellcrank's bracket
-and the bucket's pin lugs.
-`LOD2` keeps the frames, hood, cab, tower, arms, rear mudguards, bucket and
-wheels as plain prisms, without rams, linkage, front mudguards, steps, tank
-or mirrors. `LOD3` is six prisms: undercarriage, hood, cab, the tower (dark)
-and the arms (painted) as a wedge each, the bucket.
+428, bucket 452; the shapes are plates and boxes, so half the ceiling is
+enough. `LOD1` (body 604, wheels 240, front frame 236, arms 220, bucket 188)
+thins the round sections (tubes to 4 sides, wheels to 8), the bucket's skin
+to five points and the hinge ears' round ends to two segments, and drops the
+steps' treads, the grab rail, the intake's bowl, the mirrors' arms, the
+mudguards' brackets, the bellcrank's bracket and the pins' heads.
+`LOD2` keeps the frames, hood, cab, the tower as one painted wedge, the arms,
+the mudguards over all four wheels as wedges, the bucket and the wheels as
+plain prisms, without rams, linkage, hinge ears, steps, tank or mirrors.
+`LOD3` is six prisms: undercarriage, hood, cab, the tower (dark) and the arms
+(painted) as a wedge each, the bucket.
 
 ## LOD review
 
 The review sheet (`scripts/review_vehicle.py`, Cycles on the CPU, 8
 samples): the four tiers at 30, 100 and 400 m at 1080p and a 75 degree
 vertical field of view. The machine is 9 m long, so it is about 210 px at
-30 m, 64 px at 100 m and 16 px at 400 m. The bucket, cab, tyres and the arms'
-slope hold on every tier; `LOD2` loses the rams and the linkage's thin bars,
-under a pixel wide at its switch; `LOD3` draws the tower as a dark wedge and
-the arms as a painted one, and its bucket takes the peat brown of the skin's
-picture, so the colours hold at the switch. Consumer switching and filtering
-are pending there.
+30 m, 64 px at 100 m and 16 px at 400 m.
+
+Adjacent tiers either side of each switch (`scripts/review_asset.py`, 75
+degree vertical field of view, 1920x1080, Cycles on the CPU, 8 samples, noon
+light, the oblique and the side view): at the class's distances, 30, 100 and
+400 m, and at the screen-size switches of a 9 m asset, about 16, 36 and 72 m.
+Measured on each pair of frames, cropped to the bounds: the far tier's mean
+luminance against the near one's, and the share of pixels that change by
+more than 16/255.
+
+| Pair | At | Luminance, oblique / side | Pixels changed, oblique / side |
+| --- | --- | --- | --- |
+| `LOD0`, `LOD1` | 16 m | +0.1 % / +1.0 % | 1.7 % / 1.8 % |
+| `LOD0`, `LOD1` | 30 m | +0.1 % / +0.7 % | 1.2 % / 1.4 % |
+| `LOD1`, `LOD2` | 36 m | +0.8 % / +1.7 % | 5.3 % / 3.9 % |
+| `LOD1`, `LOD2` | 100 m | +0.2 % / +0.5 % | 2.2 % / 1.2 % |
+| `LOD2`, `LOD3` | 72 m | +1.5 % / -1.7 % | 7.4 % / 4.2 % |
+| `LOD2`, `LOD3` | 400 m | +0.1 % / -0.2 % | 0.8 % / 0.4 % |
+
+- `LOD0` to `LOD1` holds at both distances: the round sections thin and the
+  small fittings go.
+- `LOD1` to `LOD2` holds at 100 m. At 36 m the rams and the linkage's bars
+  vanish and the daylight between the tower's plates closes; the review gave
+  `LOD2` its front mudguards (their loss bared the front tyres) and a painted
+  tower in place of a dark one, which brought its luminance from -2.9 % to
+  +0.8 % in the oblique view.
+- `LOD2` to `LOD3` holds at 400 m. At 72 m `LOD3` reads as what it is, six
+  prisms: the undercarriage is a slab with the wheels drawn on it and no
+  daylight under the body, and the cab is a dark box. Its colours hold; its
+  outline does not, within 70 triangles. A consumer that switches by screen
+  size should hold `LOD2` to about 150 m on this class.
+
+Consumer switching and filtering are pending there.
 
 ## Interior geometry
 
-No interior. The hidden-surface sample finds 290 of `LOD0`'s 2,544
-triangles (11.4 %): the faces of solids that stand 2 mm from each other (the
+No interior. The hidden-surface sample finds 317 of `LOD0`'s 2,680
+triangles (11.8 %): the faces of solids that stand 2 mm from each other (the
 frame's top under the pedestal and the hood, the pedestal's top under the
 cab, the cab's top under the roof cap, the tower's core between its plates,
 the bucket's skin against its side plates). They are kept: each solid is
@@ -219,7 +253,12 @@ with opaque glass.
   and link turn rigidly with the arms, so the bellcrank does not rock when
   the bucket tilts, and the lift rams' feet are near the arms' pivot instead
   of low on the frame.
-- No steering rams across the bend, no hoses, no drive shafts.
+- No steering rams across the bend: a rigid ram would stretch or poke
+  through the frames when the machine bends, and nothing here telescopes.
+  No hoses and no drive shafts either.
+- The bucket link ends in the centre hinge ears by the bucket's pin, not on
+  a pin of its own higher on the bucket's back: an end away from the pin
+  would sweep an arc over the bucket as it tilts and need a disc to hide in.
 - The bucket rests 20 mm over the ground at its floor; its edge plate is
   drawn, not modelled. The spill guard's mesh is painted opaque.
 - Grilles, door shut lines, handles, panel seams, wheel nuts and the bucket's
@@ -249,8 +288,14 @@ insets, `atlas.pad()` last.
 - Weathering through `scripts/weathering.py`, its dust field in peat brown
   (113, 88, 66): thick inside the bucket and on the tread, a splash toward
   the frames' feet, a thin film on the paint, none on glass and lenses.
-- Mips: the tier renders at 100 and 400 m show no colour leak between the
-  painted and the dark patches; consumer filtering is pending.
+- Mips (`scripts/review_atlas_mips.py`, then `review_asset.py
+  --texture-dir`): each tier rendered under the mip its distance calls for
+  and compared with its full-resolution frame, oblique and side: mip 1 at
+  16 m (`LOD0`, `LOD1`), mip 2 at 36 m (`LOD1`, `LOD2`), mip 4 at 100 m
+  (`LOD1`, `LOD2`) and mip 5 at 400 m (`LOD2`, `LOD3`). Mean luminance moves
+  0.2 % at most, at most 0.3 % of the pixels change by more than 16/255, and
+  the largest 5 x 5 px mean change is 16/255: no leak between the painted,
+  the dark and the lens patches, no seam. Consumer filtering is pending.
 
 ## Variant list
 
@@ -283,9 +328,18 @@ Done here:
   mudguards' tails that met the steps in a bend, slimmed the tower, and set
   the bucket's dump limit from the tyres; round 2 gave `LOD3` its dark tower
   and peat-brown bucket.
-- The validator does not measure the arms against the front frame or the
-  bucket against the arms, which may touch; those were checked by eye on the
-  posed frames only.
+- Round 3 replaced the bucket's centre disc and pin lugs with the hinge
+  ears, painted the tower's plates, and, from the tier pairs, gave `LOD2`
+  its front mudguards and painted tower.
+- The pairs the validator lets touch, measured over their whole range in
+  5 degree steps with its own exact mesh distance, on `LOD0` and `LOD1`: the
+  arms from the front frame, 0 to +85 (18 poses), and the bucket from the
+  arms, -120 to +40 (33 poses). Neither passes through the other in any
+  pose, the pins included; the nearest surfaces stay 20 mm apart throughout
+  (the arms beside the tower's plates, the hinge ears beside the arms' tips
+  and the link).
+- Tier pairs either side of each switch and the mip stress renders, with
+  their numbers under `LOD review` and `Texture set`.
 
 Pending:
 

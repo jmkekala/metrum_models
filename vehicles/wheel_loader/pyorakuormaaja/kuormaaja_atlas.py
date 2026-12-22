@@ -52,8 +52,8 @@ RAM_LUG = (1.15, 1.20)                 # its eye under the knee
 TILT_BASE = (0.21, 40.0)               # the tilt ram's foot, likewise
 CROSS = (1.22, 1.52)                   # the cross tube between the arms
 CRANK_C, CRANK_T, CRANK_D = (1.36, 1.82), (1.22, 2.40), (1.56, 1.36)
-LINK_END = (0.33, 105.0)               # the bucket link's end: radius and direction from the pin
-EAR_R = 0.42                           # the bucket's centre ears, about the pin
+LINK_END = (0.08, 105.0)               # the bucket link's end: radius and direction from the pin
+EAR_R = 0.15                           # a hinge ear's round end, about the pin
 # the bucket's outer skin from the edge round the back to the spill guard's top
 BUCKET = ((4.49, 0.02), (2.50, 0.02), (2.28, 0.20), (2.28, 0.75), (2.40, 1.15),
           (2.58, 1.55), (2.78, 1.85), (2.98, 2.20))
@@ -293,7 +293,10 @@ def paint_arms(P):
         & (s > CHASSIS[0]) & (s < CHASSIS[1]), mid=M_PIN, add_h=0.006)
     P.w("rear_side", lambda s, h: (s < CHASSIS[0]) & (np.abs(h - 0.97) < 0.045) & (s > -4.3),
         shade=0.8, add_h=-0.006)
+    # the front frame's side, and over it the tower's plate, painted
     P.fill("front_side", M_FRAME)
+    P.w("front_side", lambda s, h: h > 1.256, mid=M_PAINT)
+    P.w("front_side", lambda s, h: disc(s, h, PIVOT, 0.19), mid=M_TRIM, add_h=0.006)
     P.w("front_side", lambda s, h: disc(s, h, PIVOT, 0.15), mid=M_PIN, add_h=0.008)
     P.w("front_side", lambda s, h: disc(s, h, PIVOT, 0.07), mid=M_TRIM, add_h=0.012)
     P.seam("front_side", lambda s, h: np.abs(h - 1.25) < 0.006, shade=0.75)
@@ -434,7 +437,8 @@ def weather(c):
         dust(reg, 0.03, 0.03, 0.0, 30.0, (M_PAINT,))
     dust("arm_side", 0.03, 0.04)
     dust("rear_side", 0.16, 0.20, 0.45, 26.0)
-    dust("front_side", 0.16, 0.20, 0.45, 26.0)
+    dust("front_side", 0.16, 0.20, 0.45, 26.0, (M_FRAME, M_PIN, M_TRIM))
+    dust("front_side", 0.03, 0.04, 0.0, 30.0, (M_PAINT,))
     dust("bucket_out", 0.18, 0.26)
     dust("bucket_in", 0.42, 0.40)
     dust("bucket_side", 0.20, 0.25, 0.25, 30.0)

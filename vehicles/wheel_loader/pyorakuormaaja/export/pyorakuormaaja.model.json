@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "pyorakuormaaja",
   "path": "vehicles/wheel_loader/pyorakuormaaja",
-  "source": {"commit": "a6329cc22d96b548c0f884a1399493f5793cce0c", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "7ffb3328ce0529bade5a72d2064ebb0886fda73b", "dirty": true, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.7, 0.0, -4.49], "max": [1.7, 3.44, 4.49]},
   "body": {
@@ -67,19 +67,19 @@
   ],
   "interior": null,
   "lods": [
-    {"file": "pyorakuormaaja_lod0.glb", "triangles": 2544, "sha256": "10287ae04b393f539a75f74edd66740268b4461b334d23d8085719d69798dd0b", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
-    {"file": "pyorakuormaaja_lod1.glb", "triangles": 1440, "sha256": "e3c14eea74418ccae8638826b246b1f3a89ad30ca03069fc2d774c8cbebcf4ba", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
-    {"file": "pyorakuormaaja_lod2.glb", "triangles": 376, "sha256": "786f5db91d8636058914e0ea7df9d2ee4d2f6f2ce27ac08d9f3d674118e2fdc0", "wheel_parts": false, "lamp_ids": true, "glass_ids": true},
-    {"file": "pyorakuormaaja_lod3.glb", "triangles": 68, "sha256": "6222b630f08b2ead72ff88a65fad44b74e8d45149276705824c8c6a824c4fe91", "wheel_parts": false, "lamp_ids": false, "glass_ids": false}
+    {"file": "pyorakuormaaja_lod0.glb", "triangles": 2680, "sha256": "79f89b38b424aa5efab9b517c72a415abecb0223f8231cff260bdc01642f1b53", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
+    {"file": "pyorakuormaaja_lod1.glb", "triangles": 1488, "sha256": "80f1078d616318bdee83c27d540c51f702e6cf9e79c5fa737142822ae2ca7702", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
+    {"file": "pyorakuormaaja_lod2.glb", "triangles": 380, "sha256": "cb2b5238d3a0730e90e167659c1f6774148356eac5664f91e8c866f0cbcae1c8", "wheel_parts": false, "lamp_ids": true, "glass_ids": true},
+    {"file": "pyorakuormaaja_lod3.glb", "triangles": 68, "sha256": "0b5f71a87044b77126e7f0f8f0df075fcdb25167e51372b91e1e66eb9b128fb8", "wheel_parts": false, "lamp_ids": false, "glass_ids": false}
   ],
   "textures": {
-    "orm": {"file": "pyorakuormaaja_orm.png", "sha256": "030ff0ee221761ad60eaf1b95c826ae09cb447ffeeff65e27ebdcd423d7e3f8e"},
+    "orm": {"file": "pyorakuormaaja_orm.png", "sha256": "47f83deffef211e5b7df13b74eb91a16f0e0e4bbf1aa91695e9c1f22002ea64d"},
     "emission": {"file": "pyorakuormaaja_emission.png", "sha256": "42ec11a3d5bf4623233582c17b2041d15ce5f869c44248d9c929893abe10c5dd"},
-    "normal": {"file": "pyorakuormaaja_normal.png", "sha256": "891cb0c0159aab941b3dc796a974b56c747b5bf489a4828319da097249dfb609"}
+    "normal": {"file": "pyorakuormaaja_normal.png", "sha256": "2df936feada8d0a5cc6af7c50464c7695f0361f982353b06ac1f97115a8affff"}
   },
   "variants": [
-    {"name": "plain", "albedo": {"file": "pyorakuormaaja_albedo_plain.png", "sha256": "62924417bee90fc2071c09223149e01cd3f11fa5ea61bdbf2173f3d4735282a3"}, "paint": true}
+    {"name": "plain", "albedo": {"file": "pyorakuormaaja_albedo_plain.png", "sha256": "198c583f47ac3911209785f258a6bc1f977d5bb4dd59b73c74e36d67226d9ba5"}, "paint": true}
   ],
   "default_variant": "plain",
-  "preview": {"file": "preview.png", "sha256": "4b3c143aadb1662d2c16eb58817b3fd33edc9f180fda087647afde67b273e8ce"}
+  "preview": {"file": "preview.png", "sha256": "54713fe7abbd42790268b5297e9339153b2b6db46491c8c5fcfc5e111c0bfd55"}
 }

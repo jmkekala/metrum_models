@@ -16,7 +16,7 @@ link); the bucket (12) turns about the pin at the arms' tip.
 Nothing telescopes, so every ram's foot lies where turning does not take it
 off its mount: the lift rams' feet slide on the tower plates' round tops,
 the tilt ram's between two centre lugs about the pivot, and the bucket
-link's end between the bucket's two centre ears about the pin. Each solid is
+link's end between the bucket's centre pair of hinge ears, by the pin. Each solid is
 closed and apart from its neighbours by A.G.
 
 The numbers and the pictures are kuormaaja_atlas.py's (A), in the side view
@@ -80,6 +80,7 @@ PAINT, DARK, STEEL, RUBBER, CHROME, ROOFK, HOUSING, FARGLASS = (
 FARPAINT = kp("far_paint", True)
 REAR_SIDE, FRONT_SIDE = kv("rear_side", S, H), kv("front_side", S, H)
 ARM_SIDE = kv("arm_side", S, H, True)
+TOWER_SIDE = kv("front_side", S, H, True)    # the painted plate over the frame's side
 BUCKET_SIDE = kv("bucket_side", S, H)
 LAMP_PATCH = {3: "lens_red", 4: "lens_amber", 5: "lens_amber", 13: "lens_amber"}
 
@@ -431,7 +432,7 @@ def front_frame(level):
         tube_x(B, (A.AXLE_F, A.R_WHEEL), 0.20, n, sgn * (hw + G),
                sgn * (A.X_WHEEL - A.W_WHEEL / 2 - 0.02), DARK)
         prism_x(B, cheek_profile((6, 3)[level]), sgn * A.CHEEK_X[0], sgn * A.CHEEK_X[1],
-                FRONT_SIDE, DARK)
+                TOWER_SIDE, PAINT)        # the tower's plates are painted, its core dark
         # the pivot's tube and a lug for the tilt ram's foot, either side of it
         tube_x(B, A.PIVOT, 0.11, n, sgn * 0.132, sgn * (A.CHEEK_X[0] - G), DARK)
         prism_x(B, arc(A.PIVOT, 0.30, 0.0, 360.0 - 360.0 / n, n - 1), sgn * 0.085, sgn * 0.13,
@@ -509,7 +510,14 @@ def arms(level):
 
 
 # ================================================================ the bucket
-EARS = (57.0, 250.0)         # the centre ears' sector about the pin, degrees
+EAR_ARC = (110.0, 254.0)     # a hinge ear's round end about the pin, between its tangents
+
+
+def ear_profile(n):
+    """A hinge ear from the side: its foot on the bucket's back, tapering to
+    a round end about the pin."""
+    back = A.BUCKET[2][0] - G
+    return [(back, 0.72)] + arc(A.PIN, A.EAR_R, *EAR_ARC, n) + [(back, 0.21)]
 
 
 def bucket_shell(pts=A.BUCKET):
@@ -533,7 +541,7 @@ def bucket_shell(pts=A.BUCKET):
 
 def bucket(level):
     """Part 12: the light-material bucket: its skin with the spill guard,
-    two side plates, the pin lugs and the centre ears the link ends in."""
+    two side plates and the hinge ears on its back."""
     B = TU.new()
     if level == 0:
         pts = A.BUCKET
@@ -563,16 +571,16 @@ def bucket(level):
     side = A.BUCKET_SIDE if level == 0 else tuple(A.BUCKET_SIDE[i] for i in (0, 1, 3, 6, 7, 8, 9, 10))
     for sgn in (1, -1):
         prism_x(B, side, sgn * (A.HW - 0.04), sgn * A.HW, BUCKET_SIDE, STEEL)
-    # the centre ears: a sector about the pin that the link's end stays in
-    back = A.BUCKET[2][0] - G
-    ear = ([(back, 0.76)] + arc(A.PIN, A.EAR_R, *EARS, (8, 4)[level]) + [(back, 0.22)])
+    # the hinge: a pair of tapered ears round each arm's tip and a pair on
+    # the centre line round the link's end; the pins' heads on each pair
+    n = (6, 2)[level]
     for sgn in (1, -1):
-        prism_x(B, ear, sgn * 0.06, sgn * 0.12, STEEL)
-    if level == 0:
-        lug = [(back, 0.70)] + arc(A.PIN, 0.16, 80.0, 280.0, 4) + [(back, 0.24)]
-        for sgn in (1, -1):
-            for xa, xb in ((0.50, 0.54), (0.70, 0.74)):
-                prism_x(B, lug, sgn * xa, sgn * xb, STEEL)
+        for xa, xb in ((0.50, 0.54), (0.70, 0.74), (0.06, 0.12)):
+            prism_x(B, ear_profile(n), sgn * xa, sgn * xb, STEEL)
+        if level == 0:
+            tube_x(B, A.PIN, 0.055, 6, sgn * (0.74 + G), sgn * 0.77, CHROME)
+            tube_x(B, A.PIN, 0.055, 6, sgn * (0.50 - G), sgn * 0.47, CHROME)
+            tube_x(B, A.PIN, 0.045, 6, sgn * (0.12 + G), sgn * 0.15, CHROME)
     return B
 
 
@@ -588,7 +596,7 @@ def far_body(level):
     B = TU.new()
     s0, s1, hw, z0, z1 = A.CHASSIS
     f0, f1, fhw, fz0, fz1 = A.FRAME
-    tower = [(-0.22, fz1 + G), (0.90, fz1 + G), (0.55, 2.38), (-0.10, 2.38)]
+    tower = [(-0.22, fz1 + G), (0.90, fz1 + G), (0.25, 2.72)]
     b_out = (A.BUCKET[0], A.BUCKET[1], (2.28, 0.45), A.BUCKET[7])
     b_side = b_out + (A.BUCKET_SIDE[9],)
     if level == 2:
@@ -599,10 +607,13 @@ def far_body(level):
         cab(B, level)
         lamps(B, level)
         prism_x(B, [(f0, fz0), (f1, fz0), (f1, fz1), (f0, fz1)], -fhw, fhw, FRONT_SIDE, DARK)
-        prism_x(B, tower, -A.CHEEK_X[1], A.CHEEK_X[1], FRONT_SIDE, DARK)
+        prism_x(B, tower, -A.CHEEK_X[1], A.CHEEK_X[1], PAINT)
         for sgn in (1, -1):
             prism_x(B, arm_profile(0, False), sgn * A.ARM_X[0], sgn * A.ARM_X[1], ARM_SIDE, PAINT)
-            fender(B, (REAR_FENDER[1], REAR_FENDER[2]), sgn)
+            # the mudguards over all four wheels, a flat top on a wedge each
+            for (sa, h), (sb, _h) in ((REAR_FENDER[2], REAR_FENDER[1]), FRONT_FENDER[:2]):
+                prism_x(B, [(sa, h + 0.02), ((sa + sb) / 2, h - 0.03), (sb, h + 0.02)],
+                        sgn * A.FENDER_X[0], sgn * A.FENDER_X[1], PAINT)
         outer, inner = bucket_shell(b_out)
         xs = A.HW - 0.04 - G
         TU.loft([[pt(x, s, h) for s, h in outer + inner[::-1]] for x in (-xs, xs)], STEEL, STEEL,
@@ -620,7 +631,7 @@ def far_body(level):
     prism_x(B, [(h2, 1.25 + G), (h2, zt2), (h0, zt0), (h0, 1.25 + G)], -A.HOOD_W, A.HOOD_W, FARPAINT)
     box(B, -A.CAB[0][1], A.CAB[0][1], A.CAB[0][3], A.CAB[0][2], 1.25 + G, A.ROOF[1], FARGLASS)
     prism_x(B, [(-0.22, 1.25 + G), (0.90, 1.25 + G), (0.20, 2.20)],
-            -A.CHEEK_X[1], A.CHEEK_X[1], DARK)
+            -A.CHEEK_X[1], A.CHEEK_X[1], FARPAINT, DARK)
     prism_x(B, [(1.05, 1.25 + G), (2.00, 1.25 + G), (0.10, 2.52)],
             -A.ARM_X[1], A.ARM_X[1], FARPAINT)
     x, y, _w, _h = A.REG["bucket_in"]           # the peat-brown middle of the skin's picture
@@ -677,9 +688,6 @@ def check_layout():
         problems.append("the arms rub the front tyres")
     if A.RAM_BASE[0] + 0.07 > A.CHEEK_R or A.LINK_END[0] + 0.05 > A.EAR_R:
         problems.append("a ram's foot leaves its mount")
-    lo, hi = A.LINK_END[1] - A.TILT[1], A.LINK_END[1] - A.TILT[0]
-    if lo < EARS[0] + 8.0 or hi > EARS[1] - 8.0:
-        problems.append("the bucket link's end leaves the ears: %.0f to %.0f degrees" % (lo, hi))
     return problems
 
 
