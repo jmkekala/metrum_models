@@ -1,0 +1,47 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "sellun_kuivaushalli",
+  "path": "buildings/industrial/sellun_kuivaushalli",
+  "source": {"commit": "b869d89ee1a287c74e8c26aab177dbdf31c30e68", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-11.75, 0.0, -15.8], "max": [11.75, 15.4, 15.8]},
+  "footprint": [
+    [-11.45, -15.8],
+    [11.75, -15.8],
+    [11.75, 3.8],
+    [10.65, 3.8],
+    [10.65, 15.2],
+    [-11.45, 15.2]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 680.09}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [-7.95, 0.0, 15.2], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "loading_1", "kind": "vehicle", "position": [-1.45, 0.0, 15.2], "facing": [0.0, 0.0, 1.0], "width_m": 3.0, "height_m": 3.2, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "loading_2", "kind": "vehicle", "position": [2.95, 0.0, 15.2], "facing": [0.0, 0.0, 1.0], "width_m": 3.0, "height_m": 3.2, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "loading_3", "kind": "vehicle", "position": [7.35, 0.0, 15.2], "facing": [0.0, 0.0, 1.0], "width_m": 3.0, "height_m": 3.2, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "service_right", "kind": "service", "position": [10.65, 0.0, 13.0], "facing": [1.0, 0.0, 0.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "service_rear", "kind": "service", "position": [10.15, 0.0, -15.8], "facing": [0.0, 0.0, -1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "sellun_kuivaushalli_lod0.glb", "triangles": 3236, "sha256": "7df4639c7cafd5ed08a5702e59829bcafcf8a3c186434a3253ae36c3593c2cc2"},
+    {"file": "sellun_kuivaushalli_lod1.glb", "triangles": 2472, "sha256": "85dc747d5943ec9500b841975efd93b6a019bf9de43e702ebc5b6e2f48f47062"},
+    {"file": "sellun_kuivaushalli_lod2.glb", "triangles": 1262, "sha256": "147182771fac8390731993056158699449a060610e7629d0a4a22a660ccad32d"},
+    {"file": "sellun_kuivaushalli_lod3.glb", "triangles": 466, "sha256": "a9c7af1c34c69688a91854fb280d0ec2447214a385198ce5343af356338688a2"}
+  ],
+  "textures": {
+    "orm": {"file": "sellun_kuivaushalli_orm.png", "sha256": "f24766f3d8f9543a64dda50a283b793118e049f64fefaceab9ef1cd0f983d699"},
+    "normal": {"file": "sellun_kuivaushalli_normal.png", "sha256": "7c9840dd1c02f0188af7566708a32bdcbcaf1f6cf85fc3b26a24bbe8c4a51e09"},
+    "emission": {"file": "sellun_kuivaushalli_emission.png", "sha256": "d75f4c57b2d78ff8482fd8e36d7cbd399c2a3749133a5caf0816a6ea919dc84b"}
+  },
+  "variants": [
+    {"id": "white_grey", "albedo": "sellun_kuivaushalli_albedo_white_grey.png", "sha256": "227b472abebf77e74e576efb18c1dc34bca8dae29e0c1eff8a389c94fb76a445"},
+    {"id": "sand_brown", "albedo": "sellun_kuivaushalli_albedo_sand_brown.png", "sha256": "b4e80c887ca0d4bc8fc08ee2709f0a923f8e40e1074335d8e3e3f3632ae76f79"}
+  ],
+  "default_variant": "white_grey",
+  "preview": {"file": "../preview.png", "sha256": "af6ceee4bc9a7873a61cdf7d220600aa4ee31161da560ebbee49c6688507cc0e"},
+  "hero": false
+}
