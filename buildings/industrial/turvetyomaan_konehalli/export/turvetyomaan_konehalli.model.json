@@ -1,0 +1,44 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "turvetyomaan_konehalli",
+  "path": "buildings/industrial/turvetyomaan_konehalli",
+  "source": {"commit": "1c0287709db0e3563d33c9a375e3a0f17fb3857c", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-11.98, 0.0, -5.98], "max": [11.98, 6.3914, 5.98]},
+  "footprint": [
+    [-11.68, -5.48],
+    [11.68, -5.48],
+    [11.68, 5.48],
+    [-11.68, 5.48]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 242.46}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [5.12, 0.0, 5.48], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "machines_large", "kind": "vehicle", "position": [-7.23, 0.0, 5.48], "facing": [0.0, 0.0, 1.0], "width_m": 5.5, "height_m": 5.0, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "machines", "kind": "vehicle", "position": [0.27, 0.0, 5.48], "facing": [0.0, 0.0, 1.0], "width_m": 4.5, "height_m": 4.5, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "service_rear", "kind": "service", "position": [7.12, 0.0, -5.48], "facing": [0.0, 0.0, -1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "turvetyomaan_konehalli_lod0.glb", "triangles": 1036, "sha256": "bf4dc73a346ae29636ba171b527e96aa8f72fb6da84029fa601ec26be2d1d1ed"},
+    {"file": "turvetyomaan_konehalli_lod1.glb", "triangles": 784, "sha256": "a6c9949edec8c0cde54cac82c7d1ba650baee6723f795ba82198b89063244d63"},
+    {"file": "turvetyomaan_konehalli_lod2.glb", "triangles": 476, "sha256": "9e3f78b7123c16f6112b906106501d4c39b61e77559bc0612bc444d8688f2f50"},
+    {"file": "turvetyomaan_konehalli_lod3.glb", "triangles": 352, "sha256": "2eb2e9381e888bcad6a5e5f3a3b8353f1c0fe2ca8561f9add9c5fcc7b0d751ea"}
+  ],
+  "textures": {
+    "orm": {"file": "turvetyomaan_konehalli_orm.png", "sha256": "5562e78949ac84ce0f49c11356e1b105bfd8bda3eb092652827cbecbeaf39d5a"},
+    "normal": {"file": "turvetyomaan_konehalli_normal.png", "sha256": "573a7a2acfe84bd0cfeb8dd0201fbf2f9a8730baa08f98c4a65c64ca29d87032"},
+    "emission": {"file": "turvetyomaan_konehalli_emission.png", "sha256": "cba09790a5b23ffab4d622964d86ab2f22fa235c4d95f688756d2ab9edb7dd77"}
+  },
+  "variants": [
+    {"id": "light_grey", "albedo": "turvetyomaan_konehalli_albedo_light_grey.png", "sha256": "4eb996a2acb5c4fa2ac69e1532dfc4c2309b2866f619deab0165da5d54f89f99"},
+    {"id": "faded_green", "albedo": "turvetyomaan_konehalli_albedo_faded_green.png", "sha256": "ea3ad7103adc3d85a27e089fd90986afc2782801b3085923b4d764434771856a"},
+    {"id": "dull_red", "albedo": "turvetyomaan_konehalli_albedo_dull_red.png", "sha256": "a6a04f34cc327456cc0ed96b06ffaeea6035b645292eef01ff5db08a48692bbd"}
+  ],
+  "default_variant": "light_grey",
+  "preview": {"file": "../preview.png", "sha256": "9addeef1d197f53292b1d1b74ba13be8cf93d1808ac3e64524f447f143c70663"},
+  "hero": false
+}
