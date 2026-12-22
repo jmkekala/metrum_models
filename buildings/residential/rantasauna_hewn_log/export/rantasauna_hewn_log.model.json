@@ -3,7 +3,7 @@
   "version": 4,
   "name": "rantasauna_hewn_log",
   "path": "buildings/residential/rantasauna_hewn_log",
-  "source": {"commit": "d06b7347e0121d16fd71b4f3c3e6224640b75c23", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "f5ef55f5cfe84d1f251339e76b6a60e225befd34", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-2.29, 0.0, -3.2], "max": [2.29, 4.1, 3.2]},
   "footprint": [
