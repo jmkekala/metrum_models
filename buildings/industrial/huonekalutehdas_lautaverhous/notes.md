@@ -141,7 +141,7 @@ wing, one on the store's right wall.
 | --- | ---: | ---: |
 | `LOD0` | 5,784 | 12,000 |
 | `LOD1` | 3,732 | 4,000 |
-| `LOD2` | 1,458 | 1,500 |
+| `LOD2` | 1,492 | 1,500 |
 | `LOD3` | 494 | 500 |
 
 At `LOD0` the pipes take 836, the ladders, cage, walkway, guards and rails
@@ -161,7 +161,7 @@ factory of this size has.
 | Wall ladder | all rungs | every second | every fourth | bare rails |
 | Roof ladder, walkway | posts, all rungs | every second rung | every sixth | none |
 | Snow guards | posts, two rails | thinner | one rail | none |
-| Fans | drums on curbs | the same, 8-sided | square blocks | three-sided |
+| Fans | drums on curbs | the same, 8-sided | square blocks | wedges, broad side to the rear |
 | Dock stair | treads, rails | treads, rails | treads | one slope |
 | Shelter | pads round the door | the same | the same | painted |
 | Board piles | six | six | four | three |
@@ -189,15 +189,19 @@ largest of the views:
 | Pair | 50°, day | 75°, day | Night, either |
 | --- | ---: | ---: | ---: |
 | `LOD0`/`LOD1` | 0.72 | 0.89 | 0.18 |
-| `LOD1`/`LOD2` | 2.50 | 1.00 | 0.86 |
-| `LOD2`/`LOD3` | 1.96 | 0.81 | 0.60 |
+| `LOD1`/`LOD2` | 2.66 | 1.18 | 0.86 |
+| `LOD2`/`LOD3` | 2.02 | 0.97 | 0.61 |
+
+With the sun behind, at 50°, the largest are 3.92 and 2.10, both from the right;
+from eye height at 75° no pair passes 0.9.
 
 - `LOD1`/`LOD2`: the largest difference, from the right at 70 m, is the silos'
   shading going from twelve facets to eight, and the cage going. The reveals'
   shadows and the stair's rails go too.
-- `LOD2`/`LOD3`: at 120 m and 50° the two vents, the silo's ladder, the
-  cyclones' outlets and, in the shade of the left side, the two downpipes are
-  seen to go on a close look. The silos, cyclones, duct, stacks, valleys, sign,
+- `LOD2`/`LOD3`: at 120 m and 50° the two vents, the walkway, the silo's
+  ladder, the cyclones' outlets and, in the shade of the left side, the two
+  downpipes are seen to go on a close look, and the silos lose the glint of
+  their corrugation. The silos, cyclones, duct, stacks, valleys, sign,
   casings and corner boards stay. No distance override.
 
 Consumer switching and performance are not measured here.
@@ -207,7 +211,7 @@ Consumer switching and performance are not measured here.
 The validator's hidden-surface test finds:
 
 - 464 of 5,784 triangles at `LOD0` (8.0 %, 129 m² of it vertical), 270 at
-  `LOD1` and 103 at `LOD2`. The area is the store's: its walls behind the piles
+  `LOD1` and about a hundred at `LOD2`. The area is the store's: its walls behind the piles
   and the faces the piles turn to one another 0.1 m apart. The rest is
   brackets, bar ends and pipe backs.
 - 56 of 494 at `LOD3` (11.3 %, 225 m² vertical): the same and the 2 mm slots
@@ -236,15 +240,15 @@ albedos, six unique textures in all.
   Deviations: 48 on the board door and the silos, 32 along the stacks' sides,
   24 on the store's inside, 21–40 on the cones, cyclones and fans, 20 on the
   corner boards' height; the roof band 64 along the eave and 12 up the slope;
-  12–16 on `LOD3`'s wall pictures, 12 up the silos of `LOD2` and `LOD3`.
+  12–16 on `LOD3`'s wall pictures and 12 up its silos.
 - **Layout** (`facade_atlas.py`): the board band at the bottom, V the height
   from the ground; doors, windows, silo sheet, stacks and sign above; then the
   roof and eave bands. Bands wrap in U every 16 m. Floor slabs, flat patches
   and `LOD3`'s wall pictures at the top. A gable's tip samples the boards
   lower down.
-- **Far pictures** (`far()`): `LOD3`'s walls and the far silos are composed
-  from the finished maps, filtered in linear values, so the rings and the
-  windows keep their places.
+- **Far pictures** (`far()`): `LOD3`'s walls and silos are composed from
+  the finished maps, filtered in linear values, so the rings and the windows
+  keep their places.
 - **Supersampling:** `atlas.SS` = 4.
 - **Relief** in the height channel: battens 20 mm, casings 22 mm, roof seams
   32 mm, drip board 34 mm, letters 35 mm, silo corrugation ±8 mm and flanges
@@ -332,8 +336,8 @@ Checked here:
   dock, entrance, store, roof plant, valleys and silos. Corrected after them:
   a closed void under the wing's ridge, rings that changed size and a cap that
   turned pointed between the silos' tiers, a glaring slope in place of the
-  stair, blank wall over the wing's roof on the far tiers, and glass rougher
-  than its band.
+  stair, blank wall over the wing's roof on the far tiers, `LOD3` fans that
+  read as arrowheads, and glass rougher than its band.
 - Tier pairs at the distances above by day and night, mip stress renders in
   every colour.
 - Every solid of every exported tier: closed, wound one way, positive volume.

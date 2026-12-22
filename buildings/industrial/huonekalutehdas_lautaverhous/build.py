@@ -677,8 +677,9 @@ def silo(y, level):
                 turned(x, y, [(0.26, S_CONE + 0.1 + GAP), (CY_R, CY_Z0), (CY_R, CY_Z1 + 0.15)], 6,
                        [("cyc", 0.0, v(CY_Z0)), ("cyc", v(CY_Z0), v(CY_Z1)), g, d])]
     if level == 2:
-        return [turned(x, y, [(r, 0.0), (r, S_EAVE), (0.26, S_CONE), (CY_R, CY_Z0), (CY_R, CY_Z1)], n,
-                       [skin, cone, ("cyc", v(S_CONE), v(CY_Z0)), ("cyc", v(CY_Z0), v(CY_Z1)), g, d]),
+        return [turned(x, y, [(r, 0.0), (r, zm), (r, S_EAVE), (0.26, S_CONE), (CY_R, CY_Z0),
+                              (CY_R, CY_Z1)], n,
+                       [("silo", 0.0, h), ("silo", 0.0, h), cone, ("cyc", v(S_CONE), v(CY_Z0)), ("cyc", v(CY_Z0), v(CY_Z1)), g, d]),
                 turned(x, y, [(0.20, CY_Z1 + GAP), (0.20, CY_TOP)], 4, [g, d, d])]
     prof = [(r - 0.10, 0.0), (r - 0.10, S_FOOT), (r, S_FOOT), (r, zm), (r, S_EAVE),
             (0.26, S_CONE), (CY_R, CY_Z0), (CY_R, CY_Z1), (0.22, CY_Z1 + 0.06), (0.22, CY_TOP)]
@@ -745,6 +746,9 @@ def fan(cx, level):
     side = lambda co: (sx, sy + (co.z - z - 0.34) * 40.0)               # noqa: E731
     top = lambda co: (x + w / 2 + (co.x - cx) / 1.0 * w, y + h / 2 + (co.y - FAN_Y) / 1.0 * h)  # noqa
     foot = z - TAN * FAN_B - SUNK
+    if far(level):              # a wedge, its broad side down the slope to the rear
+        ring = [(cx - 0.36, FAN_Y + 0.36), (cx, FAN_Y - 0.36), (cx + 0.36, FAN_Y + 0.36)]
+        return [seated(SB.prism(Builder(), ring, foot, z + 0.70, P("galv"), top, P("drum")), on_hall)]
     if not cut(level):
         return [seated(turned(cx, FAN_Y, [(0.34, foot), (0.34, z + 0.70)], n,
                               [P("galv"), top, P("drum")]), on_hall)]

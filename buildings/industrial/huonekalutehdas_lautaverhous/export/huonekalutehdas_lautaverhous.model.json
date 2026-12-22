@@ -3,7 +3,7 @@
   "version": 4,
   "name": "huonekalutehdas_lautaverhous",
   "path": "buildings/industrial/huonekalutehdas_lautaverhous",
-  "source": {"commit": "16a06fc462a15ba667561a9e800a451ffa0ceed3", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "b6fb3fc0bd956a7b1e0aaf58db113e483495f638", "dirty": true, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-23.14, 0.0, -13.74], "max": [23.14, 11.5, 13.74]},
   "footprint": [
@@ -36,8 +36,8 @@
   "lods": [
     {"file": "huonekalutehdas_lautaverhous_lod0.glb", "triangles": 5784, "sha256": "583b69cca9371451bba3c15603a90ddc522c65ac91830ddd76f0528081d16997"},
     {"file": "huonekalutehdas_lautaverhous_lod1.glb", "triangles": 3732, "sha256": "d11012a5fbd7d7bda9e117fc883f7c5a8cc3f490032019b88f9673f4115ab98f"},
-    {"file": "huonekalutehdas_lautaverhous_lod2.glb", "triangles": 1458, "sha256": "ff7672ba3ec6f02f1d707444fe08698a7499a017252e80c5ba3bb84f9ff08156"},
-    {"file": "huonekalutehdas_lautaverhous_lod3.glb", "triangles": 494, "sha256": "d9a799bd932af068b987845292047232faf6ecb12168ed9d16bc8c6d2e4df62c"}
+    {"file": "huonekalutehdas_lautaverhous_lod2.glb", "triangles": 1492, "sha256": "801e4b18d0fa756db3cf900b45be1ccdc2798b3e27feeed29bf0573c7380217b"},
+    {"file": "huonekalutehdas_lautaverhous_lod3.glb", "triangles": 494, "sha256": "92e05c68bf478da2427419b035d2b602d87aa5216605838ade31fb8ca8ba0b4f"}
   ],
   "textures": {
     "orm": {"file": "huonekalutehdas_lautaverhous_orm.png", "sha256": "993e5a02d7c635a25c17b804b0ace17b264dd9ed8d5f4fa0cfc7ec0b5846a45a"},
@@ -50,6 +50,6 @@
     {"id": "dark_brown_boards", "albedo": "huonekalutehdas_lautaverhous_albedo_dark_brown_boards.png", "sha256": "46c39503ab93ff62b9162211d36e02a0782f2c2d46f5ef787e01b16fcf824cbd"}
   ],
   "default_variant": "straw_yellow",
-  "preview": {"file": "../preview.png", "sha256": "e8d202400b08c10c6c689bb570db964535e000a47a6fd550ba91078dcd142497"},
+  "preview": {"file": "../preview.png", "sha256": "0c5524a314a76a1cd6ff986c0d3f284610e3053eb76d491e16e4df8673d31d59"},
   "hero": false
 }

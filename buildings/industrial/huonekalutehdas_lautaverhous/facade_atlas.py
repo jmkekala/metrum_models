@@ -24,7 +24,7 @@ The sheet, in rows from the bottom:
                                   cyclone, roof fan
     y 538 .. 634   unique         window, stacks' sides, the store's inside, the
                                   dock's concrete, louvre, corner board, and the
-                                  far tiers' silo, composed like the walls below
+                                  LOD3 silo, composed like the walls below
     y 642 .. 690   unique         the sign on its boards, the canopy's fascia
                                   with the lamp
     y 700 .. 812   ROOF, EAVE     bands tiling in U
@@ -602,7 +602,7 @@ FAR = {
     "far_rear": ((320, _F2, 360, 49), HX1, HALL_H, (1, 1), None,
                  [("win", HX1 - x, _ws) for x in REAR_WIN] + [("walk", HX1 - REAR_DOOR, 0.0)]
                  + [("louvre", HX1 - x, LOUVRE_Z) for x in REAR_LOUVRE]),
-    "far_silo": ((868, B, 80, 96), 160 / 48.0, 8.0, (0, 0), None, []),      # half round
+    "far_silo": ((868, B, 80, 96), 160 / 48.0, 8.0, (0, 0), None, []),      # LOD3's, half round
 }
 
 
