@@ -3,7 +3,7 @@
   "version": 4,
   "name": "tukkipino_teraspylvaat",
   "path": "buildings/industrial/tukkipino_teraspylvaat",
-  "source": {"commit": "e5bbf16dca5a7031169907d2a7a1fe9925708bea", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "70104b7dcc77bcb36b85b9d79754ad8d73094cb5", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-6.8, 0.0, -2.55], "max": [6.8, 4.2, 2.55]},
   "footprint": [
