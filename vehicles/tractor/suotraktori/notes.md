@@ -227,10 +227,9 @@ Done here: validator `vehicle_tractor` 0 FAIL; the review sheet looked at
 in two rounds (after the first: thicker mudguards, deeper outer rims,
 20-sided tyres, less dust on the tyres, the ballast's shape, the screen's
 lower corners); lamps, night set and lit cabin seen lit; white, dark grey
-and red paint; steer ±35°.
-
-Pending here: the pair with the wagon coupled, straight and turned, and
-its clearance (`vehicle_checks.py --train`).
+and red paint; steer ±35°. The pair with the wagon: `vehicle_checks.py
+--train` passes, nearest 20.0 mm through −45° to +45°, 14.600 m coupled
+and straight; the coupled frames straight and turned both ways looked at.
 
 Pending in the consumer: mip filtering, tier switches in motion, the twin
 pairs' steering about their middle, the tow point with a moving wagon.

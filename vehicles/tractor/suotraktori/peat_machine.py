@@ -55,7 +55,7 @@ PEAT = (113, 88, 66)                   # dry peat, the set's dust
 
 (M_PAINT, M_DARK, M_STEEL, M_TRIM, M_RUBBER, M_TYRE, M_RIM, M_HUB, M_HOLE, M_SEAL,
  M_HOUSING, M_PLATE, M_GLASS, M_ROOF, M_WORN, M_BELT, M_RED, M_WHITE, M_GREY,
- M_CAST, M_FAR) = range(1, 22)
+ M_CAST, M_FAR, M_GALV) = range(1, 23)
 M_LENS = {"red": 40, "amber": 41, "white": 42}
 # The painted panels' base, 0.76 linear: with seams and wear the field
 # resolves to about 0.75.
@@ -67,7 +67,7 @@ BASE = {
     M_HOUSING: (58, 59, 61), M_PLATE: (232, 232, 226), M_GLASS: (54, 58, 62),
     M_ROOF: (70, 72, 75), M_WORN: (132, 128, 122), M_BELT: (46, 45, 44),
     M_RED: (156, 42, 36), M_WHITE: (224, 224, 218), M_GREY: (112, 115, 118),
-    M_CAST: (64, 62, 60), M_FAR: (50, 54, 58),
+    M_CAST: (64, 62, 60), M_FAR: (50, 54, 58), M_GALV: (166, 169, 170),
 }
 LENS_UNLIT = {"red": (124, 26, 24), "amber": (196, 118, 34), "white": (184, 186, 186)}
 for _n, _m in M_LENS.items():
@@ -78,11 +78,11 @@ SURFACE = {  # roughness, metallic
     M_HOLE: (0.90, 0.0), M_SEAL: (0.80, 0.0), M_HOUSING: (0.50, 0.3), M_PLATE: (0.45, 0.0),
     M_GLASS: (0.08, 0.0), M_ROOF: (0.58, 0.0), M_WORN: (0.36, 0.9), M_BELT: (0.82, 0.0),
     M_RED: (0.45, 0.0), M_WHITE: (0.45, 0.0), M_GREY: (0.55, 0.0), M_CAST: (0.70, 0.2),
-    M_FAR: (0.15, 0.0),
+    M_FAR: (0.15, 0.0), M_GALV: (0.52, 0.3),
 }
 for _m in M_LENS.values():
     SURFACE[_m] = (0.12, 0.0)
-STEEL_IDS = (M_PAINT, M_DARK, M_STEEL, M_HOUSING, M_RIM, M_WORN, M_GREY, M_CAST)
+STEEL_IDS = (M_PAINT, M_DARK, M_STEEL, M_HOUSING, M_RIM, M_WORN, M_GREY, M_CAST, M_GALV)
 
 
 # ================================================================ the sheet
