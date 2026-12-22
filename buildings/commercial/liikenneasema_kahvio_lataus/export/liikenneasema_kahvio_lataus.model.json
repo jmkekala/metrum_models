@@ -1,0 +1,49 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "liikenneasema_kahvio_lataus",
+  "path": "buildings/commercial/liikenneasema_kahvio_lataus",
+  "source": {"commit": "fe3689bc209abc38ba2422e5dc9b0ee53eddce54", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-13.5, 0.0, -15.0], "max": [13.5, 5.8, 15.0]},
+  "footprint": [
+    [-4.5, -15.0],
+    [13.5, -15.0],
+    [13.5, -4.0],
+    [-4.5, -4.0]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 198.0}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "main", "kind": "entrance", "position": [4.5, 0.0, -4.0], "facing": [0.0, 0.0, 1.0], "width_m": 2.0, "height_m": 2.3, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "service", "kind": "service", "position": [10.5, 0.0, -15.0], "facing": [0.0, 0.0, -1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "passages": [
+    {"id": "lane_a", "position": [13.5, 0.0, 0.8], "forward": [-1.0, 0.0, 0.0], "width_m": 5.5, "length_m": 27.0, "clear_height_m": 4.8, "through": true},
+    {"id": "lane_b", "position": [13.5, 0.0, 8.0], "forward": [-1.0, 0.0, 0.0], "width_m": 6.5, "length_m": 27.0, "clear_height_m": 4.8, "through": true},
+    {"id": "lane_c", "position": [13.5, 0.0, 13.725], "forward": [-1.0, 0.0, 0.0], "width_m": 2.55, "length_m": 27.0, "clear_height_m": 4.8, "through": true},
+    {"id": "charging", "position": [-9.5, 0.0, 15.0], "forward": [0.0, 0.0, -1.0], "width_m": 8.0, "length_m": 24.6, "clear_height_m": 4.8, "through": false}
+  ],
+  "lods": [
+    {"file": "liikenneasema_kahvio_lataus_lod0.glb", "triangles": 4830, "sha256": "1506b02ef4dccdd2a9a3831edcbaab1f7f8b47479702fa469cfe65437c6785f8"},
+    {"file": "liikenneasema_kahvio_lataus_lod1.glb", "triangles": 2046, "sha256": "cc70f012d13a9b615d9526a7e1c1d7e8b060fc7bc73b42f76b76146865551c55"},
+    {"file": "liikenneasema_kahvio_lataus_lod2.glb", "triangles": 1006, "sha256": "a8b39c42c3688d22c04161dd556f8f865ed599012cf291616f7883b3990d75fb"},
+    {"file": "liikenneasema_kahvio_lataus_lod3.glb", "triangles": 498, "sha256": "24af9d5995ad96a313fe8e15c1c395d21a055553c7b8734a19c6eb4e9d9efa46"}
+  ],
+  "textures": {
+    "orm": {"file": "liikenneasema_kahvio_lataus_orm.png", "sha256": "0fa3ed34b16507686a0e03f4769d125297448ab0a8ce342f575379737f07c8ae"},
+    "normal": {"file": "liikenneasema_kahvio_lataus_normal.png", "sha256": "59e0d7baff4b83ec85fd13504a08634304e24e34275796fcc42ad3a4f1325d58"},
+    "emission": {"file": "liikenneasema_kahvio_lataus_emission.png", "sha256": "76258876d5112bf2a174359447f739ab467eee2e43c0b7054da21f263b3994ae"}
+  },
+  "variants": [
+    {"id": "graphite_white", "albedo": "liikenneasema_kahvio_lataus_albedo_graphite_white.png", "sha256": "712987209bf05c4ff92862992474786dbde951bba82e1aea75c96036efd07f03"},
+    {"id": "bronze_grey", "albedo": "liikenneasema_kahvio_lataus_albedo_bronze_grey.png", "sha256": "c1bfce85bb235a12bbc36c1da02a986f60b407b2657db404e6be09b58aacd51f"},
+    {"id": "larch_graphite", "albedo": "liikenneasema_kahvio_lataus_albedo_larch_graphite.png", "sha256": "c4a91c8de0093071ce1f69eeb6dfc4c856c9c8f30c21f4f2dd7f0587f91195c7"},
+    {"id": "burgundy_light_grey", "albedo": "liikenneasema_kahvio_lataus_albedo_burgundy_light_grey.png", "sha256": "51b4b81ff7a13077b6e6c63adac3ebec2cc10c7df3de2fad4f6ba2eca8069a55"}
+  ],
+  "default_variant": "graphite_white",
+  "preview": {"file": "../preview.png", "sha256": "20668c362438bff456107b5ace3daf579c7b1d63ba929ba93d8c0c4d0d4cf2a6"},
+  "hero": false
+}
