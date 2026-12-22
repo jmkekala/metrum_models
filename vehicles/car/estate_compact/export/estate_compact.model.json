@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "estate_compact",
   "path": "vehicles/car/estate_compact",
-  "source": {"commit": "935e711e77b199d20cf64b8005c5990ff5b8ba91", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "f079d81d28f00f7217171136d6872d4974bd92b5", "dirty": true, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.01, 0.0, -2.24], "max": [1.01, 1.468, 2.24]},
   "body": {
@@ -74,7 +74,7 @@
     {"file": "estate_compact_lod3.glb", "triangles": 40, "sha256": "d6247f3d7f74e02ec7df88f65709697f23807156c0e48d5c638ce3660f1b7857", "wheel_parts": false, "lamp_ids": false, "glass_ids": false}
   ],
   "textures": {
-    "orm": {"file": "estate_compact_orm.png", "sha256": "a7b6e98b11b0a002c5057d93bbd9cc540ecd1c2ec6772435e4d1b3c544f29dc6"},
+    "orm": {"file": "estate_compact_orm.png", "sha256": "23ea8397b1233dc08c446d140186e5de5214e69d07ec68499b3f67cfb25c6d3f"},
     "emission": {"file": "estate_compact_emission.png", "sha256": "14202068e85350aa1d846fe4dd94b0e031ab1b5ae28baed557ee610e3b161f5d"},
     "normal": {"file": "estate_compact_normal.png", "sha256": "871e0c473bceb7c3f1c1b029b465e76eeb337a1357e7304c5b5e1e908a064647"}
   },
@@ -82,5 +82,5 @@
     {"name": "plain", "albedo": {"file": "estate_compact_albedo_plain.png", "sha256": "2c52ba4c999419286a7bf1a6798c61751695d4e7231f587da8aacfa2a8b1911d"}, "paint": true}
   ],
   "default_variant": "plain",
-  "preview": {"file": "preview.png", "sha256": "6afb0f5076a193958310545bafe48e782d8d5a410d6fcbbddab861b07a4cb62d"}
+  "preview": {"file": "preview.png", "sha256": "5a467526a2ffc3496297cf72a4029589e6b4742173f0c4bdea82213dd6d9c1c4"}
 }
