@@ -110,6 +110,23 @@ holds the plan box with its sill, widened to x 0.895.
 The roof runs 0.045 past the glass's head and ends in the upright edge;
 the face under it, down to the glass, is black.
 
+### Authored normals
+
+Behind the sliver's rear end (s 3.56) the pillar turns into the tail on a
+few long faces that fan from one vertex, and normals averaged from those
+faces swing from vertex to vertex. On LOD0 and LOD1 the painted skin there
+carries authored corner normals instead (`SMOOTH_NORMALS` in the shape
+file, `car_kit.smooth_normals()`): from s 3.38 back and from z 0.78 up,
+both sides, each smooth fan takes the normal of a quadric fitted to the
+loft's points within about 0.3 m of its vertex, blended into the ordinary
+normal over 0.12 m at the region's edge and between x 0.60 and 0.40 across
+the tail. Sharp edges split fans as elsewhere, so the glass, trim and
+spoiler edges keep their break, and the shoulder crease keeps its lean. It
+moves 518 corners on LOD0 and 322 on LOD1 (438 and 276 of them on painted
+faces, the rest on the tail lamps' faces that share a smooth fan with the
+paint), by up to 54 degrees on LOD0 and 62 on LOD1, 12 and 14 on average;
+no vertex, face, UV or id changes, and LOD2 and LOD3 are untouched.
+
 ## Wheels
 
 Four parts (1 front left, 2 front right, steering; 3 rear left, 4 rear
@@ -266,9 +283,11 @@ its arch bands are modelled over the arches' tops only. LOD1 and LOD2 have
 no bumper reflectors. LOD2's roof is flat between the header and the
 sliver's rear end, 0.07 m under LOD0's crown, and it shows the wheels'
 upper parts and the arch bands as pictures on its side faces. LOD2 has no
-stop lamp (Lamps). The D-pillar's top, between the side glass's head and
-the spoiler's tip, is a few long skewed faces and shades a little unevenly
-close up.
+stop lamp (Lamps). The D-pillar and the quarter behind the sliver are still
+a few long faces that fan from the glass's corners and the spoiler's tip;
+their normals are authored (Construction), so the highlight is one band
+from the sliver's rear corner down to the tail lamp, but the faces' own
+outline is unchanged and shows as a faint kink beside the spoiler's tip.
 
 ## Texture set
 
@@ -328,6 +347,10 @@ only, keep originals, apply, Draco and meshopt off). Rebuild:
 atlas uses two options of `scripts/car_atlas.py` that are off by default:
 the wheel's `slot` and the per-car `rough` table.
 
+The `NORMAL` accessor of LOD0 and LOD1 carries the authored normals of the
+rear quarter (Construction); `car_kit.Build` checks them on the joined
+tier, and they were read back from the exported files.
+
 ## Review status
 
 Done here: the validator (0 FAIL; WARN: LOD2 has no stop lamp, see Lamps);
@@ -346,6 +369,13 @@ reads as a different, taller car by its dark band, nose, side glass and
 tail); the mip review. A generic composite: no badge, centre mark or
 signature shape.
 
+The rear quarter's highlight after the authored normals: rear quarter,
+side, above and rear views in red, white and dark grey paint and under a
+second sun direction, LOD0 and LOD1, and both at 30 m, each against the
+same view before; the exported `NORMAL` accessors against the tier meshes
+and against the earlier export (normals differ only inside the region;
+positions, UVs and ids are the same).
+
 Pending in the consumer: tier switching and screen-size thresholds, texture
 filtering and compression, paint multiplication through B, lamp and cabin
 lighting from the ids, wheel spin and steer.
@@ -357,6 +387,10 @@ this asset.
 
 ## Revision log
 
+- 2026-12-22, rear quarter: authored corner normals on LOD0 and LOD1
+  (`SMOOTH_NORMALS`), for a starburst on the D-pillar and a crumple over
+  the tail lamp. No geometry, UV, id or texture change; triangle counts as
+  before.
 - 2026-12-22, third pass: grown trim and glass outlines filled whole
   (`grow_exact`): the edges of both intakes, which broke into steps, are
   straight.
