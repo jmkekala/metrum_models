@@ -53,6 +53,8 @@ GLYPHS = {
     # Arms from the stem; the middle one shorter.
     "E": (0.60, [[(0.60, 1.00), (0.00, 1.00), (0.00, 0.00), (0.60, 0.00)],
                  [(0.00, 0.50), (0.48, 0.50)]]),
+    "H": (0.68, [[(0.00, 0.00), (0.00, 1.00)], [(0.68, 0.00), (0.68, 1.00)],
+                 [(0.00, 0.50), (0.68, 0.50)]]),
     "I": (0.00, [[(0.00, 0.00), (0.00, 1.00)]]),
     # Arm and leg are one polyline through a vertex on the stem: at any weight
     # a sign uses, 0.02 em is inside the stem's own half-width, so the
