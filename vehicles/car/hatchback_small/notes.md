@@ -173,13 +173,13 @@ cabin is `glazing.night_rooms()` at 0.25 on the glass texels.
 Painted panels (B = 1) are neutral grey 228 sRGB before wear: the panel
 field (the area-weighted median of the painted texels, LOD0 and LOD1)
 measures 0.761 linear. The area-weighted painted mean per tier, linear:
-LOD0 0.716, LOD1 0.713 (-0.4 %), LOD2 0.678 (-5.4 %), LOD3 0.710 (-0.9 %).
+LOD0 0.724, LOD1 0.721 (-0.4 %), LOD2 0.679 (-6.3 %), LOD3 0.710 (-2.0 %).
 Panel gaps (doors, tailgate, fuel flap on the right rear quarter, the
 bumpers' joints, the roof's hinge line) and the bonnet's shut lines are
 dark gap lines with a groove in the height channel. Drawn on the paint: the
 handles (a raised grip over a scallop) under the shoulder crease, the
-doors' lower break, the door frames above the window seal and down the
-C-pillar behind the rear pane, the waist seal, the roof's ditches, the
+doors' lower break, the door frame's line down the C-pillar behind the
+rear pane, the waist seal, the roof's ditches, the
 tailgate's handle recess, the front lip's chamfer. Unpainted: the black
 sill trim and bumper lips (body rows of their own on every tier), the cowl,
 the mouth (a diagonal lattice of 10 mm bars on a 44 mm pitch over darkness
@@ -265,11 +265,17 @@ and LOD2 the front door pane's quad runs from the cowl to the header with
 no station between, so a sliver of it (38 cm2 on LOD1, 96 cm2 on LOD2) lies
 along the belt facing up. LOD2's roof is flat between the header and the
 rear pane's end, it shows the wheels' upper parts as pictures on its side
-faces, and it has no stop lamp, daytime strips or front plate (Lamps). The
-light band over the side glass from the rear three-quarter is the sun's
-highlight on the door frames' relief, on every tier alike.
+faces, and it has no stop lamp, daytime strips or front plate (Lamps). No
+frame line is drawn over the side glass: the side island sees the roof's
+edge there edge-on, and a line on it broke into steps. The side glass's
+head seal and the rear pane's rear-edge seal are drawn on the glass's own
+faces, 14 mm wide just inside the edge.
 
 ## Texture set
+
+Above the belt, a painted face that its island sees at under half its area
+(the rear pillar's rounding) lies on the plain paint patch by its own plane
+(`SQUEEZED`), so its highlight is not broken up by squeezed texels.
 
 One 1024 atlas at 128 texels/m: albedo `plain`, ORM, normal, emission and
 `glass_texels.png`, all 1024, no alpha; five unique textures, four shipped.
@@ -349,6 +355,11 @@ this asset.
 
 ## Revision log
 
+- 2026-12-22, third round: the side glass's head seal and the rear pane's
+  rear-edge seal moved onto the glass's own faces, and the frame line over
+  the glass removed: both lay on the roof's edge, which the side island
+  sees edge-on, and broke into light steps. The rear pillar's rounding put
+  on the plain paint patch (`SQUEEZED`).
 - 2026-12-22, second round: an upper grille between the headlamps, where
   the nose had been plain paint: a slim slot of upright fins under the
   bonnet's edge, its own shape and pattern in the catalog, no centre

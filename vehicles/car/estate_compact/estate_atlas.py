@@ -30,6 +30,10 @@ ASSET = S.ASSET
 VARIANTS = [("plain", True)]
 DEFAULT_VARIANT = "plain"
 
+# the B- and C-pillars' black-outs are gloss black tape, as dark and as
+# glossy as the glass beside them, not a satin that shines light grey
+OPTS = dict(rough={"pillar": (0.10, 0.0)})
+
 SEAM = car_atlas.SEAM
 DOOR_FOOT = S.Z_MID["S1"] + 0.012   # the doors' lower edge, over the sill cover
 # the doors' shut lines, s: the front door's front edge, the line between

@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "hatchback_small",
   "path": "vehicles/car/hatchback_small",
-  "source": {"commit": "ee09dc741505ea799da467353bd69498210844c6", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "3eaedc1556fb1fdba067f7239f55c82a874702fc", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-0.98, 0.0, -2.0], "max": [0.98, 1.4783, 2.0]},
   "body": {
@@ -67,19 +67,19 @@
   "coupling": null,
   "interior": null,
   "lods": [
-    {"file": "hatchback_small_lod0.glb", "triangles": 2708, "sha256": "cd90d9b2087a1fda25ce7e81b026c48ce80a2f54b1579413b34e13474bc053ba", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
-    {"file": "hatchback_small_lod1.glb", "triangles": 886, "sha256": "8ba2d6c0a865de815b818cf1c56bb8d057789146bdbeabd4caf7bf34375810aa", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
+    {"file": "hatchback_small_lod0.glb", "triangles": 2708, "sha256": "2414b2126f3502b8b7b8dad214cb20527fca7b4b39ea00a5a0bfe5130e33efad", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
+    {"file": "hatchback_small_lod1.glb", "triangles": 886, "sha256": "f9010c75f89cf10b4e6e160752313877d0f102b1137f15572c83caee6b27e1ad", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
     {"file": "hatchback_small_lod2.glb", "triangles": 202, "sha256": "32f2fc38f41149b8bad752c275ddbc231db880dcb61833f2959be99b565e22d9", "wheel_parts": false, "lamp_ids": true, "glass_ids": true},
     {"file": "hatchback_small_lod3.glb", "triangles": 40, "sha256": "ca6b7ffdc6691517a69307d2ab89dc0b3928fedd358a29003ef0baaa89497a77", "wheel_parts": false, "lamp_ids": false, "glass_ids": false}
   ],
   "textures": {
-    "orm": {"file": "hatchback_small_orm.png", "sha256": "ff427057f2f57d9ff95770e12d7328274d9a018f6d68afb84e1c46450d67e753"},
+    "orm": {"file": "hatchback_small_orm.png", "sha256": "64b3d186e4f4c7fd1df901881c0a5c6c53442c3413113cc8fb3f494c568d85ca"},
     "emission": {"file": "hatchback_small_emission.png", "sha256": "aa57cc53eaf5931306b913ee522d3eed34ff3f4a5a82de3fd394ef3af218ce3a"},
-    "normal": {"file": "hatchback_small_normal.png", "sha256": "bd94014b86456f4e6bfe2ef5e1ae60c417441d89a62bd1f1c9393a0969bbb969"}
+    "normal": {"file": "hatchback_small_normal.png", "sha256": "c5b28f0da583d48b4ea9ecbbf616b30e42080fa3782e366aef43b62dc0e81648"}
   },
   "variants": [
-    {"name": "plain", "albedo": {"file": "hatchback_small_albedo_plain.png", "sha256": "eeb12a1bc846a1b21eafb2bb500d4770fdfe3d643942647434577f2cd8124138"}, "paint": true}
+    {"name": "plain", "albedo": {"file": "hatchback_small_albedo_plain.png", "sha256": "b6f84c356a8e3e585f9f604f99cde2450b3828f6bb53f002fe61c32cbd0c23b7"}, "paint": true}
   ],
   "default_variant": "plain",
-  "preview": {"file": "preview.png", "sha256": "511fedb281425b951ecbbdd3e1c65b48b59d07a1e064c980a73786da9f7161a1"}
+  "preview": {"file": "preview.png", "sha256": "7579a82225a19e85c7caf8df8b6c1d3619b2386b112f86689e36f1791bdb5b87"}
 }

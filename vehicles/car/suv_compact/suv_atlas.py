@@ -34,6 +34,7 @@ DEFAULT_VARIANT = "plain"
 # a 17 inch rim; the pillars' black-outs gloss black, like the glass
 # between them, so they do not turn grey under a low sun
 OPTS = dict(gb_s=(1.16, 4.00, 80),
+            grow_exact=True,
             wheel=dict(roll=0.320, rib=0.286, bead=(0.238, 0.246), lip=0.224, wall=0.212,
                        window=(0.080, 0.204), spoke=(0.030, 0.034, 0.124), spokes=5,
                        hub=0.068, cap=0.036, nut=(0.050, 0.0075, 0.064),

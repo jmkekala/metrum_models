@@ -190,7 +190,7 @@ glass texels.
 Painted panels (B = 1) are neutral grey 228 sRGB before wear: the panel
 field (the area-weighted median of the painted texels, LOD0 and LOD1)
 measures 0.761 linear. The area-weighted painted mean per tier, linear:
-LOD0 0.705, LOD1 0.707 (+0.3 %), LOD2 0.670 (-5.1 %), LOD3 0.723 (+2.5 %);
+LOD0 0.705, LOD1 0.707 (+0.3 %), LOD2 0.670 (-5.0 %), LOD3 0.723 (+2.5 %);
 LOD2's fall is the arch bands' black and the wheels' pictures on its
 painted side faces. Panel gaps (doors, tailgate, fuel flap on the right
 rear quarter, the bumpers' joints, the roof's hinge line) and the bonnet's
@@ -281,6 +281,9 @@ long faces and catches a broad highlight close up.
 
 ## Texture set
 
+The grown trim and glass outlines are filled whole (`grow_exact`), so the
+edges of the grille, the intakes and the lamps are straight.
+
 One 1024 atlas at 128 texels/m: albedo `plain`, ORM, normal, emission and
 `glass_texels.png`, all 1024, no alpha; five unique textures, four
 shipped. The layout is the kit's (`suv_mid_shape.py`, `R_*`): both sides
@@ -369,6 +372,12 @@ this asset.
 
 ## Revision log
 
+- 2026-12-22, fourth pass: the joint drawn under the lamps removed: it ran
+  out from the grille's foot and stopped short of the arch. The bumper
+  cover meets the grille's and the lamps' feet, and its joint is the
+  flank's, from the headlamp's tip down to the arch band. Grown trim and
+  glass outlines filled whole (`grow_exact`): the grille's ends are
+  straight.
 - 2026-12-22, third pass: the grille's mesh put on the texel grid, one
   texel a bar (it wavered close up); the front bumper cover's joint drawn
   under the lamps.
