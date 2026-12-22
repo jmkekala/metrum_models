@@ -1,0 +1,64 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "elintarviketehdas_panel_skirt",
+  "path": "buildings/industrial/elintarviketehdas_panel_skirt",
+  "source": {"commit": "ce748c059d0ff5b8031e5d9827d540ed8c643ee0", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-20.5, 0.0, -15.565], "max": [20.5, 11.5, 15.565]},
+  "footprint": [
+    [-8.45, 9.265],
+    [-20.45, 9.265],
+    [-20.45, -14.735],
+    [17.55, -14.735],
+    [17.55, -4.535],
+    [20.05, -4.535],
+    [20.05, -0.935],
+    [17.55, -0.935],
+    [17.55, 1.965],
+    [20.05, 1.965],
+    [20.05, 5.565],
+    [17.55, 5.565],
+    [17.55, 8.465],
+    [20.05, 8.465],
+    [20.05, 12.065],
+    [17.55, 12.065],
+    [17.55, 15.265],
+    [-8.45, 15.265]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 1095.0},
+    {"floor_y_m": 3.0, "area_m2": 72.0}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [-10.3344, 0.0, 9.265], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1094, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "dock_1", "kind": "vehicle", "position": [20.05, 1.2, 10.265], "facing": [1.0, 0.0, 0.0], "width_m": 2.625, "height_m": 3.0, "floor_y_m": 1.2, "storey": null, "main": false},
+    {"id": "dock_2", "kind": "vehicle", "position": [20.05, 1.2, 3.765], "facing": [1.0, 0.0, 0.0], "width_m": 2.625, "height_m": 3.0, "floor_y_m": 1.2, "storey": null, "main": false},
+    {"id": "dock_3", "kind": "vehicle", "position": [20.05, 1.2, -2.735], "facing": [1.0, 0.0, 0.0], "width_m": 2.625, "height_m": 3.0, "floor_y_m": 1.2, "storey": null, "main": false},
+    {"id": "dock_1_side", "kind": "service", "position": [18.4, 1.2, 12.065], "facing": [0.0, 0.0, 1.0], "width_m": 0.9375, "height_m": 2.125, "floor_y_m": 1.2, "storey": null, "main": false},
+    {"id": "dock_3_side", "kind": "service", "position": [18.4, 1.2, -4.535], "facing": [0.0, 0.0, -1.0], "width_m": 0.9375, "height_m": 2.125, "floor_y_m": 1.2, "storey": null, "main": false},
+    {"id": "exit_rear", "kind": "service", "position": [1.95, 0.0, -14.735], "facing": [0.0, 0.0, -1.0], "width_m": 0.9375, "height_m": 2.125, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "exit_left", "kind": "service", "position": [-20.45, 0.0, 1.265], "facing": [-1.0, 0.0, 0.0], "width_m": 0.9375, "height_m": 2.125, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "elintarviketehdas_panel_skirt_lod0.glb", "triangles": 3494, "sha256": "3c46a3d850efd3ac819cc877797c0ad73b1c19c85668eff15871859c8d488095"},
+    {"file": "elintarviketehdas_panel_skirt_lod1.glb", "triangles": 2622, "sha256": "1c9acd2cda8a0da9508d7f992e3ebac19f1d15723740ef6c38cf001fe62fe422"},
+    {"file": "elintarviketehdas_panel_skirt_lod2.glb", "triangles": 1494, "sha256": "4bed97c7109970a51b9859d8935b4ecc6c6d03462fa9ac67dea6e96be630c7bf"},
+    {"file": "elintarviketehdas_panel_skirt_lod3.glb", "triangles": 482, "sha256": "ec871dd99240c165f3832bb860ffa1a70f32090319d2ad5d73f5421493f9f7ec"}
+  ],
+  "textures": {
+    "orm": {"file": "elintarviketehdas_panel_skirt_orm.png", "sha256": "d304c83f4bc05bafb821459c27e564dccccea331a7580a420c429ad9401a840f"},
+    "normal": {"file": "elintarviketehdas_panel_skirt_normal.png", "sha256": "29d97d2f2499dbdddd6b79b7d74593090393ab9ff7c8f8a1acc5a559b527eac8"},
+    "emission": {"file": "elintarviketehdas_panel_skirt_emission.png", "sha256": "117aac8ce79a833e302110d4dd7a29998b188db0dd3a9896d715b7e0983e994d"}
+  },
+  "variants": [
+    {"id": "light_grey_graphite", "albedo": "elintarviketehdas_panel_skirt_albedo_light_grey_graphite.png", "sha256": "0e9e7874d27273eda288a7b3514dfe84e324694d0804924a333a92e33a6ff450"},
+    {"id": "cream_brown", "albedo": "elintarviketehdas_panel_skirt_albedo_cream_brown.png", "sha256": "9562382b5e76954a8cb5a780db89917e5a274625a192b8b53888007252937d22"},
+    {"id": "white_blue_grey", "albedo": "elintarviketehdas_panel_skirt_albedo_white_blue_grey.png", "sha256": "42ca13b6e06cdb6a46759ff837e50faf04765fd9038b4e0a4913c65dce27dbc3"},
+    {"id": "sand_green", "albedo": "elintarviketehdas_panel_skirt_albedo_sand_green.png", "sha256": "049e37e419aee84ad0ffb6106cc51612bab1394c12a50b555c12a9809b9d34fc"}
+  ],
+  "default_variant": "light_grey_graphite",
+  "preview": {"file": "../preview.png", "sha256": "0097ba0b29beb345440e6e9dce06bf57c57077072634bd68eb9d1e8e231a8d7b"},
+  "hero": false
+}
