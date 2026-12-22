@@ -18,7 +18,10 @@ bumper, a windscreen at 25 degrees, a roof highest over the front seats
 that ends over the rear axle's front, a rear glass lying 23 degrees from
 level down to a notch 3.90 behind the bumper, and a level boot deck 0.48
 long at 1.07, ending in a low lip over a tail that leans forward from the
-bumper. Two side panes and a sliver of a third behind the rear door.
+bumper. Two side panes a side: the rear door's glass ends on an edge that
+leans forward to the roof, and behind it a broad painted pillar runs
+unbroken from the roof down to the boot's shoulder, the rear glass set in
+from the body side.
 """
 
 import os
@@ -213,7 +216,16 @@ GLASS_HEAD = (3.27, 1.362)
 GLASS_FOOT = (3.90, 1.103)
 RISER = 0.028
 DECK_Z = GLASS_FOOT[1] - RISER      # 1.075 on the centre line
-SLIVER = ((3.53, 0.034), (3.49, 1.200))   # the sliver's rear edge: its foot (s, lift), its head
+# the rear door glass's rear edge: s at its foot (the belt) and at its head.
+# The head stands 0.225 ahead of the rear glass's upper corner in side view,
+# the painted pillar's narrowest width; the foot is 0.58 ahead of the rear
+# glass's foot
+PANE_END = (3.315, 3.07)
+# the pillar's ring at the roof's end: its foot (s, lift over the belt) and
+# its point on the crease that runs down beside the rear glass
+QUARTER = ((3.53, 0.034), (3.49, 1.200))
+QUARTER_X = 0.672
+CREST_S = 3.26                      # where the C2 ring crosses the pillar's crest
 
 
 def stations(car):
@@ -239,20 +251,28 @@ def stations(car):
     st.append(("CW", cw))
     st.append(("A1", car.screen(cw, hd, 1.0 / 3.0, 1.38, 0.18)))
     st.append(("HD", hd))
-    # the B-pillar; the rear door's glass and the bar behind it, their
-    # rings leaning forward to the roof, which ends ahead of the side glass
-    for name, sg, x_gt, s_roof in (("B1", 2.34, None, 2.34), ("B2", 2.46, None, 2.46),
-                                   ("C1", 3.315, 0.658, 3.08), ("C2", 3.39, 0.662, 3.16)):
+    # the B-pillar; the rear door glass's rear edge (C1), its ring leaning
+    # forward to the roof, and a ring through the painted pillar behind it
+    for name, sg, s_gt, x_gt, s_roof in (("B1", 2.34, 2.34, None, 2.34),
+                                         ("B2", 2.46, 2.46, None, 2.46),
+                                         ("C1", PANE_END[0], PANE_END[1], 0.650, 3.08),
+                                         ("C2", 3.39, CREST_S, 0.660, 3.16)):
         d = side_part(sg)
-        d.update(GB=gb(sg), GT=gt(sg - 0.005 if x_gt else sg, x_gt))
+        d.update(GB=gb(sg), GT=gt(s_gt, x_gt))
         d.update(roof_part(s_roof))
         st.append((name, d))
-    # the roof's end: the rear glass's head, and at the belt the sliver's
-    # blunt rear edge, leaning forward with the pillar
-    (sf, lift), (sh, zh) = SLIVER
+    # the roof's end: the rear glass's head, and the pillar's ring under it
+    (sf, lift), (sh, zh) = QUARTER
+    # the pillar's crest, the crease between its outer face and the flank
+    # beside the rear glass, runs straight in side view from the pane's
+    # upper rear corner (C1) to that ring, and C2 crosses it: with C2's
+    # point on the glass's head line instead, the pillar's top folded inward
+    c1, c2 = st[-2][1], st[-1][1]
+    k = (CREST_S - c1["GT"][1]) / (sh - c1["GT"][1])
+    c2["GT"] = tuple(a + (b - a) * k for a, b in zip(c1["GT"], (QUARTER_X, sh, zh)))
     gs, gz = GLASS_HEAD
     rg = side_part(sf)
-    rg.update(GB=(gb_x(sf) - 0.002, sf, belt(sf) + lift), GT=(0.672, sh, zh),
+    rg.update(GB=(gb_x(sf) - 0.002, sf, belt(sf) + lift), GT=(QUARTER_X, sh, zh),
               RE=(0.585, gs + 0.025, gz - 0.050), R1=(0.48, gs + 0.010, gz - 0.022),
               RC=(0.0, gs, gz))
     st.append(("RG", rg))
@@ -280,16 +300,21 @@ TUBE_CELLS = [
     dict(hi="SH", seg0="F0", levels=(0, 1), cut="tip", kind="ind"),
 ]
 COWL_SEG = ("F4", "CW")
-FLAT_STATIONS = ("F0", "FR", "F1", "F2", "F3", "F4", "RG", "GF", "DK")
-# the bonnet's and the deck's, and the shoulder beside the rear glass (from RG)
+FLAT_STATIONS = ("F0", "FR", "F1", "F2", "F3", "F4", "C2", "RG", "GF", "DK")
+# the bonnet's and the deck's, and the shoulder beside the rear glass, from
+# C2: the pillar's top between C2 and RG lies edge-on to the side island
+# (its corners all but in line there), so it maps by its own slope, to the top
 _G33, _G34 = ("glass", 33), ("glass", 34)
 _SIDE = {("CW", "A1"): "sail", ("A1", "HD"): _G33, ("HD", "B1"): _G33, ("B1", "B2"): "pillar",
-         ("B2", "C1"): _G34, ("C1", "C2"): "pillar", ("C2", "RG"): _G34}
+         ("B2", "C1"): _G34}
+# LOD2's band ends on the same leaning edge: its stations take C1, the
+# pane's rear edge, in place of RG, so its rear glass starts on C1's ring,
+# 0.19 ahead of the roof's end on the centre line
 SIDE_GLASS = {0: _SIDE, 1: {**_SIDE, ("CW", "HD"): _G33},
-              2: {("CW", "HD"): _G33, ("HD", "RG"): _G33}}
+              2: {("CW", "HD"): _G33, ("HD", "C1"): _G33}}
 TOP_GLASS = {("CW", "A1"): ("glass", 32), ("A1", "HD"): ("glass", 32),
              ("CW", "HD"): ("glass", 32), ("RG", "GF"): ("glass", 35),
-             ("RG", "DK"): ("glass", 35)}
+             ("C1", "DK"): ("glass", 35)}
 # the high-mounted stop lamp at the rear glass's foot, in the lid's upright
 # front edge, 0.15 either side of the centre line
 STOP_LAMP = dict(seg=("GF", "DK"), kind=("lamp", 2), half=0.150,
@@ -305,7 +330,7 @@ TIERS = {
         ("S1", "S4", "S5", "SH", "GT", "RE", "RC"),
         {"front": (("S1", "S3", "S4", "S5", "SH"), ("GB", "GT", "RE", "RC")),
          "rear": (("S1", "S2", "S3", "S4", "S5", "SH"), _COLS)}),
-    2: (["F0", "CW", "HD", "RG", "DK", "R0"], ("S1", "SH", "GT", "RC"),
+    2: (["F0", "CW", "HD", "C1", "DK", "R0"], ("S1", "SH", "GT", "RC"),
         {"front": (("S1", "S5", "SH"), ("GB", "GT", "RE", "RC")),
          "rear": (("S1", "S4", "S5", "SH"), _COLS)}),
 }
@@ -332,7 +357,7 @@ R_TOP = (32, 448, 580, 120)
 R_GLASS_SIDE = (32, 608, 364, 72)
 R_GLASS_BAND = (32, 704, 364, 72)
 R_GLASS_WS = (416, 608, 192, 128)
-R_GLASS_TG = (416, 744, 200, 96)
+R_GLASS_TG = (416, 744, 200, 120)        # LOD2's longer pane too
 R_FRONT = (640, 32, 124, 96)
 R_REAR = (640, 160, 124, 164)
 R_UNDER = (128, 832, 56, 56)

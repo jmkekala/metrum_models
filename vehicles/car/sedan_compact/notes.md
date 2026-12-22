@@ -8,8 +8,9 @@ windscreen, a roof that peaks over the front seats and falls to a rear
 glass lying 22 degrees from horizontal, a real notch at the glass's foot
 and a short, level boot deck over a tall, upright tail. The car is short
 for its class, so the cabin is not stretched: the deck is 0.48 m long and
-the rear door's glass ends in a small fixed sliver ahead of a broad
-C-pillar. A composite with no recognisable make: no badge, script or
+the rear door's glass ends on the door, on an edge that leans forward
+to the roof, ahead of a broad painted C-pillar that runs unbroken from
+the roof to the boot's shoulder. A composite with no recognisable make: no badge, script or
 centre mark anywhere. Its own face: slim headlamp units 0.63-0.79 high
 swept back along the wings, with the high beam inboard, the low beam
 outboard, one straight daytime strip along the head of both and an amber
@@ -44,8 +45,9 @@ neglected.
 | Ground clearance (lowest body point) | n/a | 0.180 (front lip); sills 0.210 |
 
 Positions along the body are s, metres behind the front bumper's foremost
-line. Belt 0.90 at the A-pillar foot rising to 1.027 at the sliver's rear
-edge; side glass s 1.28 to 3.53, its head 1.32-1.336, falling to 1.278;
+line. Belt 0.90 at the A-pillar foot rising to 1.019 at the rear door glass's
+foot; side glass s 1.28 to 3.315 at its foot and to 3.07 at its head,
+the head 1.32-1.336, falling to 1.315;
 windscreen 24.5 degrees from horizontal (cowl 1.00 at s 1.10 to the header
 1.388 at s 1.95); roof 1.440 at s 2.46, 1.362 at the rear glass's head
 (s 3.27); rear glass 22 degrees from horizontal, 0.68 m long, its foot at
@@ -88,11 +90,28 @@ brake lamp, and the tail lamp round the corner, tapering to a point on the
 flank. Every cut lies on a column or splits a cell at a fixed share, so
 LOD1's and LOD2's wider cells carry the same lenses exactly. A red
 reflector low in each corner of the bumper is a face of its own on LOD0.
-Side glass: front door pane (33), rear door pane and the fixed sliver
-behind it (34) between black-out pillars and a sail at the mirror; the
-windscreen (32) and the rear glass (35) are top cells. The side glass's
+Side glass: front door pane (33) and rear door pane (34) either side of
+the B-pillar's black-out, a sail at the mirror; the windscreen (32) and
+the rear glass (35) are top cells. The side glass's
 foot stands 40 mm over the belt in the pane's own plane, so LOD1's panes,
 which run down to the belt, keep LOD0's normals.
+
+### C-pillar
+
+The rear door's pane ends on a ring (C1) that leans forward: s 3.315 at
+its foot, 3.07 at its head. Behind it the pillar is painted from the roof
+to the boot's shoulder. In side view its narrowest width, from the pane's
+upper rear corner to the rear glass's upper corner (s 3.295), is 0.225 m;
+at the belt it is 0.58 m, from the pane's foot to the rear glass's foot.
+In rear view a painted strip 0.09 to 0.19 m wide lies between the rear
+glass's edge (x 0.585 to 0.622) and the body side. The pillar's crest,
+the crease between its outer face and the flank beside the rear glass,
+runs straight in side view from the pane's upper rear corner to s 3.49,
+z 1.20, and on to the deck; the ring between (C2) crosses it at s 3.26.
+The pane's rear edge carries a black seal 26 mm wide that runs down to
+the belt, where the rear door's shut line (s 3.37) starts: above the
+belt the seal is the door's edge. The pillar's top between C2 and the
+roof's end maps to the top island by its slope.
 
 ### Notch and boot deck
 
@@ -160,8 +179,8 @@ the tier does not have). LOD3 has none.
 
 ## Glass
 
-Groups 32 windscreen (1.23 m2), 33 front door (0.44), 34 rear door and
-sliver (0.59), 35 rear glass (0.81). Separate faces on their own UV
+Groups 32 windscreen (1.23 m2), 33 front door (0.44), 34 rear door
+(0.48), 35 rear glass (0.81). Separate faces on their own UV
 islands; LOD2 merges the side glass into one band a side, tagged 33.
 Measured over the glass texels: sRGB 54 mean, roughness 0.079,
 metallic 0.
@@ -181,16 +200,17 @@ ids, texels, gloss and emission). The emission's cabin is
 Painted panels (B = 1) are neutral grey 228 sRGB before wear: the panel
 field (the area-weighted median of the painted texels, LOD0 and LOD1)
 measures 0.761 linear. The area-weighted painted mean per tier, linear:
-LOD0 0.711, LOD1 0.698 (-1.9 %), LOD2 0.679 (-4.6 %), LOD3 0.713 (+0.2 %).
+LOD0 0.712, LOD1 0.698 (-2.0 %), LOD2 0.674 (-5.4 %), LOD3 0.713 (+0.0 %).
 Panel gaps (doors, boot lid, fuel flap on the right rear quarter, the
 bumpers' joints) and the bonnet's shut lines are 13.5 mm dark gap lines
 with a groove in the height channel. Drawn on the paint: the handles (a
 raised grip over a scallop) under the shoulder crease, the doors' lower
 break, the waist seal and the seal along the glass's head, the roof's
 ditches, the lid's handle recess under a slim garnish, the front lip's
-chamfer and the rear bumper's lower break. Unpainted: the black sill trim
+chamfer and the rear bumper's black lower insert with rounded ends. Unpainted: the black sill trim
 and bumper lips, the cowl, the grille (plain slats over darkness in a
-bright frame) and the intake, the B- and C-pillars' black-outs, the mirror
+bright frame) and the intake, the B-pillar's black-out (gloss black, roughness 0.10, as the glass
+beside it), the mirror
 sail, the reflectors, lamps, glass and plates. Plates are blank white
 0.52 x 0.11, unpainted, the front one on the bumper at 0.43-0.54, the rear
 one on the lid at 0.86-0.97 in a shallow recess. The preview multiplies
@@ -210,8 +230,8 @@ cuts and liners, four 16-sided wheels, mirrors, tailpipe and fin. LOD1
 keeps 12 stations (the roll station, three bonnet stations and the
 windscreen station go) on seven rows (the glass's foot row goes, so each
 pane runs to the belt), end grids of four columns in front and five at the
-rear, 8-sided wheels, mirrors as wedges. LOD2 keeps six stations (nose, cowl, header, the rear glass's
-head, the deck's front edge, tail) on four rows, the wheels as two bars,
+rear, 8-sided wheels, mirrors as wedges. LOD2 keeps six stations (nose, cowl, header, the rear
+door glass's rear edge, the deck's front edge, tail) on four rows, the wheels as two bars,
 no mirrors. LOD3 is the side profile of eleven points extruded across the
 width: bonnet, windscreen, one roof point at s 2.10, the rear glass down
 to the notch at s 3.90, z 1.075, and the level deck to s 4.39, so the
@@ -256,8 +276,13 @@ frame and slats, the intake's bars, the front wipers (on the cowl), the
 fuel flap, bumper joints, the lip's chamfer, the lid's handle recess and
 garnish, the roof's ditches. No washer jets, tow eye, brake discs, fog
 lamps or plate lamp. Glass is opaque. Wheels have no tread or hub
-geometry. LOD1's pillar black-outs reach the belt, 26 mm of them over
-paint-coloured texels under the waist seal. LOD1 and LOD2 have no bumper
+geometry. LOD1's B-pillar black-out reaches the belt; the 38 mm under the waist
+seal are black rubber there, which LOD0 shows as the pillar's foot under
+the seal. The seals' edges are texels (128 per metre) and show their
+steps within about 2 m. LOD2's side band ends on the rear door glass's
+leaning edge as LOD0's does, on the ring it takes there in place of the
+roof's end: so its rear glass starts 0.19 m ahead of LOD0's on the
+centre line, and its roofline is up to 37 mm low at the roof's end. LOD1 and LOD2 have no bumper
 reflectors. LOD2's roof is flat between the header and the rear glass's
 head, and it shows the wheels' upper parts as pictures on its side faces.
 LOD2 has no stop lamp (Lamps). LOD3 spans the full width from sill to
@@ -344,6 +369,22 @@ this asset.
 
 ## Revision log
 
+- 2026-12-22, second round: the C-pillar. The side glass and the rear
+  glass had all but met at their heads (the third pane's head at s 3.49,
+  the rear glass's at 3.27), so the painted pillar pinched to a point,
+  and the pillar's top folded inward there, a dark triangle. The third
+  pane and the black-out bar ahead of it are gone; the rear door's pane
+  ends on a leaning edge on the door, and the pillar is painted and
+  0.225 m wide at its narrowest; its crest is straight. The seals follow
+  the mesh's edges, 12 mm past them on the glass's side (the head seal
+  had followed the roof's profile instead, thick and thin by turns). The
+  B-pillar's black-out is gloss black (it had shone light grey from
+  behind), its foot under the seal black rubber. The rear valance's
+  insert has rounded ends and no stub of line beside it; the bumper's
+  joint runs round the tail's corners at one height (it had stopped
+  38 mm high on the flank). Grown trim and glass outlines are filled
+  whole (`grow_exact`). Triangles, bounds, wheels, doors, ids and lenses
+  unchanged; glass group 34 smaller.
 - 2026-12-22, third pass: the shoulder beside the rear glass moved from
   the side island to the top, which removed a comb of stretched texels
   along the C-pillar's top; the front indicator made an amber cell and the
