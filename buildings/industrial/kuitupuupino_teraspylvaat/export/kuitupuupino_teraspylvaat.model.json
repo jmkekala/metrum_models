@@ -3,7 +3,7 @@
   "version": 4,
   "name": "kuitupuupino_teraspylvaat",
   "path": "buildings/industrial/kuitupuupino_teraspylvaat",
-  "source": {"commit": "902d460dcb1081948093810c024be54b545ea840", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "52b56552f229b8ac3f3ba46cb5c003414072ffe6", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-6.8, 0.0, -2.55], "max": [6.8, 4.2, 2.55]},
   "footprint": [

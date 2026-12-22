@@ -3,7 +3,7 @@
   "version": 4,
   "name": "tukkipino_teraspylvaat",
   "path": "buildings/industrial/tukkipino_teraspylvaat",
-  "source": {"commit": "902d460dcb1081948093810c024be54b545ea840", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "52b56552f229b8ac3f3ba46cb5c003414072ffe6", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-6.8, 0.0, -2.55], "max": [6.8, 4.2, 2.55]},
   "footprint": [
@@ -29,6 +29,6 @@
     {"id": "saw_logs", "albedo": "tukkipino_teraspylvaat_albedo_saw_logs.png", "sha256": "345e70d2498645157fd71cbe932fcaca2c38c9f1e4ba9ef23daa5a1920e42085"}
   ],
   "default_variant": "saw_logs",
-  "preview": {"file": "../preview.png", "sha256": "9df91618552e55a6a65c1d397717dc859ec90dd5d5771189f78d04bf8778c5f9"},
+  "preview": {"file": "../preview.png", "sha256": "73149c30fcd021b30d878ce5e33c9f05f162f51b5db60e15555b7b32a08b32d4"},
   "hero": false
 }
