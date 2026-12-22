@@ -1,0 +1,45 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "tukkivastaanotto_nosturi",
+  "path": "buildings/industrial/tukkivastaanotto_nosturi",
+  "source": {"commit": "9f9d7a9e7d6d364e5c93e7c35bdb2e64a14a2165", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-20.0, 0.0, -5.4], "max": [20.0, 8.4682, 5.4]},
+  "footprint": [
+    [-19.2, -5.0],
+    [-8.8, -5.0],
+    [-8.8, 4.4],
+    [-19.2, 4.4]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 90.0},
+    {"floor_y_m": 3.3, "area_m2": 38.56}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "office", "kind": "entrance", "position": [-10.8, 0.0, 4.4], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "service", "kind": "vehicle", "position": [-16.6, 0.0, 4.4], "facing": [0.0, 0.0, 1.0], "width_m": 3.6, "height_m": 3.6, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "tukkivastaanotto_nosturi_lod0.glb", "triangles": 3508, "sha256": "62aebc2864076111d03ea9d520a103d0d0fce2498b4bd7b69c84925d3f50e52e"},
+    {"file": "tukkivastaanotto_nosturi_lod1.glb", "triangles": 2204, "sha256": "d9e9e7cf0757392aa37cc9b3799e5bdcff1ae7d706fcf4502d8e40b5c90aa987"},
+    {"file": "tukkivastaanotto_nosturi_lod2.glb", "triangles": 1204, "sha256": "522550ef85927a0c5529f45b3546e3f13326611a8b0b4c3b28d4c1db52da8991"},
+    {"file": "tukkivastaanotto_nosturi_lod3.glb", "triangles": 500, "sha256": "ebb9bacce3c33e13879b65e8664cab0e3be3406c35a673c1496bd7af4c3bae80"}
+  ],
+  "textures": {
+    "orm": {"file": "tukkivastaanotto_nosturi_orm.png", "sha256": "c94ea12e2f4aa2eb70789c470d5df9037c9954f057970ef71a295916344bb7d4"},
+    "normal": {"file": "tukkivastaanotto_nosturi_normal.png", "sha256": "9633fe3f96913e4e33b46ee05fe449f43c7bdecefc68f2e4b014f4c3859abe99"},
+    "emission": {"file": "tukkivastaanotto_nosturi_emission.png", "sha256": "a3327d65fa3d5399101602895abe050d06156761104ca9e318b70db9946db4b8"}
+  },
+  "variants": [
+    {"id": "red_sheet", "albedo": "tukkivastaanotto_nosturi_albedo_red_sheet.png", "sha256": "7308e8a0d674326dd711e7fa7c6081a89304af0877781fe68f8abe1b27c3ca90"},
+    {"id": "dark_green_sheet", "albedo": "tukkivastaanotto_nosturi_albedo_dark_green_sheet.png", "sha256": "9a7296af593c8a1158e5eec633643531d88081e33b045bafc44016dc28257e44"},
+    {"id": "grey_blue_sheet", "albedo": "tukkivastaanotto_nosturi_albedo_grey_blue_sheet.png", "sha256": "1cef33617fbb3f7b4082601ceede9b26501d071f8796c1532c3636652242e880"},
+    {"id": "white_grey", "albedo": "tukkivastaanotto_nosturi_albedo_white_grey.png", "sha256": "797f548bbf5e1cff10272efcd83ab985fc85163fb529fceb933608d147be011c"},
+    {"id": "sand_brown", "albedo": "tukkivastaanotto_nosturi_albedo_sand_brown.png", "sha256": "8c06e03d0c701506702f642b8762c4f3bc1e7fae5cf114800d732310f6ce6769"}
+  ],
+  "default_variant": "red_sheet",
+  "preview": {"file": "../preview.png", "sha256": "1655b93addd4f6d5a2dbd23551e40f895ed8a62d260c229b466484dd81f98047"},
+  "hero": false
+}
