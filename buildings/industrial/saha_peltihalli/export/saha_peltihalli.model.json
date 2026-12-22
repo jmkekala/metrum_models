@@ -1,0 +1,44 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "saha_peltihalli",
+  "path": "buildings/industrial/saha_peltihalli",
+  "source": {"commit": "5100ac14b1e7d56c544c300b745c8274d4da2fc7", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-19.0, 0.0, -8.6], "max": [19.0, 10.4952, 8.6]},
+  "footprint": [
+    [-18.0, -7.57],
+    [18.7, -7.57],
+    [18.7, 8.0],
+    [-18.0, 8.0]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 550.67},
+    {"floor_y_m": 3.3, "area_m2": 427.04}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "staff", "kind": "entrance", "position": [-18.0, 0.0, 0.215], "facing": [-1.0, 0.0, 0.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "goods", "kind": "vehicle", "position": [16.0, 0.0, 8.0], "facing": [0.0, 0.0, 1.0], "width_m": 4.0, "height_m": 4.2, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "exit", "kind": "service", "position": [0.35, 0.0, -7.57], "facing": [0.0, 0.0, -1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "saha_peltihalli_lod0.glb", "triangles": 2288, "sha256": "7298d43a89ae5aca2bbe17334bc996dbf25553de46fa18a5ae483a8bf2fb8ca1"},
+    {"file": "saha_peltihalli_lod1.glb", "triangles": 1628, "sha256": "b0aa0d7a6abd51129fd81cdb71343947bafa8e2e540f312de73e54452405670e"},
+    {"file": "saha_peltihalli_lod2.glb", "triangles": 848, "sha256": "9e420a0fe318b9d83f5ede21ba3357337d224e29d5e2e966b11745ca799579ef"},
+    {"file": "saha_peltihalli_lod3.glb", "triangles": 476, "sha256": "e93e0faa7cd26021d05e835d22ef7371ee3bbb7f6b9fc00589d2e35bb2827c57"}
+  ],
+  "textures": {
+    "orm": {"file": "saha_peltihalli_orm.png", "sha256": "2fd66fcd840a25033d82e032021da93d6c0a2ecf97c5d8352bba40ac972314d0"},
+    "normal": {"file": "saha_peltihalli_normal.png", "sha256": "59ec9a83edfcf4b8aec9dc393b2f5789f78c6aeb07e61951838a5216ff852d8c"},
+    "emission": {"file": "saha_peltihalli_emission.png", "sha256": "332b91f74c588ddc7d79128aa959d0aeed17c6d52141d6973180e752b75a52c3"}
+  },
+  "variants": [
+    {"id": "red_sheet", "albedo": "saha_peltihalli_albedo_red_sheet.png", "sha256": "d618fa7c2d4484eb8b14d8ec26533fb6d9dd67983a4f77c2ced1475b5d510afe"},
+    {"id": "dark_green_sheet", "albedo": "saha_peltihalli_albedo_dark_green_sheet.png", "sha256": "88791ff2d742c7a891c3ca66b0fc11f29c164ec6d600fe2cf2b5bef06f2fe637"},
+    {"id": "grey_blue_sheet", "albedo": "saha_peltihalli_albedo_grey_blue_sheet.png", "sha256": "2ac530426e4493ffb73e536df12ee78c3f95fb80e3b42199a9e710279567a8d3"}
+  ],
+  "default_variant": "red_sheet",
+  "preview": {"file": "../preview.png", "sha256": "6e2b328d253192dc03e01c123e65d37fcbe7b3ce7065189a384e262a3759e00c"},
+  "hero": false
+}
