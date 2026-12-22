@@ -388,8 +388,10 @@ def paint_frame(P):
 RAIL_Z_H = 0.22                        # a rail's depth, the frame picture's height
 
 
-def paint_shared(c):
-    """Every region of the sheet the three units share."""
+def paint_shared(c, load=True):
+    """Every region of the sheet the three units share. Without *load*
+    (a peat unit: scripts/peat_unit.py) the stanchions, the bunks, the logs
+    and the far pictures are left out, and their regions are the caller's."""
     P = Painter(c)
     for name, mid in (("dark", M_DARK), ("galv", M_GALV), ("bunkdark", M_BUNK),
                       ("rubber", M_RUBBER), ("alu", M_ALU), ("housing", M_HOUSING),
@@ -414,6 +416,8 @@ def paint_shared(c):
         P.where("mudguard", lambda u, v, g=g: line(v, g, 0.03), add_h=0.004, shade=1.08)
     P.fill("flap", M_RUBBER)
     P.where("flap", lambda u, v: np.mod(u, 0.30) < 0.012, add_h=-0.002, shade=0.85, ppm=32.0)
+    if not load:
+        return P
     # stanchion: galvanised, in a dark socket at its foot, a dark cap
     P.fill("stanchion", M_GALV)
     P.where("stanchion", lambda u, v: u < 0.30, mid=M_BUNK)
