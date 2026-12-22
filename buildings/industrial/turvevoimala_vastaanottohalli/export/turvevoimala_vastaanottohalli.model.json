@@ -3,7 +3,7 @@
   "version": 4,
   "name": "turvevoimala_vastaanottohalli",
   "path": "buildings/industrial/turvevoimala_vastaanottohalli",
-  "source": {"commit": "9a7a966a27148dd3168c70d94426a7faf6676f4e", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "19df1e890291e3ab0919f874ab555c1ee97399c5", "dirty": true, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-19.98, 0.0, -5.98], "max": [19.98, 10.46, 5.98]},
   "footprint": [
@@ -21,13 +21,13 @@
     {"id": "service_rear", "kind": "service", "position": [-17.58, 0.0, -5.15], "facing": [0.0, 0.0, -1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
   ],
   "passages": [
-    {"id": "truck_lane", "position": [-19.98, 0.0, 2.0], "forward": [1.0, 0.0, 0.0], "width_m": 4.5, "length_m": 39.96, "clear_height_m": 5.0, "through": true}
+    {"id": "truck_lane", "position": [19.98, 0.0, 2.0], "forward": [-1.0, 0.0, 0.0], "width_m": 4.5, "length_m": 39.96, "clear_height_m": 5.0, "through": true}
   ],
   "lods": [
-    {"file": "turvevoimala_vastaanottohalli_lod0.glb", "triangles": 2336, "sha256": "0aad37604a927fcb5148f293f639e0f507f48d073c9eba38bfc21d445fb23760"},
-    {"file": "turvevoimala_vastaanottohalli_lod1.glb", "triangles": 1912, "sha256": "524e46a0c01d212c6b3580909309a15485fb24f5cdf4b7f271ffcd4b24575318"},
-    {"file": "turvevoimala_vastaanottohalli_lod2.glb", "triangles": 1400, "sha256": "4b0336274d7ae18dbf5704053c44ea98e3105ad8a2a4f70fb10b7a0db547bc3c"},
-    {"file": "turvevoimala_vastaanottohalli_lod3.glb", "triangles": 494, "sha256": "d51d82c65e6bcabea639ff83cbbd1016e9f75e9e2fdde3717382da5d1b3d37b5"}
+    {"file": "turvevoimala_vastaanottohalli_lod0.glb", "triangles": 2336, "sha256": "0a587612ddabfd085a000f60d39cc666d990ee22d6dd958e849dc01adfdf7ad0"},
+    {"file": "turvevoimala_vastaanottohalli_lod1.glb", "triangles": 1912, "sha256": "e484bd7d27a6203fa804791e86af22d9b178f956834e5d0fe8eaafbd7e1999db"},
+    {"file": "turvevoimala_vastaanottohalli_lod2.glb", "triangles": 1400, "sha256": "671fd1a58b7cd8347b3b77a5ac2b1c6b7da7837eaa78dc23b97dea32c42ee7e1"},
+    {"file": "turvevoimala_vastaanottohalli_lod3.glb", "triangles": 494, "sha256": "81bf8dbf2a0293e206537c317f0d7cf7bf574de091924f5310c809107f5e4726"}
   ],
   "textures": {
     "orm": {"file": "turvevoimala_vastaanottohalli_orm.png", "sha256": "d91a2aabc2fa240db2b755669b60c2831d990741274adca311863cb96cafaecd"},
@@ -40,6 +40,6 @@
     {"id": "dull_red", "albedo": "turvevoimala_vastaanottohalli_albedo_dull_red.png", "sha256": "bbbfec43272b034dc8c4d7858036a40f8f888be3bc6999fad036d1bb9b91c003"}
   ],
   "default_variant": "light_grey",
-  "preview": {"file": "../preview.png", "sha256": "9a970069a2be5248b79373ab55ed2401aa73e1b5f045a01821ee608c1a1f92c8"},
+  "preview": {"file": "../preview.png", "sha256": "d415029cb9f5a83b5711f22b74f95d7847f021c5892fc3257b10d85230aa6f74"},
   "hero": false
 }
