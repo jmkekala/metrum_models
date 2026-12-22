@@ -1,0 +1,43 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "turvevoimala_varasto",
+  "path": "buildings/industrial/turvevoimala_varasto",
+  "source": {"commit": "ed1a00abcea3c39b2792f5df38c8a531743b6337", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-15.0, 0.0, -8.95], "max": [15.0, 12.0, 8.95]},
+  "footprint": [
+    [-14.7, -8.42],
+    [14.7, -8.42],
+    [14.7, 8.42],
+    [-14.7, 8.42]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 467.71}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [14.7, 0.0, -3.5], "facing": [1.0, 0.0, 0.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "loader", "kind": "vehicle", "position": [14.7, 0.0, 3.8], "facing": [1.0, 0.0, 0.0], "width_m": 3.6, "height_m": 4.2, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "service_far", "kind": "service", "position": [-14.7, 0.0, -3.5], "facing": [-1.0, 0.0, 0.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "turvevoimala_varasto_lod0.glb", "triangles": 1910, "sha256": "756120daba2b99530c5bf071121db6379d3210a19c01abf94d525d339b34ff7b"},
+    {"file": "turvevoimala_varasto_lod1.glb", "triangles": 1306, "sha256": "aa1fe6b060d94cefed2d9cfa1cb90beda82512135dc85bcb1709a7755da75100"},
+    {"file": "turvevoimala_varasto_lod2.glb", "triangles": 708, "sha256": "68d651f8d40a4badc861f92d8a78a86f4e2daf2a476fc0c4576331de41fe6b36"},
+    {"file": "turvevoimala_varasto_lod3.glb", "triangles": 464, "sha256": "59ab1b5ca0b3360850b4671fa452b9edb8744de9c152f1c8fb1d46f86532a5fd"}
+  ],
+  "textures": {
+    "orm": {"file": "turvevoimala_varasto_orm.png", "sha256": "2a29cdbe3fa9e2fe4491ea6822d23339bae7103a7ce96ab4b1a242cb0dc0588d"},
+    "normal": {"file": "turvevoimala_varasto_normal.png", "sha256": "22b97a1e3b8d39cdd5dd636a1cbbd3ed51db9d1885be5689130cf6e803c28d92"},
+    "emission": {"file": "turvevoimala_varasto_emission.png", "sha256": "351f6e4680d4ebb4427ce7d93db617c4e81391e004bdc0a6d4bc7cb6b608f79a"}
+  },
+  "variants": [
+    {"id": "light_grey", "albedo": "turvevoimala_varasto_albedo_light_grey.png", "sha256": "d81aabac8a77145cb0ff85d6b9e73b1823965dbda86f6ea25a5da3e40e612ba0"},
+    {"id": "faded_green", "albedo": "turvevoimala_varasto_albedo_faded_green.png", "sha256": "df8af4f27ed0df96a4187c73dc2fb2e9c1fdc945e129df3e961793f1b4570571"},
+    {"id": "dull_red", "albedo": "turvevoimala_varasto_albedo_dull_red.png", "sha256": "8d9fe6e4224f646dd23cfb14c80108361884fe1abd0216795abd1669bf985cbc"}
+  ],
+  "default_variant": "light_grey",
+  "preview": {"file": "../preview.png", "sha256": "85cf152a26d48a4ff1d20a9b4525330b86c1b0d2550c0a68a77654fc07b97ca8"},
+  "hero": false
+}
