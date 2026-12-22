@@ -3,7 +3,7 @@
   "version": 4,
   "name": "lamellitalo_kolme_tiilta",
   "path": "buildings/residential/lamellitalo_kolme_tiilta",
-  "source": {"commit": "532bdd0365fc8188f81b283a7474e3f06bae2dc3", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "e69fc314807e7d1019530d5b75513c41c6665f12", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-30.6, 0.0, -6.85], "max": [30.6, 24.0, 6.85]},
   "footprint": [
