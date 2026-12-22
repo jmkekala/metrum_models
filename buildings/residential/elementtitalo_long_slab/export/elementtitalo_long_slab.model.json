@@ -3,7 +3,7 @@
   "version": 4,
   "name": "elementtitalo_long_slab",
   "path": "buildings/residential/elementtitalo_long_slab",
-  "source": {"commit": "ba9e0413d6de55c18c83697d846b19800cb0ee04", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "26d8242ef67bd3caedd2ff60ce0ec1365b165f7c", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-30.65, 0.0, -6.925], "max": [30.65, 23.55, 6.925]},
   "footprint": [
