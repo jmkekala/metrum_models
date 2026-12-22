@@ -3,7 +3,7 @@
   "version": 4,
   "name": "liikenneasema_kahvio_lataus",
   "path": "buildings/commercial/liikenneasema_kahvio_lataus",
-  "source": {"commit": "52151254790d228e229e92e58becaaa754e05bb0", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "fe3689bc209abc38ba2422e5dc9b0ee53eddce54", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-13.5, 0.0, -15.0], "max": [13.5, 5.8, 15.0]},
   "footprint": [
