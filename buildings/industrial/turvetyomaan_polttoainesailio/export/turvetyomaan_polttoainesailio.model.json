@@ -3,7 +3,7 @@
   "version": 4,
   "name": "turvetyomaan_polttoainesailio",
   "path": "buildings/industrial/turvetyomaan_polttoainesailio",
-  "source": {"commit": "105dcca0d5948eb1e2353192c2ed8e60c9d195b3", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "e7087a4b59b0b5056883bf305e2d13e8846f7ba5", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-2.98, 0.0, -1.48], "max": [2.98, 2.47, 1.48]},
   "footprint": [
