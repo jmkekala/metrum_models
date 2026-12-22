@@ -3,7 +3,7 @@
   "version": 4,
   "name": "lauta_aita_panel",
   "path": "props/boundary/lauta_aita_panel",
-  "source": {"commit": "b8b3f9a05bbc1b0dab66c7a082ef95606a3a30bf", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "67f05f7e6138101b43eabaa353c6dcff7263c5a4", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.0, 0.0, -0.045], "max": [1.0, 1.2, 0.045]},
   "footprint": [
