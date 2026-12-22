@@ -54,11 +54,15 @@ lines at the bumper, on the plan box's rear.
 
 ## Construction
 
-`estate_shape.py` holds the whole shape as plain face lists (numpy only), so
-the atlas generator and `build.py` read one description.
+`estate_shape.py` holds the shape as data (dimensions, profiles, the
+station table, the cell rules, the atlas rects) for `scripts/car_kit.py`,
+whose `Car` turns it into plain face lists (numpy only) that the atlas
+generator (`scripts/car_atlas.py`, with `estate_atlas.py`'s artwork table)
+and the build (`car_kit.Build`, called by `build.py`) both read: one
+description.
 
 - **Body**: a closed shell lofted through 19 stations along the length
-  (`key_stations()`), each a loop of up to 13 rows a side (sill to belt,
+  (`stations()`), each a loop of up to 13 rows a side (sill to belt,
   then glass bottom over the roof to the centre line). Station points carry
   their own s, so a station bends where a pillar leans. Behind the
   windscreen's header the roof keeps three rows only (edge, the row under
@@ -86,7 +90,7 @@ the atlas generator and `build.py` read one description.
   the crease and rolls in to it over the last 45 mm; above the crease it leans in 40 mm to the belt
   (32 degrees) and a further 22 mm of painted shoulder to the glass. The
   crease is a real break along the doors and the rear quarter:
-  `crease_edges()` hands its edges to `build.py`, which marks them sharp
+  `Car.crease_edges()` hands its edges to `car_kit.Build`, which marks them sharp
   from behind the front arch to the D-pillar; forward of the front door
   the row runs on smooth to the headlamp, so the crease fades into the
   wing. In plan the body tapers toward both ends (`TAPER_F`, `TAPER_R`: the
@@ -139,7 +143,7 @@ the atlas generator and `build.py` read one description.
   0.13 at the roof. LOD1 keeps the same A-pillar line (the sail merges into
   its front door pane).
 - **Lamps, panes, plates, front fog lamps** are whole grid cells or bilinear
-  sub-cells (`inset()`); `build.py` conforms the T-junctions away and deletes
+  sub-cells (`car_kit.inset()`); `car_kit.Build` conforms the T-junctions away and deletes
   any edge left without a face. The headlamp's end is the first side cell
   under the belt, the tail lamp's tip a triangle cut from the last. The
   plates sit 12 mm back in shallow recesses with black walls (LOD0). The
@@ -193,7 +197,7 @@ openings rough and nonmetallic, rubber 0.88, the tread's crown worn lighter.
 LOD1: 8-sided prisms carrying the same picture. LOD2: each axle one 5-sided
 prism through the body (part 0). Arch clearance: 37.5 mm (LOD0) and 12.0 mm
 (LOD1) with the front wheels turned 35 degrees (validator); liner wall clear of the
-turned tyre by design (`check_layout()`).
+turned tyre by design (`car_kit.Build.check_layout()`).
 
 ## Ids
 
@@ -270,11 +274,11 @@ the glass texels: sRGB 51 mean, roughness 0.080, metallic 0.
 ### Glazing treatment
 
 Departure from `glazing.rooms()`: its lit far-wall patch read as a stain on
-a windscreen, so `vehicle_glass()` paints each pane (found with glazing's
+a windscreen, so `car_atlas.vehicle_glass()` paints each pane (found with glazing's
 own components) neutral dark (52, 56, 60) with a gentle 0.86-1.08 falloff
 toward the pane's foot, a per-pane level of 0.92-1.06 and glazing's grain.
 No privacy glass. The windscreen and the tailgate glass carry a printed
-black band round their edge with rounded inner corners (`frit()`: 4 texels
+black band round their edge with rounded inner corners (`Painter.frit()`: 4 texels
 wide with an 8-texel corner radius on the windscreen, 5.5 and 12 on the
 tailgate, the glass's albedo at 0.42), so the panes read shaped although
 their faces are plain quads; it is still glass (same ids, texels, gloss
