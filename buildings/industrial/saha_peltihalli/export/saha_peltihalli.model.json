@@ -3,7 +3,7 @@
   "version": 4,
   "name": "saha_peltihalli",
   "path": "buildings/industrial/saha_peltihalli",
-  "source": {"commit": "5100ac14b1e7d56c544c300b745c8274d4da2fc7", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "29d645124759d9c101efb3475c8333e302661240", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-19.0, 0.0, -8.6], "max": [19.0, 10.4952, 8.6]},
   "footprint": [
