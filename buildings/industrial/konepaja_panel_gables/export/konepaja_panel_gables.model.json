@@ -3,7 +3,7 @@
   "version": 4,
   "name": "konepaja_panel_gables",
   "path": "buildings/industrial/konepaja_panel_gables",
-  "source": {"commit": "790bfd92b2a1da98d8ddbd0851b1cae730613d88", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "414b8af78bd087139125093b73456a913cbd3d47", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-14.9, 0.0, -15.89], "max": [14.9, 12.0, 15.89]},
   "footprint": [
