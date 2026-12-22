@@ -219,7 +219,7 @@ metrum_models/
     lighting/
       <asset_name>/           # same per-asset layout as street_furniture/
     boundary/
-      <asset_name>/           # as street_furniture/, plus _lod2.glb, _lod3.glb and the facts sidecar; a fence bay adds _cutout_albedo_<variant>.png and _cutout_orm.png
+      <asset_name>/           # as street_furniture/, plus _lod2.glb, _lod3.glb and the facts sidecar; a chain-link bay or gate adds _cutout_albedo_<variant>.png and _cutout_orm.png
     plinth/
       <asset_name>/           # as street_furniture/ but _lod0.glb only, plus _normal.png, _emission.png on glazed pieces and the facts sidecar
     yard/
@@ -325,29 +325,43 @@ to `vehicle_build.VehicleAsset`, its subclass).
 | `model_facts.py` | The facts sidecar `export/<asset_name>.model.json`: its schema, the build-frame to glTF conversion, `wall_door()` (`floor=` and `storey=` override a door's measured floor and derived storey), `lane_passage()` and `roof_clear_width()` for a `build.py`'s `facts()`, `compose()` (its `floor_of` measures each door's floor, `storey_of()` derives its storey)/`write()`, and `check()`, which `validate_asset.py` runs on the file: version 4 for buildings, boundary props and plinth pieces (with a cutout's texture set and its measured `cutout` block, `cutout_facts()`, and a fence piece's `line`, `LINE_KEYS`, a gate's with its `gate`, `GATE_KEYS`); version 3 (`kind: vehicle`) with `compose_vehicle()`, `wheel_part()`, `lamp_lens()`, `glass_group()`, `cargo_box()`, `side_doors()`, `rear_door()` and `interior_file()` for vehicles; a plant's `vegetation` block (`VEGETATION_KEYS`), measured from the exported tiers and PNGs by `vegetation_facts()` and again by `check_vegetation()`, with `plant_tier()`, `card_faces()`, `card_pairs()` and `stem_footprint()` (the stems' hull at the ground), and its `cutout` block's `cell_px`/`cell_m` null. Pure Python (numpy for vehicles, cutouts and plants). |
 | `boundary_wall.py` | The brick perimeter wall pieces of `props/boundary/`: their shared 512 atlas (`export`, written into each piece's `export/`), the joint rule, `Run`/`Pier`/`Gate` and their four tiers, layout checks and facts; each piece's `build.py` names its piece and calls `piece_asset()`. |
 | `verkkoaita.py` | The chain-link fence kit of `props/boundary/`: the frame's 512 atlas (rows from 200 the sliding gates') and the mesh's 256 cutout tile (`export`; `coverage` prints the tile's alpha-tested coverage per mip), the bays, the post and the sliding gates and their four tiers, the joint rule, layout checks and facts with the `line` block; each piece's `build.py` names its role and calls `piece_asset()`. |
+| `lauta_aita.py` | The board fence kit of `props/boundary/`: its atlas (`export`), the two bays and the square post with their four tiers, the joint rule, layout checks and facts with the `line` block; each piece's `build.py` names its role and calls `piece_asset()`. |
 | `plinth_kit.py` | The plinth storey kits of `props/plinth/`: each kit's shared atlas (written into each piece's `export/`), the panel, post, door and garage solids, the tiling and bounds checks and the facts; each piece's `build.py` names its kit and role. |
 | `rintamamiestalo.py` | The four `buildings/residential/rintamamiestalo_*` houses' shared half: their atlas (`Layout`, each house's optional regions and band rows; `paint()`/`export()`, run by each house's `facade_atlas.py`) and, inside Blender, `Kit` (walls and openings from `Wall` tables, gable slabs, the open chimney, canopy, steps, `tier()` with the union and cleanup, the common layout checks, `door()` for `facts()`); the tier policy (`ITEM_MODES`, `CANOPY_LAST`, `RAMP_FROM`, `DISSOLVE_FROM`), the ORM table (`SURFACE`) and the night `TINT` live here once. Each house's `build.py` names its layout and keeps its own massing. |
 | `element_facade.py` | The large-panel concrete facade of a Finnish element block of about 1965–1985: `Grid` (the module and storey on a band that tiles in U on the module joints and in V on the floor joints), the painters for an `atlas.Canvas` (`paint_elements()` washed or painted panels with their joints, `paint_boards()`, `paint_window()`, `paint_front()` and `paint_back()` for a balcony, `paint_sheet()`, `paint_felt()`, `paint_far()` for the far tiers' one-quad storeys), its material ids with `SURFACE` and `FIXED`, and for `build.py` `panel()`/`fill()`, `item()`, `Balcony` and `stack()` (a full-height stack of balconies as trays, wells or boxes), `conform()` (panels that meet with different corners) and `assemble()` (union, weld, coplanar cleanup, loose solids). An asset keeps its massing, atlas layout and palette. numpy only at import; the building half runs inside Blender. |
-| `yard_timber.py` | The kit of the small timber yard props of `props/yard/` (`varasto_lauta`, `terassi_kaide`, `hiekkalaatikko`, `pihapoyta`, `tuuletusteline`, `varasto_musta`, `palju`, `pergola_lounge`, `kasvihuone_lasi`, `ulkokeittio`). For an asset's `<name>_atlas.py`: `Sheet` (the atlas layout from sizes in metres: board strips that wrap in U with V round the section, shelf-packed rects, flat patches, their UV functions), the painters `boards()` (decking, grooved or lapped cladding), `strip()`/`strips()`, `board()` (a raised casing), `wear()` and `weather_strips()`, and `run()` (`export`: an albedo per variant, ORM, normal map). For its `build.py`, inside Blender: `Kit` (closed solids with their UVs: `board()`, `box()`, `tube()`, `loft()`, `turned()`, `extrude()`) and `Prop` (an unlit `asset_build.Asset` built from `parts(level)`, `Fuse` groups unioned and the rest joined, no two solids sharing a vertex, with the facts, the working views and `main()`). numpy only at import. |
+| `log_cabin.py` | The log walls of the lakeside cottages and saunas: painters for hewn, round and smooth logs, crossed corners, field stones, boards, felt and cased or glass openings; `Sheet` (a building's atlas layout from its sizes); the palettes each cottage shares with its sauna; and, inside Blender, `Kit` (log walls with their openings, crossed ends, gable roofs, porches, posts and rails, and `tier()`, the union and its cleanup). numpy only at import. |
+| `mill_kit.py` | The painting half of the sawmill and pulp mill sets, used by the paper mill too: the colours a set shares (`SAWMILL`, `PULP`), `shelves()` for the layout, painters for ribbed sheet, concrete, felt, windows, doors, signs and equipment pictures, and `export()`. Material ids from 40; an asset's own stay below. numpy only at import. |
+| `mill_build.py` | The Blender half of `mill_kit.py`: `Kit` (closed solids with their UVs, walls with openings) and `assemble()`, which joins a tier from disjoint closed solids and refuses one that is open, faces inward or meets another. |
+| `roundwood.py` | Logs and stacks of logs: `pack()` (one list of logs for the picture and the mesh), `Wood` (painters for sawn ends and four kinds of bark) and, for `build.py`, `log()` and `skyline()`. |
+| `log_stack.py` | A mill's log pile between steel posts, on `roundwood.py`: `Stack` (the logs and the atlas) and `Kit` (the four tiers, layout checks and facts). An asset names its logs. |
+| `sawn_timber.py` | Sawn timber in packages for an `atlas.Canvas`: `ends()`, `edges()`, `top()`, and the white wrapping, `film()` and `hood()`. Material ids from 60. numpy only. |
+| `yard_timber.py` | The kit of the small timber yard props of `props/yard/` (`varasto_lauta`, `terassi_kaide`, `hiekkalaatikko`, `pihapoyta`, `tuuletusteline`, `varasto_musta`, `palju`, `pergola_lounge`, `kasvihuone_lasi`, `ulkokeittio`). For an asset's `<name>_atlas.py`: `Sheet` (the atlas layout from sizes in metres: board strips that wrap in U with V round the section, shelf-packed rects, flat patches, their UV functions), the painters `boards()` (decking, grooved or lapped cladding), `strip()`/`strips()`, `board()` (a raised casing), `wear()` and `weather_strips()`, and `run()` (`export`: an albedo per variant, ORM, normal map). For its `build.py`, inside Blender: `Kit` (closed solids with their UVs: `board()`, `box()`, `tube()`, `loft()`, `turned()`, `extrude()`) and `Prop` (an unlit `asset_build.Asset` built from `parts(level)`, `Fuse` groups unioned and the rest joined, no two solids sharing a vertex, with the facts, the working views and `main()`). numpy only at import. `Prop`'s `pivot=` replaces the bounds' centre and `ground=` sets the height of the preview's floor, for a shore piece. |
+| `laituri.py` | The dock kit of `props/shore/`, on `yard_timber.py`: `Dock` (a dock's atlas sheet; its deck, framing, piles and ladder) and `prop()` (four tiers, the pivot on the shore line, the preview's floor at the piles' feet). A dock keeps its plan, frame and colours. |
 | `vegetation.py` | The plant build kit (Vegetation): `Layout` (a family's two atlases as plain data: cells by id, role, material and `rect_px`, bark bands, bark density; `WOOD` cells, such as cut ends, unlisted), `Plant` per tier (`tube()`: a closed tapered stem or limb cut by the ground, U once round on a bark band; `sphere()`: a tree's fruit solid; `card()`: a back-to-back pair 0.5 mm apart; `crossed()`; `finish()`: the crown's sky-ray occlusion and bent normals, the wind colour and UV map, the custom normals, every solid checked closed and outward), `Crown`, `resample()`, `switch_distance()`, and `PlantAsset`, the `asset_build.Asset` for a shrub's three tiers or a tree's four (ceilings, `SWITCH_PX`, the two materials, `COLOR_0` and `TEXCOORD_1` export, the pivot at the stem base, the plan growth, the preview with `COLOR_0` multiplied in, and `facts()` stating the `vegetation` block's kind, cells and tiers). Runs inside Blender only. |
-| `vehicle_ids.py` | The vehicle contract's numbers and the ids as they ship: class boxes, ceilings, atlas sizes, the part, lamp and glass tables, `encode()`/`decode()`, a GLB accessor reader (`tier()`), `convert_color0_to_ubyte()`, `steer()`, the lens axes, and `save_glass_texels()`/`load_glass_texels()`. numpy only; runs in Blender and in system Python. |
+| `punaherukka.py` | The red currant family's two atlases (`export`; `coverage` prints each cell's per mip) and its `LAYOUT`, which the members' `build.py` files read. |
+| `omenapuu.py` | The apple tree family's two atlases, the tree's shape grammar and its tiers; each member's `build.py` states its shape as numbers (`SHAPE`) and calls `member_asset()`. |
+| `vehicle_ids.py` | The vehicle contract's numbers and the ids as they ship: class boxes, ceilings, atlas sizes, the part, lamp and glass tables, `encode()`/`decode()`, a GLB accessor reader (`tier()`), `convert_color0_to_ubyte()`, `steer()`, the lens axes, and `save_glass_texels()`/`load_glass_texels()`. numpy only; runs in Blender and in system Python. Also the timber classes' own tables: the boxes along `z`, `COUPLING`, the train's length and turn, and `PART_LOAD`. |
 | `vehicle_build.py` | The vehicle half of `asset_build`: `Builder` (faces with surface and paint ids), `patch_face()`, `wheel_solid()`, `conform()` (inserts T-junction vertices and removes the edges it leaves without faces), `to_object()`, `Piece`, the id attribute's writing and checks, the paint and lamp-gate preview nodes, and `VehicleAsset` (`build_all()`, `write_facts()`, `material(paint=, lamps=)`, `steer()`). Runs inside Blender only. |
+| `car_kit.py` | The body kit of the cars and vans: `Car` (a closed shell lofted through stations from a car's data, its tiers, ids and UVs) and, inside Blender, `Build`. Its opt-in data for one car's trouble spots, off by default: `FLAT_KINDS`, `SQUEEZED` and `SMOOTH_NORMALS` (authored corner normals over a region of the painted skin). numpy only at import. |
+| `car_atlas.py` | The car kit's texture half: paints a car's 1024 atlas from the same `Car`'s faces, so atlas and mesh cannot drift apart, with the emission and `glass_texels.png`; a car supplies its artwork (`ART`). |
+| `timber_unit.py` | The timber combination's shared half: one atlas sheet (`export` writes the dolly's and the trailer's; the truck paints its cab in the block left free), and the solids of frame, bogie, bunks, lamps and the `load` (`Bundle`, `far_load()`), with `check_solids()`. |
 | `glazing.py` | Paints glass as the room behind it: `rooms()` on the finished albedo by day, `night_rooms()` on the emission mask by night. Called by texture generators. |
 | `downpipes.py` | Downpipes as swept, mitred closed solids for `build.py` to union: a `Pipe` placed on a wall, swan-neck and shoe, UVs on the atlas's painted gutter (`PIPE_STRIP`), per-tier `MODES`, and `problems()` for `check_layout()`. Runs inside Blender only. |
-| `roof_safety.py` | Roof safety equipment as closed solids for `build.py` to union: the wall ladder and its safety cage, the roof ladder and the walkway, UVs on the painted gutter (`PIPE_STRIP`) or a fixed patch, per-tier `MODES`, and `problems()` for `check_layout()`; an opt-in lean wall ladder and cage (`lean=True`), separate solids that cut nothing, added after the weld by `append(check=True)` at a fraction of the triangles. Runs inside Blender only. |
+| `roof_safety.py` | Roof safety equipment as closed solids for `build.py` to union: the wall ladder and its safety cage, the roof ladder and the walkway, UVs on the painted gutter (`PIPE_STRIP`) or a fixed patch, per-tier `MODES`, and `problems()` for `check_layout()`; an opt-in lean wall ladder and cage (`lean=True`), separate solids that cut nothing, added after the weld by `append(check=True)` at a fraction of the triangles. Runs inside Blender only. `snow_guards()` gives snow guards along an eave as lean solids for `append()`. |
 | `handrails.py` | Handrails on entrance flights as closed solids for `build.py` to union: one rail on posts, on the right going up (`side="left"` where that is blocked), level along the landing and down the nosing line, UVs on `PIPE_STRIP` through `roof_safety.Paint`, per-tier `MODES`, and `problems()` for `check_layout()`; an opt-in lean rail (`lean=True`), appended like the lean ladder. Runs inside Blender only. |
 | `door_floor.py` | The concrete floor slab of every opening recessed at grade (Geometry and Construction, Openings): `T` (0.02 m) once; a `Floor` (its atlas region at the reveal's width and depth, the worn path and the occlusion at its edges); for the texture generator `COLOUR`, `SURFACE`, `paint()`, `grain()` and `weather()`; for `build.py` `notch()` (the wall foot's detour), `recess()` (the nosing on the wall plane, then `shell_build.recess()` from the slab's top, which is the reveal's foot) and `problems()` for `check_layout()`. numpy only at import; `recess()` runs inside Blender. |
 | `window_emission.py` | Wires the emission mask into the material (`attach`, `set_state`), rewrites an exported GLB's emission factor (`rewrite_glb_emission`, which `asset_build` uses to ship it default-off), holds the reference `LIT_FACTOR`. |
 | `glb_images.py` | `strip_embedded_images()`: removes the `bufferView` the exporter leaves beside each image `uri`; `asset_build`'s export runs it on every tier (Texture Requirements). |
 | `variant_previews.py` | `render_sheet()`: the day/night (or, for unlit assets, day-only) `variants.png`, called by `asset_build`. |
-| `validate_asset.py` | Mechanical export checks (Validation Checklist), a building's door floors probed on every tier and each door's `floor_y_m` against `LOD0` among them; alpha only on an approved cutout (`CUTOUT_APPROVED`), its coverage printed per mip; the vehicle classes add `vehicle_checks.py`; the vegetation classes check card pairs, the wind data and every tier's grown plan bounds, and print each cell's coverage per mip. |
-| `vehicle_checks.py` | The vehicle checks on the exported files, for `validate_asset.py`: accessors, sidecar, PNGs and `glass_texels.png`, with exact point-to-triangle distances for steer clearance. numpy and Pillow. |
+| `validate_asset.py` | Mechanical export checks (Validation Checklist), a building's door floors probed on every tier and each door's `floor_y_m` against `LOD0` among them; alpha only on an approved cutout (`CUTOUT_APPROVED`), its coverage printed per mip; the vehicle classes, the timber ones included, add `vehicle_checks.py`; the vegetation classes check card pairs, the wind data and every tier's grown plan bounds, and print each cell's coverage per mip. |
+| `vehicle_checks.py` | The vehicle checks on the exported files, for `validate_asset.py`: accessors, sidecar, PNGs and `glass_texels.png`, with exact point-to-triangle distances for steer clearance. numpy and Pillow. Checks a timber unit's `load` and coupling points; run on its own, `--train` with the three units' folders checks the coupled train's length and its clearance turned up to 60° either way, in 5° steps. |
 | `review_asset.py` | Renders exported tiers in a disposable scene: day cycle, LOD distance pairs, views, light states, optional mip textures, another colour by `--variant`, another vertical FOV by `--vfov` (the consumer's 75°), single-sided materials culled from behind by `--cull`; transparent bounces raised to 128, so a plant's stacked cutout cards do not render black. Run in a separate background Blender. |
 | `review_atlas_mips.py` | Writes temporary atlas mips for filtering stress renders (`review_asset.py --texture-dir`); a cutout's alpha is box-filtered with it. |
-| `review_fence_line.py` | Lays the chain-link fence's exported pieces as a test line (full and half bays scaled 0.8–1.2, an odd-angle corner, a sheared run up a 15 % slope, free end), or with `--layout gate` a level line with both sliding gates parked at their openings (`--hands mirror` for the other two hands, `sw1`–`sw3` and `ss1`–`ss3` views at the 6 m and 4.5 m gates' switch distances), and renders it at the consumer's 75° FOV, faces culled from behind, each piece's tier by screen size, with `--tier`, `--gate-tier` (the gates alone), `--variant` and `--texture-dir`. Run in a separate background Blender. |
+| `review_fence_line.py` | Lays the chain-link fence's exported pieces as a test line (full and half bays scaled 0.8–1.2, an odd-angle corner, a sheared run up a 15 % slope, free end), or with `--layout gate` a level line with both sliding gates parked at their openings (`--hands mirror` for the other two hands, `sw1`–`sw3` and `ss1`–`ss3` views at the 6 m and 4.5 m gates' switch distances), and renders it at the consumer's 75° FOV, faces culled from behind, each piece's tier by screen size, with `--tier`, `--gate-tier` (the gates alone), `--variant` and `--texture-dir`. Run in a separate background Blender. `--family lauta_aita` lays the board fence. |
+| `review_plinth_wall.py` | Lays a plinth kit's exported pieces as the consumer would, as walls on sloping ground with a corner, doors and stretched panels, and renders them (Props only, the plinth test wall). Run in a separate background Blender. |
 | `review_gallery.py` | Contact sheets and an HTML gallery from `review_asset.py` output. |
 | `review_compare.py` | Before/after sheets and an HTML page from two `review_asset.py` runs with identical settings; `--ignore-distance` pairs by view where the fitted distance changed, `--pad` centres differing sizes. |
-| `review_vehicle.py` | The vehicle review sheet (Vehicles) from the exported accessors, frames and a contact sheet. Run in a separate background Blender. |
+| `review_vehicle.py` | The vehicle review sheet (Vehicles) from the exported accessors, frames and a contact sheet. Run in a separate background Blender. `--with` and the other units' folders adds the coupled timber train. |
 
 Each script's docstring gives its command line.
 
@@ -826,8 +840,7 @@ loss of white corner boards, dark windows or another dominant colour.
   approval per asset, recorded in `notes.md` and in `validate_asset.py`'s
   `CUTOUT_APPROVED`: so far the chain-link fence's mesh
   (`props/boundary/verkkoaita_*`), a trampoline's net (2026-12-09) and,
-  as a class, `vegetation/` (2026-12-10; its `CUTOUT_APPROVED` entry comes
-  with the first plant, Vegetation). Everything else on such an asset
+  as a class, `vegetation/` (2026-12-10; Vegetation). Everything else on such an asset
   stays opaque.
   - glTF `alphaMode` `MASK`, never `BLEND`: no sorting, and depth and
     shadows as an opaque surface. Its `alphaCutoff` is chosen from the
@@ -977,7 +990,8 @@ orientation, budgets and variants differ:
     none at `+X`, where its wall stops inside whatever closes it (the next
     run's pier, a pier piece, a gate pier); so a closed lot gets one pier
     per joint and corner. The run beyond a gate is pierless.
-  - Up to three brick variants, matching the buildings they enclose.
+  - Up to three variants, in the brick or paint of the buildings they
+    enclose.
   - They ship the buildings' facts sidecar, version 4, with no doors,
     storeys or dwellings; the
     footprint is the plan outline at ground level.
@@ -1009,6 +1023,15 @@ orientation, budgets and variants differ:
       `gate` (`model_facts.GATE_KEYS`): `kind`, `opening_m`, `edges_x`,
       `leaf_side`, `inner_side`, `state`, `leaf_m`, `leaf_top_m`,
       `park_x`; `joints_x` are the two opening posts.
+  - **The board fence** (`lauta_aita_*`, `scripts/lauta_aita.py`) is a
+    house yard's fence of closed vertical boards, 1.20 m high, laid as the
+    chain-link fence is: postless bays (`panel` 2.00 m, `panel_half`
+    1.00 m) and a `post` on every joint axis, corner and free end, with the
+    same scale, shear and `line` block. Its differences:
+    - A bay has a front: the boards face the street, the rails the yard.
+    - The post is square, 0.095 m (`post_diameter_m` is its side), so it
+      turns with the line it stands in; at a corner, with either bay.
+    - Opaque throughout, no cutout; no gates.
 - **Plinth storey pieces** are the flat panels of a base storey that the
   consumer lays edge to edge under a building raised above a sloping
   street: bands 3.000 m tall in 1 m modules, the ground hiding the lower
@@ -1117,6 +1140,7 @@ orientation, budgets and variants differ:
     the consumer lets the lake bed cut them. The one class with geometry
     under the ground.
   - Every tier keeps `LOD0`'s pivot, plan bounds and pile feet.
+  - The preview's floor lies at the pile feet, so the piles show.
   - 1–2 named variants, in the timber of the cottage they belong to.
   - They ship the buildings' facts sidecar, version 4, with no storeys,
     dwellings or doors; the footprint is the deck's plan outline.
@@ -1219,13 +1243,12 @@ A Finnish timber truck with its trailer, as three rigid models that the
 consumer couples and lets follow each other: the truck (`timber_truck`),
 the trailer's front bogie with its drawbar (`timber_dolly`) and the trailer
 body with its rear bogie (`timber_trailer`). They follow every vehicle rule
-but these. The tooling (`vehicle_ids.py`, `vehicle_checks.py`,
-`model_facts.py`, the validator's classes) comes with the first of them.
+but these. Their shared atlas and solids are `scripts/timber_unit.py`'s.
 
 - **Origins,** on the ground. The truck: the centre of its plan box, as
   every vehicle. The dolly: the turntable's axis; its box runs from
   `z` +3.60 (the drawbar's eye) to −1.20. The trailer body: the centre of
-  its rear axle group; its box runs from `z` +9.90 to −3.00.
+  its rear axle group, midway between the first and last axle; its box runs from `z` +9.90 to −3.00.
 - **Coupling points,** exact, in the exported frame and stated in the
   sidecar's `coupling`: a follower's `eye` is pinned to its leader's `tow`.
 
@@ -1244,10 +1267,11 @@ but these. The tooling (`vehicle_ids.py`, `vehicle_checks.py`,
   face, its top at most at 4.20 m. The vehicle is whole without it: bunks,
   stanchions and frame stay, closed under the logs, with nothing of the
   load left behind.
-- **Lamps:** the truck as class `truck`. The trailer body: 3 (or 1 and 2),
-  4, 5 and 15, at the rear and the sides only; 6 optional. The dolly: 15 at
-  the sides. Neither has glass, mirrors or a steering wheel part; dolly and
-  trailer wheels do not steer.
+- **Lamps and glass:** the truck as class `truck`. The trailer body: 3 (or
+  1 and 2), 4, 5 and 15, at the rear and the sides only; 6 optional. The
+  dolly: 15 at the sides. Neither has glass (its `glass_texels.png` is
+  there and empty), mirrors or a steering wheel part; dolly and trailer
+  wheels do not steer.
 - **Sidecar:** the truck's and the trailer's `cargo` is the space between
   the stanchions, with `door` `null`; the dolly's is `null`. The truck's
   `doors` are its two front doors; the other two units list none.
@@ -1734,8 +1758,9 @@ blender --background --python scripts/validate_asset.py -- props/plinth/kivijalk
 blender --background --python scripts/validate_asset.py -- props/yard/grillikatos prop_yard
 blender --background --python scripts/validate_asset.py -- props/shore/your_asset prop_shore
 blender --background --python scripts/validate_asset.py -- vehicles/car/your_asset vehicle_car
-blender --background --python scripts/validate_asset.py -- vegetation/shrubs/punaherukka vegetation_shrub  # with the first plant
-blender --background --python scripts/validate_asset.py -- vegetation/trees/omenapuu_vanha vegetation_tree  # with the first plant
+blender --background --python scripts/validate_asset.py -- vehicles/timber_truck/puutavara_auto vehicle_timber_truck
+blender --background --python scripts/validate_asset.py -- vegetation/shrubs/punaherukka vegetation_shrub
+blender --background --python scripts/validate_asset.py -- vegetation/trees/omenapuu_vanha vegetation_tree
 ```
 
 It checks required exports, GLB structure, image references, material count and
@@ -1785,7 +1810,8 @@ bounds and feet `LOD0`'s, and the version 4 sidecar with no storeys,
 dwellings or doors (Props).
 
 The vehicle classes (`vehicle_car`, `vehicle_van`, `vehicle_truck`,
-`vehicle_bus`) take the class's ceilings and atlas size, one material, the
+`vehicle_bus`, `vehicle_timber_truck`, `vehicle_timber_dolly`,
+`vehicle_timber_trailer`) take the class's ceilings and atlas size, one material, the
 vehicle notes list and the version 3 sidecar (its doors included: order,
 mirrored pairs, the plan box's side and rear, the cargo door), skip the
 glazing measure
@@ -1813,6 +1839,10 @@ within `LOD0`'s grown plan bounds; and the version 4 sidecar, its
 
 - Geometry checks inspect only the first mesh in each tier. Multi-mesh exports
   need manual aggregate counts, bounds and material slots.
+- A loose closed solid whose faces all point inward passes every check, yet
+  the consumer culls it. `mill_build.assemble()`,
+  `timber_unit.check_solids()` and `log_stack.py` refuse one; elsewhere
+  check the sign of each solid's volume.
 - The ORM check finds the file; it does not verify bindings, factors, UVs, mip
   safety or cross-tier materials. Trace those in the GLB (Texture
   Requirements).
@@ -1932,7 +1962,8 @@ is exterior surface.
 - A generic composite after the owner's direction, with no recognisable make
   or real livery; the review sheet looked at, and kept out of the commit.
 - A timber unit: coupling points exact, `load` hidden leaves a whole
-  vehicle on every tier, the train clear when turned.
+  vehicle on every tier, the train clear when turned
+  (`vehicle_checks.py --train`).
 
 ### Vegetation only
 
