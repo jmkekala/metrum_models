@@ -40,8 +40,8 @@ n/a: no door is stated. The cab's doors are painted on, as on the vehicle.
 
 ## Window sills
 
-n/a: no window but the cab's. The size is read against a 1.8 m figure: the
-tractor's rear tyres are about shoulder height, its roof at 3.1 m.
+n/a: no window but the cab's. Against a 1.8 m figure: the
+tractor's rear tyres stand 1.96 m high, its cab roof at about 3.1 m.
 
 ## Eave overhang
 
