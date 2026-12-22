@@ -1,0 +1,58 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "lamellitalo_kolme_tiilta",
+  "path": "buildings/residential/lamellitalo_kolme_tiilta",
+  "source": {"commit": "e69fc314807e7d1019530d5b75513c41c6665f12", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-30.6, 0.0, -6.85], "max": [30.6, 24.0, 6.85]},
+  "footprint": [
+    [-30.6, -5.1],
+    [30.6, -5.1],
+    [30.6, 6.85],
+    [10.8, 6.85],
+    [10.8, 5.1],
+    [9.6, 5.1],
+    [9.6, 6.6],
+    [-9.6, 6.6],
+    [-9.6, 5.1],
+    [-10.8, 5.1],
+    [-10.8, 6.85],
+    [-30.6, 6.85]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 708.84},
+    {"floor_y_m": 3.0, "area_m2": 718.14},
+    {"floor_y_m": 6.0, "area_m2": 718.14},
+    {"floor_y_m": 9.0, "area_m2": 718.14},
+    {"floor_y_m": 12.0, "area_m2": 718.14},
+    {"floor_y_m": 15.0, "area_m2": 718.14},
+    {"floor_y_m": 18.0, "area_m2": 718.14}
+  ],
+  "dwellings": 54,
+  "doors": [
+    {"id": "stair_a", "kind": "entrance", "position": [-21.6, 0.0, 6.85], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "stair_b", "kind": "entrance", "position": [0.0, 0.0, 6.6], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "stair_c", "kind": "entrance", "position": [21.6, 0.0, 6.85], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "lamellitalo_kolme_tiilta_lod0.glb", "triangles": 7512, "sha256": "9e4b53ef148b52328ea76d14dcc10a5e16dd041492922482529dcd26e2b2c78c"},
+    {"file": "lamellitalo_kolme_tiilta_lod1.glb", "triangles": 3890, "sha256": "31504353538135dfb7fa8f8dc3622fd0ea206f9624c695f298979b812e0c8ea5"},
+    {"file": "lamellitalo_kolme_tiilta_lod2.glb", "triangles": 1166, "sha256": "d8930d7d68e4ddc844d583df06d43acd3de1417898f5e107b73f26d5fff83b40"},
+    {"file": "lamellitalo_kolme_tiilta_lod3.glb", "triangles": 498, "sha256": "9af552601c6e9754ef541ecf795cb6aeda5441d7db03192420c102fbbeb3f204"}
+  ],
+  "textures": {
+    "orm": {"file": "lamellitalo_kolme_tiilta_orm.png", "sha256": "598a20017b31f20e001fb5cc3f78702e8e785ee1302df27d93015532b41ecd81"},
+    "normal": {"file": "lamellitalo_kolme_tiilta_normal.png", "sha256": "0c9bc7120474c43bd23947d4c786911d80f6702d9cadef2023a3e9a9ef3ea121"},
+    "emission": {"file": "lamellitalo_kolme_tiilta_emission.png", "sha256": "66c816677ab770bd3777ed93751ede7ea7b6b56702576cfb0b591b09cfd347c1"}
+  },
+  "variants": [
+    {"id": "brown_red_sand", "albedo": "lamellitalo_kolme_tiilta_albedo_brown_red_sand.png", "sha256": "78b3f6fbad9a5280984c62a1832c2c1b272a2d2c2a0722f6674a6f2023738e50"},
+    {"id": "red_trio", "albedo": "lamellitalo_kolme_tiilta_albedo_red_trio.png", "sha256": "a0feca0dcac89a11e32999ebd66f42e487e00710fbc9ec39c72795108c343b02"},
+    {"id": "grey_white_brown", "albedo": "lamellitalo_kolme_tiilta_albedo_grey_white_brown.png", "sha256": "859d9d00a3db4a75b928617deb4dae4c44f1b34b598a22efdc4294d2a3d860e0"},
+    {"id": "yellow_brown_grey", "albedo": "lamellitalo_kolme_tiilta_albedo_yellow_brown_grey.png", "sha256": "1bd437afa7e2be801a6078b1aadb06612fc7d70d66a4e984ab463f26a7b68e4d"}
+  ],
+  "default_variant": "brown_red_sand",
+  "preview": {"file": "../preview.png", "sha256": "0ef1c9db056507e15af6a6353264249ab4784c64be2b3b1e24b37c42b7ea997c"},
+  "hero": false
+}
