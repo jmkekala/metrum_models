@@ -1,0 +1,49 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "pistetalo_tiilinauhat",
+  "path": "buildings/residential/pistetalo_tiilinauhat",
+  "source": {"commit": "e8ae6f723fa2db11ac31a23114cfb85426f410f4", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-10.8, 0.0, -9.0], "max": [10.8, 26.45, 9.0]},
+  "footprint": [
+    [-10.8, -9.0],
+    [10.8, -9.0],
+    [10.8, 9.0],
+    [-10.8, 9.0]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 381.6},
+    {"floor_y_m": 3.0, "area_m2": 356.4},
+    {"floor_y_m": 6.0, "area_m2": 356.4},
+    {"floor_y_m": 9.0, "area_m2": 356.4},
+    {"floor_y_m": 12.0, "area_m2": 356.4},
+    {"floor_y_m": 15.0, "area_m2": 356.4},
+    {"floor_y_m": 18.0, "area_m2": 356.4},
+    {"floor_y_m": 21.0, "area_m2": 356.4}
+  ],
+  "dwellings": 35,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [0.0, 0.0, 9.0], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true}
+  ],
+  "lods": [
+    {"file": "pistetalo_tiilinauhat_lod0.glb", "triangles": 3272, "sha256": "b4e37f73feb47f601a35c64a91caf2c0923e0c4529cd59aba12b8650bbd903e1"},
+    {"file": "pistetalo_tiilinauhat_lod1.glb", "triangles": 3006, "sha256": "8962973474982a94f92b362afdad1a25abc4d24e865bcd65d25d28f7e6f3b966"},
+    {"file": "pistetalo_tiilinauhat_lod2.glb", "triangles": 944, "sha256": "1f4a208101ea05229c7f4589db67e40dc8605cf2a279ddc3fb83d8505cdc1fff"},
+    {"file": "pistetalo_tiilinauhat_lod3.glb", "triangles": 488, "sha256": "a9d0b0bf8a65703e90ce20009147ab005664cf766ee87daa6899392ef1902e63"}
+  ],
+  "textures": {
+    "orm": {"file": "pistetalo_tiilinauhat_orm.png", "sha256": "536dbe6a7e20167bd0366bc07984d5916fbca16b900a5bcc385331d32166b7ed"},
+    "normal": {"file": "pistetalo_tiilinauhat_normal.png", "sha256": "fe057c9e44a47b9f2f91d9d6a434e8793854f84f4b6e1709ca47212dbf56bae0"},
+    "emission": {"file": "pistetalo_tiilinauhat_emission.png", "sha256": "9a0e9ad78dd32add46c1052c4cd73ac19f5112d1af5f4c7fa9f3aa4bcd38edb5"}
+  },
+  "variants": [
+    {"id": "sand", "albedo": "pistetalo_tiilinauhat_albedo_sand.png", "sha256": "13e28c2635c22e7cf9c09cdac3628e2d8c5206c36c5d57a7ea9c077463ec9ce9"},
+    {"id": "dark_brown", "albedo": "pistetalo_tiilinauhat_albedo_dark_brown.png", "sha256": "dcb23939c05488cdbf734e302ddd25431be14c84cbd11f2cdb94ba44aea8d8e6"},
+    {"id": "light_grey", "albedo": "pistetalo_tiilinauhat_albedo_light_grey.png", "sha256": "fc0310be5697a7823c3c04b86668ca2c06bf657e74f253e06462c1f3d3fc2ce2"},
+    {"id": "brick_red", "albedo": "pistetalo_tiilinauhat_albedo_brick_red.png", "sha256": "f1ad0bd62255e7277aa8a27619e0ae1e25cc25c568ef283107899f59c942c2c2"}
+  ],
+  "default_variant": "sand",
+  "preview": {"file": "../preview.png", "sha256": "faa01229bd199861bd79f3c8bea667109ba272b1ac4f4c51495c22ec5b38cfe7"},
+  "hero": false
+}
