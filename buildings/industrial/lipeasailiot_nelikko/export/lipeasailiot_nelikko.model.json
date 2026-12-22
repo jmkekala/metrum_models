@@ -3,7 +3,7 @@
   "version": 4,
   "name": "lipeasailiot_nelikko",
   "path": "buildings/industrial/lipeasailiot_nelikko",
-  "source": {"commit": "6e649d8e95253d5094076e8d4302ae23adc20467", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "fb6ace801996e958a4701ebc57a386f10b29fdb8", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-5.75, 0.0, -12.2], "max": [5.75, 13.2592, 12.2]},
   "footprint": [
