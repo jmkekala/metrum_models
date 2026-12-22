@@ -367,7 +367,7 @@ to `vehicle_build.VehicleAsset`, its subclass).
 | `review_plinth_wall.py` | Lays a plinth kit's exported pieces as the consumer would, as walls on sloping ground with a corner, doors and stretched panels, and renders them (Props only, the plinth test wall). Run in a separate background Blender. |
 | `review_gallery.py` | Contact sheets and an HTML gallery from `review_asset.py` output. |
 | `review_compare.py` | Before/after sheets and an HTML page from two `review_asset.py` runs with identical settings; `--ignore-distance` pairs by view where the fitted distance changed, `--pad` centres differing sizes. |
-| `review_vehicle.py` | The vehicle review sheet (Vehicles) from the exported accessors, frames and a contact sheet. Run in a separate background Blender. `--with` and the other units' folders adds the coupled timber train. |
+| `review_vehicle.py` | The vehicle review sheet (Vehicles) from the exported accessors, frames and a contact sheet. Run in a separate background Blender. `--with` and the other units' folders adds the coupled train; a wheel loader is also shown bent and with its arms and bucket at their limits. |
 
 Each script's docstring gives its command line.
 
