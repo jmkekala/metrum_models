@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "suv_compact",
   "path": "vehicles/car/suv_compact",
-  "source": {"commit": "97e86f90a4dfc374adbb825d1696b7676eb33ae6", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "6b69b86267367f0d1dd4ba348399e78220833746", "dirty": true, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.005, 0.0, -2.2], "max": [1.005, 1.6045, 2.2]},
   "body": {
@@ -73,13 +73,13 @@
     {"file": "suv_compact_lod3.glb", "triangles": 40, "sha256": "fba806d5a82250bbfc1980f96deb7ec115268fffe07f7e6359360274ffc521bc", "wheel_parts": false, "lamp_ids": false, "glass_ids": false}
   ],
   "textures": {
-    "orm": {"file": "suv_compact_orm.png", "sha256": "88d12c0f691222d9729467ed6b643288bdb5d425ac3dcbabe970fe11fb587de9"},
-    "emission": {"file": "suv_compact_emission.png", "sha256": "3f6f08303d8b5a39e262c180378fec073f2f44388b08a15e66937972581c1279"},
-    "normal": {"file": "suv_compact_normal.png", "sha256": "540a83aa8d43a7afdafa4a58ce8e064ad98dedb125b6419faf05b5e119015f93"}
+    "orm": {"file": "suv_compact_orm.png", "sha256": "fac383da6496976fe3b34bc08b7aa95763713d4fb2863694a52f325c011c09d9"},
+    "emission": {"file": "suv_compact_emission.png", "sha256": "59b035599a68d64cbb88fd936246afc4704cfaac6f2e099c6e90678c94812aa1"},
+    "normal": {"file": "suv_compact_normal.png", "sha256": "62cfabf968191fbc0dd4be6a4a0a2aba4abfab767016c0456bbeb8f85c03edc5"}
   },
   "variants": [
-    {"name": "plain", "albedo": {"file": "suv_compact_albedo_plain.png", "sha256": "c005e208ec8e82dd32343aaa9a431842655b64d1cabfa3aec16b5cfff798c255"}, "paint": true}
+    {"name": "plain", "albedo": {"file": "suv_compact_albedo_plain.png", "sha256": "09e62b235b51a32c7b5104369d6e39188c428af8e6f8d2b1b53a1f2c84621325"}, "paint": true}
   ],
   "default_variant": "plain",
-  "preview": {"file": "preview.png", "sha256": "88b6d65089588395001a82b7d444b30799fee1d95e1a3bf179374ca5ba864357"}
+  "preview": {"file": "preview.png", "sha256": "1eabe3355b64f5d103be065450e77d80dae8ca0ca906d3c6581c3e9442f07f5f"}
 }

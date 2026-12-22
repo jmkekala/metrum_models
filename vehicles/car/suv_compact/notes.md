@@ -272,6 +272,9 @@ close up.
 
 ## Texture set
 
+The grown trim and glass outlines are filled whole (`grow_exact`), so the
+edges of the grille, the intakes and the lamps are straight.
+
 One 1024 atlas at about 130 texels/m: albedo `plain`, ORM, normal, emission
 and `glass_texels.png`, all 1024, no alpha; five unique textures, four
 shipped. The layout is the kit's (`suv_shape.py`, `R_*`): both sides
@@ -354,6 +357,9 @@ this asset.
 
 ## Revision log
 
+- 2026-12-22, third pass: grown trim and glass outlines filled whole
+  (`grow_exact`): the edges of both intakes, which broke into steps, are
+  straight.
 - 2026-12-22, second pass: the grille slimmed to the lamp band alone; the
   intake widened to the lamps' inner ends, ending on one slanted line, and
   blacked round the plate; the nose's plan corners rounded; the lamp band
