@@ -3,7 +3,7 @@
   "version": 4,
   "name": "rantasauna_glass_front",
   "path": "buildings/residential/rantasauna_glass_front",
-  "source": {"commit": "b8b3f9a05bbc1b0dab66c7a082ef95606a3a30bf", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "f117e43aba5061f8dd44bf03ae7bb796f16e09b8", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-4.89, 0.0, -3.25], "max": [4.89, 4.5, 3.25]},
   "footprint": [
