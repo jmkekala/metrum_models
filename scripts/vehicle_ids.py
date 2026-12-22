@@ -11,7 +11,8 @@ post-export pass that rewrites COLOR_0 as exact bytes.
 
 The ids (CLAUDE.md, Vehicles): one colour attribute per tier, COLOR_0,
 
-    R  part     0 body; 1.. the wheel parts, in sidecar order (at most 8)
+    R  part     0 body; 1.. the wheel parts, in sidecar order (at most 8);
+                9 a timber unit's load (PART_LOAD)
     G  surface  0 plain; 1..15 a lamp (LAMPS); 32..47 glass (GLASS)
     B  paint    1 on painted body panels, 0 elsewhere
     A  unused   1
@@ -41,19 +42,42 @@ import numpy as np
 
 # ================================================================ classes
 # Box (length, width, height) in metres, a hard limit for the straight-ahead
-# model; width without mirrors. mirror: what mirrors may add a side.
-# ceilings: LOD0..LOD3 triangles. texture: the atlas size, 1024 for every
-# class.
+# model; width without mirrors. z: the box's run along the exported z, about
+# the origin for every class but the towed timber units. mirror: what mirrors
+# may add a side, None for a class without mirrors. ceilings: LOD0..LOD3
+# triangles (a timber unit's with its load). texture: the atlas size, 1024
+# for every class. bay: the outline the review sheet draws (width, length);
+# a timber unit's is its class box, laid on its z run.
+#   origin  "plan": the centre of the body's plan box. "axis": on the centre
+#           line where the class puts it, the box's z run fixed about it (the
+#           dolly's turntable axis). "rear_axles": likewise, at the centre of
+#           the axle group (the trailer body's rear bogie).
+#   steer   whether a wheel steers; False: none may.
+#   load    whether the unit carries the load part (PART_LOAD) on every tier.
 CLASSES = {
-    "car": {"box": (4.50, 1.80, 1.95), "mirror": 0.12, "texture": 1024,
-            "ceilings": (3000, 900, 220, 40), "bay": (2.5, 5.0)},
-    "van": {"box": (6.00, 2.10, 2.70), "mirror": 0.25, "texture": 1024,
-            "ceilings": (3500, 1000, 260, 40), "bay": (3.0, 8.0)},
-    "truck": {"box": (8.00, 2.55, 3.80), "mirror": 0.25, "texture": 1024,
-              "ceilings": (4500, 1400, 350, 60), "bay": (3.0, 8.0)},
-    "bus": {"box": (12.00, 2.55, 3.20), "mirror": 0.25, "texture": 1024,
-            "ceilings": (4500, 1400, 350, 60), "bay": (3.0, 13.0)},
+    "car": {"box": (4.50, 1.80, 1.95), "z": (-2.25, 2.25), "mirror": 0.12,
+            "texture": 1024, "ceilings": (3000, 900, 220, 40), "bay": (2.5, 5.0)},
+    "van": {"box": (6.00, 2.10, 2.70), "z": (-3.00, 3.00), "mirror": 0.25,
+            "texture": 1024, "ceilings": (3500, 1000, 260, 40), "bay": (3.0, 8.0)},
+    "truck": {"box": (8.00, 2.55, 3.80), "z": (-4.00, 4.00), "mirror": 0.25,
+              "texture": 1024, "ceilings": (4500, 1400, 350, 60), "bay": (3.0, 8.0)},
+    "bus": {"box": (12.00, 2.55, 3.20), "z": (-6.00, 6.00), "mirror": 0.25,
+            "texture": 1024, "ceilings": (4500, 1400, 350, 60), "bay": (3.0, 13.0)},
+    "timber_truck": {"box": (10.00, 2.55, 4.20), "z": (-5.00, 5.00), "mirror": 0.25,
+                     "texture": 1024, "ceilings": (6500, 2000, 500, 80),
+                     "bay": (2.55, 10.00), "load": True},
+    "timber_dolly": {"box": (4.80, 2.55, 1.50), "z": (-1.20, 3.60), "mirror": None,
+                     "texture": 1024, "ceilings": (1800, 550, 120, 24),
+                     "bay": (2.55, 4.80), "origin": "axis", "steer": False},
+    "timber_trailer": {"box": (12.90, 2.55, 4.20), "z": (-3.00, 9.90), "mirror": None,
+                       "texture": 1024, "ceilings": (5000, 1500, 350, 60),
+                       "bay": (2.55, 12.90), "origin": "rear_axles", "steer": False,
+                       "load": True},
 }
+for _spec in CLASSES.values():
+    _spec.setdefault("origin", "plan")
+    _spec.setdefault("steer", True)
+    _spec.setdefault("load", False)
 LEVELS = (0, 1, 2, 3)
 SIZE_TOL = 0.05          # a size's tolerance round its target, metres
 WHEEL_SIDES = {0: (16, 20), 1: (8, 10)}   # sides of a wheel part, per tier
@@ -66,6 +90,8 @@ GROUND_TOL = 0.001
 
 # ================================================================ id tables
 PART_BODY = 0
+PART_LOAD = 9            # a timber unit's logs, on every tier; no other class has it
+LOAD_TOP = 4.20          # the load's top at most, metres
 LAMPS = {    # id: (group, lit colour, where)
     1: ("tail", "red", "rear, both sides"),
     2: ("brake", "red", "rear, both sides, and a car's high-mounted lamp"),
@@ -101,15 +127,48 @@ MIRROR_GROUP = {4: 5, 5: 4}
 # centre line has a mirrored partner.
 SINGLE_OK = (6, 11, 12, 13, 14)
 
-# Required lamp ids: every class has these, and tail plus brake either as
-# tail_brake (3) or as separate tail (1) and brake (2) lenses.
+# Required lamp ids: every driven class has these, and tail plus brake either
+# as tail_brake (3) or as separate tail (1) and brake (2) lenses.
 LAMPS_ALL = (4, 5, 6, 7, 8, 9)
-LAMPS_CLASS = {"car": (2,), "van": (), "truck": (15,), "bus": ()}
-# Required glass ids. car and truck are the contract's; van and bus are this
-# repository's reading of it (a cab has a windscreen and side glass).
-GLASS_CLASS = {"car": (32, 33, 34, 35), "van": (32, 33), "truck": (32, 33),
-               "bus": (32,)}
+LAMPS_CLASS = {"car": (2,), "van": (), "truck": (15,), "bus": (),
+               "timber_truck": (15,)}
+TAIL_BRAKE = (1, 2, 3)
 POSITIONS = ("front", "rear", "side", "roof")
+# Lamp rules per class: the required ids; whether tail and brake are
+# required; the further ids it may carry (None: any); where its lenses may
+# be. A towed timber unit has its own short list in place of LAMPS_ALL.
+LAMP_RULES = {c: (LAMPS_ALL + ids, True, None, POSITIONS) for c, ids in LAMPS_CLASS.items()}
+LAMP_RULES["timber_dolly"] = ((15,), False, (), ("side",))
+LAMP_RULES["timber_trailer"] = ((4, 5, 15), True, (6,), ("rear", "side"))
+# Required glass ids. car and truck are the contract's; van and bus are this
+# repository's reading of it (a cab has a windscreen and side glass), and so
+# is the timber truck's, a truck's.
+GLASS_CLASS = {"car": (32, 33, 34, 35), "van": (32, 33), "truck": (32, 33),
+               "bus": (32,), "timber_truck": (32, 33), "timber_dolly": (),
+               "timber_trailer": ()}
+GLASS_NONE = ("timber_dolly", "timber_trailer")     # classes without glass
+# What a class's sidecar states (scripts/model_facts.py checks it).
+#   cargo  "box": a load box with its door; "bunks": the space between the
+#          stanchions, its door null; "none": null; a class not named is not
+#          held (a car's is null)
+#   doors  "front": a front door on each side, among others; "front_only":
+#          those two and no other; "any": at least one; "none": an empty list
+CARGO_CLASS = {"van": "box", "truck": "box", "timber_truck": "bunks",
+               "timber_trailer": "bunks", "timber_dolly": "none"}
+DOORS_CLASS = {"car": "front", "van": "front", "truck": "front", "bus": "any",
+               "timber_truck": "front_only", "timber_dolly": "none",
+               "timber_trailer": "none"}
+# The timber combination's coupling points, exact, in the exported frame: a
+# follower's eye is pinned to its leader's tow. A class not named states
+# "coupling": null.
+COUPLING = {
+    "timber_truck": {"tow": (0.0, 0.90, -4.60)},
+    "timber_dolly": {"eye": (0.0, 0.90, 3.60), "tow": (0.0, 1.25, 0.0)},
+    "timber_trailer": {"eye": (0.0, 1.25, 8.70)},
+}
+TRAIN = ("timber_truck", "timber_dolly", "timber_trailer")     # leader first
+TRAIN_LENGTH = 24.90     # coupled and straight, metres
+TRAIN_TURN = 60.0        # a unit turned either way about its eye, degrees
 SIDES = ("left", "right", "centre")
 SIDE_X = 0.01            # |x| under this is a centre lamp
 
@@ -210,11 +269,25 @@ def texel_sets(uv, tris, size):
 
 def required_lamps(body_class, present):
     """The required lamp ids missing from *present* (a set of ids)."""
-    need = set(LAMPS_ALL) | set(LAMPS_CLASS[body_class])
-    missing = sorted(need - set(present))
-    if 3 not in present and not {1, 2} <= set(present):
+    need, tail_brake, _more, _where = LAMP_RULES[body_class]
+    missing = sorted(set(need) - set(present))
+    if tail_brake and 3 not in present and not {1, 2} <= set(present):
         missing.append("3 (or 1 and 2)")
     return missing
+
+
+def allowed_lamps(body_class):
+    """The lamp ids a class may carry: every id, but on a towed timber unit
+    its required ones (tail and brake in either form) and its optional ones."""
+    need, tail_brake, more, _where = LAMP_RULES[body_class]
+    if more is None:
+        return set(LAMP_IDS)
+    return set(need) | set(more) | (set(TAIL_BRAKE) if tail_brake else set())
+
+
+def lamp_positions(body_class):
+    """Where a class's lenses may be (POSITIONS words)."""
+    return LAMP_RULES[body_class][3]
 
 
 def required_glass(body_class, present):
@@ -227,13 +300,16 @@ ID_ATTRIBUTE = "metrum_ids"          # the authored FLOAT_COLOR, exported as COL
 
 def encode(part, surface, paint):
     """The authored float colour of one polygon's corners."""
-    if not 0 <= part <= MAX_WHEELS:
-        raise ValueError("part %r is not 0..%d" % (part, MAX_WHEELS))
+    if not (0 <= part <= MAX_WHEELS or part == PART_LOAD):
+        raise ValueError("part %r is not 0..%d or the load's %d"
+                         % (part, MAX_WHEELS, PART_LOAD))
     if not (surface == 0 or surface in LAMP_IDS or surface in GLASS_IDS):
         raise ValueError("surface %r is not 0, 1..15 or 32..47" % surface)
     if surface and (part or paint):
         raise ValueError("a lamp or glass face is body with paint 0 "
                          "(part %r, surface %r, paint %r)" % (part, surface, paint))
+    if part == PART_LOAD and paint:
+        raise ValueError("the load (part %d) is unpainted" % PART_LOAD)
     return (part / 255.0, surface / 255.0, 1.0 if paint else 0.0, 1.0)
 
 
