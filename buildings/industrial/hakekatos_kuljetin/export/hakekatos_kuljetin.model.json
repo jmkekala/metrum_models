@@ -1,0 +1,37 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "hakekatos_kuljetin",
+  "path": "buildings/industrial/hakekatos_kuljetin",
+  "source": {"commit": "5100ac14b1e7d56c544c300b745c8274d4da2fc7", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-6.5, 0.0, -8.5], "max": [6.5, 8.86, 8.5]},
+  "footprint": [
+    [-6.4, -8.3],
+    [5.2, -8.3],
+    [5.2, 2.9],
+    [-6.4, 2.9]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "hakekatos_kuljetin_lod0.glb", "triangles": 2170, "sha256": "00a5ee6e0a0bb8a6d97a4124724f0a4de4bf19741ec558cbe9070c4f7fb822fc"},
+    {"file": "hakekatos_kuljetin_lod1.glb", "triangles": 1430, "sha256": "61c8056f5b9f11cacdc1838d90a3c7badcdc101a03af2f0d80094a0efcb0991f"},
+    {"file": "hakekatos_kuljetin_lod2.glb", "triangles": 1038, "sha256": "7a1b2911bbcb0c76dfef9526a8b7c8553b6ba6fc4a2094d7f279a1b236182c28"},
+    {"file": "hakekatos_kuljetin_lod3.glb", "triangles": 458, "sha256": "4f55e984944bcfa52bba7a34163a6009bb18821a126622366ed6e2805477c673"}
+  ],
+  "textures": {
+    "orm": {"file": "hakekatos_kuljetin_orm.png", "sha256": "f7409223141b146216b872c66578ed1756762b190142a4c59b47cb9d0f86a2f6"},
+    "normal": {"file": "hakekatos_kuljetin_normal.png", "sha256": "9051c075e756db5bd068a3bccb148860867411606397209999f09a5973619c88"},
+    "emission": {"file": "hakekatos_kuljetin_emission.png", "sha256": "cd63ee59353b4757e162665045e7ad7ec0358df1c625b7ff8a39357509edc72e"}
+  },
+  "variants": [
+    {"id": "red_sheet", "albedo": "hakekatos_kuljetin_albedo_red_sheet.png", "sha256": "7a2aa7a6162da017a2dca937c2dd62e9f09eba383e42de97750c9cb1a4977ac5"},
+    {"id": "dark_green_sheet", "albedo": "hakekatos_kuljetin_albedo_dark_green_sheet.png", "sha256": "8e95498a43da8a807d69e63b4a32d0cc3b379e9cd7035644e404246a64ad7a8f"},
+    {"id": "grey_blue_sheet", "albedo": "hakekatos_kuljetin_albedo_grey_blue_sheet.png", "sha256": "fec2a24667a48c98f029b24f65610341bdd74c3b6a08327df96559ac9d51d7d9"}
+  ],
+  "default_variant": "red_sheet",
+  "preview": {"file": "../preview.png", "sha256": "3a9d472e620572ffd033d0646186801a3b12a3205cd4754111f8ed0a70c7aed4"},
+  "hero": false
+}
