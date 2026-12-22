@@ -1,0 +1,45 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "lamellitalo_peltikerros",
+  "path": "buildings/residential/lamellitalo_peltikerros",
+  "source": {"commit": "10aa12c620d64113d126a903299fee1a374cec53", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-20.1, 0.0, -6.2], "max": [20.1, 11.1605, 6.2]},
+  "footprint": [
+    [-19.8, -4.7],
+    [19.8, -4.7],
+    [19.8, 5.3],
+    [-19.8, 5.3]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.15, "area_m2": 366.2},
+    {"floor_y_m": 3.15, "area_m2": 371.4},
+    {"floor_y_m": 6.15, "area_m2": 335.58}
+  ],
+  "dwellings": 18,
+  "doors": [
+    {"id": "stair_a", "kind": "entrance", "position": [-10.95, 0.0, 5.3], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "stair_b", "kind": "entrance", "position": [10.65, 0.0, 5.3], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "lamellitalo_peltikerros_lod0.glb", "triangles": 2712, "sha256": "fd45599fd553286ef2bf4c310bec26b5a5594f61fce8c9e742c37223421d3efd"},
+    {"file": "lamellitalo_peltikerros_lod1.glb", "triangles": 2022, "sha256": "cecfde41f19e4f110e9f65469e59722f12aa8525c84b80d66108f6c6f4e557f7"},
+    {"file": "lamellitalo_peltikerros_lod2.glb", "triangles": 1314, "sha256": "6fd77dd50b24c6acbb1735eacd1fde64d01c18964a80df89e541672ec7803e6b"},
+    {"file": "lamellitalo_peltikerros_lod3.glb", "triangles": 500, "sha256": "00b867033ff434f3c31ba5dc177d913ed46743146ca8d07d81b65ea5c8788b0e"}
+  ],
+  "textures": {
+    "orm": {"file": "lamellitalo_peltikerros_orm.png", "sha256": "0275715b1fd20948fe6c85615a8107238894a17ef9d82410261f18c68b0141b7"},
+    "normal": {"file": "lamellitalo_peltikerros_normal.png", "sha256": "895b8b66de28e5cb7b89d3112392670c76b72ab0fbccf3c5956802b9c50b729a"},
+    "emission": {"file": "lamellitalo_peltikerros_emission.png", "sha256": "876857702a315f1dc9a97f6caf4cd754c71ec007dbcfd5d845256fd02f925741"}
+  },
+  "variants": [
+    {"id": "rust", "albedo": "lamellitalo_peltikerros_albedo_rust.png", "sha256": "2156a8db3da6dc55850d24ca1d9bc1bd122bc7f67ef84817f0a869875b4edd79"},
+    {"id": "ochre", "albedo": "lamellitalo_peltikerros_albedo_ochre.png", "sha256": "e033e06ee29628cec4087b724fb604346aa20da1b197a18ce27551b223690122"},
+    {"id": "sand", "albedo": "lamellitalo_peltikerros_albedo_sand.png", "sha256": "6abfeb844a98a39b01cea7dc0059396c08ee9e4451deb0cb53bc4c18d057b55d"},
+    {"id": "warm_grey", "albedo": "lamellitalo_peltikerros_albedo_warm_grey.png", "sha256": "eff732bc9ed94c09beca46de24b609c5faffc2005a497e99a68914badb8f35c5"}
+  ],
+  "default_variant": "rust",
+  "preview": {"file": "../preview.png", "sha256": "02f3a87c0334cf36fb4db24c17a103c8e572137710e28886680eed6b6b257530"},
+  "hero": false
+}
