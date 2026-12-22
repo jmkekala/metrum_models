@@ -3,7 +3,7 @@
   "version": 4,
   "name": "puhdistamon_konttori",
   "path": "buildings/industrial/puhdistamon_konttori",
-  "source": {"commit": "8412488ca033c306771fc8393a83189b9bb80e55", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "77a59f997d203a71e239c7285e99c2ab71a57bfa", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-8.0, 0.0, -4.495], "max": [8.0, 8.0, 4.495]},
   "footprint": [
