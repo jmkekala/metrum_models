@@ -1,0 +1,37 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "lauta_aita_panel",
+  "path": "props/boundary/lauta_aita_panel",
+  "source": {"commit": "b8b3f9a05bbc1b0dab66c7a082ef95606a3a30bf", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.0, 0.0, -0.045], "max": [1.0, 1.2, 0.045]},
+  "footprint": [
+    [-1.0, 0.004],
+    [1.0, 0.004],
+    [1.0, 0.02],
+    [-1.0, 0.02]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "line": {"role": "bay", "pitch_m": 2.0, "joints_x": [-1.0, 1.0], "joint_rule": "post", "post_diameter_m": 0.095, "scale_x": [0.8, 1.2], "shear_max": 0.15},
+  "lods": [
+    {"file": "lauta_aita_panel_lod0.glb", "triangles": 192, "sha256": "b5976fed6fa0b970cdc34f7a606d54e0714f008e377342bb738b0ce634ef894d"},
+    {"file": "lauta_aita_panel_lod1.glb", "triangles": 56, "sha256": "661679d05b1b5bc3b7b2178d226a6b317cd5f3dff000993958fd70d2b1ef12c6"},
+    {"file": "lauta_aita_panel_lod2.glb", "triangles": 56, "sha256": "34d8dceec0824b1741134a66b88526dabc06134d8405a2bf3a6e13c2e1ce3238"},
+    {"file": "lauta_aita_panel_lod3.glb", "triangles": 24, "sha256": "db94a4b3e63c8e6a6b0d3b2b97da8a3380b9d87a78e6404f8f887988f1020820"}
+  ],
+  "textures": {
+    "orm": {"file": "lauta_aita_panel_orm.png", "sha256": "d1e21f1359c08d3b9531e1804aebc14399ca523eb31322706e78113d9ee17617"},
+    "normal": {"file": "lauta_aita_panel_normal.png", "sha256": "e8bfa843c95b223f4a32c07ef452cf64f03be86e6275da68b4f8f0d6863e4911"}
+  },
+  "variants": [
+    {"id": "dark_grey", "albedo": "lauta_aita_panel_albedo_dark_grey.png", "sha256": "857788df48ee3b48d27bfe437af6926f489da95aa2b608d6c79722533e320bb3"},
+    {"id": "red_brown", "albedo": "lauta_aita_panel_albedo_red_brown.png", "sha256": "0dcac4f509f3d1d45975647acf0deef0545a1e69cb403cb651de5477d367c2f6"},
+    {"id": "light_grey", "albedo": "lauta_aita_panel_albedo_light_grey.png", "sha256": "3f0cbd48b0c86966cd243bc95147a4e99412fab14bd5749665ff6fae5073a5a5"}
+  ],
+  "default_variant": "dark_grey",
+  "preview": {"file": "../preview.png", "sha256": "b1e52a78e0ced922d80bc4c574f9eee23198bf30e29388e568d2729b68cbd208"},
+  "hero": false
+}

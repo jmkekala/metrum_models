@@ -60,6 +60,11 @@ to the leaf's centre.
 --variant NAME renders another finish; --texture-dir DIR renders with the
 namesake PNGs in DIR (scripts/review_atlas_mips.py run on each piece into
 one DIR) for a mip stress test; --tag names the run.
+
+--family lauta_aita lays the board fence's pieces (scripts/lauta_aita.py)
+as the same line instead of the chain-link fence's, its bays 2.0 and 1.0 m
+and its square posts turned with the run they end (KITS); its switches are
+the rule of thumb's, not measured. It has no gate layout.
 """
 
 import argparse
@@ -85,6 +90,17 @@ GATE_VIEWS = ("street", "yard", "opening", "corner", "yard_oblique", "far40",
 # to the piece's centre, as it measured them by screen size.
 SWITCH_M = {"panel": (5.0, 9.9, 19.8), "panel_half": (5.0, 9.9, 19.8),
             "post": (7.7, 15.4, 30.9), "gate": (5.0, 9.9, 19.8)}
+# The kits this script lays: the full and half bay's pitch, the pieces, the
+# height a piece's centre stands at, a bay's least size, a post's height,
+# whether a post turns with its run (a square one), and the switch
+# distances. The board fence's are CLAUDE.md's rule of thumb, about 1.8, 4
+# and 8 times a full bay's 2 m, and a post's 1.24 m.
+KITS = {"verkkoaita": dict(pitch=(2.5, 1.25), roles=ROLES + GATES, mid=1.0, least=2.02,
+                           post=2.06, turn=False, switch=SWITCH_M),
+        "lauta_aita": dict(pitch=(2.0, 1.0), roles=ROLES, mid=0.6, least=1.20, post=1.24,
+                           turn=True, switch={"panel": (3.6, 8.0, 16.0),
+                                              "panel_half": (3.6, 8.0, 16.0),
+                                              "post": (2.2, 5.0, 9.9)})}
 CORNER_DEG = 127.0                # the outside corner's interior angle
 SLOPE = 0.15
 RUN_A = (("panel", 1.0), ("panel", 0.8), ("panel_half", 1.0), ("panel", 1.2),
@@ -166,10 +182,10 @@ class Kit:
     """Every piece's four tiers as template meshes; a bay is laid as its
     own copy of a tier, scaled and sheared as the consumer does."""
 
-    def __init__(self):
+    def __init__(self, family=FAMILY):
         self.mesh = {}
-        for role in ROLES + GATES:
-            name = f'{FAMILY}_{role}'
+        for role in KITS[family]["roles"]:
+            name = f'{family}_{role}'
             for lv in range(4):
                 p = ROOT / 'props' / 'boundary' / name / 'export' / f'{name}_lod{lv}.glb'
                 self.mesh[role, lv] = import_glb(p)
@@ -207,35 +223,41 @@ def ground_z(p, corner, dir_b, slope=SLOPE):
     return slope * max(0.0, (Vector((p[0], p[1])) - corner).dot(dir_b))
 
 
-def layout():
+def layout(family=FAMILY):
     """[(role, matrix, centre, size)] for every piece of the test line:
     each bay's matrix maps its build frame onto the line (x scale, the
     shear z += k x, the turn, its pivot at the ground between its joints);
     each post's stands plumb on a joint at the ground."""
+    kit = KITS[family]
+    full, half, mid_z = *kit["pitch"], kit["mid"]
     dir_a = Vector((1.0, 0.0))
     turn = math.radians(180.0 - CORNER_DEG)
     dir_b = Vector((math.cos(turn), math.sin(turn)))
-    length_a = sum((2.5 if r == "panel" else 1.25) * s for r, s in RUN_A)
+    length_a = sum((full if r == "panel" else half) * s for r, s in RUN_A)
     corner = Vector((length_a, 0.0))
-    out, joints = [], [Vector((0.0, 0.0))]
+    out, joints = [], [(Vector((0.0, 0.0)), dir_a)]
     for run, d, start, k in ((RUN_A, dir_a, Vector((0.0, 0.0)), 0.0),
                              (RUN_B, dir_b, corner, SLOPE)):
         a = start.copy()
         rot = Matrix.Rotation(math.atan2(d.y, d.x), 4, 'Z')
         for role, s in run:
-            w = (2.5 if role == "panel" else 1.25) * s
+            w = (full if role == "panel" else half) * s
             mid = a + d * (w / 2.0)
             z = ground_z(mid, corner, dir_b)
             shear = Matrix.Identity(4)
             shear[2][0] = k                          # z += k x, after the x scale
             m = (Matrix.Translation((mid.x, mid.y, z)) @ rot @ shear
                  @ Matrix.Diagonal((s, 1.0, 1.0, 1.0)))
-            out.append((role, m, Vector((mid.x, mid.y, z + 1.0)), max(w, 2.02)))
+            out.append((role, m, Vector((mid.x, mid.y, z + mid_z)),
+                        max(w, kit["least"])))
             a = a + d * w
-            joints.append(a.copy())
-    for j in joints:
+            joints.append((a.copy(), d))
+    for j, d in joints:
         z = ground_z(j, corner, dir_b)
-        out.append(("post", Matrix.Translation((j.x, j.y, z)), Vector((j.x, j.y, z + 1.0)), 2.06))
+        m = Matrix.Translation((j.x, j.y, z))
+        if kit["turn"]:
+            m = m @ Matrix.Rotation(math.atan2(d.y, d.x), 4, 'Z')
+        out.append(("post", m, Vector((j.x, j.y, z + mid_z)), kit["post"]))
     return out, corner, dir_a, dir_b
 
 
@@ -423,18 +445,18 @@ def cameras(corner, dir_a, dir_b):
     }
 
 
-def tier(cam_pos, centre, role, forced, gate_forced=None):
+def tier(cam_pos, centre, role, forced, gate_forced=None, switch=SWITCH_M):
     if forced is not None:
         return forced
     if gate_forced is not None and role.startswith("gate"):
         return gate_forced
     d = (centre - cam_pos).length
-    return sum(d >= k for k in SWITCH_M["gate" if role.startswith("gate") else role])
+    return sum(d >= k for k in switch["gate" if role.startswith("gate") else role])
 
 
 def main(args):
     scene, cam, sun = setup(args)
-    K = Kit()
+    K = Kit(args.family)
     if args.texture_dir or args.variant:
         K.substitute(args.texture_dir, args.variant)
     if args.cull:
@@ -449,7 +471,7 @@ def main(args):
         fx = [c.x for r, m, c, sz in pieces if r.startswith("gate_4_5m")][0]
         figure(static, (fx, -1.0, 0.0))
     else:
-        pieces, corner, dir_a, dir_b = layout()
+        pieces, corner, dir_a, dir_b = layout(args.family)
         ground_mesh(static, corner, dir_b)
         views = cameras(corner, dir_a, dir_b)
         figure(static, (corner.x - 1.2, corner.y - 1.4, 0.0))
@@ -464,7 +486,8 @@ def main(args):
         scene.collection.children.link(col)
         counts = [0, 0, 0, 0]
         for role, m, centre, size in pieces:
-            lv = tier(pos, centre, role, args.tier, args.gate_tier)
+            lv = tier(pos, centre, role, args.tier, args.gate_tier,
+                      KITS[args.family]["switch"])
             counts[lv] += 1
             K.place(col, role, lv, m)
         cam.location = pos
@@ -486,6 +509,7 @@ def parse():
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     p = argparse.ArgumentParser()
     p.add_argument('--out', type=Path, required=True)
+    p.add_argument('--family', choices=sorted(KITS), default=FAMILY)
     p.add_argument('--layout', choices=['line', 'gate'], default='line')
     p.add_argument('--hands', choices=['canonical', 'mirror'], default='canonical')
     p.add_argument('--views', nargs='+', choices=sorted(set(VIEWS + GATE_VIEWS)))
@@ -501,6 +525,8 @@ def parse():
     p.add_argument('--no-cull', dest='cull', action='store_false',
                    help='draw faces from behind too (Cycles ignores backface culling)')
     args = p.parse_args(argv)
+    if args.layout == 'gate' and args.family != FAMILY:
+        p.error('only the chain-link fence has gates')
     if args.views is None:
         args.views = list(GATE_VIEWS if args.layout == 'gate' else VIEWS)
     return args
