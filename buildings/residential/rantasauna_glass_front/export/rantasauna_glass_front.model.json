@@ -1,0 +1,45 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "rantasauna_glass_front",
+  "path": "buildings/residential/rantasauna_glass_front",
+  "source": {"commit": "f117e43aba5061f8dd44bf03ae7bb796f16e09b8", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-4.89, 0.0, -3.25], "max": [4.89, 4.5, 3.25]},
+  "footprint": [
+    [-4.41, 0.25],
+    [0.89, 0.25],
+    [0.89, -1.65],
+    [4.59, -1.65],
+    [4.59, 2.95],
+    [-4.41, 2.95]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.36, "area_m2": 31.33}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "terrace", "kind": "entrance", "position": [-0.36, 0.36, 0.25], "facing": [0.0, 0.0, -1.0], "width_m": 0.9, "height_m": 2.13, "floor_y_m": 0.36, "storey": 0, "main": true},
+    {"id": "lounge", "kind": "service", "position": [0.89, 0.36, -0.49], "facing": [-1.0, 0.0, 0.0], "width_m": 0.86, "height_m": 2.13, "floor_y_m": 0.36, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "rantasauna_glass_front_lod0.glb", "triangles": 834, "sha256": "b9a7c89f2a7c0cd08c7a3e0f2300e3bfdf5a6d7088a67e76ee8eae4cb5732356"},
+    {"file": "rantasauna_glass_front_lod1.glb", "triangles": 686, "sha256": "81e3f5bd5b336bd3c5d67d68186190b53fda008745e6aaeb2f0c3e0015a7db8e"},
+    {"file": "rantasauna_glass_front_lod2.glb", "triangles": 562, "sha256": "3773e89b08a9af4ee60e534cf73d1176cb64b822e7d5df1bccf8e7bde34e5b5b"},
+    {"file": "rantasauna_glass_front_lod3.glb", "triangles": 342, "sha256": "4f4500059cca91fec39e2afa18b3d9e66b68a172fe6b37af6a20b12806da5315"}
+  ],
+  "textures": {
+    "orm": {"file": "rantasauna_glass_front_orm.png", "sha256": "1006e4956f95b03ad452ca70178d665d4895a89cbfae3ea3f7787fe8e9700718"},
+    "normal": {"file": "rantasauna_glass_front_normal.png", "sha256": "d6215d6496ef89cb97af89d273ff170f5b827d45f8cadb6b101487b181712602"},
+    "emission": {"file": "rantasauna_glass_front_emission.png", "sha256": "9d02498af71cac11bedc088e1eb79aae72218117d05823a4ceb9c261ed3bca2e"}
+  },
+  "variants": [
+    {"id": "black", "albedo": "rantasauna_glass_front_albedo_black.png", "sha256": "cc136ec424fe5a7e51ed9c2d4a9c375dffb0ad212de7906bfe07f42812dfa288"},
+    {"id": "warm_grey", "albedo": "rantasauna_glass_front_albedo_warm_grey.png", "sha256": "ad4b20aa90f09b14172504317980cb0e7d003a416fda8292c3a57bf7836c8dec"},
+    {"id": "natural_pine", "albedo": "rantasauna_glass_front_albedo_natural_pine.png", "sha256": "3ef703cf3b2f00ff965f077bd350ee2a63eac39ade6c2dfdc9e81f22588f203c"},
+    {"id": "white_grey", "albedo": "rantasauna_glass_front_albedo_white_grey.png", "sha256": "785c91ccc7541f9890216cb5383d03c9d9d763fa86c146249e6a41eb5c4f88a0"}
+  ],
+  "default_variant": "black",
+  "preview": {"file": "../preview.png", "sha256": "849747e4ccd00a769b378ce046d714089626b4f47406bf3ad4c18d9df35a8204"},
+  "hero": false
+}

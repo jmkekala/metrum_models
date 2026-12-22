@@ -21,12 +21,16 @@ The texture half (numpy alone at import; painting needs scipy and Pillow):
     paint_concrete(), paint_felt(), paint_gutter(), paint_plank()   the round
                     set's plinth, felt roof, eave with its gutter, and planed
                     timber for posts and rails
+    paint_glass(), paint_entrance()   the glass set's openings: a wall of
+                    fixed panes on slim mullions, with a glazed leaf or a
+                    raked head, and a flush timber door with a side light;
+                    furnish() draws the one room behind a wide wall of glass
     Sheet           the atlas layout of one building from its sizes: bands
                     that wrap in U (WALL with V its height from the ground,
                     DECK, TRIM, PINE, ROOF) and shelf-packed regions above
                     them; paint(), export() and run()
-    HEWN, ROUND     the palettes each set's cottage and sauna share; ROUND_FIXED
-                    the round set's roof, chimney and deck
+    HEWN, ROUND, GLASS_FRONT   the palettes each set's cottage and sauna share;
+                    ROUND_FIXED the round set's roof, chimney and deck
 
 The mesh half (inside Blender):
 
@@ -38,7 +42,9 @@ The mesh half (inside Blender):
                     ends and purlins that are round in outline), plank() and
                     rail() (posts and open plank rails), deck_slab(), and
                     eave_porch_body(), gable_porch_body() (room and roof space
-                    over a porch, one closed solid)
+                    over a porch, one closed solid); for the glass set
+                    corner_board() and round_flue(), with gable_roof(cut=True)
+                    for a hood deeper than the ceiling band
 
     import log_cabin
     SHEET = log_cabin.Sheet("mokki_hewn_log", base=0.41, wall_h=4.55, ...)
@@ -70,14 +76,15 @@ import glazing  # noqa: E402
 # relief: metres from joint to face; power: the face's curve across a course
 # (2 round, high flat); gap: the dark joint's half width, px; warp: how far
 # the joints wander, px; tone: log to log; check: drying cracks; facet: the
-# adze's marks, metres; end: the superellipse of a log's end
+# adze's marks, metres; end: the superellipse of a log's end; joint: how dark
+# the joint is; ao: how far from it occlusion reaches, px
 PROFILES = {
     "hewn": dict(relief=0.026, power=5.0, gap=1.0, warp=0.55, tone=0.20, check=0.42,
                  facet=0.0022, end=7.0),
     "round": dict(relief=0.060, power=2.0, gap=1.3, warp=0.20, tone=0.14, check=0.34,
                   facet=0.0, end=2.0),
-    "smooth": dict(relief=0.012, power=12.0, gap=0.7, warp=0.0, tone=0.08, check=0.20,
-                   facet=0.0, end=12.0),
+    "smooth": dict(relief=0.009, power=16.0, gap=0.25, warp=0.0, tone=0.10, check=0.20,
+                   facet=0.0, end=12.0, joint=0.52, ao=1.5),
 }
 
 (BLANK, STONE, STONE2, JOINT, LOG, END, ROOF, PINE, DECK, TRIM, CASE, SASH, GLASS, DOOR,
@@ -97,6 +104,7 @@ FIXED = {
     RENDER: (198, 192, 180), CONCRETE: (150, 148, 142), METAL: (64, 62, 60),
 }
 PALETTE_IDS = {"log": LOG, "end": END, "trim": TRIM, "case": CASE, "sash": SASH, "door": DOOR}
+OPTIONAL_IDS = {"pine": PINE, "roof": ROOF, "deck": DECK, "metal": METAL}
 HEWN = {
     # tar and brown stain, white sashes in casings of the walls' own colour
     "tar_brown": {"log": (83, 63, 49), "end": (90, 70, 55), "trim": (203, 197, 183),
@@ -118,6 +126,26 @@ ROUND = {
     # honey oiled pine, white trim, moss green doors
     "honey": {"log": (162, 122, 82), "end": (176, 138, 98), "trim": (222, 218, 207),
               "case": (222, 218, 207), "sash": (226, 222, 213), "door": (84, 96, 80)},
+}
+# The glass set: dark frames and sheet on every colour, oiled spruce under the
+# roof. A palette may give roof, deck, pine and metal of its own too.
+GLASS_FRONT = {
+    # black stain, a shade lighter at frames, corners and boards, an oiled door
+    "black": {"log": (68, 68, 67), "end": (82, 82, 80), "trim": (80, 80, 79),
+              "case": (84, 84, 83), "sash": (86, 86, 85), "door": (143, 113, 85),
+              "pine": (173, 142, 110), "roof": (74, 76, 78), "metal": (70, 71, 72)},
+    # a warm grey stain, dark frames
+    "warm_grey": {"log": (130, 122, 111), "end": (116, 109, 99), "trim": (88, 85, 81),
+                  "case": (88, 85, 81), "sash": (84, 82, 79), "door": (84, 82, 79),
+                  "pine": (180, 149, 116), "roof": (76, 77, 78), "metal": (72, 72, 71)},
+    # oiled pine, dark frames and door
+    "natural_pine": {"log": (170, 139, 106), "end": (154, 124, 93), "trim": (88, 85, 81),
+                     "case": (88, 85, 81), "sash": (84, 82, 79), "door": (84, 82, 79),
+                     "pine": (180, 149, 116), "roof": (76, 77, 78), "metal": (72, 72, 71)},
+    # a white grey glaze, dark frames, an oiled door
+    "white_grey": {"log": (190, 187, 178), "end": (172, 169, 161), "trim": (92, 92, 90),
+                   "case": (92, 92, 90), "sash": (86, 86, 85), "door": (147, 116, 87),
+                   "pine": (184, 154, 121), "roof": (76, 78, 80), "metal": (74, 75, 76)},
 }
 # black felt, a chimney of pale sand-lime brick, brown treated decking
 ROUND_FIXED = {ROOF: (57, 57, 58), BRICK: (180, 175, 164), BRICK2: (168, 163, 152),
@@ -144,9 +172,10 @@ def paint_logs(c, x0, x1, y0, y1, mid, course, y_ref, profile="hewn", seed=31):
     tone = 1.0 + p["tone"] * (atlas.hash_unit(k, seed) - 0.5)
     tone = tone * (1.0 + 0.045 * nz(2, 70.0, 5.0) + 0.040 * nz(3, 30.0, 0.45))
     crack = atlas.smoothstep(1.7, 2.7, nz(4, 26.0, 0.34)) * (d > 1.6)
+    dark = p.get("joint", 0.40)
     c.mid[sy, sx] = mid
-    c.shade[sy, sx] = tone * (0.40 + 0.60 * lit) * (1.0 - p["check"] * crack)
-    c.ao[sy, sx] = 0.45 + 0.55 * np.clip(d / 2.6, 0.0, 1.0)
+    c.shade[sy, sx] = tone * (dark + (1.0 - dark) * lit) * (1.0 - p["check"] * crack)
+    c.ao[sy, sx] = 0.45 + 0.55 * np.clip(d / p.get("ao", 2.6), 0.0, 1.0)
     h = p["relief"] * face - 0.004 * crack
     if p["facet"]:
         adze = nz(5, 4.5, 2.2)
@@ -422,6 +451,115 @@ def paint_door(c, x, y, art):
     c.mul(hx - 1.0, hx + 1.0, y0 + 0.92 * p - 1.0, y0 + 0.92 * p, 0.70, ao=0.85)
 
 
+def paint_glass(c, x, y, art):
+    """A wall of fixed glass: panes side by side in the shares of *lights* on
+    slim mullions, one sheet from sill to head. *leaf* makes the pane of that
+    index a glazed door in a broader frame. *rake* = (left, middle, right)
+    gives the head's height over the sill at both ends and in the middle, for
+    panes that run up to the rafters."""
+    x0, x1, y0, y1 = (x, x + art["size"][0] * c.ppm, y, y + art["size"][1] * c.ppm)
+    if any(art["size"][2:]):
+        x0, x1, y0, y1 = _casing(c, x, y, art["size"], art.get("case", CASE))
+    c.paint(x0 - 3 * (x0 == x), x1 + 3 * (x0 == x), y0 - 3 * (y0 == y), y1 + 3 * (x0 == x),
+            SASH, 1.0, 0.94, height=0.012)
+    p, share = c.ppm, art["lights"]
+    f, g = art.get("frame", 0.060) * p, art.get("mullion", 0.070) * p / 2.0
+    cuts = [x0 + (x1 - x0) * sum(share[:k]) / sum(share) for k in range(len(share) + 1)]
+    sy, sx, Y, X = c.field(x0, x1, y0, y1)
+    head = np.full(X.shape, y1, np.float32)
+    if art.get("rake"):
+        zl, zm, zr = (v * p for v in art["rake"])
+        t = 2.0 * (X - x0) / (x1 - x0)
+        head = y0 + np.where(t < 1.0, zl + (zm - zl) * t, zm + (zr - zm) * (t - 1.0))
+    pane = np.zeros(X.shape, bool)
+    for k in range(len(share)):
+        leaf = k == art.get("leaf")
+        e = 0.050 * p if leaf else 0.0
+        a = cuts[k] + (f if k == 0 else g) + e
+        b = cuts[k + 1] - (f if k == len(share) - 1 else g) - e
+        foot = y0 + f + 1.4 * e
+        pane |= (X > a) & (X < b) & (Y > foot) & (Y < head - 1.1 * f - e)
+        if leaf:                                    # its joint, sill and handle
+            for u in (a - 0.080 * p, b + 0.080 * p):
+                c.mul(u - 0.5, u + 0.5, y0, y1 - f * 0.5, 0.60, ao=0.75)
+            c.paint(a - 0.080 * p, b + 0.080 * p, y0 - 3, y0 + 1.4, METAL, 1.0, 0.9, height=0.016)
+            hx = a - 0.045 * p
+            c.paint(hx - 0.9, hx + 0.9, y0 + 0.80 * p, y0 + 1.25 * p, HANDLE, 1.0, height=0.04)
+    c.mid[sy, sx] = np.where(pane, GLASS, c.mid[sy, sx])
+    c.shade[sy, sx] = np.where(pane, 1.0, c.shade[sy, sx])
+    c.ao[sy, sx] = np.where(pane, 0.90, c.ao[sy, sx])
+    c.height[sy, sx] = np.where(pane, 0.0, c.height[sy, sx])
+
+
+def paint_entrance(c, x, y, art):
+    """A flush leaf of narrow upright boards across *leaf* (x0, x1, metres in
+    the opening) with a long pull, a full height side light across *light*
+    beside it, or with *slot* (x0, x1, z0, z1) a slim light in the leaf."""
+    x0, _x1, y0, y1 = _casing(c, x, y, art["size"], art.get("case", CASE))
+    p = c.ppm
+    c.paint(x0, _x1, y0 - 3, y1, SASH, 1.0, 0.92, height=0.006)
+    a, b = (x0 + v * p for v in art["leaf"])
+    n = max(1, int(round((b - a) / (0.090 * p))))
+    c.paint(a, b, y0 - 3, y1 - 1.5, DOOR, 1.0, 1.0, height=0.0)
+    for k in range(n):
+        u, v = a + (b - a) * k / n, a + (b - a) * (k + 1) / n
+        c.mul(u, v, y0 - 3, y1 - 1.5, 0.93 + 0.14 * float(atlas.hash_unit(k, 7)))
+        if k:
+            c.paint(u - 0.4, u + 0.4, y0 - 3, y1 - 1.5, None, 0.64, 0.75, height=-0.005)
+    for u, v in ((a, a + 0.8), (b - 0.8, b)):
+        c.mul(u, v, y0, y1, 0.60, ao=0.70)
+    c.mul(a, b, y1 - 2.4, y1 - 1.5, 0.60, ao=0.70)
+    c.paint(x0, _x1, y0 - 3, y0 + 1.4, METAL, 1.0, 0.8, height=0.012)         # the threshold
+    if art.get("light"):
+        u, v = (x0 + q * p for q in art["light"])
+        _pane(c, u + 0.05 * p, v - 0.05 * p, y0 + 0.09 * p, y1 - 0.06 * p)
+    if art.get("slot"):
+        u, v, zb, zt = (q * p for q in art["slot"])
+        c.paint(x0 + u - 1.4, x0 + v + 1.4, y0 + zb - 1.4, y0 + zt + 1.4, SASH, 1.0, 1.0,
+                height=0.008)
+        _pane(c, x0 + u, x0 + v, y0 + zb, y0 + zt)
+    hx = a + 0.09 * p if art.get("handle", "left") == "left" else b - 0.09 * p
+    c.paint(hx - 0.9, hx + 0.9, y0 + 0.70 * p, y0 + 1.50 * p, HANDLE, 1.0, height=0.04)
+
+
+def paint_corner(c, x, y, w, h, bleed=9):
+    """The upright board over a flush corner's joint, *w* px wide on each
+    wall: its arrises eased and a shadow where it meets the logs."""
+    c.paint(x - bleed, x + w + bleed, y - bleed, y + h + bleed, END, 1.0, 1.0, height=0.022)
+    c.mul(x - bleed, x + 0.9, y - bleed, y + h + bleed, 0.72, ao=0.78)
+    c.mul(x + w - 0.9, x + w + bleed, y - bleed, y + h + bleed, 0.72, ao=0.78)
+
+
+def furnish(img, glass, rect, ppm, room, night=False):
+    """What a wide pane shows of the one room behind it, over glazing.rooms()
+    or night_rooms(), so that a wall of glass is neither a flat dark field
+    nor a row of unrelated rooms. *room* is (x, z, shapes): the region's
+    lower left corner in the room's own metres, x along the glass and z from
+    the floor, which two regions of one room share, and shapes (x0, x1, z0,
+    z1, soft edge, day colour, its share, night gain). *glass* is the glass
+    mask; *img* is changed in place and returned."""
+    x, y, w, h = rect
+    ox, oz, shapes = room
+    j, i = slice(int(y), int(math.ceil(y + h))), slice(int(x), int(math.ceil(x + w)))
+    Z, X = np.mgrid[j, i].astype(np.float32) + 0.5
+    X, Z = ox + (X - x) / ppm, oz + (Z - y) / ppm
+    sub = img[j, i]
+    m = glass[j, i]
+    for x0, x1, z0, z1, soft, rgb, share, gain in shapes:
+        k = m[..., None] * np.prod([atlas.smoothstep(-0.5, 0.5, d / soft)
+                         for d in (X - x0, x1 - X, Z - z0, z1 - Z)], axis=0)[..., None]
+        if night:
+            sub *= 1.0 + (gain - 1.0) * k
+        else:
+            sub += (np.asarray(rgb, np.float32) - sub) * share * k
+    np.clip(sub, 0.0, 255.0, out=sub)
+    return img
+
+
+PAINTERS = {"window": paint_window, "door": paint_door, "glass": paint_glass,
+            "entrance": paint_entrance}
+
+
 # ================================================================= sheet
 class Sheet:
     """One log building's atlas. Every size is in metres; V of WALL is height
@@ -433,7 +571,7 @@ class Sheet:
     slope       the roof's length from eave edge to ridge, along the slope
     roof_t      the roof edge's upright height
     ceiling, deck   the depth of the porch's ceiling and floor
-    openings    name -> dict(kind "window" or "door", size (w, h, casing at
+    openings    name -> dict(kind a PAINTERS name, size (w, h, casing at
                 the sides, below, above), and the painter's own keys)
     stack       (width, height, "brick" or "render"); width with its corbel
     log_t       a log's thickness, the corner strip's width
@@ -446,6 +584,13 @@ class Sheet:
     gutter      the gutter's height, metres: eaves get a band of their own,
                 EAVE, and PIPE_STRIP is dark metal for the pipes and the kit
     plank       a planed board's height, metres: the PLANK band
+
+    And the glass set's:
+    corner      flush corners: the ends strip is a corner board this wide,
+                not log ends
+    stack       may be "steel": a black flue, its height (or round, half its
+                girth) for a width
+    merge       glazing.rooms()'s, so that mullions part one pane from the next
     """
     BLEED = 8.0
     GAP = 12.0
@@ -453,11 +598,12 @@ class Sheet:
     def __init__(self, name, base, wall_h, slope, roof_t, ceiling, deck, openings, stack,
                  variants, ends_top, course=0.1875, profile="hewn", log_t=0.171875,
                  fixed=None, size=1024, ppm=64.0, roof_ppm=40.0, plinth=False, felt=False,
-                 gutter=0.0, plank=0.0):
+                 gutter=0.0, plank=0.0, corner=0.0, merge=3):
         self.name, self.base, self.course, self.profile = name, base, course, profile
         self.size, self.ppm, self.roof_ppm, self.log_t = size, ppm, roof_ppm, log_t
         self.roof_t, self.openings, self.stack = roof_t, openings, stack
         self.variants, self.default = variants, next(iter(variants))
+        self.corner, self.merge = corner, merge
         self.fixed = dict(FIXED)
         self.fixed.update(fixed or {})
         self.plinth, self.felt, self.gutter = plinth, felt, gutter * ppm
@@ -499,7 +645,7 @@ class Sheet:
             todo.append((n, (w + 2 * cs) * p, (h + cb + ct) * p))
         todo.append(("stack", self.stack[0] * p, self.stack[1] * p))
         self.ends_z0 = self.base
-        todo.append(("ends", self.log_t * p, (ends_top - self.base) * p))
+        todo.append(("ends", (self.corner or self.log_t) * p, (ends_top - self.base) * p))
         todo += [] if self.plinth else [("block", 40.0, 28.0)]
         todo += [("slab", 96.0, 32.0)]
         todo += [(n, 10.0, 10.0) for n in ("blank", "soot", "rim", "tread", "reveal", "cap")]
@@ -566,9 +712,12 @@ class Sheet:
             paint_strip(c, *self.PIPE_STRIP)
         for name, art in self.openings.items():
             x, y, _w, _h = self.regions[name]
-            (paint_door if art["kind"] == "door" else paint_window)(c, x, y, art)
+            PAINTERS[art["kind"]](c, x, y, art)
         x, y, w, h = self.regions["ends"]
-        paint_ends(c, x, y, w, h, END, self.course * p, y, self.profile, bleed=10)
+        if self.corner:
+            paint_corner(c, x, y, w, h)
+        else:
+            paint_ends(c, x, y, w, h, END, self.course * p, y, self.profile, bleed=10)
         if not self.plinth:
             x, y, w, h = self.regions["block"]
             paint_fieldstone(c, x - 5, x + w + 5, y - 5, y + h + 5, (STONE, STONE2), JOINT,
@@ -578,6 +727,11 @@ class Sheet:
         if self.stack[2] == "brick":
             brickwork.paint(c, x - 4, x + w + 4, y - 4, y + h + 4, (BRICK, BRICK2, MORTAR),
                             tone_courses=48, seed=5, y_ref=y + h, arris=0.003)
+        elif self.stack[2] == "steel":              # a socket joint and a collar
+            c.paint(x - 4, x + w + 4, y - 4, y + h + 4, METAL, 1.0, 1.0, height=0.0)
+            for v in (y + h - 3.0, y + h - 0.62 * p):
+                c.paint(x - 4, x + w + 4, v, v + 3.0, None, 1.10, 1.0, height=0.012)
+                c.mul(x - 4, x + w + 4, v - 1.0, v, 0.72, ao=0.78)
         else:
             c.paint(x - 4, x + w + 4, y - 4, y + h + 4, RENDER, 1.0, 1.0, height=0.0)
             sy, sx, _Y, _X = c.field(x - 4, x + w + 4, y - 4, y + h + 4)
@@ -592,13 +746,13 @@ class Sheet:
         c.height[sy, sx] = 0.004 * worn
         atlas.paint_patches(c, self.regions, {
             "blank": (BLANK, 1.0, 0.5), "soot": (BLANK, 0.42, 0.35),
-            "rim": (BRICK2 if self.stack[2] == "brick" else RENDER, 0.92, 1.0),
+            "rim": ({"brick": BRICK2, "steel": METAL}.get(self.stack[2], RENDER), 0.92, 1.0),
             "tread": (DECK, 0.86, 0.90), "reveal": (SASH, 0.86, 0.80), "cap": (LOG, 1.16, 1.0),
             **({"white": (TRIM, 1.0, 1.0)} if self.PLANK_H else {})})
         c.check_bands(self.bands())
         c.shade *= 1.0 + 0.020 * atlas.noise(c, 3, 40.0)
-        self._weather(weathering.Weather(c, clean=(GLASS,), steel=(
-            METAL if self.felt else ROOF, HANDLE)), yb)
+        steel = (METAL if self.felt else ROOF, HANDLE) + ((METAL,) if self.corner else ())
+        self._weather(weathering.Weather(c, clean=(GLASS,), steel=steel), yb)
         c.pad()
         return c
 
@@ -634,7 +788,15 @@ class Sheet:
             t[i] = col
         for key, i in PALETTE_IDS.items():
             t[i] = self.variants[variant][key]
+        for key, i in OPTIONAL_IDS.items():
+            t[i] = self.variants[variant].get(key, t[i])
         return t
+
+    def _rooms(self, img, glass, night=False):
+        for name, art in self.openings.items():
+            if art.get("room"):
+                furnish(img, glass, self.regions[name], self.ppm, art["room"], night)
+        return img
 
     def export(self, out_dir, ss=atlas.SS):
         """Every map into *out_dir*; returns the files written."""
@@ -647,10 +809,12 @@ class Sheet:
         rough = 0.03 * atlas.noise(c, 13, 20.0)
         out = [atlas.save(atlas.orm(c, self.surface, rough, 0.5 * cav), path + "_orm.png"),
                atlas.save(atlas.normal_map(c, flat_ids=(GLASS,)), path + "_normal.png"),
-               atlas.save(glazing.night_rooms(glass > 0, atlas.emission(c, GLASS)),
-                          path + "_emission.png")]
+               atlas.save(self._rooms(glazing.night_rooms(glass > 0, atlas.emission(c, GLASS)),
+                                      glass > 0, True), path + "_emission.png")]
         for v in self.variants:
-            rgb = glazing.rooms(glass >= 0.5, atlas.albedo(c, self.lut(v), grime=0.20 * cav))
+            rgb = glazing.rooms(glass >= 0.5, atlas.albedo(c, self.lut(v), grime=0.20 * cav),
+                                merge=self.merge)
+            self._rooms(rgb, glass >= 0.5)
             out.append(atlas.save(rgb, "%s_albedo_%s.png" % (path, v)))
         return out
 
@@ -669,7 +833,7 @@ class Kit:
     """The closed solids of one log building, mapped onto its Sheet. Runs
     inside Blender only. Walls are walked counter-clockwise seen from above,
     outward on the right, as shell_build's frames are."""
-    DEPTH = {"window": 0.08, "door": 0.10}
+    DEPTH = {"window": 0.08, "door": 0.10, "glass": 0.12, "entrance": 0.12}
     CROSS = 0.20                # a crossed log's end past the wall it crosses
 
     def __init__(self, sheet):
@@ -724,7 +888,19 @@ class Kit:
         (ol, orr, ob, ot), (il, ir, ib, it) = self.rects(name, s, z)
         fn = self.SB.uv_region(fr, self.S.regions[name], ol, ob, self.ppm)
         o, i = rect_poly((ol, orr, ob, ot)), rect_poly((il, ir, ib, it))
-        kind = self.S.openings[name]["kind"]
+        art = self.S.openings[name]
+        kind = art["kind"]
+        if not any(art["size"][2:]):                # glass from edge to edge, no casing
+            if art.get("rake"):
+                zl, zm, zr = art["rake"]
+                o = [(ol, ob), (orr, ob), (orr, ob + zr), ((ol + orr) / 2.0, ob + zm),
+                     (ol, ob + zl)]
+            if mode == "flush":
+                B.face([fr.P(*q) for q in o], fn)
+            else:
+                rev = self.patch("reveal")
+                self.SB.recess(B, fr, o, 0.0, self.DEPTH[kind], fn, [rev] * len(o))
+            return o
         if mode == "flush":
             B.face([fr.P(*q) for q in o], fn)
             return o
@@ -732,7 +908,8 @@ class Kit:
             B.face([fr.P(*o[k]), fr.P(*o[(k + 1) % 4]), fr.P(*i[(k + 1) % 4]), fr.P(*i[k])], fn)
         rev = self.patch("reveal")
         self.SB.recess(B, fr, i, 0.0, self.DEPTH[kind], fn,
-                       [self.patch("tread") if kind == "door" else rev, rev, rev, rev])
+                       [self.patch("tread") if kind in ("door", "entrance") else rev, rev, rev,
+                        rev])
         if ob == ib:
             return [(ol, ob), (il, ib), (ir, ib), (orr, ob), (orr, ot), (ol, ot)]
         return o
@@ -754,6 +931,22 @@ class Kit:
                  else self.opening(B, fr, *i, mode) for i in items]
         self.SB.fill_region(B, fr, outline, holes, self.uv_logs(fr))
         return fr
+
+    def corner_board(self, B, fr, at, z0, z1, breaks=()):
+        """A flush corner's board on one wall, at its start (*at* 0) or its
+        end (1), from the first log up to *z1*, its height at the lower and
+        at the higher s of its two edges. *breaks* are heights where the
+        wall beside it changes; the outline to give the wall back is
+        [(s, z), ...] up the board's inner edge."""
+        w, W = self.S.corner, fr.L
+        a, b = (0.0, w) if at == 0 else (W - w, W)
+        s = b if at == 0 else a
+        inner = [(s, z) for z in (z0,) + tuple(breaks) + (z1[1] if at == 0 else z1[0],)]
+        o = ([(a, z0)] + inner + [(a, z1[0])]) if at == 0 else (
+            [(b, z0), (b, z1[1])] + inner[::-1])
+        B.face([fr.P(*q) for q in o],
+               self.SB.uv_region(fr, self.S.regions["ends"], a, self.S.ends_z0, self.ppm))
+        return inner
 
     # --------------------------------------------------------------- logs
     def log_run(self, p0, p1, z0, z1, ext=(0.0, 0.0), ends=(True, True), top="cap",
@@ -1051,12 +1244,13 @@ class Kit:
         return self.SB.box(self.builder(), *r, z0, z1, side, top, bottom or self.patch("blank"))
 
     # --------------------------------------------------------------- roof
-    def gable_roof(self, ridge, a0, a1, w0, w1, half, out, z_wall, tan):
+    def gable_roof(self, ridge, a0, a1, w0, w1, half, out, z_wall, tan, cut=False):
         """A gable roof as one closed slab, its ridge along *ridge* ("x" or
         "y") over the plan's centre line: *a0*..*a1* its ends, *w0*..*w1* the
         gable walls, *half* the span to the eave walls' faces, *out* the
         eaves, *z_wall* its underside at those faces. The underside is split
-        at the walls, so eaves and gables have boards of their own."""
+        at the walls, so eaves and gables have boards of their own; *cut*
+        splits a gable's overhang into strips the PINE band covers."""
         S, p = self.S, self.ppm
         B, t, be = self.builder(), S.roof_t, half + out
         slope = math.sqrt(1.0 + tan * tan)
@@ -1109,6 +1303,22 @@ class Kit:
                     P(a, 0.0, low(0) + t), P(a, b0, low(be) + t)], gable_edge)
             B.face([P(a, 0.0, low(0)), P(a, hb, low(half)), P(a, b1, low(be)),
                     P(a, b1, low(be) + t), P(a, 0.0, low(0) + t)], gable_edge)
+        def strips(w, end):
+            """The breaks between a gable wall and the roof's end."""
+            n = max(1, int(math.ceil(abs(end - w) / (S.PINE_H / p) - 1e-6)))
+            return [w + (end - w) * k / n for k in range(n + 1)]
+        if cut:
+            for g in (-1.0, 1.0):
+                e, h = be * g, half * g
+                c0, c1 = strips(w0, a0), strips(w1, a1)
+                below([(a0, e), (a1, e)] + [(a, h) for a in c1[::-1] + c0], under_eave)
+                for c in (c0, c1):
+                    for k, (a, b) in enumerate(zip(c, c[1:])):
+                        fn = under_gable(b)
+                        below([(a, h), (b, h), (b, 0.0), (a, 0.0)], lambda co, k=k, fn=fn: (
+                            fn(co)[0] + 331.0 * k, fn(co)[1]))
+                below([(w0, h), (w1, h), (w1, 0.0), (w0, 0.0)], self.patch("blank"))
+            return B
         for g in (-1.0, 1.0):
             e, h = be * g, half * g
             below([(a0, e), (a1, e), (a1, h), (w1, h), (w0, h), (a0, h)], under_eave)
@@ -1169,6 +1379,25 @@ class Kit:
             B.face([g + (zf,), f + (zf,), f + (zt,), g + (zt,)], soot)
         B.face([q + (zf,) for q in flue], soot)
         B.face([q + (zb,) for q in reversed(shaft)], self.patch("blank"))
+        return B
+
+    def round_flue(self, x, y, r, bore, z0, z1, depth, n):
+        """A round steel flue on *n* sides, open at the top round a sooted
+        bore *depth* deep; the stack's region wraps half of it."""
+        B, SB = self.builder(), self.SB
+        fx, fy, fw, fh = self.S.regions["stack"]
+        zf, zb = z1 - depth, max(z0, z1 - fh / self.ppm)
+        outer, inner = SB.circle(x, y, r, n), SB.circle(x, y, bore, n)
+        rim, soot = self.patch("rim"), self.patch("soot")
+        for k, ((a, b), (d, e)) in enumerate(zip(SB.edges(outer), SB.edges(inner))):
+            u = [fx + fw * abs(1.0 - 2.0 * j / n) for j in (k, k + 1)]
+            v = [fy + fh - (z1 - z) * self.ppm for z in (zb, z1)]
+            B.face([a + (z0,), b + (z0,), b + (z1,), a + (z1,)],
+                   [(u[0], v[0]), (u[1], v[0]), (u[1], v[1]), (u[0], v[1])])
+            B.face([a + (z1,), b + (z1,), e + (z1,), d + (z1,)], rim)
+            B.face([e + (zf,), d + (zf,), d + (z1,), e + (z1,)], soot)
+        B.face([q + (zf,) for q in inner], soot)
+        B.face([q + (z0,) for q in reversed(outer)], self.patch("blank"))
         return B
 
     # ----------------------------------------------------------- assembly
