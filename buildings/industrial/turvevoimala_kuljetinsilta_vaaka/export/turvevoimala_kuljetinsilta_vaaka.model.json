@@ -1,0 +1,56 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "turvevoimala_kuljetinsilta_vaaka",
+  "path": "buildings/industrial/turvevoimala_kuljetinsilta_vaaka",
+  "source": {"commit": "d1a8d58a231a73cac1850551faac51e8c1aa73bd", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-15.0, 0.0, -2.48], "max": [15.0, 12.0, 2.48]},
+  "footprint": [
+    [-15.0, -1.5],
+    [-9.25, -1.5],
+    [-9.25, -2.48],
+    [-8.35, -2.48],
+    [-8.35, -1.5],
+    [8.35, -1.5],
+    [8.35, -2.48],
+    [9.25, -2.48],
+    [9.25, -1.5],
+    [15.0, -1.5],
+    [15.0, 1.5],
+    [9.25, 1.5],
+    [9.25, 2.48],
+    [8.35, 2.48],
+    [8.35, 1.5],
+    [-8.35, 1.5],
+    [-8.35, 2.48],
+    [-9.25, 2.48],
+    [-9.25, 1.5],
+    [-15.0, 1.5]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "passages": [
+    {"id": "under_gallery", "position": [0.0, 0.0, 2.48], "forward": [0.0, 0.0, -1.0], "width_m": 16.69, "length_m": 4.96, "clear_height_m": 8.54, "through": true}
+  ],
+  "lods": [
+    {"file": "turvevoimala_kuljetinsilta_vaaka_lod0.glb", "triangles": 1992, "sha256": "4d1149fb1fe834a711ca0a07a9c1f33a543300869594a52a8c313ff134971e6d"},
+    {"file": "turvevoimala_kuljetinsilta_vaaka_lod1.glb", "triangles": 1492, "sha256": "85947575f28b4bc0475660aaf31754ec074fd5c188959a752c01603f33a7666d"},
+    {"file": "turvevoimala_kuljetinsilta_vaaka_lod2.glb", "triangles": 692, "sha256": "356834834318f75e48d6aad9eef196c09ac1d4efccea5dac45b8f5a05ee42d40"},
+    {"file": "turvevoimala_kuljetinsilta_vaaka_lod3.glb", "triangles": 436, "sha256": "435723b91a3232dcd5865f301bf3bdc1792f16dd9b997e9e63d4b9b49fcd7315"}
+  ],
+  "textures": {
+    "orm": {"file": "turvevoimala_kuljetinsilta_vaaka_orm.png", "sha256": "c57feac6b9848724c56aee8752a04caa9abc8b9f75adce7a8726e18fbf49b3ee"},
+    "normal": {"file": "turvevoimala_kuljetinsilta_vaaka_normal.png", "sha256": "45bb60ff265338fc7adfaf5f32e7fdcaa7a7dc8f127e68bbfa0fd03e22dea7c9"},
+    "emission": {"file": "turvevoimala_kuljetinsilta_vaaka_emission.png", "sha256": "64b2c4d12b48915c97fb40844a56b20f3523baa1d0ddae42d3980e1eaa31e424"}
+  },
+  "variants": [
+    {"id": "light_grey", "albedo": "turvevoimala_kuljetinsilta_vaaka_albedo_light_grey.png", "sha256": "9d3754f3b0667b51fd7623a5ac0be8385265ebd6e453f0c8a5092d785aab8610"},
+    {"id": "faded_green", "albedo": "turvevoimala_kuljetinsilta_vaaka_albedo_faded_green.png", "sha256": "3816767da184d159a9f87aee5d7acdebbfd9533366fa1e8f01a098d819f010c5"},
+    {"id": "dull_red", "albedo": "turvevoimala_kuljetinsilta_vaaka_albedo_dull_red.png", "sha256": "9a3456c5c15f578c71c02be89b087d08d6ac7c1bd244ba01a402f5f56552d00a"}
+  ],
+  "default_variant": "light_grey",
+  "preview": {"file": "../preview.png", "sha256": "531bd1eb569838e7b1f0c05f07ad7d93851acad1fa0320ad1500ff637fa85e99"},
+  "hero": false
+}
