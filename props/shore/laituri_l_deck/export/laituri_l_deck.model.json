@@ -1,0 +1,37 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "laituri_l_deck",
+  "path": "props/shore/laituri_l_deck",
+  "source": {"commit": "11cab93c50e203e9762633a29529326d87618e19", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.0, -1.85, -8.8], "max": [3.4, 1.05, 0.0]},
+  "footprint": [
+    [-1.0, -8.8],
+    [3.4, -8.8],
+    [3.4, -5.6],
+    [1.0, -5.6],
+    [1.0, 0.0],
+    [-1.0, 0.0]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "laituri_l_deck_lod0.glb", "triangles": 568, "sha256": "cb2e201fad493614362b5cf523ecf665e666b4572a3db4aa9e6bc6e694f9151d"},
+    {"file": "laituri_l_deck_lod1.glb", "triangles": 232, "sha256": "0a6391b539aaa7586e3511753d086f1fd1295fcb514f6d6dbba554e6b48bd921"},
+    {"file": "laituri_l_deck_lod2.glb", "triangles": 112, "sha256": "00161dc004e3ec41712f826de2c10532077973b405783304d4ed412341c2b2fd"},
+    {"file": "laituri_l_deck_lod3.glb", "triangles": 48, "sha256": "fbaac3a18c554c62c4ece3e14162e63fb8e2b619580ec13ee5ab9e4fa016a0e9"}
+  ],
+  "textures": {
+    "orm": {"file": "laituri_l_deck_orm.png", "sha256": "560e8b14575a5b246a7904b7219ccc4ae1fd42b7f7118c9a3acbc22e63cb3d13"},
+    "normal": {"file": "laituri_l_deck_normal.png", "sha256": "05c6418abb9698134f47f2a20c7ed96af735f3132b108f9d62c5c9e2847b2776"}
+  },
+  "variants": [
+    {"id": "light_brown", "albedo": "laituri_l_deck_albedo_light_brown.png", "sha256": "d0c9e8827855c21ea92c9224ab730694b5350e6cd27ff9e1f153854438871b3a"},
+    {"id": "grey", "albedo": "laituri_l_deck_albedo_grey.png", "sha256": "c231be4b58507635c59e00d0655a4937e942d8d35830839fd2cf8353ae3303c5"}
+  ],
+  "default_variant": "light_brown",
+  "preview": {"file": "../preview.png", "sha256": "67b7420e7029e23a224fa6264fd9ed8e4e034076cabb39d4e5bfa634cfb1ee4f"},
+  "hero": false
+}
