@@ -3,7 +3,7 @@
   "version": 4,
   "name": "soodakattila_piippu",
   "path": "buildings/industrial/soodakattila_piippu",
-  "source": {"commit": "a12c9c19ca65cad4eb1394446d77941d1d6eb274", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "d10122476e984e1da2504f37cdd3e40a6f376ac5", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-11.5, 0.0, -8.3], "max": [11.5, 58.0, 8.3]},
   "footprint": [
