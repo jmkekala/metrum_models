@@ -78,7 +78,7 @@ PATCHES = MK.patch_row(("edge", "wall", "dark", "steel", "steeld", "conc", "rail
 PIPE_STRIP = (_TOP + 28.0, _TOP + 38.0)         # the ladder's paint, full rows
 FLOORS = {"entry": DF.Floor(R["fl_entry"][0], R["fl_entry"][1], ENTRY[0], ENTRY_D)}
 
-ID_GALV = 57                                    # galvanised sheet: vents, canopy roof, chamber doors
+ID_GALV = 70                                    # galvanised sheet: vents, canopy roof, chamber doors
 SURFACE = {**ST.SURFACE, ID_GALV: (0.48, 0.45)}
 FIXED = {**ST.FIXED, ID_GALV: (156, 160, 160)}
 
