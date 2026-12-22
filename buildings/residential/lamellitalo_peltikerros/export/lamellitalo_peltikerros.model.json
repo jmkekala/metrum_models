@@ -3,7 +3,7 @@
   "version": 4,
   "name": "lamellitalo_peltikerros",
   "path": "buildings/residential/lamellitalo_peltikerros",
-  "source": {"commit": "5acb6b05b5b5aa75a0e0c3431dbf5f0990f276b2", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "10aa12c620d64113d126a903299fee1a374cec53", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-20.1, 0.0, -6.2], "max": [20.1, 11.1605, 6.2]},
   "footprint": [
