@@ -8,8 +8,8 @@ own objects with the origin at the wheel centre, the ids written as the
 FLOAT_COLOR corner attribute vehicle_ids.ID_ATTRIBUTE, one joined mesh and
 one material per tier, the checks the ids and the frame must pass before
 export, the measured facts (wheels, lamp lenses, glass areas, body block)
-for the version 3 sidecar, previews painted through the B channel, and
-wheels turned for review.
+for the version 3 sidecar (a wheel loader's 5), previews painted through the
+B channel, and wheels turned or a loader posed for review.
 
     import vehicle_build as VB
     V = VB.VehicleAsset(ASSET, HERE, [("plain", True)], "plain", "car")
@@ -49,7 +49,31 @@ it couples and the space between its stanchions:
 
 The dolly and the trailer body are authored about their own origins (the
 turntable's axis, the centre of the rear axle group), not their plan boxes'
-centres; vehicle_ids.CLASSES states each class's box along z.
+centres; vehicle_ids.CLASSES states each class's box along z. A peat truck
+and trailer, and a tractor and its harvester wagon, state their coupling in
+the same way; the tractor's cab doors need the cab's own half width, x=.
+
+A wheel loader (CLAUDE.md, Off-road machines) has three moving parts on LOD0
+and LOD1, each one or more closed solids built in place, in the build frame,
+and each stating its joint on LOD0. Their faces may be painted, but carry no
+lamp or glass. From LOD2 they are body, as the wheels are:
+
+        if level <= 1:
+            pieces += [
+                VB.Piece("front_frame", frame, joint=model_facts.joint(
+                    10, (0, 0, 0.80), -40, 40)),      # midway between the axles
+                VB.Piece("arms", arms, joint=model_facts.joint(
+                    11, (0, -0.90, 1.95), -5, 45, axis=(-1, 0, 0))),
+                VB.Piece("bucket", bucket, joint=model_facts.joint(
+                    12, (0, -3.10, 0.45), -50, 45, axis=(-1, 0, 0)))]
+
+    def facts():
+        return {"cargo": None,
+                "doors": model_facts.side_doors("front", y0, y1, x=0.80,
+                                                sides=("left",))}
+
+V.pose(level, {10: 40, 11: 30}) bends and lifts a tier for a review render
+and returns a function that puts it back, as V.steer() does.
 
 Runs inside Blender only.
 """
@@ -70,7 +94,7 @@ from window_emission import set_state
 
 SURFACE = "metrum_surface"       # int face layers a Builder writes
 PAINT = "metrum_paint"
-ROLES = ("body", "mirror", "wheel", "load")
+ROLES = ("body", "mirror", "wheel", "load") + tuple(vi.MOVING_PART)
 TOL = 1e-3
 # Lamps lit in a preview's night row (variants.png): what the game shows on
 # a car driving at night. The review sheet lights every group in turn.
@@ -87,7 +111,7 @@ class Builder:
         B.face([(x, y, z), ...], uvfn, surface=0, paint=False)
 
     *uvfn(co)* returns atlas pixels (u, v) for a corner; *surface* is 0, a
-    lamp id (1..15) or a glass id (32..47); *paint* marks a painted panel.
+    lamp id (1..16) or a glass id (32..47); *paint* marks a painted panel.
     Vertices are shared by position (rounded to 1e-6 m)."""
 
     def __init__(self, atlas_size):
@@ -255,21 +279,32 @@ def conform(B, tol=1e-6):
 
 
 class Piece:
-    """One piece of a tier: *role* body, mirror, wheel or load; *part* the
+    """One piece of a tier: *role* body, mirror, wheel, load, or a wheel
+    loader's front_frame, arms or bucket; *part* the
     wheel's part id (1.., in sidecar order: the front axle first, left
     before right); a wheel's *centre* (build frame) is its object's origin
     and its builder is in that local frame; *steer* and *twin* as the
     sidecar's. A load piece (a timber unit's logs) takes part
-    vehicle_ids.PART_LOAD by its role. *src* is a Builder, a bmesh or an
-    unlinked mesh object."""
+    vehicle_ids.PART_LOAD by its role, and so does a loader's moving piece
+    its own (vehicle_ids.MOVING), with its *joint* (model_facts.joint()).
+    *src* is a Builder, a bmesh or an unlinked mesh object."""
 
-    def __init__(self, role, src, part=0, centre=None, steer=False, twin=False):
+    def __init__(self, role, src, part=0, centre=None, steer=False, twin=False,
+                 joint=None):
         if role not in ROLES:
             raise ValueError("role %r is not one of %s" % (role, ROLES))
         if role == "load":
             if part not in (0, vi.PART_LOAD):
                 raise ValueError("a load piece is part %d, not %r" % (vi.PART_LOAD, part))
             part = vi.PART_LOAD
+        if role in vi.MOVING_PART:
+            if part not in (0, vi.MOVING_PART[role]):
+                raise ValueError("a %s piece is part %d, not %r"
+                                 % (role, vi.MOVING_PART[role], part))
+            part = vi.MOVING_PART[role]
+        if joint is not None and joint["part"] != part:
+            raise ValueError("a %s piece (part %d) has the joint of part %d"
+                             % (role, part, joint["part"]))
         if (role == "wheel") != (0 < part <= vi.MAX_WHEELS):
             raise ValueError("a wheel piece has a part id 1..8, and only a wheel")
         if role == "wheel" and centre is None:
@@ -277,6 +312,7 @@ class Piece:
         self.role, self.src, self.part = role, src, int(part)
         self.centre = tuple(centre) if centre is not None else (0.0, 0.0, 0.0)
         self.steer, self.twin = bool(steer), bool(twin)
+        self.joint = joint
 
 
 # ================================================================ ids
@@ -352,13 +388,14 @@ def ids_problems(me):
         problems.append("%d polygons have corners with different ids" % len(mixed))
     bad_g = sorted(set(surf.tolist()) - {0} - set(vi.LAMP_IDS) - set(vi.GLASS_IDS))
     if bad_g:
-        problems.append("surface ids outside 0, 1..15, 32..47: %s" % bad_g)
+        problems.append("surface ids outside 0, 1..16, 32..47: %s" % bad_g)
     if np.any((surf != 0) & ((part != 0) | (paint != 0))):
         problems.append("lamp or glass faces with a part or paint")
-    stray = sorted(set(part.tolist()) - set(range(vi.MAX_WHEELS + 1)) - {vi.PART_LOAD})
+    stray = sorted(set(part.tolist()) - set(range(vi.MAX_WHEELS + 1)) - {vi.PART_LOAD}
+                   - set(vi.MOVING))
     if stray:
-        problems.append("part ids %s: not 0..%d or the load's %d"
-                        % (stray, vi.MAX_WHEELS, vi.PART_LOAD))
+        problems.append("part ids %s: not 0..%d, the load's %d or a moving part's %s"
+                        % (stray, vi.MAX_WHEELS, vi.PART_LOAD, list(vi.MOVING)))
     if np.any((part == vi.PART_LOAD) & (paint != 0)):
         problems.append("painted load faces: the load (part %d) is unpainted" % vi.PART_LOAD)
     return problems
@@ -558,6 +595,7 @@ class VehicleAsset(asset_build.Asset):
         self.preview_paint = preview_paint
         self.measured = None            # set by build_all() from LOD0
         self.wheels = []                # wheel_part() records, LOD0
+        self.joints = []                # model_facts.joint() records, LOD0
 
     # ---------------------------------------------------------------- tiers
     def parts_collection(self):
@@ -611,6 +649,7 @@ class VehicleAsset(asset_build.Asset):
                 if wrong:
                     raise ValueError("LOD0's origin: " + "; ".join(wrong))
                 self.measured = info
+                self.joints = self.tier_joints(level, pieces)
                 z0, z1 = self.spec["z"]
                 if -box[1][1] < z0 - 1e-4 or -box[0][1] > z1 + 1e-4:
                     print("WARNING: %s runs from z %.4f to %.4f (exported), outside the %s "
@@ -622,6 +661,8 @@ class VehicleAsset(asset_build.Asset):
                     if v > lim + 1e-4:
                         print("WARNING: %s is %.4f m %s, over the %s box's %.2f; the "
                               "validator fails it" % (self.name, v, what, self.body_class, lim))
+            elif self.tier_joints(level, pieces) not in ([], self.joints):
+                raise ValueError("LOD%d's joints are not LOD0's" % level)
             elif abs(info["zmin"]) > TOL:
                 raise ValueError("LOD%d's lowest point is z %.4f: every tier stands on the "
                                  "ground" % (level, info["zmin"]))
@@ -646,6 +687,21 @@ class VehicleAsset(asset_build.Asset):
         b = self.body_block()
         stats["body"] = {k: round(v, 4) if isinstance(v, float) else v for k, v in b.items()}
         return stats
+
+    def tier_joints(self, level, pieces):
+        """The joints a tier's pieces state, in part order: each part's once,
+        and on LOD0 every moving part's."""
+        stated = {}
+        for p in pieces:
+            if p.joint is not None and stated.setdefault(p.part, p.joint) != p.joint:
+                raise ValueError("LOD%d states two joints for part %d" % (level, p.part))
+        missing = [part for part in self.spec["joints"] if part not in stated]
+        if level == 0 and missing:
+            raise ValueError("LOD0 states no joint for %s: Piece(..., joint="
+                             "model_facts.joint(...))"
+                             % ", ".join("the %s (part %d)" % (vi.MOVING[k]["name"], k)
+                                         for k in missing))
+        return [stated[k] for k in sorted(stated)]
 
     def origin_problems(self, info):
         """What is wrong with LOD0's frame for the class's origin
@@ -685,6 +741,13 @@ class VehicleAsset(asset_build.Asset):
         if "load" in roles and not self.spec["load"]:
             raise ValueError("LOD%d has a load piece: only a timber truck and a timber "
                              "trailer carry one, not a %s" % (level, cls))
+        moving = {vi.MOVING_PART[role] for role in roles if role in vi.MOVING_PART}
+        want = set(self.spec["joints"]) if level <= 1 else set()
+        if moving != want:
+            raise ValueError("LOD%d has moving parts %s, not %s: a %s %s"
+                             % (level, sorted(moving), sorted(want), cls,
+                                "carries them on LOD0 and LOD1; from LOD2 they are body"
+                                if self.spec["joints"] else "has none"))
         if "mirror" in roles and self.spec["mirror"] is None:
             raise ValueError("LOD%d has a mirror piece: a %s has no mirrors" % (level, cls))
         if not self.spec["steer"] and any(p.steer for p in pieces):
@@ -784,7 +847,8 @@ class VehicleAsset(asset_build.Asset):
         tier: a lens. A lens of a group with one colour takes it; a marker
         (or beacon, or sign) lens takes the lit colour of the emission
         texels its faces sample (vehicle_ids.lit_colour()), so the texture
-        generator's lens colours are the record. Where that is not white,
+        generator's lens colours are the record; an off-road machine's beacon
+        is the class's amber. Where that is not white,
         amber or red, compose_vehicle() refuses the lens: the build.py then
         states the lenses itself, facts()["lamps"], with
         model_facts.lamp_lens(..., colour=)."""
@@ -799,7 +863,7 @@ class VehicleAsset(asset_build.Asset):
                     pts += [tuple(me.vertices[v].co) for v in poly.vertices]
                     n += poly.normal * poly.area
                 colour = None
-                if len(vi.lens_colours(lamp)) > 1:
+                if len(vi.lens_colours(lamp, self.body_class)) > 1:
                     if emit is None:
                         emit = self.emission_texels()
                     colour = lens_texel_colour(me, comp, emit)
@@ -834,10 +898,10 @@ class VehicleAsset(asset_build.Asset):
         The build.py states "cargo" (model_facts.cargo_box(), or None for a
         car) and "doors" (model_facts.side_doors() and rear_door(), from the
         door outlines its atlas draws) and may override "lamps", "glass"
-        or "interior"; a timber unit states "coupling"
-        (model_facts.coupling()) and its "cargo" with door=None; the body
-        block, the wheels, the lenses and the glass areas are measured
-        here."""
+        or "interior"; a unit of a train states "coupling"
+        (model_facts.coupling()), a timber unit its "cargo" with door=None;
+        the body block, the wheels, the lenses and the glass areas are
+        measured here, and a loader's joints are its pieces'."""
         user = dict(facts() if callable(facts) else (facts or {}))
         unknown = set(user) - {"cargo", "doors", "coupling", "interior", "lamps", "glass"}
         if unknown:
@@ -851,13 +915,13 @@ class VehicleAsset(asset_build.Asset):
                 user.get("coupling"),
                 "a %s states where it couples, model_facts.coupling(), the exported %s"
                 % (self.body_class, want) if want else
-                "only the timber units couple, not a %s" % self.body_class))
+                "only the units of a train couple, not a %s" % self.body_class))
         return {"class": self.body_class, "body": self.body_block(),
                 "wheels": list(self.measured["wheels"]),
                 "lamps": user.get("lamps") or self.lamp_lenses(),
                 "glass": user.get("glass") or self.glass_areas(),
                 "cargo": user.get("cargo"), "doors": list(user["doors"]),
-                "coupling": user.get("coupling"),
+                "coupling": user.get("coupling"), "joints": list(self.joints),
                 "interior": user.get("interior",
                                      model_facts.interior_file(self.here, self.name))}
 
@@ -939,21 +1003,41 @@ class VehicleAsset(asset_build.Asset):
         (positive: a left turn) about the vertical axis through each wheel's
         centre, in place; returns a function that puts them back. For
         review renders only."""
+        def turned(pts, part):
+            for w in self.measured["wheels"]:
+                if w["steer"]:
+                    sel = part == w["part"]
+                    pts[sel] = vi.steer(pts[sel], vi.to_gltf(w["centre"]), angle_deg)
+            return pts
+        return self._moved(level, turned)
+
+    def pose(self, level, angles):
+        """Set a wheel loader's joints on tier *level*, in place: *angles* is
+        {part: degrees} from the pose as built, positive about each joint's
+        axis (model_facts.joint()) and inside its limits; a part not named
+        stays at 0. What a part carries moves with it. Returns a function
+        that puts the tier back. For previews and review renders only."""
+        joints = [model_facts.joint_entry(j) for j in self.joints]
+        return self._moved(level, lambda pts, part: vi.pose(pts, part, joints, angles))
+
+    def _moved(self, level, move):
+        """Replace tier *level*'s vertices by *move*(points, parts), both per
+        vertex and the points in the exported frame; returns the undo."""
         me = self.lod(level).data
         part, _s, _p, _c = read_ids(me)
         co = np.zeros(len(me.vertices) * 3)
         me.vertices.foreach_get("co", co)
         saved = co.copy()
-        co = co.reshape(-1, 3)
-        for w in self.measured["wheels"]:
-            if not w["steer"]:
-                continue
-            verts = sorted({v for i in np.flatnonzero(part == w["part"])
-                            for v in me.polygons[int(i)].vertices})
-            pts = np.array([vi.to_gltf(c) for c in co[verts]])
-            turned = vi.steer(pts, vi.to_gltf(w["centre"]), angle_deg)
-            co[verts] = [vi.to_build(p) for p in turned]
-        me.vertices.foreach_set("co", co.ravel())
+        totals = np.zeros(len(me.polygons), np.int32)
+        me.polygons.foreach_get("loop_total", totals)
+        corner = np.zeros(len(me.loops), np.int32)
+        me.loops.foreach_get("vertex_index", corner)
+        vpart = np.zeros(len(me.vertices), int)
+        vpart[corner] = np.repeat(part, totals)
+        x, y, z = co.reshape(-1, 3).T
+        out = move(np.stack([x, z, -y], axis=1), vpart)
+        me.vertices.foreach_set("co", np.stack([out[:, 0], -out[:, 2], out[:, 1]],
+                                               axis=1).ravel())
         me.update()
 
         def restore():

@@ -12,8 +12,9 @@ post-export pass that rewrites COLOR_0 as exact bytes.
 The ids (CLAUDE.md, Vehicles): one colour attribute per tier, COLOR_0,
 
     R  part     0 body; 1.. the wheel parts, in sidecar order (at most 8);
-                9 a timber unit's load (PART_LOAD)
-    G  surface  0 plain; 1..15 a lamp (LAMPS); 32..47 glass (GLASS)
+                9 a timber unit's load (PART_LOAD); 10..12 a wheel loader's
+                front frame, lifting arms and bucket (MOVING)
+    G  surface  0 plain; 1..16 a lamp (LAMPS); 32..47 glass (GLASS)
     B  paint    1 on painted body panels, 0 elsewhere
     A  unused   1
 
@@ -47,13 +48,17 @@ import numpy as np
 # may add a side, None for a class without mirrors. ceilings: LOD0..LOD3
 # triangles (a timber unit's with its load). texture: the atlas size, 1024
 # for every class. bay: the outline the review sheet draws (width, length);
-# a timber unit's is its class box, laid on its z run.
+# a timber, peat or machine class's is its class box, laid on its z run.
 #   origin  "plan": the centre of the body's plan box. "axis": on the centre
 #           line where the class puts it, the box's z run fixed about it (the
 #           dolly's turntable axis). "rear_axles": likewise, at the centre of
 #           the axle group (the trailer body's rear bogie).
 #   steer   whether a wheel steers; False: none may.
 #   load    whether the unit carries the load part (PART_LOAD) on every tier.
+#   joints  the moving parts (MOVING) LOD0 and LOD1 carry, each on a joint
+#           the sidecar states (version 5); () for every class but the loader.
+#   clear   whether the body (R 0) itself must clear the ground on LOD0 and
+#           LOD1: the harvester wagon, whose gauge wheels are body.
 CLASSES = {
     "car": {"box": (4.50, 1.80, 1.95), "z": (-2.25, 2.25), "mirror": 0.12,
             "texture": 1024, "ceilings": (3000, 900, 220, 40), "bay": (2.5, 5.0)},
@@ -73,11 +78,28 @@ CLASSES = {
                        "texture": 1024, "ceilings": (5000, 1500, 350, 60),
                        "bay": (2.55, 12.90), "origin": "rear_axles", "steer": False,
                        "load": True},
+    "peat_truck": {"box": (10.00, 2.55, 4.20), "z": (-5.00, 5.00), "mirror": 0.25,
+                   "texture": 1024, "ceilings": (5000, 1600, 420, 60),
+                   "bay": (2.55, 10.00)},
+    "peat_trailer": {"box": (12.90, 2.55, 4.20), "z": (-3.00, 9.90), "mirror": None,
+                     "texture": 1024, "ceilings": (3000, 900, 250, 40),
+                     "bay": (2.55, 12.90), "origin": "rear_axles", "steer": False},
+    "tractor": {"box": (5.85, 3.65, 3.35), "z": (-2.925, 2.925), "mirror": 0.25,
+                "texture": 1024, "ceilings": (4500, 1400, 350, 60), "bay": (3.65, 5.85)},
+    "harvester_wagon": {"box": (9.15, 4.05, 4.50), "z": (-1.70, 7.45), "mirror": None,
+                        "texture": 1024, "ceilings": (4000, 1200, 320, 60),
+                        "bay": (4.05, 9.15), "origin": "rear_axles", "steer": False,
+                        "clear": True},
+    "wheel_loader": {"box": (9.05, 3.45, 3.45), "z": (-4.525, 4.525), "mirror": 0.25,
+                     "texture": 1024, "ceilings": (5000, 1500, 380, 70),
+                     "bay": (3.45, 9.05), "steer": False, "joints": (10, 11, 12)},
 }
 for _spec in CLASSES.values():
     _spec.setdefault("origin", "plan")
     _spec.setdefault("steer", True)
     _spec.setdefault("load", False)
+    _spec.setdefault("joints", ())
+    _spec.setdefault("clear", False)
 LEVELS = (0, 1, 2, 3)
 SIZE_TOL = 0.05          # a size's tolerance round its target, metres
 WHEEL_SIDES = {0: (16, 20), 1: (8, 10)}   # sides of a wheel part, per tier
@@ -92,6 +114,23 @@ GROUND_TOL = 0.001
 PART_BODY = 0
 PART_LOAD = 9            # a timber unit's logs, on every tier; no other class has it
 LOAD_TOP = 4.20          # the load's top at most, metres
+# A wheel loader's moving parts, on LOD0 and LOD1; from LOD2 they are body.
+#   name     the builder's piece role (vehicle_build.Piece)
+#   parent   the part its joint is on: the body, or the part before it
+#   axis     the joint's axis in the exported frame, up to its sign
+#   carries  the wheel parts that move with it
+#   limits   the angles its joint has, degrees; None: the model's own
+MOVING = {
+    10: {"name": "front_frame", "parent": PART_BODY, "axis": (0.0, 1.0, 0.0),
+         "carries": (1, 2), "limits": (-40.0, 40.0)},
+    11: {"name": "arms", "parent": 10, "axis": (1.0, 0.0, 0.0), "carries": (),
+         "limits": None},
+    12: {"name": "bucket", "parent": 11, "axis": (1.0, 0.0, 0.0), "carries": (),
+         "limits": None},
+}
+PART_BEND = 10           # the part whose joint steers the loader
+MOVING_PART = {m["name"]: p for p, m in MOVING.items()}
+JOINT_STEP = 5.0         # degrees between the poses of a joint's checks
 LAMPS = {    # id: (group, lit colour, where)
     1: ("tail", "red", "rear, both sides"),
     2: ("brake", "red", "rear, both sides, and a car's high-mounted lamp"),
@@ -105,17 +144,23 @@ LAMPS = {    # id: (group, lit colour, where)
     10: ("fog_front", "white", "optional"),
     11: ("fog_rear", "red", "optional"),
     12: ("plate", "white", "rear plate lamp, optional"),
-    13: ("beacon", "livery", "roof; reserved"),
+    13: ("beacon", "livery", "roof; amber on the off-road machines"),
     14: ("sign", "livery", "taxi sign, bus destination board; reserved"),
     15: ("marker", "amber, white, red", "truck and bus outline lamps"),
+    16: ("work", "white", "an off-road machine's cab roof, front and rear"),
 }
+MACHINES = ("tractor", "wheel_loader")      # the driven off-road machines
+LAMP_ONLY = {16: MACHINES}                  # a lamp only these classes carry
+LAMP_COLOUR_CLASS = {(c, 13): "amber" for c in MACHINES}    # a class's own colour
+# Lamps that sit at exactly these places on a class, each with a lens there.
+LAMP_PLACES = {c: {13: ("roof",), 16: ("front", "rear")} for c in MACHINES}
 GLASS = {    # id: group
     32: "glass_windscreen", 33: "glass_front_side", 34: "glass_rear_side",
     35: "glass_rear", 36: "glass_roof", 37: "glass_cab_rear",
     38: "glass_saloon", 39: "glass_door",
 }
 GLASS_RESERVED = range(40, 48)
-LAMP_IDS = range(1, 16)
+LAMP_IDS = range(1, 17)
 GLASS_IDS = range(32, 48)
 LAMP_GROUP = {g: i for i, (g, _, _) in LAMPS.items()}
 GLASS_GROUP = {g: i for i, g in GLASS.items()}
@@ -131,44 +176,79 @@ SINGLE_OK = (6, 11, 12, 13, 14)
 # as tail_brake (3) or as separate tail (1) and brake (2) lenses.
 LAMPS_ALL = (4, 5, 6, 7, 8, 9)
 LAMPS_CLASS = {"car": (2,), "van": (), "truck": (15,), "bus": (),
-               "timber_truck": (15,)}
+               "timber_truck": (15,), "peat_truck": (15,)}
 TAIL_BRAKE = (1, 2, 3)
 POSITIONS = ("front", "rear", "side", "roof")
 # Lamp rules per class: the required ids; whether tail and brake are
 # required; the further ids it may carry (None: any); where its lenses may
-# be. A towed timber unit has its own short list in place of LAMPS_ALL.
+# be. A towed unit has its own short list in place of LAMPS_ALL.
 LAMP_RULES = {c: (LAMPS_ALL + ids, True, None, POSITIONS) for c, ids in LAMPS_CLASS.items()}
 LAMP_RULES["timber_dolly"] = ((15,), False, (), ("side",))
 LAMP_RULES["timber_trailer"] = ((4, 5, 15), True, (6,), ("rear", "side"))
+LAMP_RULES["peat_trailer"] = LAMP_RULES["timber_trailer"]
+LAMP_RULES["harvester_wagon"] = ((4, 5), True, (), ("rear", "side"))
+for _cls in MACHINES:                       # no sign, no marker
+    LAMP_RULES[_cls] = (LAMPS_ALL + (13, 16), True, (10, 11, 12), POSITIONS)
 # Required glass ids. car and truck are the contract's; van and bus are this
 # repository's reading of it (a cab has a windscreen and side glass), and so
 # is the timber truck's, a truck's.
 GLASS_CLASS = {"car": (32, 33, 34, 35), "van": (32, 33), "truck": (32, 33),
                "bus": (32,), "timber_truck": (32, 33), "timber_dolly": (),
-               "timber_trailer": ()}
-GLASS_NONE = ("timber_dolly", "timber_trailer")     # classes without glass
+               "timber_trailer": (), "peat_truck": (32, 33), "peat_trailer": (),
+               "tractor": (32, 33, 37), "harvester_wagon": (),
+               "wheel_loader": (32, 33, 37)}
+GLASS_NONE = ("timber_dolly", "timber_trailer", "peat_trailer",
+              "harvester_wagon")                    # classes without glass
 # What a class's sidecar states (scripts/model_facts.py checks it).
-#   cargo  "box": a load box with its door; "bunks": the space between the
+#   cargo  "box": a load box with its door; "rear_box": the inside of a closed
+#          body, its door the rear one; "bunks": the space between the
 #          stanchions, its door null; "none": null; a class not named is not
 #          held (a car's is null)
-#   doors  "front": a front door on each side, among others; "front_only":
-#          those two and no other; "any": at least one; "none": an empty list
+#   doors  "front": a front door on each side, among others; "any": at least
+#          one; "none": an empty list; a word of DOORS_EXACT: those doors
+#          (row, side) and no other
 CARGO_CLASS = {"van": "box", "truck": "box", "timber_truck": "bunks",
-               "timber_trailer": "bunks", "timber_dolly": "none"}
+               "timber_trailer": "bunks", "timber_dolly": "none",
+               "peat_truck": "rear_box", "peat_trailer": "rear_box",
+               "tractor": "none", "harvester_wagon": "none", "wheel_loader": "none"}
 DOORS_CLASS = {"car": "front", "van": "front", "truck": "front", "bus": "any",
                "timber_truck": "front_only", "timber_dolly": "none",
-               "timber_trailer": "none"}
-# The timber combination's coupling points, exact, in the exported frame: a
-# follower's eye is pinned to its leader's tow. A class not named states
-# "coupling": null.
+               "timber_trailer": "none", "peat_truck": "front_rear",
+               "peat_trailer": "rear_only", "tractor": "front_only",
+               "harvester_wagon": "none", "wheel_loader": "front_left"}
+DOORS_EXACT = {
+    "front_only": (("front", "left"), ("front", "right")),
+    "front_left": (("front", "left"),),
+    "front_rear": (("front", "left"), ("front", "right"), ("cargo", "rear")),
+    "rear_only": (("cargo", "rear"),),
+}
+# Classes whose doors stand on the cab's side, well inside the plan box.
+DOORS_ON_CAB = MACHINES
+# The coupling points, exact, in the exported frame: a follower's eye is
+# pinned to its leader's tow. The peat units take the timber units', whose
+# dolly they share. A class not named states "coupling": null.
 COUPLING = {
     "timber_truck": {"tow": (0.0, 0.90, -4.60)},
     "timber_dolly": {"eye": (0.0, 0.90, 3.60), "tow": (0.0, 1.25, 0.0)},
     "timber_trailer": {"eye": (0.0, 1.25, 8.70)},
+    "tractor": {"tow": (0.0, 0.50, -2.60)},
+    "harvester_wagon": {"eye": (0.0, 0.50, 7.45)},
 }
+COUPLING["peat_truck"] = COUPLING["timber_truck"]
+COUPLING["peat_trailer"] = COUPLING["timber_trailer"]
 TRAIN = ("timber_truck", "timber_dolly", "timber_trailer")     # leader first
 TRAIN_LENGTH = 24.90     # coupled and straight, metres
 TRAIN_TURN = 60.0        # a unit turned either way about its eye, degrees
+# Every coupled train, leader first: (units, length coupled and straight at
+# most). train_of() picks the one a set of classes belongs to.
+TRAINS = (
+    (TRAIN, TRAIN_LENGTH),
+    (("peat_truck", "timber_dolly", "peat_trailer"), TRAIN_LENGTH),
+    (("tractor", "harvester_wagon"), 14.68),        # the two class boxes, coupled
+)
+# How far a follower turns either way about its eye, by its class, degrees.
+TURN_CLASS = {"timber_dolly": TRAIN_TURN, "timber_trailer": TRAIN_TURN,
+              "peat_trailer": TRAIN_TURN, "harvester_wagon": 45.0}
 SIDES = ("left", "right", "centre")
 SIDE_X = 0.01            # |x| under this is a centre lamp
 
@@ -179,10 +259,19 @@ LENS_UNLIT = {"red": (92, 24, 22), "amber": (120, 70, 18), "white": (150, 152, 1
 LENS_LIT = {"red": (255, 34, 22), "amber": (255, 132, 10), "white": (255, 248, 236)}
 
 
-def lamp_colour(lamp_id):
+def train_of(classes):
+    """(units, length) of the train (TRAINS) most of *classes* belong to, the
+    first of them where several do as well (the dolly alone: the timber
+    train); None where no class is a unit of any."""
+    count = [len(set(units) & set(classes)) for units, _length in TRAINS]
+    return TRAINS[count.index(max(count))] if max(count) else None
+
+
+def lamp_colour(lamp_id, body_class=None):
     """The lit colour word of a lamp id: red, amber or white (livery and
-    marker lamps fall back to white; their colour is the asset's)."""
-    word = LAMPS[lamp_id][1]
+    marker lamps fall back to white; their colour is the asset's, or on
+    *body_class* the class's)."""
+    word = LAMP_COLOUR_CLASS.get((body_class, lamp_id), LAMPS[lamp_id][1])
     return word if word in LENS_LIT else "white"
 
 
@@ -192,12 +281,13 @@ LIT_WHITE_SAT = 0.40     # a lit texel under this saturation, (max - min) / max,
 LIT_RED_HUE = 0.25       # (G - min) / (R - min) under this is red, over it amber
 
 
-def lens_colours(lamp_id):
+def lens_colours(lamp_id, body_class=None):
     """The lit colours a lens of *lamp_id* may state: its group's one
-    colour; any of the three for a marker (15). Beacon (13) and sign (14)
-    are reserved and their colours not defined yet, so they also take any
-    of the three for now."""
-    word = LAMPS[lamp_id][1]
+    colour; any of the three for a marker (15). A beacon (13) is amber on
+    the off-road machines (LAMP_COLOUR_CLASS); on another class, or where
+    none is given, it and the sign (14) are reserved, their colours not
+    defined yet, so they also take any of the three for now."""
+    word = LAMP_COLOUR_CLASS.get((body_class, lamp_id), LAMPS[lamp_id][1])
     return (word,) if word in LENS_LIT else LENS_COLOURS
 
 
@@ -277,17 +367,31 @@ def required_lamps(body_class, present):
 
 
 def allowed_lamps(body_class):
-    """The lamp ids a class may carry: every id, but on a towed timber unit
-    its required ones (tail and brake in either form) and its optional ones."""
+    """The lamp ids a class may carry: every id but another class's own
+    (LAMP_ONLY); on a towed unit or an off-road machine its required ones
+    (tail and brake in either form) and its optional ones."""
     need, tail_brake, more, _where = LAMP_RULES[body_class]
     if more is None:
-        return set(LAMP_IDS)
+        return {i for i in LAMP_IDS if body_class in LAMP_ONLY.get(i, (body_class,))}
     return set(need) | set(more) | (set(TAIL_BRAKE) if tail_brake else set())
 
 
 def lamp_positions(body_class):
     """Where a class's lenses may be (POSITIONS words)."""
     return LAMP_RULES[body_class][3]
+
+
+def misplaced_lamps(body_class, places):
+    """What is wrong with where a class's placed lamps are (LAMP_PLACES), as
+    text: *places* is {lamp id: the positions of its lenses}."""
+    out = []
+    for lamp, want in sorted(LAMP_PLACES.get(body_class, {}).items()):
+        have = set(places.get(lamp, ()))
+        if have != set(want):
+            out.append("a %s's %s lamps (%d) are at the %s, each place with a lens; they are "
+                       "at %s" % (body_class, LAMPS[lamp][0], lamp, " and the ".join(want),
+                                  sorted(have) or "none"))
+    return out
 
 
 def required_glass(body_class, present):
@@ -300,11 +404,11 @@ ID_ATTRIBUTE = "metrum_ids"          # the authored FLOAT_COLOR, exported as COL
 
 def encode(part, surface, paint):
     """The authored float colour of one polygon's corners."""
-    if not (0 <= part <= MAX_WHEELS or part == PART_LOAD):
-        raise ValueError("part %r is not 0..%d or the load's %d"
-                         % (part, MAX_WHEELS, PART_LOAD))
+    if not (0 <= part <= MAX_WHEELS or part == PART_LOAD or part in MOVING):
+        raise ValueError("part %r is not 0..%d, the load's %d or a moving part's %s"
+                         % (part, MAX_WHEELS, PART_LOAD, list(MOVING)))
     if not (surface == 0 or surface in LAMP_IDS or surface in GLASS_IDS):
-        raise ValueError("surface %r is not 0, 1..15 or 32..47" % surface)
+        raise ValueError("surface %r is not 0, 1..16 or 32..47" % surface)
     if surface and (part or paint):
         raise ValueError("a lamp or glass face is body with paint 0 "
                          "(part %r, surface %r, paint %r)" % (part, surface, paint))
@@ -574,6 +678,52 @@ def steer(points, centre, angle_deg):
     out[:, 1] = d[:, 1]
     out[:, 2] = -s * d[:, 0] + c * d[:, 2]
     return out + np.asarray(centre, np.float64)
+
+
+def rotation(axis, angle_deg):
+    """The 3 x 3 matrix of a turn by *angle_deg* about the unit *axis*,
+    positive by the right-hand rule (about +Y as steer() turns)."""
+    x, y, z = np.asarray(axis, np.float64)
+    a = math.radians(angle_deg)
+    K = np.array([[0.0, -z, y], [z, 0.0, -x], [-y, x, 0.0]])
+    return np.eye(3) + math.sin(a) * K + (1.0 - math.cos(a)) * (K @ K)
+
+
+def joint_transforms(joints, angles):
+    """{part: (R, t)} for the sidecar's *joints* set to *angles* ({part:
+    degrees}, 0 where a part is not named): every moving part and every
+    wheel part a joint carries, a point p of it going to R p + t, its
+    parent's own movement included. An angle outside its joint's limits is
+    an error."""
+    stray = set(angles) - {j["part"] for j in joints}
+    if stray:
+        raise ValueError("no joint moves part %s" % sorted(stray))
+    out = {PART_BODY: (np.eye(3), np.zeros(3))}
+    for j in sorted(joints, key=lambda j: j["part"]):
+        deg = float(angles.get(j["part"], 0.0))
+        if not j["min_deg"] - 1e-6 <= deg <= j["max_deg"] + 1e-6:
+            raise ValueError("part %d's joint turns %s to %s degrees, not %s"
+                             % (j["part"], j["min_deg"], j["max_deg"], deg))
+        Rp, tp = out[j["parent"]]
+        c = np.asarray(j["point"], np.float64)
+        R = rotation(j["axis"], deg)
+        out[j["part"]] = (Rp @ R, Rp @ (c - R @ c) + tp)
+        for w in j["carries"]:
+            out[w] = out[j["part"]]
+    del out[PART_BODY]
+    return out
+
+
+def pose(points, parts, joints, angles, vectors=False):
+    """*points* (n, 3, glTF frame), each of part *parts*[i], with the
+    *joints* of a sidecar set to *angles* ({part: degrees}); *vectors* turns
+    directions (normals) instead."""
+    out = np.array(points, np.float64)
+    parts = np.asarray(parts)
+    for part, (R, t) in joint_transforms(joints, angles).items():
+        sel = parts == part
+        out[sel] = out[sel] @ R.T + (0.0 if vectors else t)
+    return out
 
 
 def lens_axes(facing):
