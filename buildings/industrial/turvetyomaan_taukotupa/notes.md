@@ -123,8 +123,8 @@ The first column is 1.8, 4 and 8 times the 8.58 m length, for a consumer that
 switches by screen size, which a cabin this small needs; the second is the
 table's distances.
 
-- **Pixels that differ by more than 24 levels,** by day: at most 20 for the first
-  pair, 7 for the second and 24 for the third in the raised and side views.
+- **Pixels that differ by more than 24 levels,** by day, in any view: at most 21 for
+  the first pair, 7 for the second and 39 for the third.
 - **`LOD0`/`LOD1`:** nothing to see but the flue's and the cowl's fewer sides.
 - **`LOD1`/`LOD2`:** the lifting eyes close to plates, 2 px across.
 - **`LOD2`/`LOD3`:** the openings lose the thin shadow of their heads and the
