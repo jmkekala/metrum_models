@@ -99,6 +99,13 @@ TEX_MAX = {("building", False): 1024, ("building", True): 2048,
            ("prop_small", False): 256, ("prop_medium", False): 512,
            ("prop_boundary", False): 512, ("prop_plinth", False): 1024,
            ("prop_yard", False): 512, ("prop_shore", False): 512}
+# Ceilings for one piece alone, by path, over its class's: the 10 m run of the
+# chain-link fence is four bays and four posts in one mesh, so it carries what
+# those eight pieces do (at LOD0 four 118-triangle posts and one bay's slab and
+# rail), not one boundary piece's (owner, 2026-12-22).
+PIECE_BUDGETS = {
+    "props/boundary/verkkoaita_run_10m": ((None, 550), (None, 300), (None, 160), (None, 80)),
+}
 FOUR_TIERS = ("building", "prop_boundary", "prop_shore")     # every tier required, sidecar too
 # A plinth piece: LOD0 only, the role's ceiling and bounds, nothing behind
 # the mounting plane, a 512 or 1024 kit atlas and a version 4 sidecar whose
@@ -410,13 +417,20 @@ def check_door_thresholds(results, tag, bvh, facts):
                         % ", ".join(good)))
 
 
-def cutout_approval(adir):
-    """The CUTOUT_APPROVED reason for the asset in *adir*, or None."""
+def repo_path(adir):
+    """*adir* from the repository's root, or None outside one."""
     try:
         rel = os.path.relpath(os.path.abspath(adir), model_facts.repo_root(adir))
     except RuntimeError:
         return None
-    rel = rel.replace(os.sep, "/")
+    return rel.replace(os.sep, "/")
+
+
+def cutout_approval(adir):
+    """The CUTOUT_APPROVED reason for the asset in *adir*, or None."""
+    rel = repo_path(adir)
+    if rel is None:
+        return None
     return next((why for start, why in CUTOUT_APPROVED.items() if rel.startswith(start)),
                 None)
 
@@ -677,7 +691,7 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None,
 
     obj.data.calc_loop_triangles()
     tris = len(obj.data.loop_triangles)
-    band = BUDGETS[(kind, hero)][level]
+    band = PIECE_BUDGETS.get(repo_path(adir), BUDGETS[(kind, hero)])[level]
     if plinth and plinth["role"]:
         band = (None, plinth_kit.role_of(plinth["role"]).ceiling)
     if band is None:
