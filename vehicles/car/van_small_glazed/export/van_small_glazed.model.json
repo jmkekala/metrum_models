@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "van_small_glazed",
   "path": "vehicles/car/van_small_glazed",
-  "source": {"commit": "7b2f573c81f1e8ea166653be6a8262e0984434f7", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "18095aeb2d8c9ef74dd785691a818a3229cd3136", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.008, 0.0, -2.225], "max": [1.008, 1.8271, 2.225]},
   "body": {
