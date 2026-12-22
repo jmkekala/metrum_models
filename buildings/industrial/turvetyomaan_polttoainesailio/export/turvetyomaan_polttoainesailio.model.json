@@ -1,0 +1,37 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "turvetyomaan_polttoainesailio",
+  "path": "buildings/industrial/turvetyomaan_polttoainesailio",
+  "source": {"commit": "105dcca0d5948eb1e2353192c2ed8e60c9d195b3", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-2.98, 0.0, -1.48], "max": [2.98, 2.47, 1.48]},
+  "footprint": [
+    [-2.98, -1.48],
+    [2.98, -1.48],
+    [2.98, 1.48],
+    [-2.98, 1.48]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "turvetyomaan_polttoainesailio_lod0.glb", "triangles": 1056, "sha256": "4de9af7226c11eaf8519deb3f7cb36c16609a79ddf6b16321141483e4dcd04c2"},
+    {"file": "turvetyomaan_polttoainesailio_lod1.glb", "triangles": 798, "sha256": "41091dda7dc2bea438f5a4db5b1f1688f7626b0e4fc79e43ef778d94a785bf1d"},
+    {"file": "turvetyomaan_polttoainesailio_lod2.glb", "triangles": 592, "sha256": "7400c0853d46b4fa93548182728f6df85509c5e062d483b8257b295d59f61bf0"},
+    {"file": "turvetyomaan_polttoainesailio_lod3.glb", "triangles": 438, "sha256": "27d26bd776246d347c896378927c3352f1d4c66b55fb20582dcae7bb170b3766"}
+  ],
+  "textures": {
+    "orm": {"file": "turvetyomaan_polttoainesailio_orm.png", "sha256": "090a3c146965fa054d9736a6e3fbef47820f433a82f23ce8d72325b4c7b325c9"},
+    "normal": {"file": "turvetyomaan_polttoainesailio_normal.png", "sha256": "7c2c59bab5720a0e4c21e583b1d3b9b62607fda8faf473f3f8ace268796a3b5e"},
+    "emission": {"file": "turvetyomaan_polttoainesailio_emission.png", "sha256": "d6ea8f3393ac5183a13e38635a326adedb2326364fe132ea3393f7c5141dc282"}
+  },
+  "variants": [
+    {"id": "light_grey", "albedo": "turvetyomaan_polttoainesailio_albedo_light_grey.png", "sha256": "fffd3fc1fdfec8376def535ce877dd7eaab225cf889baa5791c644b59870ee67"},
+    {"id": "faded_green", "albedo": "turvetyomaan_polttoainesailio_albedo_faded_green.png", "sha256": "437189ef1459553e72b54d8eef0af4399512dfe6049d734f68c115fd634719a1"},
+    {"id": "dull_red", "albedo": "turvetyomaan_polttoainesailio_albedo_dull_red.png", "sha256": "866066d3355e49616ef0b9218c1a47ab45cb267bdd79e80dc1dc2da36859b0c5"}
+  ],
+  "default_variant": "light_grey",
+  "preview": {"file": "../preview.png", "sha256": "05f47901d3912d0fb8a6ec28bf31c587ca4de8e3c88926e91394085e43113352"},
+  "hero": false
+}
