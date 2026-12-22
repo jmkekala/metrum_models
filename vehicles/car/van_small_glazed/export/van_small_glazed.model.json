@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "van_small_glazed",
   "path": "vehicles/car/van_small_glazed",
-  "source": {"commit": "18095aeb2d8c9ef74dd785691a818a3229cd3136", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "6b69b86267367f0d1dd4ba348399e78220833746", "dirty": true, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.008, 0.0, -2.225], "max": [1.008, 1.8271, 2.225]},
   "body": {
@@ -73,13 +73,13 @@
     {"file": "van_small_glazed_lod3.glb", "triangles": 40, "sha256": "c0b8b915c8648d4e5669e27c8d9918bea9c8a4f978d7a19054297d673a47c02e", "wheel_parts": false, "lamp_ids": false, "glass_ids": false}
   ],
   "textures": {
-    "orm": {"file": "van_small_glazed_orm.png", "sha256": "b6587dbf1041a0dbc3c8a509bee1bfddfb3e420faa63af34146e85597739c2dd"},
-    "emission": {"file": "van_small_glazed_emission.png", "sha256": "f39be74acbc48d32426ae1ebd2fab6b5066e526b4d7890e8d4e8cc901802af01"},
-    "normal": {"file": "van_small_glazed_normal.png", "sha256": "fc40aeff258429227564a7607c502e8a164a0c62db3d273832b475c72f0274b4"}
+    "orm": {"file": "van_small_glazed_orm.png", "sha256": "bc4a03bb7d97e17943c5fc766e53115ce3d5ec90f892dafbfbf6409f7097fd76"},
+    "emission": {"file": "van_small_glazed_emission.png", "sha256": "f8c32374aaf2038fae238670039fb69363139547d7ebcc2eec9b6879c06a6aba"},
+    "normal": {"file": "van_small_glazed_normal.png", "sha256": "c2936bab274468ae276c0865824aab227398c1a6981071a6341a34bd0dc6a69a"}
   },
   "variants": [
-    {"name": "plain", "albedo": {"file": "van_small_glazed_albedo_plain.png", "sha256": "ba496b55ed049fa726fb6504467e7b87232d41e68278342ab58e20a948641791"}, "paint": true}
+    {"name": "plain", "albedo": {"file": "van_small_glazed_albedo_plain.png", "sha256": "a461d4b8a58cfbd60bdd0c8218578958bcbb63212dc6c7c3be4761037453172d"}, "paint": true}
   ],
   "default_variant": "plain",
-  "preview": {"file": "preview.png", "sha256": "5572b404faf9c7cd062f68cbfd83eee1b6b98c38d97ad4d327a494b664818b48"}
+  "preview": {"file": "preview.png", "sha256": "067b743f17a884b6d18602e3097c8ce712931baec9754796d4db49574c915be7"}
 }
