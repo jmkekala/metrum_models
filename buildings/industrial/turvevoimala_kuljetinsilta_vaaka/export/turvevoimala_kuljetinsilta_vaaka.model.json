@@ -3,7 +3,7 @@
   "version": 4,
   "name": "turvevoimala_kuljetinsilta_vaaka",
   "path": "buildings/industrial/turvevoimala_kuljetinsilta_vaaka",
-  "source": {"commit": "fa99a2fd6226b01f62d9e5e2c46bf4fc3087659d", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "d1a8d58a231a73cac1850551faac51e8c1aa73bd", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-15.0, 0.0, -2.48], "max": [15.0, 12.0, 2.48]},
   "footprint": [
