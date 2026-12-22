@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "suv_compact",
   "path": "vehicles/car/suv_compact",
-  "source": {"commit": "a2e996c85ed8fe5fcf9271699e58556a0699adec", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "6d9553c4120b59d85a621121dd1b41c167d3988c", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.005, 0.0, -2.2], "max": [1.005, 1.6045, 2.2]},
   "body": {
@@ -67,8 +67,8 @@
   "coupling": null,
   "interior": null,
   "lods": [
-    {"file": "suv_compact_lod0.glb", "triangles": 2876, "sha256": "e7e8ca18a356afe9afda907bccaabb08a00f9a96d327f82b83c32062113c200c", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
-    {"file": "suv_compact_lod1.glb", "triangles": 844, "sha256": "66a98faf596c57f7f373757eac4ef42b22d559e16b94c5d971230c2bf4a7b27c", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
+    {"file": "suv_compact_lod0.glb", "triangles": 2876, "sha256": "ca706736f5b7938c0b83c8a2e62bf004db01e79818254352671e088ce0c42352", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
+    {"file": "suv_compact_lod1.glb", "triangles": 844, "sha256": "d8bbdf1cb20d278c96d555c29022e690e5317ff531613d391f97e43a9db946f9", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
     {"file": "suv_compact_lod2.glb", "triangles": 218, "sha256": "74e5634af5b07f23bdd6d67614ddf6dffa617cf95bc2695a01a7b3213676613a", "wheel_parts": false, "lamp_ids": true, "glass_ids": true},
     {"file": "suv_compact_lod3.glb", "triangles": 40, "sha256": "fba806d5a82250bbfc1980f96deb7ec115268fffe07f7e6359360274ffc521bc", "wheel_parts": false, "lamp_ids": false, "glass_ids": false}
   ],
@@ -81,5 +81,5 @@
     {"name": "plain", "albedo": {"file": "suv_compact_albedo_plain.png", "sha256": "09e62b235b51a32c7b5104369d6e39188c428af8e6f8d2b1b53a1f2c84621325"}, "paint": true}
   ],
   "default_variant": "plain",
-  "preview": {"file": "preview.png", "sha256": "1eabe3355b64f5d103be065450e77d80dae8ca0ca906d3c6581c3e9442f07f5f"}
+  "preview": {"file": "preview.png", "sha256": "ad4d473592b0ada7b043257060fe0e603f82bb1417e3ddd87aeb3caa62dfefd8"}
 }

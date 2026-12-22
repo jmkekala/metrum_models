@@ -377,6 +377,19 @@ STRIP_COLS = {(2, "front", "SB"): _ENDS, (2, "rear", "SB"): _ENDS,
 WIDE_SILL = {2: HW}
 CREASE = {0: ("F2", "D1")}
 
+# The rear quarter's normals are authored (car_kit.smooth_normals()). Behind
+# the third pane's rear edge (D1, s 3.79 at its head) the pillar turns into
+# the tail on a few long faces that fan from the glass's corners and the
+# spoiler's tip; their averaged normals swung from vertex to vertex and the
+# highlight broke into a kinked vertical streak. The region in side view, (s, z):
+# from 0.18 ahead of that edge to past the tail, from under the shoulder to
+# over the roof's edge, fading in over 0.12; across the tail it ends between
+# x 0.60 and 0.40, so the tailgate keeps its own normals. LOD1 has the same
+# fans on fewer stations and takes the same rule.
+_QUARTER = dict(poly=((3.62, 0.75), (4.90, 0.75), (4.90, 1.80), (3.62, 1.80)),
+                fade=0.12, x=(0.40, 0.60), radius=0.30)
+SMOOTH_NORMALS = {0: _QUARTER, 1: _QUARTER}
+
 # LOD3: the side profile, extruded across the width. The long bonnet, the
 # screen, the level roof (between the roof's and the rails' heights) and the
 # tail; the lower strip is the lips' black and the wheels.
