@@ -51,6 +51,9 @@ What a new car supplies (upper-case names of its spec)
   LENS_CELLS and PROJ (the islands' origins and the glass planes).
   FLAT_KINDS may name further trim words that map to a uniform patch of
   their own, as "sail" does: {kind: (rect name, material)}.
+  SQUEEZED=(share, z) maps a painted face above z that its island sees at
+  less than that share of its area (a pillar's rounding turning away
+  from the side) to the uniform paint patch instead, by its own plane.
 * Dimensions: L, HW, WHEEL_R, TYRE_W, TRACK, S_AXLE, ARCH_R, ARCH_DZ,
   LINER_X.
 * The section: W_MID, TAPER_F, TAPER_R, TAPER_S, FLARE, FLARE_LEN, Z_MID,
@@ -116,6 +119,11 @@ DEFAULTS = dict(
     # kind -> (rect, material): its faces squeeze onto that uniform patch, so
     # their edge is the mesh's own and no neighbour finds them in its island
     FLAT_KINDS={"sail": ("R_SAIL", "sail")},
+    # (share, z): a painted face above z seen by its island at less than this
+    # share of its area lies on R_FLAT_PAINT by its own plane: plain paint
+    # under a sound tangent frame, where the projection squeezed its texels
+    # to a sliver and its highlight broke up
+    SQUEEZED=None,
     TIP_STATION=None,               # the station a lamp's tip ends at: the second, or named
     FLAT_STATIONS=(), STRIP_COLS={}, WIDE_SILL={}, CREASE={},
     GLASS_ISLAND={32: "glass_ws", 33: "glass_side", 34: "glass_side", 35: "glass_tg"},
@@ -283,6 +291,31 @@ def small_uv(rect, f, axes=(1, 2)):
         out.append((x + 2 + (w - 4) * (0.5 + 0.5 * math.sin(a * 7.0)),
                     y + 2 + (h - 4) * (0.5 + 0.5 * math.sin(b * 7.0))))
     return out
+
+
+def plane_uv(rect, f):
+    """A face laid on a small uniform patch by its own plane: a flat colour
+    under a sound tangent frame, whichever way the face lies."""
+    x, y, w, h = rect
+    p = np.array(f.pts, float)
+    n = np.array(f.normal(), float)
+    t = np.cross(n, np.eye(3)[int(np.argmin(np.abs(n)))])
+    t /= np.linalg.norm(t)
+    b = np.cross(n, t)
+    b /= np.linalg.norm(b)
+    q = np.stack([(p - p[0]) @ t, (p - p[0]) @ b], axis=1)
+    q -= q.min(axis=0)
+    q *= (min(w, h) - 4.0) / max(float(q.max()), 1e-9)
+    return [(x + 2.0 + u, y + 2.0 + v) for u, v in q]
+
+
+def squeezed(f, ppm, share):
+    """Whether the face's UVs hold less than *share* of its own area."""
+    p, q = np.array(f.pts, float), np.array(f.uv, float)
+    a3 = sum(np.linalg.norm(np.cross(p[i] - p[0], p[i + 1] - p[0])) for i in range(1, len(p) - 1))
+    a2 = abs(sum(q[k][0] * q[(k + 1) % len(q)][1] - q[(k + 1) % len(q)][0] * q[k][1]
+                 for k in range(len(q))))
+    return a2 / ppm ** 2 < share * a3
 
 
 def box(c, ax, hx, at, ht, an, hn, kind, island):
@@ -1282,6 +1315,10 @@ class Car:
                 f.island = f.kind
                 continue
             f.uv = [self.project(isl, p) for p in f.pts]
+            if self.SQUEEZED and f.kind == "paint" and f.centre()[2] > self.SQUEEZED[1] \
+                    and squeezed(f, self.PPM, self.SQUEEZED[0]):
+                f.island = "flat_paint"
+                f.uv = plane_uv(self.R_FLAT_PAINT, f)
         self._group_uvs(faces, lambda f: f.kind == "plate", self.R_PLATE)
         self._group_uvs(faces, lambda f: f.kind == "foglamp", self.R_FOGLAMP)
         return faces
