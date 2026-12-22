@@ -41,7 +41,7 @@ import mill_build as MB  # noqa: E402
 import model_facts  # noqa: E402
 import roof_safety as RS  # noqa: E402
 import shell_build as SB  # noqa: E402
-from mill_build import GAP, Item  # noqa: E402
+from mill_build import DECK_T, GAP, RAIL_H, Item, octagon, true_r  # noqa: E402
 from shell_build import Frame  # noqa: E402
 
 asset_build.check_toolchain()
@@ -66,14 +66,7 @@ R_LOW, R_TOP = 2.6, 2.2
 TAPER = (20.6, 22.6)                            # where it narrows
 Z_TOP = 38.0
 GALLERY = ((11.0, 3.7), (17.0, 3.7), (23.0, 3.7), (29.0, 3.4), (35.0, 3.4))    # deck, half its width
-DECK_T, RAIL_H = 0.20, 1.10
 SIDES = (24, 12, 8, 8)                         # the vessels' sides a tier
-
-
-def true_r(r, n):
-    """The corner radius of *n* sides whose outline is on average as wide as
-    the round one's, so that the vessel keeps its width at a tier switch."""
-    return r * (math.pi / n) / math.sin(math.pi / n)
 
 
 def vessel_r(z):
@@ -125,57 +118,9 @@ def under(z, r, a):
     return out
 
 
-def octagon(cx, cy, a):
-    """A platform's outline, its flat sides *a* from the middle."""
-    return SB.circle(cx, cy, a / math.cos(math.pi / 8), 8)
-
-
 def polar(az, r, side=0.0):
     a = math.radians(az)
     return CX + r * math.cos(a) - side * math.sin(a), CY + r * math.sin(a) + side * math.cos(a)
-
-
-def deck(ring, z, holes=()):
-    """A platform, its plan *ring* with *holes*."""
-    S = MB.Shell()
-    for zz, fn in ((z, "grate"), (z - DECK_T, "steeld")):
-        S.add(lambda x, y, zz=zz: (x, y, zz), ring, P(fn), holes)
-    for k, loop in enumerate([ring] + list(holes)):
-        for (a, b), (c, d) in SB.edges(loop):
-            S.add(lambda t, zz, a=a, b=b, c=c, d=d: (a + (c - a) * t, b + (d - b) * t, zz),
-                  [(0.0, z - DECK_T), (1.0, z - DECK_T), (1.0, z), (0.0, z)], P("steeld" if k else "rail"))
-    return S.build(K.builder())
-
-
-def railing(ring, z, level):
-    """Round a platform: a rail, a knee rail and posts."""
-    w = 0.06
-    out = [K.hoop(ring, z + RAIL_H, w, w, P("rail"), 0.04)]
-    if level < 2:
-        out.append(K.hoop(ring, z + 0.58, 0.04, 0.05, P("rail"), 0.12))
-        m = Vector((sum(q[0] for q in ring), sum(q[1] for q in ring))) / len(ring)
-        posts = []
-        for a, b in SB.edges(ring):
-            posts += [a] + ([((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)] if level == 0 else [])
-        for q in posts:
-            d = (Vector(q) - m).normalized()
-            x, y = Vector(q) - d * 0.07
-            a, b = (x, y, z + GAP), (x, y, z + RAIL_H - w - GAP)
-            if level == 0:
-                out.append(K.bar(a, b, 0.05, 0.05, P("rail"), up=(d.x, d.y, 0.0), sides=3))
-            else:
-                out.append(thin(a, b, 0.055))
-    return out
-
-
-def thin(a, b, w, patch="rail"):
-    """An upright bar as a tetrahedron on the skew diagonals of its box."""
-    B, h = K.builder(), w / 2
-    p, q = (a[0] - h, a[1] - h, a[2]), (a[0] + h, a[1] + h, a[2])
-    r, s = (b[0] - h, b[1] + h, b[2]), (b[0] + h, b[1] - h, b[2])
-    for f in ((p, q, r), (q, p, s), (r, s, p), (s, r, q)):
-        B.face(f, P(patch))
-    return B
 
 
 # ------------------------------------------------------------------ its ladders
@@ -217,8 +162,8 @@ def galleries(level):
     for i, (z, a) in enumerate(GALLERY):
         ring = octagon(CX, CY, a)
         r = true_r(vessel_r(z), n) + 0.004
-        out.append(deck(ring, z, [SB.circle(CX, CY, r, n)] + (hatch(i) if level == 0 else [])))
-        out += railing(ring, z, level)
+        out.append(K.deck(ring, z, [SB.circle(CX, CY, r, n)] + (hatch(i) if level == 0 else [])))
+        out += K.railing(ring, z, level)
     return out
 
 
@@ -292,7 +237,7 @@ def crown(level):
             out.append(K.turned(x, y, [(0.13, 40.72 + GAP), (0.13, 41.0)], (8, 6, 4)[level], [P("beacon")],
                                 P("beacon"), P("beacon"), smooth=False))
         else:
-            out.append(thin((x, y, 40.6), (x, y, 41.0), 0.32, "beacon"))
+            out.append(K.thin((x, y, 40.6), (x, y, 41.0), 0.32, "beacon"))
     return out
 
 
@@ -415,8 +360,8 @@ def towers(level):
         out.append(K.turned(x, y, [(r, q) for q in cuts], n, skins, P("grate"), P("conc")))
         if level < 3:
             ring = octagon(x, y, A_TOWER)
-            out.append(deck(ring, Z_TOWER))
-            out += railing(ring, Z_TOWER, level)
+            out.append(K.deck(ring, Z_TOWER))
+            out += K.railing(ring, Z_TOWER, level)
     a, b = CX + GALLERY[1][1] + GAP, TOWERS[1][0] - A_TOWER - GAP
     if level < 3:
         y0, y1 = BRIDGE
