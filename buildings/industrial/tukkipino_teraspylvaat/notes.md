@@ -2,9 +2,9 @@
 
 ## Style brief
 
-A mill's log pile (*tukkipino*): a load of round timber lying front to rear
-between steel posts, as it stands in rows on the yard of a Finnish sawmill or
-pulp mill of the 1990s and later. The pale round ends face the front and the
+A sawmill's log pile (*tukkipino*): a load of saw timber lying front to rear
+between steel posts, as it stands in rows on the yard of a Finnish sawmill of
+the 1990s and later. The pale round ends face the front and the
 rear, about 730 on each side, mixed in size and packed as logs settle, each
 with its bark ring, a hint of year rings and, on some, darker heartwood or a
 drying crack. The top is uneven: two low mounds, a dip between them and a few
@@ -17,8 +17,7 @@ turned round, do not repeat each other.
 
 ## Category and secondary use
 
-`buildings/industrial/`, as part of a sawmill or a pulp mill. No secondary
-use.
+`buildings/industrial/`, as part of a sawmill. No secondary use.
 
 ## Hero/landmark status
 
@@ -76,8 +75,10 @@ volume.
 - **Proud ends** (`LOD0` 46 a side, `LOD1` 26): logs standing 0.03–0.16 m out
   of the front and the rear.
 
-`facade_atlas.py` holds the positions of all of them and paints the same logs,
-so an end keeps its place, size and colour whether the mesh or the picture
+`facade_atlas.py` names the logs: their thickness, bark, seeds and the crest of
+the top row. `scripts/log_stack.py`, shared with `kuitupuupino_teraspylvaat`,
+lays them out, paints them and builds the frame and the tiers. Mesh and picture
+read the same positions, so an end keeps its place, size and colour whichever
 carries it.
 
 ## Per-tier triangle counts
@@ -126,26 +127,24 @@ few millimetres to a few centimetres. The validator's hidden-surface test counts
   plan; only the proud ends cast shadows on it.
 - The load's ends behind the posts are flat from `LOD1`.
 - `LOD0`'s logs have six sides and no branch stubs.
-- The top row's logs keep one size in both variants (0.18–0.24 m), which lies
-  in both loads' range.
+- The modelled logs are 0.18–0.24 m thick, the slimmer part of the load's
+  0.18–0.35 m; the thick ones are in the picture alone.
 
 ## Texture set
 
-- **Files:** six 1024² PNGs: an albedo, an ORM and a normal map for each
-  variant. The two loads are different pictures, not colours of one, so
-  `pulpwood` has its own `_orm_pulpwood.png` and `_normal_pulpwood.png`;
-  `saw_logs`, the default, has the unsuffixed pair, which the tiers reference.
+- **Files:** three 1024² PNGs: the albedo, the ORM and the normal map.
 - **Density:** the front and the rear 64 texels/m; the load's top 48, its ends
   32 and the beams 52 (deviations: seen from above, behind the posts, and
   thin). Log bark 64 along the log.
 - **Layout:** front, rear, post, beam, side, top, nine bark strips that wrap
   round a log, and four flat patches. `atlas.pad()` fills the rest.
-- **Painting:** `scripts/atlas.py` at 4 × 4 samples; the wood by
-  `scripts/roundwood.py`, which packs the logs and paints ends and bark.
+- **Painting:** `scripts/log_stack.py` on `scripts/atlas.py` at 4 × 4 samples;
+  the wood by `scripts/roundwood.py`, which packs the logs and paints ends and
+  bark.
 - **Relief:** log ends stand forward of the gaps between them at slightly
   different depths, with a raised bark ring; bark furrows a few millimetres.
-- **Mips:** levels 2, 3 and 4 rendered on `LOD1`, `LOD2` and `LOD3` in both
-  variants: no leak between regions. The ends stay apart to mip 2 and turn to
+- **Mips:** levels 2, 3 and 4 rendered on `LOD1`, `LOD2` and `LOD3`: no
+  leak between regions. The ends stay apart to mip 2 and turn to
   a grain at mip 3.
 
 ## Glazing treatment
@@ -154,13 +153,11 @@ n/a: no glass.
 
 ## Variant list
 
-- `saw_logs` (default): saw timber, spruce and pine, 0.18–0.35 m.
-- `pulpwood`: pulp timber, 0.10–0.20 m, with birch among the pine and spruce;
-  about three times as many ends.
+- `saw_logs` (the only one): saw timber, spruce and pine, 0.18–0.35 m.
 
-A consumer that changes the variant changes all three maps. The facts sidecar
-names an albedo per variant and one ORM and normal map, `saw_logs`' own; the
-other pair is found by its name.
+Pulpwood is another load, not another colour of this one: its ends, relief and
+top logs differ, so it is its own asset, `kuitupuupino_teraspylvaat`, on the
+same frame.
 
 ## Night lighting
 
@@ -180,14 +177,19 @@ It is lit by whatever stands near it.
 ## Review status
 
 Done here: the six views and two raised ones; adjacent tiers at both sets of
-distances by day and night; mips 2–4 in both variants; signed volume and edge
+distances by day and night; mips 2–4; signed volume and edge
 winding of every exported tier (all solids closed and facing outward);
 `validate_asset.py`.
 
-Pending in the consumer: tier switches, filtering and compression, and the
-change of ORM and normal map with the variant.
+Pending in the consumer: tier switches, filtering and compression.
 
 ## Tooling versions
 
 Blender 5.3.1, headless; the MCP addon was not used. Python 3.14 with numpy,
 scipy and Pillow for the textures.
+
+## Revision log
+
+- 2026-12-22: the `pulpwood` variant became `kuitupuupino_teraspylvaat`; the
+  shared half of the scripts moved to `scripts/log_stack.py`. The tiers and the
+  `saw_logs` textures did not change.

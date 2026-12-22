@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "kuitupuupino_teraspylvaat",
+  "path": "buildings/industrial/kuitupuupino_teraspylvaat",
+  "source": {"commit": "52b56552f229b8ac3f3ba46cb5c003414072ffe6", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-6.8, 0.0, -2.55], "max": [6.8, 4.2, 2.55]},
+  "footprint": [
+    [-6.8, -2.55],
+    [6.8, -2.55],
+    [6.8, 2.55],
+    [-6.8, 2.55]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "kuitupuupino_teraspylvaat_lod0.glb", "triangles": 4776, "sha256": "d8269a5f740cd80b8a9a9e50216a57328591e95f8b32f1f4dcf83cd79ca92ad3"},
+    {"file": "kuitupuupino_teraspylvaat_lod1.glb", "triangles": 2164, "sha256": "3a641394a49a083d37dcf4303fb35f5a73cd5eb23583a43421067d9e689d4adc"},
+    {"file": "kuitupuupino_teraspylvaat_lod2.glb", "triangles": 696, "sha256": "1c78306fe541fea487d95e0b90b74e59e0775dff75b1a06c6a6476f62227a352"},
+    {"file": "kuitupuupino_teraspylvaat_lod3.glb", "triangles": 160, "sha256": "909f72d7ed4b99eb5cebe8da3c8fa8da2ccf523caa0ae744aec7a3b4143efc90"}
+  ],
+  "textures": {
+    "orm": {"file": "kuitupuupino_teraspylvaat_orm.png", "sha256": "6b356e89bcc9e8297c40eda2f47f588f723e38a43a2877a6f5ef9692eb31081a"},
+    "normal": {"file": "kuitupuupino_teraspylvaat_normal.png", "sha256": "fd5961601e87cbea94984c4abe9f845617b91166edfa2016b7789e69ed30d600"}
+  },
+  "variants": [
+    {"id": "pulpwood", "albedo": "kuitupuupino_teraspylvaat_albedo_pulpwood.png", "sha256": "aa6eb9605a281fb6ad1cc2a8bb7dd7c613bccd244bd90525245f4046e3fbfd25"}
+  ],
+  "default_variant": "pulpwood",
+  "preview": {"file": "../preview.png", "sha256": "0a8d38ca7f0820f71cf93cbcf7863235419d800c4abdb135b113d3a15a33ad8a"},
+  "hero": false
+}

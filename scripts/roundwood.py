@@ -55,11 +55,14 @@ ROLES = {
 
 
 # =================================================================== layout
-def pack(fixed, radii, x0, x1, z0, top, seed, fill=0.93, steps=600, small=1.0):
+def pack(fixed, radii, x0, x1, z0, top, seed, fill=0.93, steps=600, small=1.0,
+         even=False):
     """Logs filling x0..x1 from *z0* up to *top*(x), a function over an array:
     (x, z, r) rows, *fixed* first and unmoved, the others with radii between
     the two of *radii*, sorted for painting. *fill* is the share of the area
     they take before they are pushed apart; *small* over 1 favours thin logs.
+    *even* scatters them by the height under *top*, not evenly along x, so a
+    load higher at one end is packed as tight there as at the other.
 
     Discs thrown in at random and relaxed: each pair that overlaps is moved
     apart until nothing does, or nearly. That leaves the loose, uneven
@@ -76,7 +79,12 @@ def pack(fixed, radii, x0, x1, z0, top, seed, fill=0.93, steps=600, small=1.0):
         r.append(q)
         left -= np.pi * q * q
     r = np.array(r)
-    x = x0 + (x1 - x0) * rs.rand(len(r))
+    x = rs.rand(len(r))
+    if even:
+        share = np.cumsum(top(xs) - z0)
+        x = np.interp(x, (share - share[0]) / (share[-1] - share[0]), xs)
+    else:
+        x = x0 + (x1 - x0) * x
     z = z0 + (top(x) - z0) * rs.rand(len(r))
     nf = len(fixed)
     P = np.concatenate([fixed[:, :2], np.stack([x, z], 1)])
