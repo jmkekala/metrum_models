@@ -1,0 +1,43 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "huvila_glass_gable",
+  "path": "buildings/residential/huvila_glass_gable",
+  "source": {"commit": "b8b3f9a05bbc1b0dab66c7a082ef95606a3a30bf", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-4.89, 0.0, -8.81], "max": [4.89, 6.3, 8.81]},
+  "footprint": [
+    [-4.11, -5.39],
+    [4.29, -5.39],
+    [4.29, 7.81],
+    [-4.11, 7.81]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.36, "area_m2": 110.88}
+  ],
+  "dwellings": 1,
+  "doors": [
+    {"id": "front", "kind": "entrance", "position": [1.29, 0.36, 7.81], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.36, "storey": 0, "main": true},
+    {"id": "deck", "kind": "service", "position": [-0.46, 0.36, -5.39], "facing": [0.0, 0.0, -1.0], "width_m": 1.0, "height_m": 2.2, "floor_y_m": 0.36, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "huvila_glass_gable_lod0.glb", "triangles": 1860, "sha256": "c7f759520695411ac8b191250dc098d2c43faecbc2bd4934d74dfc52e46527b0"},
+    {"file": "huvila_glass_gable_lod1.glb", "triangles": 1360, "sha256": "d7905f948ade40d705a563bf0e67387e327133489f80ae775da84fe4395ea34e"},
+    {"file": "huvila_glass_gable_lod2.glb", "triangles": 856, "sha256": "8f0baba11e79b6831e30cb4ab78afa93425df35bc53d8cc10e1b957d500ef166"},
+    {"file": "huvila_glass_gable_lod3.glb", "triangles": 482, "sha256": "0112e2247b79662d3d8090b2492186e2988c643ef5b73f8eaf05dc1b89d45ca1"}
+  ],
+  "textures": {
+    "orm": {"file": "huvila_glass_gable_orm.png", "sha256": "878d45b62c1cb3db338ac8f1b9047afc9ae91cb46aee341ef475551313f93258"},
+    "normal": {"file": "huvila_glass_gable_normal.png", "sha256": "394f035835afc7ca5d4517160a8abade5982cf27fcdc026e39053c5726836855"},
+    "emission": {"file": "huvila_glass_gable_emission.png", "sha256": "29dcffee38ae3607cfbb66c5876e985e151494f7ef7be2f1e5de384cc4aaa94b"}
+  },
+  "variants": [
+    {"id": "black", "albedo": "huvila_glass_gable_albedo_black.png", "sha256": "bcf4a3f383967aa663b5b22431602a6e54a8645cf136fc13b5d25b25536e54d4"},
+    {"id": "warm_grey", "albedo": "huvila_glass_gable_albedo_warm_grey.png", "sha256": "1cbd6d903d2b0c0c4573f1edd0e05dae77684f348294b49ee2d6d1afd3a0d9e1"},
+    {"id": "natural_pine", "albedo": "huvila_glass_gable_albedo_natural_pine.png", "sha256": "df07c1ded7f7db1d97de2c785281a446640335b1854a3dbcf7723c682edb8abd"},
+    {"id": "white_grey", "albedo": "huvila_glass_gable_albedo_white_grey.png", "sha256": "a96a48f2abacce2587db2c5a8beac42784006fedaedc849e49d1c57b4878cc38"}
+  ],
+  "default_variant": "black",
+  "preview": {"file": "../preview.png", "sha256": "4a118ae78f14ad9ac9e4bca682c9fa213e4b43b5dccd6f14ff4c909ba11c922d"},
+  "hero": false
+}
