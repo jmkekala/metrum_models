@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "varasto_musta",
+  "path": "props/yard/varasto_musta",
+  "source": {"commit": "128acf929466480ec93a42feaab382b2e6957cd7", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.9, 0.0, -1.2], "max": [1.9, 2.45, 1.2]},
+  "footprint": [
+    [-1.7, -0.95],
+    [1.7, -0.95],
+    [1.7, 0.95],
+    [-1.7, 0.95]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "varasto_musta_lod0.glb", "triangles": 202, "sha256": "5ddc95c3072da54ebb62a2fdf66cc87a99af3f4ae8228cb5c56795fa0d4eba19"},
+    {"file": "varasto_musta_lod1.glb", "triangles": 174, "sha256": "683b42f287f78204e9c8ae3c59b9466595069c9476f49725ccabb3c03128050f"},
+    {"file": "varasto_musta_lod2.glb", "triangles": 150, "sha256": "dcf7f790058e663c4b9657d0f7b2818b4fe403e6672f16d65ddbadc2552f2c7a"}
+  ],
+  "textures": {
+    "orm": {"file": "varasto_musta_orm.png", "sha256": "105219718b88599609f8695dce1f3a89b65ef28d5442933ae1bc495200483b6c"},
+    "normal": {"file": "varasto_musta_normal.png", "sha256": "018cec872e58b8949097f9650088d69b2437a5080b783cadca520fc9e2719513"}
+  },
+  "variants": [
+    {"id": "black", "albedo": "varasto_musta_albedo_black.png", "sha256": "76018fd33076f42cbaaa6e3aa516a929f7478a663af0314ff95cb451dea59d86"},
+    {"id": "natural", "albedo": "varasto_musta_albedo_natural.png", "sha256": "56944952081d72e857d24091d2bf159d814437da21eea9a1feff2a342638b806"}
+  ],
+  "default_variant": "black",
+  "preview": {"file": "../preview.png", "sha256": "6f97da5151f4f7ea8d6c26f38684d3bc7789f183f2fb407c9b1549629ccb3b2f"},
+  "hero": false
+}

@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "kasvihuone_lasi",
+  "path": "props/yard/kasvihuone_lasi",
+  "source": {"commit": "3df07d6bfe2eda9c07439ec0388fe657e2927ca9", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.12, 0.0, -1.475], "max": [1.12, 2.26, 1.475]},
+  "footprint": [
+    [-1.12, -1.475],
+    [1.12, -1.475],
+    [1.12, 1.475],
+    [-1.12, 1.475]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "kasvihuone_lasi_lod0.glb", "triangles": 324, "sha256": "26f8efcb5107eb99a33a45c8826290e970ef48aba0caf9e973d530bb6e2f5597"},
+    {"file": "kasvihuone_lasi_lod1.glb", "triangles": 180, "sha256": "a4d20950e296d73c30af6c95b5076bd17f9f07dca2fe9558a0a662536e9db069"},
+    {"file": "kasvihuone_lasi_lod2.glb", "triangles": 84, "sha256": "18f2680292fb3a05da4c883602b339941e43682848bf1c5f892224b0c42418d2"}
+  ],
+  "textures": {
+    "orm": {"file": "kasvihuone_lasi_orm.png", "sha256": "28fa7140c9ac775784e4cfe6137b2bb406c3be1d11c980cda93453b7fc5da9a7"},
+    "normal": {"file": "kasvihuone_lasi_normal.png", "sha256": "801acb1168cb8c958a48dfab84c17d099507168647ec35030724378ac168ab8e"}
+  },
+  "variants": [
+    {"id": "anthracite", "albedo": "kasvihuone_lasi_albedo_anthracite.png", "sha256": "c669c8021374357bfcedac76d5415b4df4b377fc580a4ec301e78b7586da1e11"},
+    {"id": "aluminium", "albedo": "kasvihuone_lasi_albedo_aluminium.png", "sha256": "371f9048b379d81bba8587f8cb0e8e308bcce404b8d7e4e85c5664b645e2075b"}
+  ],
+  "default_variant": "anthracite",
+  "preview": {"file": "../preview.png", "sha256": "2118ad9b2c6ca02ea8059226a52d60e57ed8088eeb653db35b41ca2087d43188"},
+  "hero": false
+}

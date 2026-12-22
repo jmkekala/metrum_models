@@ -1,0 +1,50 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "palju",
+  "path": "props/yard/palju",
+  "source": {"commit": "7e4fabe9f2d35fd4314274b79d8f99fb8c4dc03e", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.205, 0.0, -1.075], "max": [1.205, 2.2, 1.075]},
+  "footprint": [
+    [0.665, 1.075],
+    [0.045, 1.075],
+    [0.045, 0.5665],
+    [-0.246, 0.376],
+    [-0.4303, 0.1003],
+    [-0.4647, 0.0],
+    [-1.205, 0.0],
+    [-1.205, -0.45],
+    [-0.4647, -0.45],
+    [-0.4303, -0.5503],
+    [-0.246, -0.826],
+    [0.0297, -1.0103],
+    [0.355, -1.075],
+    [0.6803, -1.0103],
+    [0.956, -0.826],
+    [1.1403, -0.5503],
+    [1.205, -0.225],
+    [1.1403, 0.1003],
+    [0.956, 0.376],
+    [0.665, 0.5665]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "palju_lod0.glb", "triangles": 416, "sha256": "5d78a8159af6dd57208d957521bb47caa53566114b4ecd01d7c3c67eb7c7adba"},
+    {"file": "palju_lod1.glb", "triangles": 192, "sha256": "c545213b5d016818837e7f3d0a6211ad53cfd3f1d183b594a90e3285519ceb08"},
+    {"file": "palju_lod2.glb", "triangles": 152, "sha256": "4a2e4eff53a4714c5f94c9a433c7d8f2df1ff488504a92d656e1cda64513ded0"}
+  ],
+  "textures": {
+    "orm": {"file": "palju_orm.png", "sha256": "0b9ca7cdf44824b1f5a06073e5ff3f385bd51c0641ebb8d4a6a07e013c775f60"},
+    "normal": {"file": "palju_normal.png", "sha256": "6ac454c4d12f4f421acbccb81abb9a171556599ea8b2a20f1b34cd4f0795764e"}
+  },
+  "variants": [
+    {"id": "black", "albedo": "palju_albedo_black.png", "sha256": "90cdee263863654ede2192fa073a3284d07f7b5b26d6c9d65acfc0a1661398ef"},
+    {"id": "natural", "albedo": "palju_albedo_natural.png", "sha256": "51e2df46de2e67f277ec868285d83ba8e0b576f47435131931698646d313282c"}
+  ],
+  "default_variant": "black",
+  "preview": {"file": "../preview.png", "sha256": "4e79702a7f48f7bb326868a705befa0f04bebc3708ee85dfa8aa479547d0e17e"},
+  "hero": false
+}

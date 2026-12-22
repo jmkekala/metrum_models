@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "pergola_lounge",
+  "path": "props/yard/pergola_lounge",
+  "source": {"commit": "73778bb0c3838b86bf8b1901208dfb82b63d4f82", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.75, 0.0, -1.75], "max": [1.75, 2.65, 1.75]},
+  "footprint": [
+    [-1.75, -1.75],
+    [1.75, -1.75],
+    [1.75, 1.75],
+    [-1.75, 1.75]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "pergola_lounge_lod0.glb", "triangles": 392, "sha256": "55f40167b38e56d7508341cd88328f137b61e20f512b0561fb664064bda5e07f"},
+    {"file": "pergola_lounge_lod1.glb", "triangles": 192, "sha256": "933cd9f6c8d0b495180e94cadc83b539ee763fb26dc080bf43336a13c5fc8ec8"},
+    {"file": "pergola_lounge_lod2.glb", "triangles": 176, "sha256": "ad252cb5220775a19e935beca3b49f8f31d2a336c4933b6cc3eac8ae2a788f89"}
+  ],
+  "textures": {
+    "orm": {"file": "pergola_lounge_orm.png", "sha256": "422f13e0dca97cb33abf71d01618acecc15f6bfa62472a448fa5dc68134f52b1"},
+    "normal": {"file": "pergola_lounge_normal.png", "sha256": "02fc10df4522b6584d9c5fba52edc6658e16928bd22b4b7cebe54ce2474e126e"}
+  },
+  "variants": [
+    {"id": "black", "albedo": "pergola_lounge_albedo_black.png", "sha256": "a8a53806bacfbfcce8766c51c8f447984685267bc529a85795dff9c3191a17e5"},
+    {"id": "brown", "albedo": "pergola_lounge_albedo_brown.png", "sha256": "d5e01a4b3ee85a0a6367d9c17b74f5efe78af8a34f333ad87b87e380bc37809a"}
+  ],
+  "default_variant": "black",
+  "preview": {"file": "../preview.png", "sha256": "e4675a46a62e44e27bddba2613be6d979b2a55e963f8a97a066b5c3d476d9189"},
+  "hero": false
+}
