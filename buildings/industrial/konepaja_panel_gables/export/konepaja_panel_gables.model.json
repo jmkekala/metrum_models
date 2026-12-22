@@ -1,0 +1,49 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "konepaja_panel_gables",
+  "path": "buildings/industrial/konepaja_panel_gables",
+  "source": {"commit": "790bfd92b2a1da98d8ddbd0851b1cae730613d88", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-14.9, 0.0, -15.89], "max": [14.9, 12.0, 15.89]},
+  "footprint": [
+    [-14.5, -14.81],
+    [14.5, -14.81],
+    [14.5, 15.19],
+    [-3.5, 15.19],
+    [-3.5, 14.69],
+    [-14.5, 14.69]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 825.18},
+    {"floor_y_m": 3.0, "area_m2": 75.26}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "office", "kind": "entrance", "position": [-6.5797, 0.0, 14.69], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "hall_street", "kind": "vehicle", "position": [5.5, 0.0, 15.19], "facing": [0.0, 0.0, 1.0], "width_m": 5.0, "height_m": 5.5, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "hall_walk", "kind": "service", "position": [0.45, 0.0, 15.19], "facing": [0.0, 0.0, 1.0], "width_m": 0.96, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "hall_side_front", "kind": "vehicle", "position": [14.5, 0.0, 6.19], "facing": [1.0, 0.0, 0.0], "width_m": 4.5, "height_m": 5.0, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "hall_side_rear", "kind": "vehicle", "position": [14.5, 0.0, -5.81], "facing": [1.0, 0.0, 0.0], "width_m": 4.5, "height_m": 5.0, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "konepaja_panel_gables_lod0.glb", "triangles": 4066, "sha256": "9547a18b8bae25b7e38450cb8975e8dd477fb51f4c7e699b03ddd7b407107d9d"},
+    {"file": "konepaja_panel_gables_lod1.glb", "triangles": 2978, "sha256": "6e07a2d666e8206f7c17cc3f596551168d617515e9050b60de7593af91f4aa6d"},
+    {"file": "konepaja_panel_gables_lod2.glb", "triangles": 1200, "sha256": "2bbe73deebe8daa5823e25111e4e067ad5a13796e8772f94cd2eab4f1c689278"},
+    {"file": "konepaja_panel_gables_lod3.glb", "triangles": 480, "sha256": "cfe86cdb0f1d8382f4268fa3664582e2e0c14311e9b99ce82f8349ef76d37808"}
+  ],
+  "textures": {
+    "orm": {"file": "konepaja_panel_gables_orm.png", "sha256": "06b49e4d38e6f188eba4f7213fcbd78e964cd39d02fa51d455da047477501611"},
+    "normal": {"file": "konepaja_panel_gables_normal.png", "sha256": "6cc01f27a0628dd1184645dd44b22535e2f5d35ab0367036952e36e5096ede76"},
+    "emission": {"file": "konepaja_panel_gables_emission.png", "sha256": "1497de0b5e07dc736ac714adb6bb5c06715f6e8a10ef2403d892bc8827c571d1"}
+  },
+  "variants": [
+    {"id": "blue_grey", "albedo": "konepaja_panel_gables_albedo_blue_grey.png", "sha256": "cdfce2cbc65d3bc081ae59009f3ea18f17f937590efab61f01f669a86486c737"},
+    {"id": "light_grey", "albedo": "konepaja_panel_gables_albedo_light_grey.png", "sha256": "e9913a87e4a9df6ee3b38e82ad2200d2ed52bc33b80147c63372c6fa72601488"},
+    {"id": "dull_red", "albedo": "konepaja_panel_gables_albedo_dull_red.png", "sha256": "aeccf73cc6050de095149e0d9a9db4d4014bc8b230f8461d81c20c3bb15c1fc9"},
+    {"id": "sand_brown", "albedo": "konepaja_panel_gables_albedo_sand_brown.png", "sha256": "c3fa16865f5e4b5ed5e8454df8aea59e5b357b87aca9722ec43272b478909709"}
+  ],
+  "default_variant": "blue_grey",
+  "preview": {"file": "../preview.png", "sha256": "37eb594979bdf5211ce0e591345fc3629fd835050cb78ae03b305e1160aedd02"},
+  "hero": false
+}
