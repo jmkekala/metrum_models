@@ -98,7 +98,7 @@ stands out 0.06 m all round and throws a shadow line on the walls.
 | `LOD2` | 832 | 1,500 |
 | `LOD3` | 476 | 500 |
 
-`LOD0`: house 464, front pieces 372 (the bicycle rack 280), roof 264, ladder
+`LOD0`: house 464, front pieces 372 (the bicycle rack 300), roof 264, ladder
 320. The body is two plain volumes, so the count is low. What each tier gives up:
 
 - `LOD1`: sides of the cowls and hoops, every other rung.
