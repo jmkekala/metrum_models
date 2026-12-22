@@ -3,7 +3,7 @@
   "version": 4,
   "name": "sellukeittamo_torni",
   "path": "buildings/industrial/sellukeittamo_torni",
-  "source": {"commit": "e2b2c8e0ed7d4e8c7fd8c7b41356778d81133d73", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "ff0b159e193a6b7a986a51537289ca4ff1f0dd43", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-10.25, 0.0, -8.6], "max": [10.25, 41.0, 8.6]},
   "footprint": [
