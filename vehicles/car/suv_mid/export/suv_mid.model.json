@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "suv_mid",
   "path": "vehicles/car/suv_mid",
-  "source": {"commit": "d7c429ebefea0925d58fecaff246e4bd34fb8e40", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "6d9553c4120b59d85a621121dd1b41c167d3988c", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.007, 0.0, -2.2425], "max": [1.007, 1.6769, 2.2425]},
   "body": {
@@ -67,8 +67,8 @@
   "coupling": null,
   "interior": null,
   "lods": [
-    {"file": "suv_mid_lod0.glb", "triangles": 2654, "sha256": "cfe48569394b004d5ab5664e8b628d69147923b9e0d86fb1857aa5c6cdcd16e3", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
-    {"file": "suv_mid_lod1.glb", "triangles": 878, "sha256": "30c48eda5fe393373396d283bc601ad5dc79f126a30a931569774c2e1f1699ad", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
+    {"file": "suv_mid_lod0.glb", "triangles": 2654, "sha256": "5bb47513619fffb783733ea3d499140c10774e7e0e20259bfcc355e7be89070c", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
+    {"file": "suv_mid_lod1.glb", "triangles": 878, "sha256": "729f7194dbcf42ca2ef260ea5279a298184afcfecd83f69174028f971499e75d", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
     {"file": "suv_mid_lod2.glb", "triangles": 208, "sha256": "c2e1ff145cea2e6503bf8c244c1387ee41735f1cb8a03334204757f8f5d3a91a", "wheel_parts": false, "lamp_ids": true, "glass_ids": true},
     {"file": "suv_mid_lod3.glb", "triangles": 40, "sha256": "89c7c52820ddb3fcfb17116899f0c40953131aa9081303fba016ea36933e56f1", "wheel_parts": false, "lamp_ids": false, "glass_ids": false}
   ],
@@ -81,5 +81,5 @@
     {"name": "plain", "albedo": {"file": "suv_mid_albedo_plain.png", "sha256": "575ee8ff24005ac7c3284c82540cf5d0f5e661b9e4a4d6ed127faf00f6283211"}, "paint": true}
   ],
   "default_variant": "plain",
-  "preview": {"file": "preview.png", "sha256": "7d62564481a21fc26b4d97a86b619aeb240fe80ce4134c22b313eb7f4322e879"}
+  "preview": {"file": "preview.png", "sha256": "49bb5ad9c770fe28f07a5f093a04dea1f704148f063a0279a77b36105082654b"}
 }

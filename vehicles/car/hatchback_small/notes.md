@@ -100,6 +100,24 @@ The side glass's head starts at the cowl 0.966 high, above the belt there
 (0.946): lower, the front pane's quad folds under itself at the mirror on
 LOD1 and LOD2, where no station stands between the cowl and the header.
 
+### Authored normals
+
+Behind the rear pane's rear edge (s 3.26 at its head) the pillar turns into
+the tail on a few long faces that fan from one vertex, and normals averaged
+from those faces swing from vertex to vertex. On LOD0 and LOD1 the painted
+skin there carries authored corner normals instead (`SMOOTH_NORMALS` in the
+shape file, `car_kit.smooth_normals()`): over the belt from s 3.10 back,
+under it from s 3.40, and from z 0.62 up, both sides, each smooth fan takes
+the normal of a quadric fitted to the loft's points within about 0.3 m of
+its vertex, blended into the ordinary normal over 0.12 m at the region's
+edge and between x 0.60 and 0.40 across the tail. Sharp edges split fans as
+elsewhere, so the glass, trim and spoiler edges keep their break, and the
+shoulder crease keeps its lean. It moves 616 corners on LOD0 and 444 on
+LOD1 (554 and 406 of them on painted faces, the rest on the tail lamps'
+faces that share a smooth fan with the paint), by up to 38 degrees on LOD0
+and 50 on LOD1, 10 on average; no vertex, face, UV or id changes, and LOD2
+and LOD3 are untouched.
+
 ## Wheels
 
 Four parts (1 front left, 2 front right, steering; 3 rear left, 4 rear
@@ -269,7 +287,11 @@ faces, and it has no stop lamp, daytime strips or front plate (Lamps). No
 frame line is drawn over the side glass: the side island sees the roof's
 edge there edge-on, and a line on it broke into steps. The side glass's
 head seal and the rear pane's rear-edge seal are drawn on the glass's own
-faces, 14 mm wide just inside the edge.
+faces, 14 mm wide just inside the edge. The C-pillar and the quarter
+behind the rear pane are a few long faces that fan from the pane's corners
+and the spoiler's tip; their normals are authored (Construction), so the
+pillar's highlight is one band, but the door's shoulder highlight stops at
+the shut line, where the quarter's begins lower down.
 
 ## Texture set
 
@@ -326,6 +348,10 @@ only, keep originals, apply, Draco and meshopt off). Rebuild:
 
 `build.py -- facts` rewrites the sidecar alone from a committed tree.
 
+The `NORMAL` accessor of LOD0 and LOD1 carries the authored normals of the
+rear quarter (Construction); `car_kit.Build` checks them on the joined
+tier, and they were read back from the exported files.
+
 ## Review status
 
 Done here: the validator (0 FAIL; WARN: LOD2 has no stop lamp and no
@@ -344,6 +370,13 @@ frames beside `hatchback_compact` and `suv_compact` at 30 and 100 m; the
 mip review; `preview.png` and `variants.png` opened. A generic composite:
 no badge, centre mark or signature shape.
 
+The rear quarter's highlight after the authored normals: rear quarter,
+side, above and rear views in red, white and dark grey paint and under a
+second sun direction, LOD0 and LOD1, and both at 30 m, each against the
+same view before; the exported `NORMAL` accessors against the tier meshes
+and against the earlier export (normals differ only inside the region;
+positions, UVs and ids are the same).
+
 Pending in the consumer: tier switching and screen-size thresholds, texture
 filtering and compression, paint multiplication through B, lamp and cabin
 lighting from the ids, wheel spin and steer.
@@ -355,6 +388,10 @@ this asset.
 
 ## Revision log
 
+- 2026-12-22, rear quarter: authored corner normals on LOD0 and LOD1
+  (`SMOOTH_NORMALS`), for a crumple on the C-pillar and at the shoulder
+  over the tail lamp. No geometry, UV, id or texture change; triangle
+  counts as before.
 - 2026-12-22, third round: the side glass's head seal and the rear pane's
   rear-edge seal moved onto the glass's own faces, and the frame line over
   the glass removed: both lay on the roof's edge, which the side island

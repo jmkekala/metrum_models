@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "hatchback_small",
   "path": "vehicles/car/hatchback_small",
-  "source": {"commit": "3eaedc1556fb1fdba067f7239f55c82a874702fc", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "6d9553c4120b59d85a621121dd1b41c167d3988c", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-0.98, 0.0, -2.0], "max": [0.98, 1.4783, 2.0]},
   "body": {
@@ -67,8 +67,8 @@
   "coupling": null,
   "interior": null,
   "lods": [
-    {"file": "hatchback_small_lod0.glb", "triangles": 2708, "sha256": "2414b2126f3502b8b7b8dad214cb20527fca7b4b39ea00a5a0bfe5130e33efad", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
-    {"file": "hatchback_small_lod1.glb", "triangles": 886, "sha256": "f9010c75f89cf10b4e6e160752313877d0f102b1137f15572c83caee6b27e1ad", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
+    {"file": "hatchback_small_lod0.glb", "triangles": 2708, "sha256": "f91fbb2481908d3d4ad7878b9d5fda462ef3c8ecc6c433e15925c1dc148d0b4f", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
+    {"file": "hatchback_small_lod1.glb", "triangles": 886, "sha256": "7a7f924174ffea1a5f0aaeee5f2435a018f88e6d7280ef5343bbe4ea12c92532", "wheel_parts": true, "lamp_ids": true, "glass_ids": true},
     {"file": "hatchback_small_lod2.glb", "triangles": 202, "sha256": "32f2fc38f41149b8bad752c275ddbc231db880dcb61833f2959be99b565e22d9", "wheel_parts": false, "lamp_ids": true, "glass_ids": true},
     {"file": "hatchback_small_lod3.glb", "triangles": 40, "sha256": "ca6b7ffdc6691517a69307d2ab89dc0b3928fedd358a29003ef0baaa89497a77", "wheel_parts": false, "lamp_ids": false, "glass_ids": false}
   ],
@@ -81,5 +81,5 @@
     {"name": "plain", "albedo": {"file": "hatchback_small_albedo_plain.png", "sha256": "b6f84c356a8e3e585f9f604f99cde2450b3828f6bb53f002fe61c32cbd0c23b7"}, "paint": true}
   ],
   "default_variant": "plain",
-  "preview": {"file": "preview.png", "sha256": "7579a82225a19e85c7caf8df8b6c1d3619b2386b112f86689e36f1791bdb5b87"}
+  "preview": {"file": "preview.png", "sha256": "3d5cf996cb102100ec283f7533967b521fb2cc1d1522cefa313e355b381eb2e1"}
 }

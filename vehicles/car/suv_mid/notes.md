@@ -116,6 +116,24 @@ and the roof, its ends bent down into the roof at s 2.26 and 3.98; their
 tops set the height, 1.677. LOD0 and LOD1 have them; LOD2 and LOD3 do not, and
 LOD3's roof stands between the roof's and the rails' heights.
 
+### Authored normals
+
+Behind the third pane's rear edge (s 3.79 at its head) the pillar turns
+into the tail on a few long faces that fan from one vertex, and normals
+averaged from those faces swing from vertex to vertex. On LOD0 and LOD1 the
+painted skin there carries authored corner normals instead
+(`SMOOTH_NORMALS` in the shape file, `car_kit.smooth_normals()`): from s
+3.62 back and from z 0.75 up, both sides, each smooth fan takes the normal
+of a quadric fitted to the loft's points within about 0.3 m of its vertex,
+blended into the ordinary normal over 0.12 m at the region's edge and
+between x 0.60 and 0.40 across the tail. Sharp edges split fans as
+elsewhere, so the glass, trim and spoiler edges keep their break, and the
+shoulder crease keeps its lean. It moves 546 corners on LOD0 and 298 on
+LOD1 (454 and 248 of them on painted faces, the rest on the tail lamps'
+faces that share a smooth fan with the paint), by up to 23 degrees on LOD0
+and 26 on LOD1, 10 and 9 on average; no vertex, face, UV or id changes, and
+LOD2 and LOD3 are untouched.
+
 ## Wheels
 
 Four parts (1 front left, 2 front right, steering; 3 rear left, 4 rear
@@ -276,8 +294,11 @@ are as long as the flat top. LOD1's arch bands are modelled over the
 arches' tops only. LOD1 and LOD2 have no bumper reflectors, wiper or fin.
 LOD2 has no rails, shows the wheels' upper parts and the arch bands as
 pictures on its side faces, and has no stop lamp (Lamps). The D-pillar's
-rounding between the third pane and the tailgate glass is two rows of
-long faces and catches a broad highlight close up.
+rounding between the third pane and the tailgate glass is still two rows
+of long faces that fan from the pillar's top; their normals are authored
+(Construction), so the highlight is one soft patch by the pane's head, but
+from straight behind the fan's edges still show as faint lines down the
+pillar.
 
 ## Texture set
 
@@ -337,7 +358,11 @@ only, keep originals, apply, Draco and meshopt off). Rebuild:
 
 `build.py -- facts` rewrites the sidecar alone from a committed tree. The
 atlas uses one option of `scripts/car_atlas.py` that is off by default,
-the per-car `rough` table. No kit change was needed.
+the per-car `rough` table.
+
+The `NORMAL` accessor of LOD0 and LOD1 carries the authored normals of the
+rear quarter (Construction); `car_kit.Build` checks them on the joined
+tier, and they were read back from the exported files.
 
 ## Review status
 
@@ -361,6 +386,13 @@ against that one's falling roof, raked tail and round arches); a line-up
 with the other cars and the panel van; the mip review. A generic
 composite: no badge, centre mark or signature shape.
 
+The rear quarter's highlight after the authored normals: rear quarter,
+side, above and rear views in red, white and dark grey paint and under a
+second sun direction, LOD0 and LOD1, and both at 30 m, each against the
+same view before; the exported `NORMAL` accessors against the tier meshes
+and against the earlier export (normals differ only inside the region;
+positions, UVs and ids are the same).
+
 Pending in the consumer: tier switching and screen-size thresholds, texture
 filtering and compression, paint multiplication through B, lamp and cabin
 lighting from the ids, wheel spin and steer.
@@ -372,6 +404,9 @@ this asset.
 
 ## Revision log
 
+- 2026-12-22, rear quarter: authored corner normals on LOD0 and LOD1
+  (`SMOOTH_NORMALS`), for a kinked vertical streak down the D-pillar. No
+  geometry, UV, id or texture change; triangle counts as before.
 - 2026-12-22, fourth pass: the joint drawn under the lamps removed: it ran
   out from the grille's foot and stopped short of the arch. The bumper
   cover meets the grille's and the lamps' feet, and its joint is the
