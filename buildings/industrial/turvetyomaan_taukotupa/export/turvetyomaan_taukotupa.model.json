@@ -1,0 +1,41 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "turvetyomaan_taukotupa",
+  "path": "buildings/industrial/turvetyomaan_taukotupa",
+  "source": {"commit": "1c0287709db0e3563d33c9a375e3a0f17fb3857c", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-4.29, 0.0, -2.025], "max": [4.29, 3.63, 2.025]},
+  "footprint": [
+    [-4.26, -1.875],
+    [3.94, -1.875],
+    [3.94, 1.025],
+    [-4.26, 1.025]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.57, "area_m2": 20.54}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [-0.01, 0.57, 1.025], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.57, "storey": 0, "main": true}
+  ],
+  "lods": [
+    {"file": "turvetyomaan_taukotupa_lod0.glb", "triangles": 1000, "sha256": "87b6affd9fbf1f12f1402bdcee59c259a55c8d0e2fb96dddd36fef0f3209c306"},
+    {"file": "turvetyomaan_taukotupa_lod1.glb", "triangles": 948, "sha256": "8567e18fa54ae3e6f94ee7f02af8a43abb1105241cb1c6d69c65d234baa5f435"},
+    {"file": "turvetyomaan_taukotupa_lod2.glb", "triangles": 800, "sha256": "50ce36b2268654d52b96e0b2f4f7a144ac7830120fdfb4bc066ba7e71d7e8b52"},
+    {"file": "turvetyomaan_taukotupa_lod3.glb", "triangles": 488, "sha256": "c8ea0d557e5d35527abfb65b5765ae2a18f2887378ac493d5d18d15c85fca9fe"}
+  ],
+  "textures": {
+    "orm": {"file": "turvetyomaan_taukotupa_orm.png", "sha256": "db230409ab366a0d7279c8631ac37f2ec890902c891a7e1c34b2621569722658"},
+    "normal": {"file": "turvetyomaan_taukotupa_normal.png", "sha256": "7056b0a42a24bfb216642b365c540bf29986e22a815d744cb88a2550a1023bde"},
+    "emission": {"file": "turvetyomaan_taukotupa_emission.png", "sha256": "8b0e415a99ced81bf8bd307f17a59499fb1a3eb59602a9ce805c17ed82360a87"}
+  },
+  "variants": [
+    {"id": "light_grey", "albedo": "turvetyomaan_taukotupa_albedo_light_grey.png", "sha256": "6a5a11cd28585716fd5922cfc6498a8ba9043117e27ab99dae41af55755ed2ee"},
+    {"id": "faded_green", "albedo": "turvetyomaan_taukotupa_albedo_faded_green.png", "sha256": "26f6d023afda19e7259ab939ab77b180e20912e9c8e0a10088baffd3c582b339"},
+    {"id": "dull_red", "albedo": "turvetyomaan_taukotupa_albedo_dull_red.png", "sha256": "c6fbdb729643c2e282c328c6e40f6a5b955dbd39d7c0fefb8bb3fccdc07101da"}
+  ],
+  "default_variant": "light_grey",
+  "preview": {"file": "../preview.png", "sha256": "9f92efcd1c0761aecbe47efa9ddb00feb5bf5b8164bf7c5ea5ba617348923757"},
+  "hero": false
+}
