@@ -1,0 +1,62 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "elementtitalo_parveketornit",
+  "path": "buildings/residential/elementtitalo_parveketornit",
+  "source": {"commit": "242153a76711fa84366cb0c588095ddf63fd7b9b", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-30.65, 0.0, -6.9], "max": [30.65, 22.9, 6.9]},
+  "footprint": [
+    [-30.6, -5.1],
+    [30.6, -5.1],
+    [30.6, 5.9],
+    [23.7, 5.9],
+    [23.7, 6.8],
+    [19.5, 6.8],
+    [19.5, 5.9],
+    [2.1, 5.9],
+    [2.1, 6.8],
+    [-2.1, 6.8],
+    [-2.1, 5.9],
+    [-19.5, 5.9],
+    [-19.5, 6.8],
+    [-23.7, 6.8],
+    [-23.7, 5.9],
+    [-30.6, 5.9]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 684.54},
+    {"floor_y_m": 3.0, "area_m2": 698.94},
+    {"floor_y_m": 6.0, "area_m2": 698.94},
+    {"floor_y_m": 9.0, "area_m2": 698.94},
+    {"floor_y_m": 12.0, "area_m2": 698.94},
+    {"floor_y_m": 15.0, "area_m2": 698.94},
+    {"floor_y_m": 18.0, "area_m2": 631.74}
+  ],
+  "dwellings": 54,
+  "doors": [
+    {"id": "stair_a", "kind": "entrance", "position": [-21.6, 0.0, 6.8], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "stair_b", "kind": "entrance", "position": [0.0, 0.0, 6.8], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "stair_c", "kind": "entrance", "position": [21.6, 0.0, 6.8], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "elementtitalo_parveketornit_lod0.glb", "triangles": 8460, "sha256": "dd97231e3339409ad130b6f045458ccf3cc7517fc9ca52aec4e935ad9d0f485d"},
+    {"file": "elementtitalo_parveketornit_lod1.glb", "triangles": 3992, "sha256": "932bece47afe2c8b752c8558c3988cc12856b806e73c648510a5926dadfc04e8"},
+    {"file": "elementtitalo_parveketornit_lod2.glb", "triangles": 1496, "sha256": "86f87b214c0128689f59af4662dc660ae695d07cd068e2e653a33b6d4450ec1c"},
+    {"file": "elementtitalo_parveketornit_lod3.glb", "triangles": 480, "sha256": "226a01a37c13b3d7b2d4bf74a16d201e47109e2a57535e3ef5eb2febddf95ed5"}
+  ],
+  "textures": {
+    "orm": {"file": "elementtitalo_parveketornit_orm.png", "sha256": "36680e34e7388b7024fb081ab8944c80770850a6000849ee20bc57d0ad4c25ed"},
+    "normal": {"file": "elementtitalo_parveketornit_normal.png", "sha256": "ccdd89194f7e510ed13488096d9b0ae87c444bbe439d76d4fde15b3584cad343"},
+    "emission": {"file": "elementtitalo_parveketornit_emission.png", "sha256": "9fb42817f1d69fb183937a3fa6aeca4a66f3941ad7870b306ba5cf1ab9f5e7a4"}
+  },
+  "variants": [
+    {"id": "beige_white", "albedo": "elementtitalo_parveketornit_albedo_beige_white.png", "sha256": "052ebf7baec315e510e623aaf9c393f0914f5b92fefddbf63fd4952c7fafc6bf"},
+    {"id": "pink_grey", "albedo": "elementtitalo_parveketornit_albedo_pink_grey.png", "sha256": "c77fcfe0cc7f236c59e1ed8a731cc784d3b58e2c5cd43e570d04e76ff6a0ad70"},
+    {"id": "yellow_white", "albedo": "elementtitalo_parveketornit_albedo_yellow_white.png", "sha256": "c64f2bf1578af432dd53fb6acd5a95ee1509c1e11049bb4fa4a0a0bd70c9339b"},
+    {"id": "pale_green_white", "albedo": "elementtitalo_parveketornit_albedo_pale_green_white.png", "sha256": "526744b62f6fa1462be359d57000629e6c1468446bea009ea4b999e476b5b0c3"}
+  ],
+  "default_variant": "beige_white",
+  "preview": {"file": "../preview.png", "sha256": "fde4e52a72268a6ac99a4dcdc5ce31ba3d8b14a2abfb4ae2c8d0d40f37861ee8"},
+  "hero": false
+}
