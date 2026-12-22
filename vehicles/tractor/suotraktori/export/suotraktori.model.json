@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "suotraktori",
   "path": "vehicles/tractor/suotraktori",
-  "source": {"commit": "89b7c61ee480e0357e999cb15b1c4d5c31d3d308", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "115d72fa1eecea6fe16a497f26025a1cfe371fb5", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.8, 0.0, -2.9], "max": [1.8, 3.302, 2.9]},
   "body": {
