@@ -577,16 +577,31 @@ class Prop:
     *here* is the asset's folder and *L* its atlas module. *footprint* is the
     ground-contact outline in the build frame, or a function returning it.
     *check* adds messages to L.check_layout()'s.
+
+    A shore piece (CLAUDE.md, Props) stands apart from its plan's centre and
+    under the ground: *pivot*, a build-frame point, replaces the bounds'
+    centre, and *ground* is the height the previews' studio floor lies at,
+    since a floor at 0 would hide its piles. None keeps a yard piece's.
     """
 
-    def __init__(self, here, L, parts, footprint, check=None, levels=(0, 1, 2)):
+    def __init__(self, here, L, parts, footprint, check=None, levels=(0, 1, 2),
+                 pivot=None, ground=None):
         import asset_build
         asset_build.check_toolchain()
         self.AB, self.L = asset_build, L
         self.parts, self.footprint, self.check = parts, footprint, check
         self.kit = Kit(L.SHEET)
         self.asset = asset_build.Asset(L.ASSET, here, L.VARIANTS, L.DEFAULT_VARIANT,
-                                       levels=levels, night_lit=False)
+                                       levels=levels, night_lit=False, pivot=pivot)
+        if ground is not None:
+            studio = self.asset.preview_studio
+
+            def lowered():
+                import bpy
+                cam = studio()
+                bpy.data.objects["_studio_ground"].location.z = ground
+                return cam
+            self.asset.preview_studio = lowered
 
     def check_layout(self):
         return list(self.L.check_layout()) + list(self.check() if self.check else [])
