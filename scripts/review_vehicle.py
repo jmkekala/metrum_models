@@ -7,6 +7,8 @@ Run in a separate background Blender, never in an authoring session:
     blender -b -P scripts/review_vehicle.py -- ASSET_DIR OUTPUT_DIR [--variant NAME]
     blender -b -P scripts/review_vehicle.py -- ASSET_DIR OUTPUT_DIR --cycles \
         [--samples N] [--device cpu]
+    blender -b -P scripts/review_vehicle.py -- TIMBER_UNIT_DIR OUTPUT_DIR \
+        --with OTHER_UNIT_DIR [OTHER_UNIT_DIR]
 
 The sheet renders in EEVEE; --cycles renders it in Cycles instead, on the AMD
 HIP device unless --device cpu asks for the CPU (review_asset.use_device():
@@ -28,7 +30,22 @@ settings and the frame list):
               crop enlarged to the tile with the true pixel size labelled
 
 Every scene has a 1.8 m standing figure and the class's parking bay outline
-(car 2.5 x 5.0 m, van and truck 3.0 x 8.0 m, bus 3.0 x 13.0 m).
+(car 2.5 x 5.0 m, van and truck 3.0 x 8.0 m, bus 3.0 x 13.0 m; a timber
+unit its class box, laid where the class puts it about the origin).
+
+A timber unit (CLAUDE.md, The timber combination) adds:
+
+    load      a unit with a load (R 9) without it: side, top, three-quarter,
+              and the tier rows a second time
+    train     the train coupled, straight and with every follower turned 60
+              degrees either way about its eye; --with names the other
+              units' asset folders, in any order
+
+and prints, as TRAIN lines, the check that nothing comes nearer than 10 mm
+while a follower turns from -60 to +60 degrees about its eye
+(vehicle_checks.train_report(), also in <asset>_review.json). A unit that
+is not given, or whose folder has no readable sidecar and LOD0, is named as
+MISSING and its pairs as SKIP; the sheet is still made.
 
 The tiers are built from the exported files' accessors (scripts/vehicle_ids.py),
 not through Blender's glTF importer, which reads COLOR_0 as an sRGB byte
@@ -53,6 +70,7 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import vehicle_checks as vc  # noqa: E402
 import vehicle_ids as vi  # noqa: E402
 from review_asset import use_device  # noqa: E402
 
@@ -66,7 +84,10 @@ NIGHT_SET = (1, 2, 3, 7)
 DISTANCES = (30.0, 100.0, 400.0)
 TIER_FOV = 75.0
 FALSE = {"plain": (0.30, 0.30, 0.30), "paint": (0.75, 0.75, 0.72),
-         "wheel": (0.10, 0.12, 0.35), "glass": (0.05, 0.55, 0.75)}
+         "wheel": (0.10, 0.12, 0.35), "glass": (0.05, 0.55, 0.75),
+         "load": (0.45, 0.28, 0.08)}
+TRAIN_POSES = (("straight", (0.0, 0.0)), ("turned_left", (vi.TRAIN_TURN, vi.TRAIN_TURN)),
+               ("turned_right", (-vi.TRAIN_TURN, -vi.TRAIN_TURN)))
 FALSE_LAMP = {"red": (0.9, 0.05, 0.05), "amber": (1.0, 0.45, 0.0), "white": (1.0, 1.0, 0.85)}
 
 
@@ -140,21 +161,25 @@ def box_object(name, lo, hi, mat):
 
 
 def props(body_class):
-    """Ground, the bay outline and the 1.8 m figure (Blender frame)."""
+    """Ground, the bay outline and the 1.8 m figure (Blender frame). The
+    bay lies on the class's z run: about the origin, but for a towed timber
+    unit, whose middle is at Blender y *yc*."""
     ground = box_object("ground", (-3000, -3000, -0.02), (3000, 3000, -0.001),
                         flat_material("ground", (0.14, 0.145, 0.15)))
     line = flat_material("bay line", (0.85, 0.85, 0.80))
     bw, bl = vi.CLASSES[body_class]["bay"]
+    z0, z1 = vi.CLASSES[body_class]["z"]
+    yc = 0.0 - (z0 + z1) / 2.0
     t = 0.10
     for x0, x1, y0, y1 in ((-bw / 2 - t, -bw / 2, -bl / 2, bl / 2), (bw / 2, bw / 2 + t, -bl / 2, bl / 2),
                            (-bw / 2 - t, bw / 2 + t, -bl / 2 - t, -bl / 2),
                            (-bw / 2 - t, bw / 2 + t, bl / 2, bl / 2 + t)):
-        box_object("bay", (x0, y0, -0.001), (x1, y1, 0.002), line)
+        box_object("bay", (x0, yc + y0, -0.001), (x1, yc + y1, 0.002), line)
     skin = flat_material("figure", (0.45, 0.40, 0.36))
-    fx, fy = bw / 2 + 0.6, bl / 2 + 0.5        # beside the bay's rear corner
+    fx, fy = bw / 2 + 0.6, yc + bl / 2 + 0.5   # beside the bay's rear corner
     box_object("figure_body", (fx - 0.2, fy - 0.12, 0.0), (fx + 0.2, fy + 0.12, 1.55), skin)
     box_object("figure_head", (fx - 0.1, fy - 0.1, 1.58), (fx + 0.1, fy + 0.1, 1.80), skin)
-    return ground, (bw, bl, fx)
+    return ground, (bw, bl, fx, yc)
 
 
 # ================================================================ tiers
@@ -184,6 +209,14 @@ def tier_object(name, t):
     o = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(o)
     return o
+
+
+def without_load(t):
+    """Tier *t* with its load's triangles (R 9) left out, or None where it
+    has none: what the consumer shows on the empty leg."""
+    part = np.round(t["color"][:, 0] * 255).astype(int)
+    keep = part[t["triangles"][:, 0]] != vi.PART_LOAD
+    return None if keep.all() else dict(t, triangles=t["triangles"][keep])
 
 
 def image(path, colorspace):
@@ -275,9 +308,9 @@ def tier_material(edir, js, surfaces, variant_file):
     return m
 
 
-def false_material(lamp_ids, glass_ids, parts):
+def false_material(lamp_ids, glass_ids, parts, load=False):
     """Flat colours from the ids: wheels, lamps in their colours, glass,
-    painted and plain body."""
+    painted and plain body, and a timber unit's load."""
     m = bpy.data.materials.new("false colour")
     if m.node_tree is None:
         m.use_nodes = True
@@ -321,6 +354,8 @@ def false_material(lamp_ids, glass_ids, parts):
     for p in parts:
         shade = 0.6 + 0.4 * (p % 2)
         col = layer(col, r255, p, tuple(c * shade for c in FALSE["wheel"]))
+    if load:
+        col = layer(col, r255, vi.PART_LOAD, FALSE["load"])
     for k in lamp_ids:
         base_rgb = FALSE_LAMP[vi.lamp_colour(k)]
         f = 0.55 + 0.45 * ((k * 37) % 7) / 6.0
@@ -429,7 +464,7 @@ def main(args):
     scn, bg, sun, cam = setup(engine, args.samples)
     # After setup(): read_factory_settings() resets the preferences.
     renderer = use_device(scn, args.device or "gpu") if args.cycles else None
-    tiers, mats, objs = {}, {}, {}
+    tiers, mats, objs, bare = {}, {}, {}, {}
     for lv in vi.LEVELS:
         t = vi.tier(edir / ("%s_lod%d.glb" % (name, lv)))
         tiers[lv] = t
@@ -438,13 +473,19 @@ def main(args):
         m = tier_material(edir, t["json"], surf, variant_file)
         o.data.materials.append(m)
         objs[lv], mats[lv] = o, m
+        empty = without_load(t)
+        if empty is not None:              # the same tier with its load hidden
+            bare[lv] = tier_object("%s_LOD%d_no_load" % (name, lv), empty)
+            bare[lv].data.materials.append(m)
+            bare[lv].hide_render = True
     lamp_ids = sorted({ln["lamp"] for ln in doc["lamps"]})
     glass_ids = sorted({g["id"] for g in doc["glass"]})
-    fmat = false_material(lamp_ids, glass_ids, [w["part"] for w in doc["wheels"]])
-    _ground, (bw, bl, fx) = props(cls)
+    fmat = false_material(lamp_ids, glass_ids, [w["part"] for w in doc["wheels"]],
+                          load=bool(bare))
+    _ground, (bw, bl, fx, yc) = props(cls)
     lo, hi = Vector(doc["bounds"]["min"]), Vector(doc["bounds"]["max"])
     length, height = hi.z - lo.z, hi.y
-    centre = (0.0, 0.0, height / 2)
+    centre = (0.0, yc, height / 2)
     span = max(bl, length) * 1.25
     # orthographic frames fitted to the plan box, the bay and the figure
     reach_x = max(bw / 2 + 0.1, fx + 0.25)            # the figure stands at +x
@@ -452,12 +493,15 @@ def main(args):
     tall = max(height, 1.8) + 0.2
     fit = {"side": ortho_fit(2 * reach_y, tall), "front": ortho_fit(2 * reach_x, tall),
            "rear": ortho_fit(2 * reach_x, tall), "top": ortho_fit(2 * reach_y, 2 * reach_x)}
-    mid = {"side": (0, 0, tall / 2), "front": (0, 0, tall / 2), "rear": (0, 0, tall / 2),
-           "top": (0, 0, 0)}
+    mid = {"side": (0, yc, tall / 2), "front": (0, yc, tall / 2), "rear": (0, yc, tall / 2),
+           "top": (0, yc, 0)}
 
-    def show(level):
+    def show(level, load=True):
+        """Tier *level* alone (None: no tier), with its load or without."""
         for lv, o in objs.items():
-            o.hide_render = lv != level
+            o.hide_render = lv != level or (not load and lv in bare)
+        for lv, o in bare.items():
+            o.hide_render = lv != level or load
 
     def set_paint(level, rgb):
         mats[level].node_tree.nodes["paint"].outputs[0].default_value = (*rgb, 1)
@@ -507,12 +551,22 @@ def main(args):
         shot("view_%s.png" % kind, text)
     view(cam, "persp", centre, span, az=-35, el=18)
     shot("view_three_quarter.png", "three-quarter, front left")
+    # ---- a timber unit without its load
+    if 0 in bare:
+        show(0, load=False)
+        for kind in ("side", "top"):
+            view(cam, kind, mid[kind], fit[kind])
+            shot("noload_%s.png" % kind, "without its load (R 9 hidden), %s" % kind)
+        view(cam, "persp", centre, span, az=-35, el=18)
+        shot("noload_three_quarter.png", "without its load, three-quarter")
+        show(0)
     # ---- steering
-    for angle in (35.0, -35.0):
+    for angle in (35.0, -35.0) if any(w["steer"] for w in doc["wheels"]) else ():
         steer(angle)
         view(cam, "top", mid["top"], fit["top"])
         shot("steer_%+d_top.png" % angle, "front wheels %+d deg (left turn +), top" % angle)
-        view(cam, "persp", (0, -length / 4, height / 3), span, az=-30, el=12, dist=length * 1.2)
+        view(cam, "persp", (0, yc - length / 4, height / 3), span, az=-30, el=12,
+             dist=length * 1.2)
         shot("steer_%+d_three_quarter.png" % angle, "front wheels %+d deg" % angle)
     steer(0.0)
     # ---- lamps, one group at a time, at night
@@ -532,9 +586,10 @@ def main(args):
     for face, az in (("front", -35), ("rear", 145)):
         view(cam, "persp", centre, span, az=az, el=15)
         shot("night_%s.png" % face, "night: tail, low beam, brake (%s)" % face, True)
-    gains(0, tuple(glass_ids))
-    view(cam, "persp", centre, span, az=-60, el=20)
-    shot("cabin_lit.png", "cabin lit (glass ids)", True)
+    if glass_ids:
+        gains(0, tuple(glass_ids))
+        view(cam, "persp", centre, span, az=-60, el=20)
+        shot("cabin_lit.png", "cabin lit (glass ids)", True)
     gains(0, ())
     # ---- false colour
     day(bg, sun)
@@ -542,8 +597,8 @@ def main(args):
     objs[0].data.materials[0] = fmat
     for face, az in (("front", -35), ("rear", 145)):
         view(cam, "persp", centre, span, az=az, el=20)
-        shot("ids_%s.png" % face, "ids: wheels blue, lamps in colour, glass cyan, paint light (%s)"
-             % face)
+        shot("ids_%s.png" % face, "ids: wheels blue, lamps in colour, glass cyan, paint light%s "
+                                  "(%s)" % (", load brown" if bare else "", face))
     objs[0].data.materials[0] = orig
     # ---- paint
     for pname, rgb in PAINTS.items():
@@ -551,6 +606,55 @@ def main(args):
         view(cam, "persp", centre, span, az=-35, el=18)
         shot("paint_%s.png" % pname, "paint %s via B" % pname.replace("_", " "))
     set_paint(0, (1, 1, 1))
+    # ---- the timber train: the clearance check, then the coupled views
+    train = None
+    if cls in vi.TRAIN:
+        units, missing = vc.load_units([str(adir)] + list(args.with_units))
+        train = vc.train_report(units, missing)
+        for status, msg in train:
+            print("TRAIN %-7s %s" % (status, msg), flush=True)
+        if len(vc.train_points(units, (0.0, 0.0))) > 1:
+            show(None)
+            fixed = [o for o in scn.objects if o.name.startswith(("bay", "figure"))]
+            for o in fixed:
+                o.hide_render = True
+            tmats = {}
+            for c, u in units.items():
+                surf = set(np.round(u["tier"]["color"][:, 1] * 255).astype(int).tolist()) - {0}
+                tmats[c] = tier_material(Path(u["dir"]) / "export", u["tier"]["json"], surf,
+                                         None)
+            for pose, angles in TRAIN_POSES:
+                pts = vc.train_points(units, angles)
+                made, turn = [], 0.0
+                for c, P in pts.items():
+                    turn += dict(zip(vi.TRAIN[1:], angles)).get(c, 0.0) if made else 0.0
+                    t = dict(units[c]["tier"], positions=P,
+                             normals=vi.steer(units[c]["tier"]["normals"], (0, 0, 0), turn))
+                    o = tier_object("train_%s_%s" % (pose, c), t)
+                    o.data.materials.append(tmats[c])
+                    made.append(o)
+                box = gltf_to_blender(np.concatenate(list(pts.values())))
+                blo, bhi = box.min(axis=0), box.max(axis=0)
+                mid_t = (blo + bhi) / 2.0
+                text = "train %s: %s" % (pose.replace("_", " "), " + ".join(pts))
+                view(cam, "top", (mid_t[0], mid_t[1], 0.0),
+                     ortho_fit(bhi[1] - blo[1] + 1.0, bhi[0] - blo[0] + 1.0))
+                shot("train_%s_top.png" % pose, text + ", top")
+                if pose == "straight":
+                    view(cam, "side", (0.0, mid_t[1], bhi[2] / 2.0),
+                         ortho_fit(bhi[1] - blo[1] + 1.0, bhi[2] + 0.4))
+                    shot("train_%s_side.png" % pose, text + ", side")
+                else:
+                    view(cam, "persp", (mid_t[0], mid_t[1], 1.5), span, az=-35, el=28,
+                         dist=1.05 * max(bhi[1] - blo[1], bhi[0] - blo[0]))
+                    shot("train_%s_three_quarter.png" % pose, text)
+                for o in made:
+                    me = o.data
+                    bpy.data.objects.remove(o)
+                    bpy.data.meshes.remove(me)
+            for o in fixed:
+                o.hide_render = False
+            show(0)
     # ---- tiers at distance
     scn.render.resolution_x, scn.render.resolution_y = 1920, 1080
     cam.data.type = 'PERSP'
@@ -558,15 +662,15 @@ def main(args):
     cam.data.sensor_height = 24.0
     cam.data.lens = 24.0 / (2 * math.tan(math.radians(TIER_FOV) / 2))
     tier_tiles = []
-    for d in DISTANCES:
+    for loaded, d in [(True, d) for d in DISTANCES] + [(False, d) for d in DISTANCES if bare]:
         row = []
         for lv in vi.LEVELS:
-            show(lv)
+            show(lv, loaded)
             set_paint(lv, PAINTS["red"])
             gains(lv, ())
             a = math.radians(-60)
-            cam.location = Vector((math.sin(a) * d, -math.cos(a) * d, 1.6 + d * 0.06))
-            aim(cam, (0, 0, height / 2))
+            cam.location = Vector((math.sin(a) * d, yc - math.cos(a) * d, 1.6 + d * 0.06))
+            aim(cam, (0, yc, height / 2))
             bpy.context.view_layer.update()
             pts = [world_to_camera_view(scn, cam, Vector((x, y, z)))
                    for x in (lo.x, hi.x) for y in (-hi.z, -lo.z) for z in (0.0, hi.y)]
@@ -579,13 +683,15 @@ def main(args):
             scn.render.use_border = scn.render.use_crop_to_border = True
             scn.render.border_min_x, scn.render.border_min_y = box[0] / 1920, box[1] / 1080
             scn.render.border_max_x, scn.render.border_max_y = box[2] / 1920, box[3] / 1080
-            fname = "tier_lod%d_%03dm.png" % (lv, d)
+            tail = "" if loaded else "_noload"
+            fname = "tier_lod%d_%03dm%s.png" % (lv, d, tail)
             scn.render.filepath = str(out / fname)
             bpy.ops.render.render(write_still=True)
-            frames.append({"file": fname, "label": "LOD%d at %d m, %.0f px across"
-                           % (lv, d, long_px), "tier": lv, "distance_m": d,
-                           "crop_px": box})
-            row.append((out / fname, "LOD%d %d m: %.0f px long, shown x%%d" % (lv, d, long_px)))
+            frames.append({"file": fname, "label": "LOD%d at %d m, %.0f px across%s"
+                           % (lv, d, long_px, tail.replace("_no", ", no ")), "tier": lv,
+                           "distance_m": d, "crop_px": box})
+            row.append((out / fname, "LOD%d %d m%s: %.0f px long, shown x%%d"
+                        % (lv, d, tail.replace("_no", ", no "), long_px)))
             print("REVIEW", fname, flush=True)
         tier_tiles.append(row)
         show(0)
@@ -628,6 +734,8 @@ def main(args):
                 "lamp_gain": LAMP_GAIN, "cabin_gain": CABIN_GAIN, "night_set": NIGHT_SET,
                 "tier_fov_deg": TIER_FOV, "tier_resolution": [1920, 1080],
                 "bay_m": [bw, bl], "figure_m": 1.8, "frames": frames, "sheet": spath.name}
+    if train is not None:
+        settings["train"] = [list(line) for line in train]
     if renderer:
         settings["renderer"] = renderer
     (out / ("%s_review.json" % name)).write_text(json.dumps(settings, indent=1) + "\n")
@@ -641,6 +749,8 @@ if __name__ == "__main__":
     p.add_argument("asset")
     p.add_argument("output")
     p.add_argument("--variant")
+    p.add_argument("--with", dest="with_units", nargs="*", default=[], metavar="DIR",
+                   help="a timber unit: the other units' asset folders, for the train")
     p.add_argument("--cycles", action="store_true", help="Cycles instead of EEVEE")
     p.add_argument("--samples", type=int, default=32)
     p.add_argument("--device", choices=["cpu", "gpu"],
