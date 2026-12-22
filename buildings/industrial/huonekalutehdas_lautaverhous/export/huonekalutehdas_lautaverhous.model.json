@@ -3,7 +3,7 @@
   "version": 4,
   "name": "huonekalutehdas_lautaverhous",
   "path": "buildings/industrial/huonekalutehdas_lautaverhous",
-  "source": {"commit": "b6fb3fc0bd956a7b1e0aaf58db113e483495f638", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "ea8db024d2bc133e69a4012899a10ca4a53489a5", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-23.14, 0.0, -13.74], "max": [23.14, 11.5, 13.74]},
   "footprint": [
