@@ -1,0 +1,53 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "lamellitalo_poikkipaadyt",
+  "path": "buildings/residential/lamellitalo_poikkipaadyt",
+  "source": {"commit": "99f4ba7677753d1cd26bf8e5fce96d39a4819408", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-20.2, 0.0, -6.22], "max": [20.2, 13.5, 6.22]},
+  "footprint": [
+    [-19.8, -4.8],
+    [19.8, -4.8],
+    [19.8, 4.75],
+    [14.25, 4.75],
+    [14.25, 5.3],
+    [7.05, 5.3],
+    [7.05, 4.75],
+    [-7.35, 4.75],
+    [-7.35, 5.3],
+    [-14.55, 5.3],
+    [-14.55, 4.75],
+    [-19.8, 4.75]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.6, "area_m2": 386.1},
+    {"floor_y_m": 3.6, "area_m2": 386.1},
+    {"floor_y_m": 6.6, "area_m2": 386.1}
+  ],
+  "dwellings": 18,
+  "doors": [
+    {"id": "stair_a", "kind": "entrance", "position": [-10.95, 0.0, 5.3], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": null, "main": true},
+    {"id": "stair_b", "kind": "entrance", "position": [10.65, 0.0, 5.3], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": null, "main": false}
+  ],
+  "lods": [
+    {"file": "lamellitalo_poikkipaadyt_lod0.glb", "triangles": 5048, "sha256": "c00854c347d8d88bc9714b15bc984e3826472c44879fbe4182bf968707e3c571"},
+    {"file": "lamellitalo_poikkipaadyt_lod1.glb", "triangles": 3748, "sha256": "5842455303186c3f254e69cf7ff32432d29002c8e13d3cfcaf6e3a8a1cb32d00"},
+    {"file": "lamellitalo_poikkipaadyt_lod2.glb", "triangles": 1498, "sha256": "876575b3cab5e32fdea3d7a85cdf4c31b78d210e057aef38544e10d7c1e65fe5"},
+    {"file": "lamellitalo_poikkipaadyt_lod3.glb", "triangles": 408, "sha256": "87b7d4b8bf77bb9e1c51ff721a1e24e296b1b23cfd745a6be59fb53c14501baa"}
+  ],
+  "textures": {
+    "orm": {"file": "lamellitalo_poikkipaadyt_orm.png", "sha256": "2b82f325294fa5197b65df9e8456561d62b5394b741d06e2c0e4abf451726abe"},
+    "normal": {"file": "lamellitalo_poikkipaadyt_normal.png", "sha256": "5b600db05c9fef1a40481fb87e6a2c2c9d6fd6b0c663648dbfe5725f425dad65"},
+    "emission": {"file": "lamellitalo_poikkipaadyt_emission.png", "sha256": "10a2d55d0d645037deb8f9f2e1907b061946246768e7221895fa5bc3536de393"}
+  },
+  "variants": [
+    {"id": "pink", "albedo": "lamellitalo_poikkipaadyt_albedo_pink.png", "sha256": "4cec8235cd84d4a51ac17ac53f74882addf60027fe60fbfe7f171472500e8c14"},
+    {"id": "warm_yellow", "albedo": "lamellitalo_poikkipaadyt_albedo_warm_yellow.png", "sha256": "59e47ad5973947fd3967cd9829a4294dcb3146b3802229924a5f9f8c731aed45"},
+    {"id": "peach_cream", "albedo": "lamellitalo_poikkipaadyt_albedo_peach_cream.png", "sha256": "fce229704385adfff2cb29a8de64b0e452721382c06557495d88608a421d4452"},
+    {"id": "pale_green", "albedo": "lamellitalo_poikkipaadyt_albedo_pale_green.png", "sha256": "3f076be09e7d0fba18a69bdc1832ef6952d5a484e6e9247f9dc6a700d3f921d6"}
+  ],
+  "default_variant": "pink",
+  "preview": {"file": "../preview.png", "sha256": "3fe70420692b70afc2eb0492c09a25e2c8892f0eda2045363f60600dd62a0b16"},
+  "hero": false
+}
