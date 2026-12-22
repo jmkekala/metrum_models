@@ -1,0 +1,50 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "elementtitalo_long_slab",
+  "path": "buildings/residential/elementtitalo_long_slab",
+  "source": {"commit": "ba9e0413d6de55c18c83697d846b19800cb0ee04", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-30.65, 0.0, -6.925], "max": [30.65, 23.55, 6.925]},
+  "footprint": [
+    [-30.6, -5.125],
+    [30.6, -5.125],
+    [30.6, 6.875],
+    [-30.6, 6.875]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 734.4},
+    {"floor_y_m": 3.0, "area_m2": 734.4},
+    {"floor_y_m": 6.0, "area_m2": 734.4},
+    {"floor_y_m": 9.0, "area_m2": 734.4},
+    {"floor_y_m": 12.0, "area_m2": 734.4},
+    {"floor_y_m": 15.0, "area_m2": 734.4},
+    {"floor_y_m": 18.0, "area_m2": 734.4}
+  ],
+  "dwellings": 54,
+  "doors": [
+    {"id": "stair_a", "kind": "entrance", "position": [-21.6, 0.0, 6.875], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "stair_b", "kind": "entrance", "position": [0.0, 0.0, 6.875], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "stair_c", "kind": "entrance", "position": [21.6, 0.0, 6.875], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "elementtitalo_long_slab_lod0.glb", "triangles": 5040, "sha256": "6bf783f8406e3be4800bc4f86c79751e4385622cac6046c327e70c238d0da5ad"},
+    {"file": "elementtitalo_long_slab_lod1.glb", "triangles": 3974, "sha256": "eb770843a06d8956b304bc25f21948887828b0a03eca93d4b1ae3add634d24ca"},
+    {"file": "elementtitalo_long_slab_lod2.glb", "triangles": 1468, "sha256": "aeffa2494f78223d1f019625f9970fe567b4ce2cc67ac2ef4a5690c6f46235ad"},
+    {"file": "elementtitalo_long_slab_lod3.glb", "triangles": 472, "sha256": "b09cc7e66af8e46f6546ef169aa9d900019f22ddf9161c65ca0b1fa411d32b46"}
+  ],
+  "textures": {
+    "orm": {"file": "elementtitalo_long_slab_orm.png", "sha256": "03a52566a80be13742bb5976924642eab992150a9fc44be179ea2b19af24cf47"},
+    "normal": {"file": "elementtitalo_long_slab_normal.png", "sha256": "6e92006d7bf7e4472f2c57ac01539b148b35cd71ea5bc04fe2a9231dd6bd5548"},
+    "emission": {"file": "elementtitalo_long_slab_emission.png", "sha256": "36e8c2c1628264ee021c691a8bf35fdd9ceb37e853addeca41a693525b929c23"}
+  },
+  "variants": [
+    {"id": "cream_orange", "albedo": "elementtitalo_long_slab_albedo_cream_orange.png", "sha256": "e67cbe76ec25ec31233aafa18c3f00e033497de5d1b86bca0fd325fafd5337c0"},
+    {"id": "grey_white", "albedo": "elementtitalo_long_slab_albedo_grey_white.png", "sha256": "cbd510924df1aa0231ee1ec3b69d074c17f10afd5a85ad5abc363eb47c4980e7"},
+    {"id": "white_blue", "albedo": "elementtitalo_long_slab_albedo_white_blue.png", "sha256": "3c47e5fcbba0946930effb1a03ffe2354c855c620025e3181013d4c49c3b1af2"},
+    {"id": "grey_red", "albedo": "elementtitalo_long_slab_albedo_grey_red.png", "sha256": "946b20e50ae8602d9d00d1e0e70216df185086de42f3579fdfa01e7578d1e2ac"}
+  ],
+  "default_variant": "cream_orange",
+  "preview": {"file": "../preview.png", "sha256": "1ceaefff09d0097960f450b9c525905692c030284af9c3e81ef1ba55c215df6d"},
+  "hero": false
+}
