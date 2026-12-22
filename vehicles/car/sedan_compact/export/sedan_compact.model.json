@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "sedan_compact",
   "path": "vehicles/car/sedan_compact",
-  "source": {"commit": "dab8ddacf73e079f0249dc84f02daf3740fd3ef2", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "f86ce6b09d6def555aec6bec0be52e39eed24ec6", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.0, 0.0, -2.2425], "max": [1.0, 1.44, 2.2425]},
   "body": {
