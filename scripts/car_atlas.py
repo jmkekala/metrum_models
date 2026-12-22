@@ -43,8 +43,10 @@ What a new car supplies (*art*: a module, class or namespace)
   names mid=, height=, add_h= or ao=, which paint; on= the materials it
   may cover (the paint by default, None for any); clip=(u0, u1, v0, v1);
   only= one island ("side_r").
-* LENS_STYLE, (lamp id, end) -> the lens's picture, and UNITS, the lamp ids
-  that make one lamp unit at each end.
+* LENS_STYLE, (lamp id, end) -> the lens's picture ("projector",
+  "reflector", "strip", "indicator", "ribs", "guide", "bars", "dots",
+  "clear", "bulb"; plain otherwise), and UNITS, the lamp ids that make one
+  lamp unit at each end.
 * OPTS, optional: any of DEFAULT_OPTS's numbers.
 
 Run in system Python (scipy and Pillow are imported where they are used);
@@ -705,6 +707,16 @@ class Painter:
             elif style == "clear":
                 sh *= 1.12
                 sh[np.mod(u, 2.0 * F) < 0.6 * F] *= 0.84
+            elif style == "bulb":
+                # a lamp behind a clear lens, unlit: the bright housing, and
+                # the bulb alone in the lamp's colour
+                md[:] = M["hl_chrome"]
+                sh *= 0.88
+                r = np.hypot((u - cx) / 1.6, v - cy)
+                rb = 0.30 * tall
+                md[r < rb] = M_LENS[key[0]]
+                sh[r < rb] = 1.0
+                sh[(r >= rb) & (r < rb + 1.1)] = 0.70
             if key not in cent:
                 # a thin dark outline, the first texel inside the faces' mapping
                 # (they map to the rect inset 3 texels)
