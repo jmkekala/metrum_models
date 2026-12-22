@@ -1,0 +1,46 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "puutavarakuivaamo_kolme_kammiota",
+  "path": "buildings/industrial/puutavarakuivaamo_kolme_kammiota",
+  "source": {"commit": "e2b2c8e0ed7d4e8c7fd8c7b41356778d81133d73", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-7.6, 0.0, -8.6], "max": [7.6, 9.42, 8.6]},
+  "footprint": [
+    [-7.5, -5.3],
+    [-2.0, -5.3],
+    [-2.0, -8.6],
+    [6.7, -8.6],
+    [6.7, -5.3],
+    [7.5, -5.3],
+    [7.5, 3.3],
+    [-7.5, 3.3]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 142.17}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "control", "kind": "entrance", "position": [6.7, 0.0, -6.102], "facing": [1.0, 0.0, 0.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "chamber_2", "kind": "vehicle", "position": [0.0, 0.0, 3.3], "facing": [0.0, 0.0, 1.0], "width_m": 4.6, "height_m": 4.6, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "puutavarakuivaamo_kolme_kammiota_lod0.glb", "triangles": 1770, "sha256": "ebdcc3eeaecdf0a2a22c4fe3984c2f1f87c4cad7ca8334c360a03df32c8ba6af"},
+    {"file": "puutavarakuivaamo_kolme_kammiota_lod1.glb", "triangles": 1438, "sha256": "0ebf7a718b7e1900b7d9f8e43c0d94828a2d9782fb5853aea3342a06c5767cb2"},
+    {"file": "puutavarakuivaamo_kolme_kammiota_lod2.glb", "triangles": 1064, "sha256": "2834ddc194da1b8f31e0c396298c7dc79732a773292e33c2243d3786fa631ed4"},
+    {"file": "puutavarakuivaamo_kolme_kammiota_lod3.glb", "triangles": 500, "sha256": "b896cc751112d673f864eeb69629cbf8e2faa38f756a6f2aabf6df4c2107da27"}
+  ],
+  "textures": {
+    "orm": {"file": "puutavarakuivaamo_kolme_kammiota_orm.png", "sha256": "4d04bd86f4176fcc95620366691d927b7a24c0f38c3de101acddbb7373a6085b"},
+    "normal": {"file": "puutavarakuivaamo_kolme_kammiota_normal.png", "sha256": "2a0bd7ecea5f77d89e624bb97824dee49c2cf18f5973cb393177219cea1259dd"},
+    "emission": {"file": "puutavarakuivaamo_kolme_kammiota_emission.png", "sha256": "af91800b5879d82e419daeeaf6c6e1a3013c4bf1998b9f4be9f68231e4d39a50"}
+  },
+  "variants": [
+    {"id": "red_sheet", "albedo": "puutavarakuivaamo_kolme_kammiota_albedo_red_sheet.png", "sha256": "c886dac81457fe227d6e290fcf6552f72e29b76234abc425d904baff9095db96"},
+    {"id": "dark_green_sheet", "albedo": "puutavarakuivaamo_kolme_kammiota_albedo_dark_green_sheet.png", "sha256": "a076aa5e5401012ff6cd3c0570160314139f0da293225f9efe5a4c372e48f811"},
+    {"id": "grey_blue_sheet", "albedo": "puutavarakuivaamo_kolme_kammiota_albedo_grey_blue_sheet.png", "sha256": "1eeeb8e79c2d7bae40eb1ea6ab8746805065e287b3b30ae73fb81ca3af9f002a"}
+  ],
+  "default_variant": "red_sheet",
+  "preview": {"file": "../preview.png", "sha256": "952e3559c16693e155bf693fbeecc80ff15c5e983e26b70cc17b270dec60f3b6"},
+  "hero": false
+}
