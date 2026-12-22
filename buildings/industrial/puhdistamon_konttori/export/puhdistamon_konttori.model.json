@@ -1,0 +1,43 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "puhdistamon_konttori",
+  "path": "buildings/industrial/puhdistamon_konttori",
+  "source": {"commit": "77a59f997d203a71e239c7285e99c2ab71a57bfa", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-8.0, 0.0, -4.495], "max": [8.0, 8.0, 4.495]},
+  "footprint": [
+    [-7.94, -4.255],
+    [7.185, -4.255],
+    [7.185, 3.595],
+    [-7.94, 3.595]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 103.23},
+    {"floor_y_m": 3.2, "area_m2": 111.46}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [-0.875, 0.0, 3.595], "facing": [0.0, 0.0, 1.0], "width_m": 1.05, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "service_rear", "kind": "service", "position": [0.485, 0.0, -4.255], "facing": [0.0, 0.0, -1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "puhdistamon_konttori_lod0.glb", "triangles": 1420, "sha256": "5a71ec648dce0e1274ac56e3fcfcfe6237ec0b58badaa9a3af03118d0dc1d522"},
+    {"file": "puhdistamon_konttori_lod1.glb", "triangles": 1076, "sha256": "1789449e96b8c23dddc577e2288fe20eda75834e5c9a9c03c1bdfba2bb4d2a59"},
+    {"file": "puhdistamon_konttori_lod2.glb", "triangles": 832, "sha256": "6c4b17f6704ff423f87cb6855cd1d666c189db3d25dd99906188f861fcee484b"},
+    {"file": "puhdistamon_konttori_lod3.glb", "triangles": 476, "sha256": "358af19d55876f006e446a2fbb8d04f2381debc906d3eebae67bbbbe42c8a75b"}
+  ],
+  "textures": {
+    "orm": {"file": "puhdistamon_konttori_orm.png", "sha256": "624e7bb86a4031663e1cfe6eb3e0debd6c99e273aa76eb183958fce85e80b591"},
+    "normal": {"file": "puhdistamon_konttori_normal.png", "sha256": "e19630223288886101d8f51b8c6a94182f784765e23a87262e69df23134769dd"},
+    "emission": {"file": "puhdistamon_konttori_emission.png", "sha256": "a8054340b9e23e1025a9fe7562ffacfe0582a47b53abb1b77fecbcc367eb53a2"}
+  },
+  "variants": [
+    {"id": "greyed_pine", "albedo": "puhdistamon_konttori_albedo_greyed_pine.png", "sha256": "87ae5ece629773f79dbba679cdb41441438f7252714a22fc957f7a52c1d708ad"},
+    {"id": "dark_boards", "albedo": "puhdistamon_konttori_albedo_dark_boards.png", "sha256": "55f91469adf62fb74597d98065ccef2cbd92a8b853919aaa405e2d379ef43764"},
+    {"id": "light_cassette", "albedo": "puhdistamon_konttori_albedo_light_cassette.png", "sha256": "fc5e63d3bef71882d01fffe00cff8350698890c72631a183483d95733aced24a"}
+  ],
+  "default_variant": "greyed_pine",
+  "preview": {"file": "../preview.png", "sha256": "cced4aa530bb15e5d7b415171ee8c2d1cd242520b68015d0ec5503b0d5efad20"},
+  "hero": false
+}
