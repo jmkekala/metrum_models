@@ -7,10 +7,15 @@ Run inside Blender, because the interior-geometry check needs a BVH:
     blender -b -P scripts/validate_asset.py -- buildings/service/brick_clocktower_hall
     blender -b -P scripts/validate_asset.py -- vehicles/car/estate_compact vehicle_car
 
-The vehicle classes (vehicle_car, vehicle_van, vehicle_truck, vehicle_bus)
-add the contract's ten vehicle checks from scripts/vehicle_checks.py, which
-read the exported accessors, the sidecar, the PNGs and glass_texels.png
-directly.
+    blender -b -P scripts/validate_asset.py -- vehicles/timber_dolly/your_asset vehicle_timber_dolly
+
+The vehicle classes (vehicle_car, vehicle_van, vehicle_truck, vehicle_bus,
+and the timber combination's vehicle_timber_truck, vehicle_timber_dolly and
+vehicle_timber_trailer) add the contract's vehicle checks from
+scripts/vehicle_checks.py, which read the exported accessors, the sidecar,
+the PNGs and glass_texels.png directly. On a timber truck and trailer the
+interior-geometry test takes the vehicle with its load hidden: a face only
+the logs cover is not counted against it, and the line says how many.
 
 The plinth class (prop_plinth, props/plinth/<kit>_<role>) checks one tier
 against its role in scripts/plinth_kit.py: the role's ceiling, its bounds
@@ -248,11 +253,12 @@ def hidden_surface(obj, far=1000.0, eps=1e-3):
     bm.free()
     hid_t = 0
     hid_vert_area = 0.0
-    worst = []
+    worst, hidden = [], []
     for p in me.polygons:
         o = p.center + p.normal * eps
         if any(bvh.ray_cast(o, d, far)[0] is None for d in _hemisphere(p.normal)):
             continue
+        hidden.append(p.index)
         hid_t += tri_of.get(p.index, 0)
         if abs(p.normal.z) < 0.5:
             hid_vert_area += p.area
@@ -260,7 +266,48 @@ def hidden_surface(obj, far=1000.0, eps=1e-3):
     worst.sort(reverse=True)
     return {"hidden_tris": hid_t, "total_tris": len(me.loop_triangles),
             "hidden_vertical_area_m2": round(hid_vert_area, 2),
-            "largest_hidden": worst[:5]}
+            "largest_hidden": worst[:5], "hidden": hidden}
+
+
+def hidden_without_load(path):
+    """hidden_surface() for a vehicle tier that carries a load (R 9,
+    CLAUDE.md, The timber combination), and how many triangles only the load
+    covers. The consumer hides the load on the empty leg, so a face of the
+    vehicle counts as hidden only when no ray escapes with the load taken
+    away; a face of the load counts as the tier stands. The tier is read
+    from the file's accessors (the importer bends COLOR_0), one polygon a
+    triangle, in Blender's frame. None for a tier without a load."""
+    t = vehicle_ids.tier(path)
+    tri = t["triangles"]
+    part = (t["color"][:, 0] * 255.0).round().astype(int)
+    load = part[tri[:, 0]] == vehicle_ids.PART_LOAD
+    if not load.any():
+        return None
+    P = [(float(x), float(-z), float(y)) for x, y, z in t["positions"]]
+
+    def made(name, tris):
+        me = bpy.data.meshes.new(name)
+        me.from_pydata(P, [], tris.tolist())
+        me.update()
+        return bpy.data.objects.new(name, me)
+    full, bare = made("tier", tri), made("tier without load", tri[~load])
+    kept = [int(i) for i in (~load).nonzero()[0]]
+    in_full = set(hidden_surface(full)["hidden"])
+    in_bare = {kept[i] for i in hidden_surface(bare)["hidden"]}
+    counted = sorted(in_bare | {i for i in in_full if load[i]})
+    polys = full.data.polygons
+    worst = sorted(((polys[i].area, tuple(round(c, 2) for c in polys[i].center))
+                    for i in counted), reverse=True)
+    out = {"hidden_tris": len(counted), "total_tris": len(tri),
+           "hidden_vertical_area_m2": round(sum(polys[i].area for i in counted
+                                                if abs(polys[i].normal.z) < 0.5), 2),
+           "largest_hidden": worst[:5],
+           "load_only": len({i for i in in_full if not load[i]} - in_bare)}
+    for o in (full, bare):
+        me = o.data
+        bpy.data.objects.remove(o)
+        bpy.data.meshes.remove(me)
+    return out
 
 
 def mesh_health(obj, weld=1e-5):
@@ -679,6 +726,8 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None,
         check_plinth_mesh(results, tag, obj, plinth)
 
     hs = hidden_surface(obj)
+    if kind in VEHICLE_KINDS and vehicle_ids.CLASSES[VEHICLE_KINDS[kind]]["load"]:
+        hs = hidden_without_load(path) or hs
     n, frac = hs["hidden_tris"], hs["hidden_tris"] / max(1, hs["total_tris"])
     status = "PASS"
     if frac >= HIDDEN_FAIL[0] and n >= HIDDEN_FAIL[1]:
@@ -687,10 +736,14 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None,
         status = "WARN"
     results.append((status, tag,
                     "interior geometry: %d/%d triangles hidden (%.1f%%), "
-                    "%.1f m2 of it vertical; largest hidden faces at %s"
+                    "%.1f m2 of it vertical; largest hidden faces at %s%s"
                     % (n, hs["total_tris"], frac * 100.0,
                        hs["hidden_vertical_area_m2"],
-                       [c for _, c in hs["largest_hidden"][:3]])))
+                       [c for _, c in hs["largest_hidden"][:3]],
+                       "; %d more that only the load (R %d) covers are not counted against "
+                       "the vehicle, which is tested with its load hidden"
+                       % (hs["load_only"], vehicle_ids.PART_LOAD) if "load_only" in hs
+                       else "")))
 
     if kind in ("building", PLINTH) and (facts or {}).get("doors"):
         bvh = asset_build.mesh_bvh(obj)
