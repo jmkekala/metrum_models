@@ -47,7 +47,10 @@ What a new car supplies (*art*: a module, class or namespace)
   "reflector", "strip", "indicator", "ribs", "guide", "bars", "dots",
   "clear", "bulb"; plain otherwise), and UNITS, the lamp ids that make one
   lamp unit at each end.
-* OPTS, optional: any of DEFAULT_OPTS's numbers.
+* OPTS, optional: any of DEFAULT_OPTS's numbers. Its wheel dict may add
+  slot=(half-width, r0, r1), a dark slot down the middle of each spoke
+  (twin spokes); rough={material: (roughness, metallic)} replaces ROUGH's
+  entries for this car (gloss-black pillar tape instead of satin).
 
 Run in system Python (scipy and Pillow are imported where they are used);
 build.py imports the car's atlas module in Blender for its names alone.
@@ -801,6 +804,9 @@ class Painter:
         w0, w1 = wa["window"]
         sp0, sp1, spl = wa["spoke"]
         window = (r < w1) & (r > w0) & (dist > sp0 + sp1 * (r - w0) / spl)
+        if wa.get("slot"):
+            sl, s0, s1 = wa["slot"]
+            window |= (r < s1) & (r > s0) & (dist < sl)
         mid[window] = M["disc"]
         hgt[window] = -0.012
         hub = r < wa["hub"]
@@ -941,7 +947,11 @@ class Painter:
         rgb = rgb * (1.0 - fr * (1.0 - o["frit"]))
         out = [atlas.save(rgb, os.path.join(out_dir, "%s_albedo_plain.png" % S.ASSET))]
         rough = 0.03 * atlas.noise(c, 31, 12.0 * S.SC)
-        out.append(atlas.save(atlas.orm(c, ROUGH, rough, 0.5 * cav),
+        table = ROUGH
+        if o.get("rough"):
+            table = dict(ROUGH)
+            table.update({M[k]: v for k, v in o["rough"].items()})
+        out.append(atlas.save(atlas.orm(c, table, rough, 0.5 * cav),
                               os.path.join(out_dir, "%s_orm.png" % S.ASSET)))
         out.append(atlas.save(atlas.normal_map(c, flat_ids=(M["glass"],)),
                               os.path.join(out_dir, "%s_normal.png" % S.ASSET)))
