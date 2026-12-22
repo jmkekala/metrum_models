@@ -3,7 +3,7 @@
   "version": 4,
   "name": "turvetyomaan_taukotupa",
   "path": "buildings/industrial/turvetyomaan_taukotupa",
-  "source": {"commit": "1c0287709db0e3563d33c9a375e3a0f17fb3857c", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "f7d8abf6859041ec853e701dfd80be9ccd7e6deb", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-4.29, 0.0, -2.025], "max": [4.29, 3.63, 2.025]},
   "footprint": [
