@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "puutavara_peravaunu",
   "path": "vehicles/timber_trailer/puutavara_peravaunu",
-  "source": {"commit": "8a5fc2078e221123bd1184f0bb98b6066762e8f3", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "f0b949aab1f5828f570b6318de6063d5445abc43", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.26, 0.0, -2.6], "max": [1.26, 4.18, 9.86]},
   "body": {
