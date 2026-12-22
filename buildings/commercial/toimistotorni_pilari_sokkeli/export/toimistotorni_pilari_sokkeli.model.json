@@ -3,7 +3,7 @@
   "version": 4,
   "name": "toimistotorni_pilari_sokkeli",
   "path": "buildings/commercial/toimistotorni_pilari_sokkeli",
-  "source": {"commit": "0a53fed372d9b7ebbe5193e30b1e3747bf654a12", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "3a74d37fd52086e03f207e0d7b27f01fc258c248", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-18.3, 0.0, -12.0], "max": [18.3, 42.4, 12.0]},
   "footprint": [
