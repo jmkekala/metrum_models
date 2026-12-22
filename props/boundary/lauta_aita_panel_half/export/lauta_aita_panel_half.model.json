@@ -1,0 +1,37 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "lauta_aita_panel_half",
+  "path": "props/boundary/lauta_aita_panel_half",
+  "source": {"commit": "67f05f7e6138101b43eabaa353c6dcff7263c5a4", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-0.5, 0.0, -0.045], "max": [0.5, 1.2, 0.045]},
+  "footprint": [
+    [-0.5, 0.004],
+    [0.5, 0.004],
+    [0.5, 0.02],
+    [-0.5, 0.02]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "line": {"role": "bay", "pitch_m": 1.0, "joints_x": [-0.5, 0.5], "joint_rule": "post", "post_diameter_m": 0.095, "scale_x": [0.8, 1.2], "shear_max": 0.15},
+  "lods": [
+    {"file": "lauta_aita_panel_half_lod0.glb", "triangles": 120, "sha256": "9387bd68b20d78cd985d9d14fd5c50f812e45e39c7726aba21432940c4e79084"},
+    {"file": "lauta_aita_panel_half_lod1.glb", "triangles": 56, "sha256": "85785742a76d8a1de725997229310377078bd850811a4c7a27d513f4bf5ccf75"},
+    {"file": "lauta_aita_panel_half_lod2.glb", "triangles": 56, "sha256": "ba0742409f017c2e864e20acb2425869753db48c5e611484b4d4380701313c33"},
+    {"file": "lauta_aita_panel_half_lod3.glb", "triangles": 24, "sha256": "97671cc2d8a2d52f1ea60b021272ac2c28a61f75f836bac7df6409b039fc6b5f"}
+  ],
+  "textures": {
+    "orm": {"file": "lauta_aita_panel_half_orm.png", "sha256": "d1e21f1359c08d3b9531e1804aebc14399ca523eb31322706e78113d9ee17617"},
+    "normal": {"file": "lauta_aita_panel_half_normal.png", "sha256": "e8bfa843c95b223f4a32c07ef452cf64f03be86e6275da68b4f8f0d6863e4911"}
+  },
+  "variants": [
+    {"id": "dark_grey", "albedo": "lauta_aita_panel_half_albedo_dark_grey.png", "sha256": "857788df48ee3b48d27bfe437af6926f489da95aa2b608d6c79722533e320bb3"},
+    {"id": "red_brown", "albedo": "lauta_aita_panel_half_albedo_red_brown.png", "sha256": "0dcac4f509f3d1d45975647acf0deef0545a1e69cb403cb651de5477d367c2f6"},
+    {"id": "light_grey", "albedo": "lauta_aita_panel_half_albedo_light_grey.png", "sha256": "3f0cbd48b0c86966cd243bc95147a4e99412fab14bd5749665ff6fae5073a5a5"}
+  ],
+  "default_variant": "dark_grey",
+  "preview": {"file": "../preview.png", "sha256": "28f5b0d7b26f3636c2b68ae31f0eb5c9404c2668be86f94b93bc21c891b8dd80"},
+  "hero": false
+}

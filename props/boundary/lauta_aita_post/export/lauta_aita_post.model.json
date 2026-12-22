@@ -1,0 +1,37 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "lauta_aita_post",
+  "path": "props/boundary/lauta_aita_post",
+  "source": {"commit": "67f05f7e6138101b43eabaa353c6dcff7263c5a4", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-0.0475, 0.0, -0.0475], "max": [0.0475, 1.24, 0.0475]},
+  "footprint": [
+    [-0.0475, -0.0475],
+    [0.0475, -0.0475],
+    [0.0475, 0.0475],
+    [-0.0475, 0.0475]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "line": {"role": "post", "pitch_m": 0.0, "joints_x": [0.0], "joint_rule": "post", "post_diameter_m": 0.095, "scale_x": [1.0, 1.0], "shear_max": 0.0},
+  "lods": [
+    {"file": "lauta_aita_post_lod0.glb", "triangles": 20, "sha256": "7ff6fb09906301d57291b3be99f94cfdf6962d008a1aa4ccf6855f77bd863737"},
+    {"file": "lauta_aita_post_lod1.glb", "triangles": 20, "sha256": "b94350278af30b9e23d6245851ec547f2145144870ec8cf5df4c99b5eb51a2f1"},
+    {"file": "lauta_aita_post_lod2.glb", "triangles": 12, "sha256": "f7e194378db352d2bc1e193ed25e91c2cf7f7e8c18d4a485bc1e34f106e91797"},
+    {"file": "lauta_aita_post_lod3.glb", "triangles": 12, "sha256": "dfa0e7ba1b03a86fe1a75c0adece8008351b8918aa8cc51cc7bb4c7db0884101"}
+  ],
+  "textures": {
+    "orm": {"file": "lauta_aita_post_orm.png", "sha256": "d1e21f1359c08d3b9531e1804aebc14399ca523eb31322706e78113d9ee17617"},
+    "normal": {"file": "lauta_aita_post_normal.png", "sha256": "e8bfa843c95b223f4a32c07ef452cf64f03be86e6275da68b4f8f0d6863e4911"}
+  },
+  "variants": [
+    {"id": "dark_grey", "albedo": "lauta_aita_post_albedo_dark_grey.png", "sha256": "857788df48ee3b48d27bfe437af6926f489da95aa2b608d6c79722533e320bb3"},
+    {"id": "red_brown", "albedo": "lauta_aita_post_albedo_red_brown.png", "sha256": "0dcac4f509f3d1d45975647acf0deef0545a1e69cb403cb651de5477d367c2f6"},
+    {"id": "light_grey", "albedo": "lauta_aita_post_albedo_light_grey.png", "sha256": "3f0cbd48b0c86966cd243bc95147a4e99412fab14bd5749665ff6fae5073a5a5"}
+  ],
+  "default_variant": "dark_grey",
+  "preview": {"file": "../preview.png", "sha256": "f47497251b740f884639859a797f72fdb44d009a3896f8dd1eb581d53557eb79"},
+  "hero": false
+}
