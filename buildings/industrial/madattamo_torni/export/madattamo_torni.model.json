@@ -1,0 +1,79 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "madattamo_torni",
+  "path": "buildings/industrial/madattamo_torni",
+  "source": {"commit": "7c0aac0be6512a29a10ccd10f2854fd9fdf88a50", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-7.0, 0.0, -6.5], "max": [7.0, 12.55, 6.5]},
+  "footprint": [
+    [3.099, 2.5],
+    [7.0, 2.5],
+    [7.0, 6.38],
+    [2.0, 6.38],
+    [2.0, 3.6456],
+    [1.8696, 3.5551],
+    [1.1037, 4.0426],
+    [0.2676, 4.3966],
+    [-0.6154, 4.6075],
+    [-1.5212, 4.6694],
+    [-2.4248, 4.5806],
+    [-3.3012, 4.3436],
+    [-4.1264, 3.9649],
+    [-4.8775, 3.4549],
+    [-5.534, 2.8277],
+    [-6.0776, 2.1006],
+    [-6.4935, 1.2936],
+    [-6.7702, 0.4288],
+    [-6.9, -0.4697],
+    [-6.8794, -1.3774],
+    [-6.709, -2.2692],
+    [-6.3934, -3.1205],
+    [-5.9414, -3.9078],
+    [-5.3653, -4.6096],
+    [-4.6811, -5.2064],
+    [-3.9076, -5.6818],
+    [-3.0661, -6.0227],
+    [-2.1799, -6.2197],
+    [-1.2732, -6.2675],
+    [-0.3712, -6.1646],
+    [0.5014, -5.9139],
+    [1.3206, -5.5223],
+    [2.0636, -5.0006],
+    [2.7102, -4.3632],
+    [3.2424, -3.6277],
+    [3.6456, -2.8142],
+    [3.9088, -1.9453],
+    [4.0245, -1.0448],
+    [3.9897, -0.1376],
+    [3.8054, 0.7514],
+    [3.4765, 1.5977],
+    [3.0122, 2.3779]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 15.5}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [3.25, 0.0, 6.38], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true}
+  ],
+  "lods": [
+    {"file": "madattamo_torni_lod0.glb", "triangles": 4470, "sha256": "8dbfd501c4ddd1d3c89f27cb87ff6375c1873d351c1eab12ee1b8f769f45da2e"},
+    {"file": "madattamo_torni_lod1.glb", "triangles": 3212, "sha256": "cfb897fa99d7df949f475b59887d29d497471cab8ca74fae38b6d7a2861b2a86"},
+    {"file": "madattamo_torni_lod2.glb", "triangles": 1352, "sha256": "b406bd11352425270264fa2e8d37e684d9687e811a8ee64beb831c142e5bf828"},
+    {"file": "madattamo_torni_lod3.glb", "triangles": 460, "sha256": "fc9fd539d19a7ed61d954937e5fc6a251689fe783761bb6542311cad808a7c25"}
+  ],
+  "textures": {
+    "orm": {"file": "madattamo_torni_orm.png", "sha256": "88c4999521fe82d1abd1c7696dc02989f49f259c05e34be046dbce0739b8904f"},
+    "normal": {"file": "madattamo_torni_normal.png", "sha256": "cdd5667c50c95a0ae979d961b128cf832a9f95e1409f143f01c2d76a126eab24"},
+    "emission": {"file": "madattamo_torni_emission.png", "sha256": "ef67fc0138a0727c35be9567732f613fa0830716aeecfe81d2fb80c5d52cf3e2"}
+  },
+  "variants": [
+    {"id": "greyed_pine", "albedo": "madattamo_torni_albedo_greyed_pine.png", "sha256": "febdebba90c9d133bfd0c91a05fa6ea1e0da9885b7a888e12bdbf00f010acb79"},
+    {"id": "dark_boards", "albedo": "madattamo_torni_albedo_dark_boards.png", "sha256": "3823cb96669b4d769408e5c1263525852b430140d3c284f9d6e8016a96dfd078"},
+    {"id": "light_cassette", "albedo": "madattamo_torni_albedo_light_cassette.png", "sha256": "b5a58940ea4274903e90cbe09833e0c6b7b55b53ea85343aaf869f97919d32c3"}
+  ],
+  "default_variant": "greyed_pine",
+  "preview": {"file": "../preview.png", "sha256": "6ac4cfe7b926151cfd06e3762ef7b7069bf11ab4ed970da040a68151e1c77cc4"},
+  "hero": false
+}
