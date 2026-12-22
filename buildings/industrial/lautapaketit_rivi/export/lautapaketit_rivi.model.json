@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "lautapaketit_rivi",
+  "path": "buildings/industrial/lautapaketit_rivi",
+  "source": {"commit": "67dc2e7465f3ef4de5e63ab8c114aad32a400890", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-6.2, 0.0, -2.4], "max": [6.2, 3.48, 2.4]},
+  "footprint": [
+    [-6.2, -2.4],
+    [6.2, -2.4],
+    [6.2, 2.4],
+    [-6.2, 2.4]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "lautapaketit_rivi_lod0.glb", "triangles": 408, "sha256": "fb8743a0d3f93211f8838497358c8d3258c6088f4be4768760cb3d4f0411347e"},
+    {"file": "lautapaketit_rivi_lod1.glb", "triangles": 300, "sha256": "8e5188f377892c3c09f4ba8699258a8309bf5d38ae37b046ba5533115f4b7526"},
+    {"file": "lautapaketit_rivi_lod2.glb", "triangles": 240, "sha256": "effa4abad35edb8b57cec810077f9364ebe11f3949828fbe5280c2a3d7d87986"},
+    {"file": "lautapaketit_rivi_lod3.glb", "triangles": 124, "sha256": "016dda36eaa50c2b2a4cb648020ccbd12aa372747bb278ee250a9cb744c12bf6"}
+  ],
+  "textures": {
+    "orm": {"file": "lautapaketit_rivi_orm.png", "sha256": "6dcdcbd4f755ebe1fec93e4e48878d33deae2120e0a50bd193874d1417947aa9"},
+    "normal": {"file": "lautapaketit_rivi_normal.png", "sha256": "fd5a0a3d23f4a709b262d779134a58b88fffc09552ff6370fdb4d6bec912077a"}
+  },
+  "variants": [
+    {"id": "pale_boards", "albedo": "lautapaketit_rivi_albedo_pale_boards.png", "sha256": "43d7b4a2ef3036b776c8da757742c66b8018b6a817216024b61ff7ba14a22f52"}
+  ],
+  "default_variant": "pale_boards",
+  "preview": {"file": "../preview.png", "sha256": "7cb359c3e12e525dc2223267aace951d73b6273b20962913cbaf936572dffa29"},
+  "hero": false
+}
