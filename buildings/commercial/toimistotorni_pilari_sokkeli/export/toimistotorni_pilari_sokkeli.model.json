@@ -1,0 +1,52 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "toimistotorni_pilari_sokkeli",
+  "path": "buildings/commercial/toimistotorni_pilari_sokkeli",
+  "source": {"commit": "0a53fed372d9b7ebbe5193e30b1e3747bf654a12", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-18.3, 0.0, -12.0], "max": [18.3, 42.4, 12.0]},
+  "footprint": [
+    [-18.0, -11.7],
+    [18.0, -11.7],
+    [18.0, 9.9],
+    [-18.0, 9.9]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 715.95},
+    {"floor_y_m": 4.5, "area_m2": 777.6},
+    {"floor_y_m": 7.8, "area_m2": 414.72},
+    {"floor_y_m": 11.1, "area_m2": 414.72},
+    {"floor_y_m": 14.4, "area_m2": 414.72},
+    {"floor_y_m": 17.7, "area_m2": 414.72},
+    {"floor_y_m": 21.0, "area_m2": 414.72},
+    {"floor_y_m": 24.3, "area_m2": 414.72},
+    {"floor_y_m": 27.6, "area_m2": 414.72},
+    {"floor_y_m": 30.9, "area_m2": 414.72}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [-7.2, 0.0, 9.9], "facing": [0.0, 0.0, 1.0], "width_m": 2.0, "height_m": 2.3, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "service", "kind": "service", "position": [5.4, 0.0, -11.7], "facing": [0.0, 0.0, -1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "toimistotorni_pilari_sokkeli_lod0.glb", "triangles": 3314, "sha256": "e5d5a56588cfb7a62e701c4a0a8dc23f65ff1e2b3fae7ef74e3a367439ddb845"},
+    {"file": "toimistotorni_pilari_sokkeli_lod1.glb", "triangles": 3282, "sha256": "98eaa4ece4e8c29c606b418ffbd9a8b8db2e1d8a397f5c95e3f076c780f8599e"},
+    {"file": "toimistotorni_pilari_sokkeli_lod2.glb", "triangles": 1188, "sha256": "4527e688a61348110d9ade9c5ae779c291fb0c56094e6ada84363501f7050d46"},
+    {"file": "toimistotorni_pilari_sokkeli_lod3.glb", "triangles": 500, "sha256": "dee987570db1be69b232271fef2ecf1a1ab3847773d44cc30e738bc7258f3ce8"}
+  ],
+  "textures": {
+    "orm": {"file": "toimistotorni_pilari_sokkeli_orm.png", "sha256": "2469b7a76c3a7778044e6153deb5ac23cc89fc562b4b1012eee77b2c6d7c2c56"},
+    "normal": {"file": "toimistotorni_pilari_sokkeli_normal.png", "sha256": "9697c64d58d0f502b484ec76a238cf1dca76d97f2a04377c1aee73fb1eef6035"},
+    "emission": {"file": "toimistotorni_pilari_sokkeli_emission.png", "sha256": "627403b2d8b70086d19f57740601ac2f8310890472a24de232d4b411578ed305"}
+  },
+  "variants": [
+    {"id": "pale_bronze", "albedo": "toimistotorni_pilari_sokkeli_albedo_pale_bronze.png", "sha256": "d6cfe19a2715190a871ee46cbfe86dee0d7728d02f3893c300a227bebdc9ecc7"},
+    {"id": "brown_aggregate", "albedo": "toimistotorni_pilari_sokkeli_albedo_brown_aggregate.png", "sha256": "a63b2969a16a1cb4b2959d79f0c75baeb5895085c186d7319ee47398fa585a50"},
+    {"id": "grey_green", "albedo": "toimistotorni_pilari_sokkeli_albedo_grey_green.png", "sha256": "ee6064a7d80a1401825466964a47c516b8ab8ae639b34e2ce961bdb63218a3f3"},
+    {"id": "light_graphite", "albedo": "toimistotorni_pilari_sokkeli_albedo_light_graphite.png", "sha256": "c51561374a13ae33d8a318362c65c87a3ea4163dafac5760490779b0dd4e1c85"}
+  ],
+  "default_variant": "pale_bronze",
+  "preview": {"file": "../preview.png", "sha256": "ffee25afcc87b290fa8d2912830de99c7dcaa79b4c50dde144aa9675a85cb774"},
+  "hero": false
+}
