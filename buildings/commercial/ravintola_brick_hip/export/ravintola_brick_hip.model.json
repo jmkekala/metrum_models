@@ -3,7 +3,7 @@
   "version": 4,
   "name": "ravintola_brick_hip",
   "path": "buildings/commercial/ravintola_brick_hip",
-  "source": {"commit": "de781f07ee24ea20af9907b3840b2dd40982eebd", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "6a4f19180f663bb6abf43af23fe79a59b431814d", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-8.6, 0.0, -7.78], "max": [8.6, 5.7883, 7.78]},
   "footprint": [
