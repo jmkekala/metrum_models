@@ -1,0 +1,57 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "pistetalo_lasiparvekkeet",
+  "path": "buildings/residential/pistetalo_lasiparvekkeet",
+  "source": {"commit": "6cd94f76c1b2c03e2527c9b8eaae58719c86639f", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-10.84, 0.0, -8.94], "max": [10.84, 25.6728, 8.94]},
+  "footprint": [
+    [-5.4, 7.3],
+    [-10.8, 7.3],
+    [-10.8, -7.3],
+    [-5.4, -7.3],
+    [-5.4, -8.9],
+    [5.4, -8.9],
+    [5.4, -7.3],
+    [10.8, -7.3],
+    [10.8, 7.3],
+    [5.4, 7.3],
+    [5.4, 8.9],
+    [-5.4, 8.9]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 344.52},
+    {"floor_y_m": 3.0, "area_m2": 344.52},
+    {"floor_y_m": 6.0, "area_m2": 344.52},
+    {"floor_y_m": 9.0, "area_m2": 344.52},
+    {"floor_y_m": 12.0, "area_m2": 344.52},
+    {"floor_y_m": 15.0, "area_m2": 344.52},
+    {"floor_y_m": 18.0, "area_m2": 344.52},
+    {"floor_y_m": 21.0, "area_m2": 240.72}
+  ],
+  "dwellings": 35,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [0.0, 0.0, 8.9], "facing": [0.0, 0.0, 1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": true}
+  ],
+  "lods": [
+    {"file": "pistetalo_lasiparvekkeet_lod0.glb", "triangles": 4138, "sha256": "fba863c8a281b406970dff1e3ffeb5c8291d0348dfdcbf0429a1bb2dce27a41f"},
+    {"file": "pistetalo_lasiparvekkeet_lod1.glb", "triangles": 3360, "sha256": "cb6215c5faa961d1bf231ee7c20be5cc1e1caf85f73faace79287ca822514843"},
+    {"file": "pistetalo_lasiparvekkeet_lod2.glb", "triangles": 1380, "sha256": "3f49bc7498ba7e5763eb70f35a0876b560520aedc1400bf222682c49e5dd0503"},
+    {"file": "pistetalo_lasiparvekkeet_lod3.glb", "triangles": 452, "sha256": "1a636c3b2d6acd4f76f5a22dfec6fb3b04f1a900369c3fbc25432f0f01fb0962"}
+  ],
+  "textures": {
+    "orm": {"file": "pistetalo_lasiparvekkeet_orm.png", "sha256": "5b8a5fdce76c7b3a3ac351992e2137adbe071a246d6aa938d557b490915967e3"},
+    "normal": {"file": "pistetalo_lasiparvekkeet_normal.png", "sha256": "f4a1ca5f16ac316f6aa09e17e01126d47ae52278354ed264af0dd6c7a8f9a6c6"},
+    "emission": {"file": "pistetalo_lasiparvekkeet_emission.png", "sha256": "275aed6708d5152a3ad62094555347f39596c7538c37a9e1d01ef71d3f1d8157"}
+  },
+  "variants": [
+    {"id": "white_grey", "albedo": "pistetalo_lasiparvekkeet_albedo_white_grey.png", "sha256": "02b76a5bc6a52b557ee615fd0f0e03b33d19f4b0040c8734e3a7d9265e65b0ee"},
+    {"id": "white_yellow", "albedo": "pistetalo_lasiparvekkeet_albedo_white_yellow.png", "sha256": "d5682a6dbf3dfd7077e6f6adeda52236a418ca6eb2450f38d2df87e0412965ea"},
+    {"id": "white_salmon", "albedo": "pistetalo_lasiparvekkeet_albedo_white_salmon.png", "sha256": "c351b3eced0dbe2f02fc946112adb01cff4aac0fd0717d052d5f043ce2e5883d"},
+    {"id": "cream_blue_grey", "albedo": "pistetalo_lasiparvekkeet_albedo_cream_blue_grey.png", "sha256": "5958bf81859c331080883ba40c467a65fba53277084d93c68c9fb175ff2e6e29"}
+  ],
+  "default_variant": "white_grey",
+  "preview": {"file": "../preview.png", "sha256": "9392f8b1345c13533c1628dda21e1cc47be95bdad38dbf7ca9a176553770692f"},
+  "hero": false
+}
