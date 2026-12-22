@@ -3,7 +3,7 @@
   "version": 4,
   "name": "pistetalo_tiilinauhat",
   "path": "buildings/residential/pistetalo_tiilinauhat",
-  "source": {"commit": "e8ae6f723fa2db11ac31a23114cfb85426f410f4", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "c5aefbcb4d0eb794618bcb9611c3e483b0d38efa", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-10.8, 0.0, -9.0], "max": [10.8, 26.45, 9.0]},
   "footprint": [
