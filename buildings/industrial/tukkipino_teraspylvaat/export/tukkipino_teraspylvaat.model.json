@@ -3,7 +3,7 @@
   "version": 4,
   "name": "tukkipino_teraspylvaat",
   "path": "buildings/industrial/tukkipino_teraspylvaat",
-  "source": {"commit": "70104b7dcc77bcb36b85b9d79754ad8d73094cb5", "dirty": false, "blender": "5.3.1"},
+  "source": {"commit": "902d460dcb1081948093810c024be54b545ea840", "dirty": true, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-6.8, 0.0, -2.55], "max": [6.8, 4.2, 2.55]},
   "footprint": [
@@ -26,10 +26,9 @@
     "normal": {"file": "tukkipino_teraspylvaat_normal.png", "sha256": "f3aa870ab32e5ee9290edc5cbbab731a025f1775e976500c9a3d30dfb122a3b6"}
   },
   "variants": [
-    {"id": "saw_logs", "albedo": "tukkipino_teraspylvaat_albedo_saw_logs.png", "sha256": "345e70d2498645157fd71cbe932fcaca2c38c9f1e4ba9ef23daa5a1920e42085"},
-    {"id": "pulpwood", "albedo": "tukkipino_teraspylvaat_albedo_pulpwood.png", "sha256": "3bcdb6412a98689012995d6856455d9b353f5fc167d6958bac72fa22f7de40e9"}
+    {"id": "saw_logs", "albedo": "tukkipino_teraspylvaat_albedo_saw_logs.png", "sha256": "345e70d2498645157fd71cbe932fcaca2c38c9f1e4ba9ef23daa5a1920e42085"}
   ],
   "default_variant": "saw_logs",
-  "preview": {"file": "../preview.png", "sha256": "73149c30fcd021b30d878ce5e33c9f05f162f51b5db60e15555b7b32a08b32d4"},
+  "preview": {"file": "../preview.png", "sha256": "9df91618552e55a6a65c1d397717dc859ec90dd5d5771189f78d04bf8778c5f9"},
   "hero": false
 }
