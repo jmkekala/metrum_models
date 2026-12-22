@@ -21,6 +21,10 @@ origin, which is on the ground midway between the two axles. No mirrors,
 no glass, no doors, no cargo box. Wider than a road lane: field and yard
 only.
 
+Coupling: the eye, (0, 0.50, 7.45), sits on the tractor's tow point. The
+wagon turns at most 45° either way about it: the pair is clear, and
+checked, that far and no further. The sidecar does not state the limit.
+
 ## Dimensions
 
 | | Target | Built |
