@@ -159,7 +159,7 @@ Kept: each closes its solid.
   splash and a green film at the wall's foot, runs under the coping, algae inside.
 - **Relief:** tie holes 10 mm, the grating's frames 4 mm, the hatch 12 mm. The
   water is flat.
-- **Mips:** levels 1 to 4. The wall, coping and steel keep their colours; no region leaks
+- **Mips:** levels 1 to 3. The wall, coping and steel keep their colours; no region leaks
   into the water. Painted on a plan of the basin, the last tier's rings ran into
   one grey haze from level 3, so that tier takes a single radius of the water as a
   strip, at one U all round: only the way across the rings sets the level. They
@@ -202,7 +202,7 @@ colour the plant's buildings have.
 ## Review status
 
 Done here: the six views, raised and eye-level ones with a 1.8 m figure; adjacent
-tiers at both sets of distances; the lamps lit on `LOD1`–`LOD3`; mips 1–4; closed
+tiers at both sets of distances; the lamps lit on `LOD1`–`LOD3`; mips 1–3; closed
 edges and signed volume of every solid; bounds and texture bindings of every
 exported tier; `validate_asset.py`.
 

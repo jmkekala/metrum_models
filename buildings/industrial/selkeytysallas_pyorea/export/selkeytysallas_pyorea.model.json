@@ -3,7 +3,7 @@
   "version": 4,
   "name": "selkeytysallas_pyorea",
   "path": "buildings/industrial/selkeytysallas_pyorea",
-  "source": {"commit": "7c0aac0be6512a29a10ccd10f2854fd9fdf88a50", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "ac36e595601d18686f77d56e0ad7ac58a3aa4bba", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-9.6, 0.0, -9.6], "max": [9.6, 4.3, 9.6]},
   "footprint": [
