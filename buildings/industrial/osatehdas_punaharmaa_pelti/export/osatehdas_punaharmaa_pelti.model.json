@@ -3,7 +3,7 @@
   "version": 4,
   "name": "osatehdas_punaharmaa_pelti",
   "path": "buildings/industrial/osatehdas_punaharmaa_pelti",
-  "source": {"commit": "5e5dfc5fd616668c43959d9aaa139015fd02fd6c", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "0a8cc9cfd4c765e1dec3bd9926e6e7f30283c5d6", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-21.95, 0.0, -9.965], "max": [21.95, 8.77, 9.965]},
   "footprint": [
