@@ -3,7 +3,7 @@
   "version": 4,
   "name": "terveysasema_brick_ribbon",
   "path": "buildings/service/terveysasema_brick_ribbon",
-  "source": {"commit": "de781f07ee24ea20af9907b3840b2dd40982eebd", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "665b62669a6550d299593a6a4b3f06ef628ab9d3", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-10.25, 0.0, -8.515], "max": [10.25, 9.14, 8.515]},
   "footprint": [
