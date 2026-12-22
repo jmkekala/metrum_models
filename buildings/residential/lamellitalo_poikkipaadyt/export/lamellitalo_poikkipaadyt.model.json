@@ -3,7 +3,7 @@
   "version": 4,
   "name": "lamellitalo_poikkipaadyt",
   "path": "buildings/residential/lamellitalo_poikkipaadyt",
-  "source": {"commit": "4482a376530ad00c994376aa952477fc53eef2b2", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "99f4ba7677753d1cd26bf8e5fce96d39a4819408", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-20.2, 0.0, -6.22], "max": [20.2, 13.5, 6.22]},
   "footprint": [
