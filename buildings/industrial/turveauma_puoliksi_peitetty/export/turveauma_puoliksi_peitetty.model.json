@@ -3,7 +3,7 @@
   "version": 4,
   "name": "turveauma_puoliksi_peitetty",
   "path": "buildings/industrial/turveauma_puoliksi_peitetty",
-  "source": {"commit": "1c0287709db0e3563d33c9a375e3a0f17fb3857c", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "90f4579ee3b6729a67f7ab23af728ce4f1b036fe", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-24.92, 0.0, -9.92], "max": [24.92, 5.9017, 9.92]},
   "footprint": [
