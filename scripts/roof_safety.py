@@ -29,6 +29,8 @@ the kit (after the weld, as below):
 
     RS.append(obj, RS.solids([WALL, CAGE], level, PAINT, extents=True))
 
+Snow guards along an eave are snow_guards(): lean solids too, for append().
+
 The lean kit. WallLadder(..., lean=True), and the Cage given that ladder,
 build the same rails, rungs, brackets, hoops and straps, in the same places
 and with the same UVs, as separate closed solids that touch nothing:
@@ -899,6 +901,44 @@ class Walkway:
                            (-POST / 2.0, POST / 2.0), (-POST / 2.0, POST / 2.0),
                            (zb, z - WALK_T / 2.0)))
         return out
+
+
+# ================================================================ snow guards
+
+GUARD_BAR = 0.035           # a snow guard's bars, along the slope
+GUARD_V = ((0.055, 0.090), (0.145, 0.180))  # its two bars, off the sheet
+GUARD_PITCH = 1.0           # its brackets' spacing, about
+
+
+def snow_guards(runs, mode, paint, up=0.45):
+    """Snow guards as lean solids for append(): bars on brackets that stand
+    on their upslope side, LEAN_GAP clear of the sheet and of each other.
+
+    *runs* is a list of (eave, s0, s1), a guard along that Eave from s0 to
+    s1, *up* metres up the slope from its edge. *mode* is the tier's (bars,
+    their form, the brackets' form or None for no brackets), bars as spans
+    off the sheet such as GUARD_V, or None for a tier without guards."""
+    if mode is None:
+        return []
+    bars, form, bracket = mode
+    M = Mesh(paint)
+    g = LEAN_GAP
+    for e, s0, s1 in runs:
+        out = e.eave_out - up * e.cos
+        foot = e.point(0.0, out, e.roof_z(out))
+
+        def P(s, u, v, e=e, foot=foot):
+            return tuple(foot + e.t * s + e.up * u + e.off * v)
+        for v0, v1 in bars:
+            bar(M, P, s0, s1, GUARD_BAR, 0.0, v0, v1, form, e.t)
+        if bracket is None:
+            continue
+        n = max(1, int(round((s1 - s0 - 0.5) / GUARD_PITCH)))
+        for k in range(n + 1):
+            s = s0 + 0.25 + (s1 - s0 - 0.5) * k / n
+            bar(M, lambda v, a, u, s=s, P=P: P(s + a, u, v), g, GUARD_V[-1][1],
+                -0.02, 0.02, GUARD_BAR + g + 0.05, GUARD_BAR + g, bracket, e.off)
+    return [(_finish(M), "tmp_snow_guard")]
 
 
 def clashes(obj, pieces):

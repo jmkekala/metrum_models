@@ -133,15 +133,13 @@ LADDER_S = Y_R - LADDER_Y
 LADDER = RS.WallLadder(EAVE_W, LADDER_S, lean=True)
 ROOF_LADDER = RS.RoofLadder(EAVE_W, LADDER_S, sheet(STACK[0]))
 # snow guards: two bars on brackets along each eave, up the slope from its edge
-GUARD_UP, GUARD_END, GUARD_BAR = 0.50, -0.15, 0.035
-GUARD_V = ((0.055, 0.090), (0.145, 0.180))      # the bars, off the sheet
+GUARD_UP, GUARD_END = 0.50, -0.15
 GUARDS = [(EAVE_E, GUARD_END, LONG - GUARD_END),
           (EAVE_W, GUARD_END, LADDER_S - RS.HALF - 0.12),
           (EAVE_W, LADDER_S + RS.HALF + 0.12, LONG - GUARD_END)]
-GUARD_BRACKET = 1.0              # their spacing: every second seam
 # bars, their form, brackets' form, per tier
-GUARD_MODES = ((GUARD_V, "box", "prism"), (GUARD_V, "prism", "tetra"),
-               (GUARD_V, "prism", None), (((0.055, 0.180),), "prism", None))
+GUARD_MODES = ((RS.GUARD_V, "box", "prism"), (RS.GUARD_V, "prism", "tetra"),
+               (RS.GUARD_V, "prism", None), (((0.055, 0.180),), "prism", None))
 
 # ============================================================== tiers
 # the upright window recesses, on the street front and on the sides
@@ -437,30 +435,6 @@ def vents():
                 "vent", "cap") for x, y, w, h in VENTS]
 
 
-def snow_guards(level, paint):
-    """The guards as lean solids: bars, and brackets on their upslope side,
-    RS.LEAN_GAP clear of the sheet and of each other."""
-    bars, form, bracket = GUARD_MODES[level]
-    M = RS.Mesh(paint)
-    g = RS.LEAN_GAP
-    for e, s0, s1 in GUARDS:
-        out = e.eave_out - GUARD_UP * e.cos
-        foot = e.point(0.0, out, e.roof_z(out))
-
-        def P(s, u, v, e=e, foot=foot):
-            return tuple(foot + e.t * s + e.up * u + e.off * v)
-        for v0, v1 in bars:
-            RS.bar(M, P, s0, s1, GUARD_BAR, 0.0, v0, v1, form, e.t)
-        if bracket is None:
-            continue
-        n = max(1, int(round((s1 - s0 - 0.5) / GUARD_BRACKET)))
-        for k in range(n + 1):
-            s = s0 + 0.25 + (s1 - s0 - 0.5) * k / n
-            RS.bar(M, lambda v, a, u, s=s, P=P: P(s + a, u, v), g, GUARD_V[-1][1],
-                   -0.02, 0.02, GUARD_BAR + g + 0.05, GUARD_BAR + g, bracket, e.off)
-    return [(RS._finish(M), "tmp_snow_guard")]
-
-
 # ============================================================== assembly
 def build_lod(level):
     base = to_object(house(level), "tmp_body")
@@ -484,7 +458,7 @@ def build_lod(level):
     bm.free()
     # the ladder sets the west bound: the last tier keeps its bare rails
     RS.append(obj, posts() + RS.solids([LADDER], level, kit, extents=True)
-              + snow_guards(level, kit), check=True)
+              + RS.snow_guards(GUARDS, GUARD_MODES[level], kit, GUARD_UP), check=True)
     return obj
 
 

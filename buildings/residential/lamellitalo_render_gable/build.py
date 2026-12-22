@@ -110,16 +110,14 @@ WALK = RS.Walkway(EAVE_R, HX - HATCH[0] + 0.05, HX + STACK[0],
                   STACK[1] + 0.08 + RS.WALK_W - HY)
 
 # Snow guards on the eave over the street doors: two bars on brackets.
-GUARD_HALF, GUARD_UP, GUARD_BAR = 1.80, 0.45, 0.035
-GUARD_V = ((0.055, 0.090), (0.145, 0.180))        # the bars, off the tiles
-GUARD_BRACKETS = 4
+GUARD_HALF, GUARD_UP = 1.80, 0.45
 
 # ---------------------------------------------------------------------- tiers
 # ring: the surround on the wall and the opening recessed inside it; cut: one
 # recess the surround's size; flush: a flat quad; bay: painted, the wall one
 # quad a stair.
 ITEM_MODES = ("ring", "cut", "flush", "bay")
-GUARD_MODES = (("box", "prism"), ("prism", "tetra"), None, None)
+GUARD_MODES = ((RS.GUARD_V, "box", "prism"), (RS.GUARD_V, "prism", "tetra"), None, None)
 # LOD2's pipes stop just under the soffit; LOD3's are painted in its bays
 PIPE_MODES = DP.MODES[:2] + ((3, False), (0, False))
 APART = 2        # from this tier on canopies, balconies and pipes stand apart
@@ -479,30 +477,6 @@ def projections(level):
                   for x in balcony_x() for z in L.FLOORS]
 
 
-def snow_guards(level, paint):
-    """A short guard over each street door as lean solids: bars, and brackets
-    on their upslope side, RS.LEAN_GAP clear of the tiles and each other."""
-    if GUARD_MODES[level] is None:
-        return []
-    form, bracket = GUARD_MODES[level]
-    M = RS.Mesh(paint)
-    e, g = EAVE_F, RS.LEAN_GAP
-    out = e.eave_out - GUARD_UP * e.cos
-    foot = e.point(0.0, out, e.roof_z(out))
-
-    def P(s, u, v):
-        return tuple(foot + e.t * s + e.up * u + e.off * v)
-    for x in STAIRS:
-        s0, s1 = HX + x - GUARD_HALF, HX + x + GUARD_HALF
-        for v0, v1 in GUARD_V:
-            RS.bar(M, P, s0, s1, GUARD_BAR, 0.0, v0, v1, form, e.t)
-        for k in range(GUARD_BRACKETS):
-            s = s0 + 0.25 + (s1 - s0 - 0.5) * k / (GUARD_BRACKETS - 1)
-            RS.bar(M, lambda v, a, u, s=s: P(s + a, u, v), g, GUARD_V[-1][1],
-                   -0.02, 0.02, GUARD_BAR + g + 0.05, GUARD_BAR + g, bracket, e.off)
-    return [(RS._finish(M), "tmp_snow_guard")]
-
-
 # =================================================================== assembly
 def build_lod(level):
     paint = RS.Paint(L.ATLAS, strip=L.PIPE_STRIP)
@@ -529,7 +503,9 @@ def build_lod(level):
                              edges=bm.edges[:], delimit={'UV', 'MATERIAL'})
     bm.to_mesh(obj.data)
     bm.free()
-    loose = snow_guards(level, RS.Paint(L.ATLAS, patch=SB.patch_centre(L.PATCHES["guard"])))
+    loose = RS.snow_guards([(EAVE_F, HX + x - GUARD_HALF, HX + x + GUARD_HALF) for x in STAIRS],
+                           GUARD_MODES[level],
+                           RS.Paint(L.ATLAS, patch=SB.patch_centre(L.PATCHES["guard"])), GUARD_UP)
     if level >= APART:
         apart = projections(level) + pipes
         apart += [(hatch(level), "tmp_hatch")] if level == 3 else []
