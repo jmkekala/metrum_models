@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "hatchback_compact",
   "path": "vehicles/car/hatchback_compact",
-  "source": {"commit": "aeb7d4fed55ca012326f37af862e63e2f11588d6", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "99de82093c7a89e5fc45f7020fde5641798b2d78", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.005, 0.0, -2.15], "max": [1.005, 1.455, 2.15]},
   "body": {
