@@ -19,6 +19,7 @@ clad (the smooth sheet round insulated vessels, towers and pipes; without it
 the wall's colour) and foot (a building's painted foot; without it the edge's).
 WATER dresses the water works and the wastewater plant, with board (the main
 facades: boards, or flat cassettes in light_cassette); its foot is bare concrete.
+PEAT dresses the peat works and the peat plant's fuel side, on bare concrete feet.
 Steel, concrete, glass and roof felt keep one tone in every colour. Material
 ids 40 up are the kit's; an asset's own stay below.
 
@@ -64,6 +65,14 @@ WATER = {
     "light_cassette": {"board": (190, 193, 192), "wall": (112, 126, 138), "edge": (84, 92, 99), "sign": (84, 92, 99),
                        "letter": (228, 229, 224), "door": (82, 92, 100), "rail": (150, 154, 156),
                        "clad": (112, 126, 138), "foot": (150, 149, 144)},
+}
+PEAT = {
+    "light_grey": {"wall": (168, 174, 174), "edge": (92, 98, 102), "sign": (92, 98, 102), "letter": (222, 222, 216),
+                   "door": (102, 110, 116), "rail": (150, 154, 156), "clad": (134, 110, 92), "foot": (150, 149, 144)},
+    "faded_green": {"wall": (120, 135, 119), "edge": (76, 84, 80), "sign": (76, 84, 80), "letter": (222, 222, 216),
+                    "door": (92, 100, 98), "rail": (150, 154, 156), "clad": (146, 150, 146), "foot": (150, 149, 144)},
+    "dull_red": {"wall": (128, 68, 57), "edge": (72, 76, 78), "sign": (72, 76, 78), "letter": (222, 222, 216),
+                 "door": (96, 102, 106), "rail": (150, 154, 156), "clad": (150, 150, 146), "foot": (150, 149, 144)},
 }
 
 (ID_CONC, ID_WALL, ID_EDGE, ID_DOOR, ID_GLASS, ID_LAMP, ID_SIGN, ID_LETTER, ID_STEEL, ID_ROOF,
