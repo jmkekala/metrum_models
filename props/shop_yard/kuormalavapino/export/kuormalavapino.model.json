@@ -3,7 +3,7 @@
   "version": 4,
   "name": "kuormalavapino",
   "path": "props/shop_yard/kuormalavapino",
-  "source": {"commit": "a0723457409a8420cfe0abff7d5b1bd2ea0762bc", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "b4109b51e40a0bc7a72fdecb1325de19116cadc1", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-0.6081, 0.0, -0.4085], "max": [0.6081, 1.44, 0.4085]},
   "footprint": [
