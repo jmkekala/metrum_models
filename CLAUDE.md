@@ -131,7 +131,9 @@ budgets; style ambition never raises a ceiling.
   storey pieces** (flat base-storey panels, posts and street doors) that
   the consumer hangs under a building raised above a climbing street, and
   **yard pieces** (a grill shelter, a playhouse) that stand behind a
-  house, and **shore pieces** (docks) that run out over the water from a
+  house or in a housing company's yard, and **shop yard pieces** (trolleys
+  and their shelter, roll cages, a pallet stack, a baler) for a shop's or a
+  works' yard, and **shore pieces** (docks) that run out over the water from a
   lakeside lot, and **cemetery pieces** (rows of graves, gravestones, a
   grave candle, a water point) for a churchyard. Add signage, kiosks, shelters etc. only when work on them starts.
 - **Vehicles:** cars, vans, trucks and buses in `vehicles/`, with their own
@@ -227,6 +229,8 @@ metrum_models/
       <asset_name>/           # as street_furniture/ but _lod0.glb only, plus _normal.png, _emission.png on glazed pieces and the facts sidecar
     yard/
       <asset_name>/           # as street_furniture/, plus the recommended _lod2.glb, a required _normal.png and the facts sidecar; a trampoline's or a football goal's net adds _cutout_albedo_<variant>.png and _cutout_orm.png
+    shop_yard/
+      <asset_name>/           # as yard/; no cutout
     shore/
       <asset_name>/           # as street_furniture/, plus _lod2.glb, _lod3.glb, a required _normal.png and the facts sidecar
     cemetery/
@@ -295,7 +299,7 @@ metrum_models/
 
 **Categories:** `residential/`, `commercial/`, `industrial/`, `service/`,
 `agricultural/` under `buildings/`; `street_furniture/`, `lighting/`,
-`boundary/`, `plinth/`, `yard/`, `shore/` and `cemetery/` under `props/`; the body classes `car/`, `van/`,
+`boundary/`, `plinth/`, `yard/`, `shop_yard/`, `shore/` and `cemetery/` under `props/`; the body classes `car/`, `van/`,
 `truck/`, `bus/`, `timber_truck/`, `timber_dolly/`, `timber_trailer/`,
 `peat_truck/`, `peat_trailer/`, `tractor/`, `harvester_wagon/` and
 `wheel_loader/` under `vehicles/`, fixed by the class boxes (Vehicles);
@@ -964,11 +968,12 @@ orientation, budgets and variants differ:
 - **Categories:** `street_furniture/` (benches, bins, bollards, mailboxes,
   planters), `lighting/` (lamp posts), `boundary/` (wall runs, piers,
   gates), `plinth/` (base-storey panels, posts, street doors), `yard/`
-  (back-yard pieces: a grill shelter, a playhouse, a trampoline),
+  (back-yard pieces: a grill shelter, a playhouse, a trampoline; a housing
+  company's shelters), `shop_yard/` (trolleys, roll cages, a pallet stack),
   `shore/` (docks) and `cemetery/` (graves and what stands among them). Add more only when work starts.
 - **Pivot:** on the ground at the centre of the ground-contact footprint
   (a bench's feet, a lamp's base plate), or a mounted prop's attachment
-  point; not the plan bounds' centre (yard, shore and cemetery pieces excepted, below).
+  point; not the plan bounds' centre (yard, shop yard, shore and cemetery pieces excepted, below).
   Record it in `notes.md`. Every tier
   keeps `LOD0`'s pivot and plan bounds, the consumer's obstacle.
 - **Orientation:** front toward Blender `-Y` only for a genuinely asymmetric
@@ -1144,7 +1149,8 @@ orientation, budgets and variants differ:
     slab's top, 0.320.
   - Kits pair with buildings in `CATALOG.md`'s pairing table, never in a
     sidecar.
-- **Yard pieces** stand in a house's back yard, seen past the house from
+- **Yard pieces** stand in a house's back yard, or in the yard of a housing
+  company (a waste shelter, a bicycle shelter), seen past the house from
   the street and so at a house's distances:
   - Provisional ceilings, no floors: `LOD0` 800, `LOD1` 200. `LOD2`
     recommended, with no band yet: record its cost and what it drops,
@@ -1156,7 +1162,9 @@ orientation, budgets and variants differ:
     the consumer's obstacle. Every tier keeps that pivot and those bounds.
   - Front toward Blender `-Y` where the piece has one (a shelter's open
     side, a playhouse's door); none is invented for a trampoline.
-  - 1–2 named variants, in the paints of the houses they stand behind.
+  - 1–2 named variants, in the paints of the houses they stand behind; a
+    housing company's shelters three (red ochre, dark grey, brown), for its
+    timber and brick blocks.
   - What a roofed piece has follows the building rules for it: a hollow
     chimney, glazing, roof overhangs. No interior is modelled beyond what
     an open side shows.
@@ -1166,6 +1174,18 @@ orientation, budgets and variants differ:
   - They ship the buildings' facts sidecar, version 4, with no storeys or
     dwellings and no doors; the footprint is the ground-contact plan
     outline, so the consumer can place them.
+- **Shop yard pieces** (`props/shop_yard/`: trolleys and their shelter, roll
+  cages, a pallet stack, a baler) stand on the paving of a shop, a works, a
+  restaurant or a clinic:
+  - The yard pieces' ceilings, `LOD2`, texture, pivot, plan bounds and facts
+    sidecar; no doors in the sidecar.
+  - Front toward Blender `-Y` where the piece has one: a shelter's open end,
+    the trolleys' handles, a baler's door. None for a pallet stack.
+  - Opaque: a trolley's or a roll cage's wire is a painted lattice on closed
+    solids, with its handles, posts and rails real, and a cage is loaded. The
+    lattice takes a denser atlas cell, recorded in `notes.md`. A shelter's
+    clear panels are left out, not imitated.
+  - 1–2 named variants. No chain's colours; Finnish generic words only.
 - **Shore pieces** (docks) run out over the water from a lakeside lot's
   shore edge, each its own asset, separate from the cottage and sauna:
   - All four tiers, `LOD0`–`LOD3`: a dock is seen across open water.
@@ -1911,6 +1931,7 @@ blender --background --python scripts/validate_asset.py -- props/lighting/your_a
 blender --background --python scripts/validate_asset.py -- props/boundary/tiilimuuri_run_10m prop_boundary
 blender --background --python scripts/validate_asset.py -- props/plinth/kivijalka_betoni_wall_4 prop_plinth
 blender --background --python scripts/validate_asset.py -- props/yard/grillikatos prop_yard
+blender --background --python scripts/validate_asset.py -- props/shop_yard/your_asset prop_shop_yard
 blender --background --python scripts/validate_asset.py -- props/shore/your_asset prop_shore
 blender --background --python scripts/validate_asset.py -- props/cemetery/your_asset prop_cemetery
 blender --background --python scripts/validate_asset.py -- vehicles/car/your_asset vehicle_car
@@ -1958,6 +1979,9 @@ The yard class (`prop_yard`) takes the yard ceilings with an optional
 `LOD2`, the pivot on the centre of `LOD0`'s plan bounds, every tier's plan
 bounds `LOD0`'s, and the version 4 sidecar with no storeys or dwellings
 (Props).
+
+The shop yard class (`prop_shop_yard`) takes the yard class's checks, with
+no doors in the sidecar (Props).
 
 The shore class (`prop_shore`) takes four tiers and their ceilings, the
 root on the shore line with nothing landward of it, the pivot at the
@@ -2085,11 +2109,11 @@ is exterior surface.
 
 - `LOD0`/`LOD1` present; optional `LOD2` cost and benefit recorded
   (boundary pieces: all four tiers, plan bounds equal, facts sidecar;
-  plinth pieces: `LOD0` only; yard pieces: `LOD2` recommended, facts
-  sidecar; shore and cemetery pieces: all four tiers, facts sidecar).
+  plinth pieces: `LOD0` only; yard and shop yard pieces: `LOD2` recommended,
+  facts sidecar; shore and cemetery pieces: all four tiers, facts sidecar).
 - Small/medium/boundary triangle bands met; below-floor counts explained.
-- Pivot and plan bounds unchanged across tiers (a yard or cemetery piece's pivot on
-  the plan bounds' centre, a shore piece's on the shore line); `-Y` front only for genuinely asymmetric
+- Pivot and plan bounds unchanged across tiers (a yard, shop yard or cemetery piece's
+  pivot on the plan bounds' centre, a shore piece's on the shore line); `-Y` front only for genuinely asymmetric
   props, verified on reimport.
 - Switch/cull distances and appearance reviewed at prop scale.
 - Variants 1–2 (boundary up to 3, plinth one per kit plus optional
