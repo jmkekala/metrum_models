@@ -1,0 +1,35 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "jalkapallomaali_verkko",
+  "path": "props/yard/jalkapallomaali_verkko",
+  "source": {"commit": "26c60a31fdbaa84c9292e5bc1d169bdb7b3c5e3d", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.58, 0.0, -0.515], "max": [1.58, 2.08, 0.515]},
+  "footprint": [
+    [-1.58, -0.515],
+    [1.58, -0.515],
+    [1.58, 0.515],
+    [-1.58, 0.515]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "jalkapallomaali_verkko_lod0.glb", "triangles": 356, "sha256": "102fb364a4371dbe1b25712fcbbb60224cd5d951ac85c211086822f50a4fb29f"},
+    {"file": "jalkapallomaali_verkko_lod1.glb", "triangles": 180, "sha256": "6305328ec441c88f67c13542ca185716077fc331138e75360037f66801681230"},
+    {"file": "jalkapallomaali_verkko_lod2.glb", "triangles": 116, "sha256": "dd321dfc758dba2070cf01eb9c55b1f0f46629514417a488e68790bdbe2e8ef8"}
+  ],
+  "textures": {
+    "orm": {"file": "jalkapallomaali_verkko_orm.png", "sha256": "36ef2161590dae00f33a3a763f578aef39cb95420cf86864f3a6f36c02fe3ef0"},
+    "normal": {"file": "jalkapallomaali_verkko_normal.png", "sha256": "71d432413a10aab25e5dee0aa377a1ca29dddef8eb2e30584135268d218c9d96"},
+    "cutout_orm": {"file": "jalkapallomaali_verkko_cutout_orm.png", "sha256": "96f24833a5f5e5d603931289a2fca29d826e72ffeca164511cd865cad8d78569"}
+  },
+  "cutout": {"file": "jalkapallomaali_verkko_cutout_albedo_white.png", "alpha_cutoff": 0.163, "coverage": 0.1811, "texels_per_m": [290.8, 294.7], "cell_px": [512, 512], "cell_m": [1.7607, 1.7374]},
+  "variants": [
+    {"id": "white", "albedo": "jalkapallomaali_verkko_albedo_white.png", "sha256": "ca38fb5846f46efc257b82494e0ea320256705796b6d017588ae3e7d4175b466", "cutout": {"file": "jalkapallomaali_verkko_cutout_albedo_white.png", "sha256": "720f4ef524a850694eafe3567a9f5cc9820fa2cc01fb08f79955564139b96428"}}
+  ],
+  "default_variant": "white",
+  "preview": {"file": "../preview.png", "sha256": "9074296d4a1ceb973e28e857fa5f9cefd28e777b0b7d011a409e981961f55b8f"},
+  "hero": false
+}
