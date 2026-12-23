@@ -1,0 +1,35 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "ulokehylly_terastangot",
+  "path": "buildings/industrial/ulokehylly_terastangot",
+  "source": {"commit": "621cc401a11fbd089280a854a517f8b955e6ed5b", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-3.0, 0.0, -0.75], "max": [3.0, 2.5, 0.75]},
+  "footprint": [
+    [-2.55, -0.75],
+    [2.55, -0.75],
+    [2.55, 0.75],
+    [-2.55, 0.75]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "ulokehylly_terastangot_lod0.glb", "triangles": 2064, "sha256": "bce9dc2238ca81cbbaaf27730e56cc7f2f967be867bd65f60de3741a9659efdd"},
+    {"file": "ulokehylly_terastangot_lod1.glb", "triangles": 1516, "sha256": "ad5b06504eb32cea12b4f42a1ef8e09792922e2d523fc41dc3375c6403d4da00"},
+    {"file": "ulokehylly_terastangot_lod2.glb", "triangles": 840, "sha256": "855c1f61f0abbcc0d2f5d4bbf7e2ffc87700056d1d8f316aabfe24d12aa4f016"},
+    {"file": "ulokehylly_terastangot_lod3.glb", "triangles": 488, "sha256": "9616f64ddf6656323c1039071b1a071c6b64fe522621625a655567fe72419854"}
+  ],
+  "textures": {
+    "orm": {"file": "ulokehylly_terastangot_orm.png", "sha256": "baee3f16a1246bdf983db06f496a0a6fec43cf24454ba00b2a9965580fc0d275"},
+    "normal": {"file": "ulokehylly_terastangot_normal.png", "sha256": "ffedf377199225626e0159c03ef381ef437c36df2a39ebf2b95718082b70ec2a"}
+  },
+  "variants": [
+    {"id": "blue_frame", "albedo": "ulokehylly_terastangot_albedo_blue_frame.png", "sha256": "111dbc119036db6cc2dbbb85dc19713f1e3238998e18686ac862c77e1e49bb8f"},
+    {"id": "galvanised", "albedo": "ulokehylly_terastangot_albedo_galvanised.png", "sha256": "d456cfbfc7585578a302af425d7d5391d7af8dbc8c4b793f6c3c1aa67d42a7b6"}
+  ],
+  "default_variant": "blue_frame",
+  "preview": {"file": "../preview.png", "sha256": "b0f9bbbcdba75c771692f0760b64eb1dcd92423a0ebef01319b2d585a028db66"},
+  "hero": false
+}
