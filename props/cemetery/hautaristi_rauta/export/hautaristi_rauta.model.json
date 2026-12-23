@@ -3,7 +3,7 @@
   "version": 4,
   "name": "hautaristi_rauta",
   "path": "props/cemetery/hautaristi_rauta",
-  "source": {"commit": "2bde033731844e17d15ac6d9ffd0ac28908badae", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "1c35cf9b5da2b72c7c0feae60138457036bcd561", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-0.37, 0.0, -0.29], "max": [0.37, 1.24, 0.29]},
   "footprint": [

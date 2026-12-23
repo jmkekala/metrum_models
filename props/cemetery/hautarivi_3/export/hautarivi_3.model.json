@@ -3,7 +3,7 @@
   "version": 4,
   "name": "hautarivi_3",
   "path": "props/cemetery/hautarivi_3",
-  "source": {"commit": "2bde033731844e17d15ac6d9ffd0ac28908badae", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "1c35cf9b5da2b72c7c0feae60138457036bcd561", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-2.775, 0.0, -0.37], "max": [2.775, 1.42, 0.37]},
   "footprint": [
