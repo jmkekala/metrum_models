@@ -1,0 +1,35 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "pyorakatos_lauta",
+  "path": "props/yard/pyorakatos_lauta",
+  "source": {"commit": "827404cae80b07dd424c628583b76401a2ccfc8a", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-3.0, 0.0, -1.1], "max": [3.0, 2.3, 1.1]},
+  "footprint": [
+    [-2.84, -0.96],
+    [2.84, -0.96],
+    [2.84, 0.96],
+    [-2.84, 0.96]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "pyorakatos_lauta_lod0.glb", "triangles": 720, "sha256": "ac3e1fd988e32569f5fdd7a8cc6c7f0d9d8f7baf453edb3b45b1cb708a7cf892"},
+    {"file": "pyorakatos_lauta_lod1.glb", "triangles": 200, "sha256": "ac1c1ab530d27721735880c2826451846d229c83a0a53bb1271beab6f43bf65b"},
+    {"file": "pyorakatos_lauta_lod2.glb", "triangles": 160, "sha256": "77d86efdf78fda8c07afb36e0282d2d4d9a0769b9a472dc612c716fab9e9cd0b"}
+  ],
+  "textures": {
+    "orm": {"file": "pyorakatos_lauta_orm.png", "sha256": "93e46d48ca030a180af8127872f891a13748223d15bcd1c2eb774d38fb2182d4"},
+    "normal": {"file": "pyorakatos_lauta_normal.png", "sha256": "efddfaf627585fc3f0fc17b8d8a6c8a95f911d4af8fe81cb486498846550118b"}
+  },
+  "variants": [
+    {"id": "red_ochre", "albedo": "pyorakatos_lauta_albedo_red_ochre.png", "sha256": "06a11a17439746808e313e84228072fe3ab836d21d51eb231e5c4b1785d64177"},
+    {"id": "dark_grey", "albedo": "pyorakatos_lauta_albedo_dark_grey.png", "sha256": "86da14acfd080ecf075f857432a8346d1ecd5195a0e28b04dd8747ce9673e712"},
+    {"id": "brown", "albedo": "pyorakatos_lauta_albedo_brown.png", "sha256": "6a3189b42f6cf60ba20fe1329f1afb53956e72cf2d5af6a087b115379874a2de"}
+  ],
+  "default_variant": "red_ochre",
+  "preview": {"file": "../preview.png", "sha256": "6e17d9607c5e2a6299fb3194ddefcf119d63844241cc34692bfa3d5c6f51f8b5"},
+  "hero": false
+}

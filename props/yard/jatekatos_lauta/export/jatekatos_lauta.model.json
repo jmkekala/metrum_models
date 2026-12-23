@@ -1,0 +1,35 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "jatekatos_lauta",
+  "path": "props/yard/jatekatos_lauta",
+  "source": {"commit": "827404cae80b07dd424c628583b76401a2ccfc8a", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-2.5, 0.0, -1.25], "max": [2.5, 2.3, 1.25]},
+  "footprint": [
+    [-2.3594, -1.1094],
+    [2.3594, -1.1094],
+    [2.3594, 1.1094],
+    [-2.3594, 1.1094]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "jatekatos_lauta_lod0.glb", "triangles": 708, "sha256": "d71c581ef69df2725491e70778329e9d54e5f99034b90fa8928cd8082f61eaea"},
+    {"file": "jatekatos_lauta_lod1.glb", "triangles": 196, "sha256": "bc1f74f7436cf977da197cabccc1fd21f2d4f64c5873d099f7981f14500353eb"},
+    {"file": "jatekatos_lauta_lod2.glb", "triangles": 156, "sha256": "55b1ffeecbcb3fbec455b9848c55a1dfd0d0f0e09ab505ba9db6e1d4df6ccaab"}
+  ],
+  "textures": {
+    "orm": {"file": "jatekatos_lauta_orm.png", "sha256": "3488269cefb197598f2ea9f2e068397d1e503d83676ff0d33ddbcffc1a6d5d81"},
+    "normal": {"file": "jatekatos_lauta_normal.png", "sha256": "6e0def22cbff73792b479d9733034586fd5d7172f6d21ae45c7cd481da996462"}
+  },
+  "variants": [
+    {"id": "red_ochre", "albedo": "jatekatos_lauta_albedo_red_ochre.png", "sha256": "a65c8bc23e6a049e71bfff5a151871be25cf68b80d85442a990307064f84b0af"},
+    {"id": "dark_grey", "albedo": "jatekatos_lauta_albedo_dark_grey.png", "sha256": "c8f706ba89864948c49a08bc67595dced8d5dade203defbe7e5abed416ac6f11"},
+    {"id": "brown", "albedo": "jatekatos_lauta_albedo_brown.png", "sha256": "00f3234a245326aec4ecbc4e6322f93d778d65818f30810d09e283bf0b1401f4"}
+  ],
+  "default_variant": "red_ochre",
+  "preview": {"file": "../preview.png", "sha256": "a66b458f09a84a547080c98dbe10a953df4f492cb435819006870ae5f8ff37e5"},
+  "hero": false
+}
