@@ -1,0 +1,35 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "romulokero_betoniharkko",
+  "path": "buildings/industrial/romulokero_betoniharkko",
+  "source": {"commit": "50b24f06e1135fb2b9a498a904fb2042381f8d5a", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-4.0, 0.0, -3.2], "max": [4.0, 2.4, 3.2]},
+  "footprint": [
+    [-4.0, -3.2],
+    [4.0, -3.2],
+    [4.0, 3.2],
+    [-4.0, 3.2]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "romulokero_betoniharkko_lod0.glb", "triangles": 2876, "sha256": "58a5ee85c4936f6ef623481301ecab3cf8784d2912b992ef7b07d7c57518439b"},
+    {"file": "romulokero_betoniharkko_lod1.glb", "triangles": 2240, "sha256": "cf251faab71d07e908ba0248d07ec1af6224d7eb15406d3cbd48a81886a6e45c"},
+    {"file": "romulokero_betoniharkko_lod2.glb", "triangles": 716, "sha256": "ac086ce99f69b45528f9fc8f373519225fe72684153364e7b921bf6bcdea25ab"},
+    {"file": "romulokero_betoniharkko_lod3.glb", "triangles": 204, "sha256": "c3c0d325c330515b797dc60ce63bc2b6cff4abae4bfb86eeaf385aae2b6d3b4c"}
+  ],
+  "textures": {
+    "orm": {"file": "romulokero_betoniharkko_orm.png", "sha256": "952765157f23125a07896e57f26868d7f377b35c569cdf331daa08ee44f66d9a"},
+    "normal": {"file": "romulokero_betoniharkko_normal.png", "sha256": "a100cbc4a6e141e450047b21507d0c99bd2d62794548f52657184ed29c1e3030"}
+  },
+  "variants": [
+    {"id": "rusty_scrap", "albedo": "romulokero_betoniharkko_albedo_rusty_scrap.png", "sha256": "935092beb9abba2351106ef6e499b61920e003c5576d9e23fb858f6c4d90d9a1"},
+    {"id": "mixed_bright", "albedo": "romulokero_betoniharkko_albedo_mixed_bright.png", "sha256": "70d04f503cebfe767fe4cd4fb397f26cfa8f859f4396fa70fbe17b7d95802304"}
+  ],
+  "default_variant": "rusty_scrap",
+  "preview": {"file": "../preview.png", "sha256": "aa9d1835dfc1193ecbaa0f2fd1cde2373011a100c53936e7d51b2e502c031d6f"},
+  "hero": false
+}

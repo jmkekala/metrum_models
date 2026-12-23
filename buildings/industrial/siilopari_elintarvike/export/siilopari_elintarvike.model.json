@@ -1,0 +1,36 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "siilopari_elintarvike",
+  "path": "buildings/industrial/siilopari_elintarvike",
+  "source": {"commit": "50b24f06e1135fb2b9a498a904fb2042381f8d5a", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-3.65, 0.0, -2.2], "max": [3.65, 12.6414, 2.2]},
+  "footprint": [
+    [-3.65, -2.2],
+    [3.65, -2.2],
+    [3.65, 2.2],
+    [-3.65, 2.2]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "siilopari_elintarvike_lod0.glb", "triangles": 2626, "sha256": "a26c4ec40a76da81322865d939f974dc9b0ca4eaa72614e09787343002b90806"},
+    {"file": "siilopari_elintarvike_lod1.glb", "triangles": 1672, "sha256": "001bb5c6009c89a0f279cbf352da5e3806de9a452228fd43f63364298e620487"},
+    {"file": "siilopari_elintarvike_lod2.glb", "triangles": 1214, "sha256": "67fa96b8bd24c22251aec3f46675180d277760de7a0929933a03e02e678438da"},
+    {"file": "siilopari_elintarvike_lod3.glb", "triangles": 476, "sha256": "d1686560ee593c1fb491d5c6f09ed75f414a633f0135da4133f23d589e405df9"}
+  ],
+  "textures": {
+    "orm": {"file": "siilopari_elintarvike_orm.png", "sha256": "891c86a565b1fde9b77828d67c1d46f8ad43ef798f3b3d4219cd3810872a2375"},
+    "normal": {"file": "siilopari_elintarvike_normal.png", "sha256": "121f0e478294231da973aa84d111c2cc90b841ee80868b75e61cc18c5da6b0dd"}
+  },
+  "variants": [
+    {"id": "aluminium", "albedo": "siilopari_elintarvike_albedo_aluminium.png", "sha256": "ebf880c15f91b39249888725b440ae1d1897b6c76f4d1a5f428a4a0a7ddc2dc9"},
+    {"id": "off_white", "albedo": "siilopari_elintarvike_albedo_off_white.png", "sha256": "7079ebd9a275ea5b980d86cb22e082b7b8bdf4c8cfb55ea44cf12deb6ce5d372"},
+    {"id": "cream", "albedo": "siilopari_elintarvike_albedo_cream.png", "sha256": "a35946c291ca5534a7289bfd5fd33390f2824ad25c24bc9b3ece795faba58d95"}
+  ],
+  "default_variant": "aluminium",
+  "preview": {"file": "../preview.png", "sha256": "b7599fa76d477e9623bf9be2373b7f8e10e78c0cbe48281992e2ac5251658d3b"},
+  "hero": false
+}
