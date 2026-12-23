@@ -3,7 +3,7 @@
   "version": 4,
   "name": "yliopisto_tiilisiivet_lasihalli",
   "path": "buildings/service/yliopisto_tiilisiivet_lasihalli",
-  "source": {"commit": "3cb7a0018afe81029df9796c959948b79cd65877", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "98103a993a131ad0e7d959ebcbcae63b1ddaf18b", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-27.05, 0.0, -12.44], "max": [27.05, 18.2114, 12.44]},
   "footprint": [
