@@ -1,0 +1,33 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "kuormalavapino",
+  "path": "props/shop_yard/kuormalavapino",
+  "source": {"commit": "a0723457409a8420cfe0abff7d5b1bd2ea0762bc", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-0.6081, 0.0, -0.4085], "max": [0.6081, 1.44, 0.4085]},
+  "footprint": [
+    [-0.6046, -0.398],
+    [0.5954, -0.398],
+    [0.5954, 0.402],
+    [-0.6046, 0.402]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "kuormalavapino_lod0.glb", "triangles": 480, "sha256": "71bdb72ca1ba5852b00fc07deffe6df3452dca5de106988e763deb43a967a57e"},
+    {"file": "kuormalavapino_lod1.glb", "triangles": 120, "sha256": "82668bb6e3eb28d39862fa7bce478919230637370c226c8334c71163705338ee"},
+    {"file": "kuormalavapino_lod2.glb", "triangles": 60, "sha256": "46089bf3098c61697e7366c6bbca046a6c35992c62b72a2de03575a625efe1a7"}
+  ],
+  "textures": {
+    "orm": {"file": "kuormalavapino_orm.png", "sha256": "dd2132960aebf87c86886f0bc42ba815c491839add5f8e207da492271a3c3f13"},
+    "normal": {"file": "kuormalavapino_normal.png", "sha256": "cfefc6f9a14e173c34cb04e41921717dced66de043042f8d8747cebc54968218"}
+  },
+  "variants": [
+    {"id": "weathered_pine", "albedo": "kuormalavapino_albedo_weathered_pine.png", "sha256": "6bebeb80428a7114bbcbcf1dba3397f85cb5ac35e1979ed38a63c93530b8f8f2"}
+  ],
+  "default_variant": "weathered_pine",
+  "preview": {"file": "../preview.png", "sha256": "2a4c19ce0059f712dd6e7112ccd7d00e21c18f251c7c5cf6420725d0d37f42f2"},
+  "hero": false
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "rullakkorivi_nelja",
+  "path": "props/shop_yard/rullakkorivi_nelja",
+  "source": {"commit": "a0723457409a8420cfe0abff7d5b1bd2ea0762bc", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.475, 0.0, -0.4], "max": [1.475, 1.68, 0.4]},
+  "footprint": [
+    [-1.436, -0.32],
+    [1.436, -0.32],
+    [1.436, 0.32],
+    [-1.436, 0.32]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "rullakkorivi_nelja_lod0.glb", "triangles": 712, "sha256": "fcf630386dc2189ecc66d9272247a17573a121f7c555e4837fc8995694e2dcbc"},
+    {"file": "rullakkorivi_nelja_lod1.glb", "triangles": 196, "sha256": "4728766cf99f4c75593eb364d677ffe8f76aba943b32eaa5ba2bb053852b5012"},
+    {"file": "rullakkorivi_nelja_lod2.glb", "triangles": 124, "sha256": "924f6dd7ac371e496e62f964555a806f2edfd65888eb9ee6933e1e799409af04"}
+  ],
+  "textures": {
+    "orm": {"file": "rullakkorivi_nelja_orm.png", "sha256": "dd2132960aebf87c86886f0bc42ba815c491839add5f8e207da492271a3c3f13"},
+    "normal": {"file": "rullakkorivi_nelja_normal.png", "sha256": "cfefc6f9a14e173c34cb04e41921717dced66de043042f8d8747cebc54968218"}
+  },
+  "variants": [
+    {"id": "galvanised", "albedo": "rullakkorivi_nelja_albedo_galvanised.png", "sha256": "6bebeb80428a7114bbcbcf1dba3397f85cb5ac35e1979ed38a63c93530b8f8f2"}
+  ],
+  "default_variant": "galvanised",
+  "preview": {"file": "../preview.png", "sha256": "34bf7b788a876d4026ebbc8dc8397a1445272c793d389338ac3cb4ab2a578198"},
+  "hero": false
+}
