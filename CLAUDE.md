@@ -334,6 +334,7 @@ to `vehicle_build.VehicleAsset`, its subclass).
 | `boundary_wall.py` | The brick perimeter wall pieces of `props/boundary/`: their shared 512 atlas (`export`, written into each piece's `export/`), the joint rule, `Run`/`Pier`/`Gate` and their four tiers, layout checks and facts; each piece's `build.py` names its piece and calls `piece_asset()`. |
 | `verkkoaita.py` | The chain-link fence kit of `props/boundary/`: the frame's 512 atlas (rows from 200 the sliding gates') and the mesh's 256 cutout tile (`export`; `coverage` prints the tile's alpha-tested coverage per mip), the bays, the post, the 10 m run and the sliding gates and their four tiers, the joint rule, layout checks and facts with the `line` block (the run's without); each piece's `build.py` names its role and calls `piece_asset()`. |
 | `lauta_aita.py` | The board fence kit of `props/boundary/`: its atlas (`export`), the two bays and the square post with their four tiers, the joint rule, layout checks and facts with the `line` block; each piece's `build.py` names its role and calls `piece_asset()`. |
+| `kiviaita.py` | The dry-stone churchyard wall kit of `props/boundary/`: its shared 512 atlas (`export`, written into each piece's `export/`), the runs, the gate filler, the corner pier and the two gate sides with their four tiers, the joint rule, layout checks and facts; each piece's `build.py` names its piece and calls `piece_asset()`. |
 | `plinth_kit.py` | The plinth storey kits of `props/plinth/`: each kit's shared atlas (written into each piece's `export/`), the panel, post, door and garage solids, the tiling and bounds checks and the facts; each piece's `build.py` names its kit and role. |
 | `rintamamiestalo.py` | The four `buildings/residential/rintamamiestalo_*` houses' shared half: their atlas (`Layout`, each house's optional regions and band rows; `paint()`/`export()`, run by each house's `facade_atlas.py`) and, inside Blender, `Kit` (walls and openings from `Wall` tables, gable slabs, the open chimney, canopy, steps, `tier()` with the union and cleanup, the common layout checks, `door()` for `facts()`); the tier policy (`ITEM_MODES`, `CANOPY_LAST`, `RAMP_FROM`, `DISSOLVE_FROM`), the ORM table (`SURFACE`) and the night `TINT` live here once. Each house's `build.py` names its layout and keeps its own massing. |
 | `element_facade.py` | The large-panel concrete facade of a Finnish element block of about 1965–1985: `Grid` (the module and storey on a band that tiles in U on the module joints and in V on the floor joints), the painters for an `atlas.Canvas` (`paint_elements()` washed or painted panels with their joints, `paint_boards()`, `paint_window()`, `paint_front()` and `paint_back()` for a balcony, `paint_sheet()`, `paint_felt()`, `paint_far()` for the far tiers' one-quad storeys), its material ids with `SURFACE` and `FIXED`, and for `build.py` `panel()`/`fill()`, `item()`, `Balcony` and `stack()` (a full-height stack of balconies as trays, wells or boxes), `conform()` (panels that meet with different corners) and `assemble()` (union, weld, coplanar cleanup, loose solids). An asset keeps its massing, atlas layout and palette. numpy only at import; the building half runs inside Blender. |
@@ -1054,6 +1055,27 @@ orientation, budgets and variants differ:
     - The post is square, 0.095 m (`post_diameter_m` is its side), so it
       turns with the line it stands in; at a corner, with either bay.
     - Opaque throughout, no cutout; no gates.
+  - **The dry-stone wall** (`kiviaita_*`, `scripts/kiviaita.py`) is a low
+    churchyard wall of granite, 0.90 m high and 0.60 m thick: runs without
+    piers (`run_10m`, `run_5m`), a filler (`run_0_7m`), a block pier
+    (`corner`) and an open 3.50 m gate (`gate_left`, `gate_right`). Its
+    differences:
+    - A run fills `x = ±L/2` exactly and brings no pier. Section and stones
+      are the same at every joint plane, so runs join in any order, also
+      turned 180°; turn some and mix lengths on a long line.
+    - `corner` (0.80 m square, no front) stands centred on every corner, T
+      and free end and swallows the wall ends.
+    - A gate piece's pivot is on the opening's edge plane, its post wholly
+      outside the opening. The line's joint plane is 0.40 m from the pivot,
+      inside the post, so the gate takes 4.30 m of the line; no `corner`
+      there.
+    - One filler between either gate piece and the next run makes that
+      5.00 m, its pivot 0.75 m from the gate piece's. Only its `-X` end
+      continues a run; `+X` goes into the post: unturned beside
+      `gate_left`, turned 180° beside `gate_right`.
+    - The leaf lies open along the yard face to 1.76 m from the pivot:
+      straight wall must reach that far. The other hand is the mirror
+      piece, never a 180° turn.
 - **Plinth storey pieces** are the flat panels of a base storey that the
   consumer lays edge to edge under a building raised above a sloping
   street: bands 3.000 m tall in 1 m modules, the ground hiding the lower
