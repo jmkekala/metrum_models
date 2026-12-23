@@ -3,7 +3,7 @@
   "version": 4,
   "name": "hautakynttila",
   "path": "props/cemetery/hautakynttila",
-  "source": {"commit": "68a3d8f485be86981eddddc3c104d5ed553e4064", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "60ee95e8d2ba59017ae4bd0e7cd1be4c41c4e999", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-0.052, 0.0, -0.052], "max": [0.052, 0.24, 0.052]},
   "footprint": [
