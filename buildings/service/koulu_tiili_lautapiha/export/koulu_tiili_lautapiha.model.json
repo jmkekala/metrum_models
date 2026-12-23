@@ -1,0 +1,44 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "koulu_tiili_lautapiha",
+  "path": "buildings/service/koulu_tiili_lautapiha",
+  "source": {"commit": "7159f553fc79ff588ed9fdb8e8faa74222933ed9", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-24.69, 0.0, -11.0], "max": [24.69, 9.82, 11.0]},
+  "footprint": [
+    [-23.61, -8.0],
+    [24.39, -8.0],
+    [24.39, 8.0],
+    [-23.61, 8.0]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 768.0},
+    {"floor_y_m": 3.6, "area_m2": 768.0}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "main", "kind": "entrance", "position": [8.39, 0.0, 8.0], "facing": [0.0, 0.0, 1.0], "width_m": 2.0, "height_m": 2.2, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "yard", "kind": "entrance", "position": [8.39, 0.0, -8.0], "facing": [0.0, 0.0, -1.0], "width_m": 2.0, "height_m": 2.2, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "exit", "kind": "service", "position": [-23.61, 0.0, -1.8], "facing": [-1.0, 0.0, 0.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "koulu_tiili_lautapiha_lod0.glb", "triangles": 2024, "sha256": "d4aad95cd435d006226e04d52a602e12777ff38871e1e857b0be2799871cf784"},
+    {"file": "koulu_tiili_lautapiha_lod1.glb", "triangles": 1420, "sha256": "6ff32123b7316bc4233f42ad38cf93447cfc73136100392b1f20210e034620c2"},
+    {"file": "koulu_tiili_lautapiha_lod2.glb", "triangles": 760, "sha256": "e89d14b545e2fe6c8e05b7fdb889e559bb92452206253d4197fee867d78ba481"},
+    {"file": "koulu_tiili_lautapiha_lod3.glb", "triangles": 484, "sha256": "e00dd422ef9059081060aaeea66bb992562a1d5c7684664a6214cf7da9bf26a4"}
+  ],
+  "textures": {
+    "orm": {"file": "koulu_tiili_lautapiha_orm.png", "sha256": "1171bde74b5f7ced1aa1385c36e2a2c4aedcfb6a53d54ff59f796de0c9fe75a9"},
+    "normal": {"file": "koulu_tiili_lautapiha_normal.png", "sha256": "2c6784cc6fe6e9b6172a3a0d347bc44f38c85f08b642734d4160838eeefbfe73"},
+    "emission": {"file": "koulu_tiili_lautapiha_emission.png", "sha256": "3698805fd14cb826184ebf5781917c14f759fc9b6703c637576bb3844cda1725"}
+  },
+  "variants": [
+    {"id": "light_brick_honey", "albedo": "koulu_tiili_lautapiha_albedo_light_brick_honey.png", "sha256": "cd89f071feb5ee881751f2a40e3dd586d9d37125f0ab0286a5e083fb3c3047f3"},
+    {"id": "red_brick_grey", "albedo": "koulu_tiili_lautapiha_albedo_red_brick_grey.png", "sha256": "40714c9cf8dc6f2cdbcee8c132c3c0464520b9602e062884509d2eb7c8473df6"},
+    {"id": "whitewash_ochre_red", "albedo": "koulu_tiili_lautapiha_albedo_whitewash_ochre_red.png", "sha256": "596aa5fb8aa478b153f0243edc9748febc17a1734ba6d8a026cc720975814d9a"}
+  ],
+  "default_variant": "light_brick_honey",
+  "preview": {"file": "../preview.png", "sha256": "6443e49e5975bb9560103f4f79276319a43480ed6337415a2088d0605a74bc2b"},
+  "hero": false
+}
