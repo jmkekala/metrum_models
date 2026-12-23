@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "hautakivi_uurna",
+  "path": "props/cemetery/hautakivi_uurna",
+  "source": {"commit": "2bde033731844e17d15ac6d9ffd0ac28908badae", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-0.3, 0.0, -0.28], "max": [0.3, 0.6, 0.28]},
+  "footprint": [
+    [-0.3, -0.28],
+    [0.3, -0.28],
+    [0.3, 0.28],
+    [-0.3, 0.28]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "hautakivi_uurna_lod0.glb", "triangles": 54, "sha256": "399106f367d13b007916e45b5476634c72b10e4bd29955b66376aa40fdbb7b3f"},
+    {"file": "hautakivi_uurna_lod1.glb", "triangles": 30, "sha256": "ed79d2a2c42e5a88a2d0aa1432fa8602067883ab71cc83e3b097b7f692a58b00"},
+    {"file": "hautakivi_uurna_lod2.glb", "triangles": 16, "sha256": "1972dc54e1d40b8ed8ba4823527535819b744a3ed8f9cb90c5f141623e27ddb2"},
+    {"file": "hautakivi_uurna_lod3.glb", "triangles": 12, "sha256": "f7669d99ca1aa5e499d96446c02de519993a566ceea9600ea6cbe351763e7f22"}
+  ],
+  "textures": {
+    "orm": {"file": "hautakivi_uurna_orm.png", "sha256": "b03d392c75ffd12c2b8604a6c07ab4bc7aff85a49573165f85299dee075ae0f8"},
+    "normal": {"file": "hautakivi_uurna_normal.png", "sha256": "c0fa9b3ec5a2aae7dbe88dae081131f49102ee4cd8f889cb8b6a7f94ebd63929"}
+  },
+  "variants": [
+    {"id": "mixed_granite", "albedo": "hautakivi_uurna_albedo_mixed_granite.png", "sha256": "97c0198ddc6495742f6d9fe37f442ee5c13adf1982a01be28e46105435256ca9"}
+  ],
+  "default_variant": "mixed_granite",
+  "preview": {"file": "../preview.png", "sha256": "906c06d2f0d2290e9870f28e4ed98e45051a0f90fe7f34bc81d868d0c9be2597"},
+  "hero": false
+}
