@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "koripalloteline_varsipylvas",
+  "path": "props/yard/koripalloteline_varsipylvas",
+  "source": {"commit": "3cb7a0018afe81029df9796c959948b79cd65877", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-0.9, 0.0, -1.066], "max": [0.9, 3.95, 1.066]},
+  "footprint": [
+    [-0.21, -1.066],
+    [0.21, -1.066],
+    [0.21, -0.646],
+    [-0.21, -0.646]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "koripalloteline_varsipylvas_lod0.glb", "triangles": 384, "sha256": "c88d34bd885891295e01c81ecee10def333a96ad0ca41f38d08182e555278ba4"},
+    {"file": "koripalloteline_varsipylvas_lod1.glb", "triangles": 168, "sha256": "a7a7ec27a46f3e099a7312cedeed5787e6291c03daffa65db4123dabc80f4ccc"},
+    {"file": "koripalloteline_varsipylvas_lod2.glb", "triangles": 128, "sha256": "0a6df4048ae5d8d110be36d43f953727943ce4f1a107468f518bd10ddc89a16e"}
+  ],
+  "textures": {
+    "orm": {"file": "koripalloteline_varsipylvas_orm.png", "sha256": "73649254bdc784bd02875c57ceb3941b2b90c77e7679bc597cf68ee070c87828"},
+    "normal": {"file": "koripalloteline_varsipylvas_normal.png", "sha256": "226532de094d9e052445c246509fdf46e61dfa575f89cc25f5875e7eeec31d13"}
+  },
+  "variants": [
+    {"id": "galvanised", "albedo": "koripalloteline_varsipylvas_albedo_galvanised.png", "sha256": "e2a710fc8cb6c341b262162b6cb4c7612b578dc9e048293b2a22f215c73b4f58"},
+    {"id": "green", "albedo": "koripalloteline_varsipylvas_albedo_green.png", "sha256": "e965a4864dc6e7f23c6b0dd22f95d92d41b7f83f6c0bc775745f51b82080ec3f"}
+  ],
+  "default_variant": "galvanised",
+  "preview": {"file": "../preview.png", "sha256": "adce4555a48c7c3813da68ec5c784d09bb3a1e47afa122d46e40ebcad3d62c3a"},
+  "hero": false
+}
