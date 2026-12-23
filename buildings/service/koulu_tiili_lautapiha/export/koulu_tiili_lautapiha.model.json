@@ -3,7 +3,7 @@
   "version": 4,
   "name": "koulu_tiili_lautapiha",
   "path": "buildings/service/koulu_tiili_lautapiha",
-  "source": {"commit": "3cb7a0018afe81029df9796c959948b79cd65877", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "7159f553fc79ff588ed9fdb8e8faa74222933ed9", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-24.69, 0.0, -11.0], "max": [24.69, 9.82, 11.0]},
   "footprint": [
