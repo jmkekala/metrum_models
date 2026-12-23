@@ -13,7 +13,8 @@ The ids (CLAUDE.md, Vehicles): one colour attribute per tier, COLOR_0,
 
     R  part     0 body; 1.. the wheel parts, in sidecar order (at most 8);
                 9 a timber unit's load (PART_LOAD); 10..12 a wheel loader's
-                front frame, lifting arms and bucket (MOVING)
+                front frame, lifting arms and bucket, 13..14 a forklift's
+                inner mast and fork carriage (MOVING)
     G  surface  0 plain; 1..16 a lamp (LAMPS); 32..47 glass (GLASS)
     B  paint    1 on painted body panels, 0 elsewhere
     A  unused   1
@@ -54,9 +55,13 @@ import numpy as np
 #           dolly's turntable axis). "rear_axles": likewise, at the centre of
 #           the axle group (the trailer body's rear bogie).
 #   steer   whether a wheel steers; False: none may.
+#   steer_deg  how far a steering wheel turns either way, degrees (STEER_DEG).
+#   steer_axle "front", or "rear" on the forklift: the axle that steers there
+#           and no other; None: not held.
 #   load    whether the unit carries the load part (PART_LOAD) on every tier.
 #   joints  the moving parts (MOVING) LOD0 and LOD1 carry, each on a joint
-#           the sidecar states (version 5); () for every class but the loader.
+#           the sidecar states (version 5 where they turn, a loader; 6 where
+#           they slide, a forklift); () for every other class.
 #   clear   whether the body (R 0) itself must clear the ground on LOD0 and
 #           LOD1: the harvester wagon, whose gauge wheels are body.
 CLASSES = {
@@ -93,10 +98,16 @@ CLASSES = {
     "wheel_loader": {"box": (9.05, 3.45, 3.45), "z": (-4.525, 4.525), "mirror": 0.25,
                      "texture": 1024, "ceilings": (5000, 1500, 380, 70),
                      "bay": (3.45, 9.05), "steer": False, "joints": (10, 11, 12)},
+    "forklift": {"box": (3.65, 1.25, 2.25), "z": (-1.825, 1.825), "mirror": None,
+                 "texture": 1024, "ceilings": (4000, 1200, 320, 60), "bay": (1.25, 3.65),
+                 "steer_deg": 70.0, "steer_axle": "rear", "joints": (13, 14)},
 }
+STEER_DEG = 35.0         # a road vehicle's steering wheels, either way
 for _spec in CLASSES.values():
     _spec.setdefault("origin", "plan")
     _spec.setdefault("steer", True)
+    _spec.setdefault("steer_deg", STEER_DEG)
+    _spec.setdefault("steer_axle", None)
     _spec.setdefault("load", False)
     _spec.setdefault("joints", ())
     _spec.setdefault("clear", False)
@@ -104,7 +115,6 @@ LEVELS = (0, 1, 2, 3)
 SIZE_TOL = 0.05          # a size's tolerance round its target, metres
 WHEEL_SIDES = {0: (16, 20), 1: (8, 10)}   # sides of a wheel part, per tier
 MAX_WHEELS = 8
-STEER_DEG = 35.0         # front wheels turned either way, for the arch check
 CLEARANCE = 0.010        # nearest a turned wheel vertex may come to the body
 CYLINDER_TOL = 0.005     # a wheel vertex's reach past its sidecar cylinder
 MIRROR_TOL = 0.001       # wheel and lamp pairs mirror in x within this
@@ -114,12 +124,14 @@ GROUND_TOL = 0.001
 PART_BODY = 0
 PART_LOAD = 9            # a timber unit's logs, on every tier; no other class has it
 LOAD_TOP = 4.20          # the load's top at most, metres
-# A wheel loader's moving parts, on LOD0 and LOD1; from LOD2 they are body.
+# The moving parts of a wheel loader (10..12) and a forklift (13, 14), on
+# LOD0 and LOD1; from LOD2 they are body.
 #   name     the builder's piece role (vehicle_build.Piece)
 #   parent   the part its joint is on: the body, or the part before it
-#   axis     the joint's axis in the exported frame, up to its sign
+#   kind     "turn" about the axis, or "slide" along it (straight up)
+#   axis     the joint's axis in the exported frame, a turn's up to its sign
 #   carries  the wheel parts that move with it
-#   limits   the angles its joint has, degrees; None: the model's own
+#   limits   the angles a turn has, degrees; None: the model's own
 MOVING = {
     10: {"name": "front_frame", "parent": PART_BODY, "axis": (0.0, 1.0, 0.0),
          "carries": (1, 2), "limits": (-40.0, 40.0)},
@@ -127,7 +139,15 @@ MOVING = {
          "limits": None},
     12: {"name": "bucket", "parent": 11, "axis": (1.0, 0.0, 0.0), "carries": (),
          "limits": None},
+    13: {"name": "mast", "parent": PART_BODY, "axis": (0.0, 1.0, 0.0), "carries": (),
+         "limits": None, "kind": "slide"},
+    14: {"name": "carriage", "parent": 13, "axis": (0.0, 1.0, 0.0), "carries": (),
+         "limits": None, "kind": "slide"},
 }
+for _rule in MOVING.values():
+    _rule.setdefault("kind", "turn")
+SLIDE_MAX = 2.0          # a slide's travel at most, metres
+SLIDE_STEP = 0.25        # metres between the poses of a slide's checks
 PART_BEND = 10           # the part whose joint steers the loader
 MOVING_PART = {m["name"]: p for p, m in MOVING.items()}
 JOINT_STEP = 5.0         # degrees between the poses of a joint's checks
@@ -151,9 +171,10 @@ LAMPS = {    # id: (group, lit colour, where)
 }
 MACHINES = ("tractor", "wheel_loader")      # the driven off-road machines
 LAMP_ONLY = {16: MACHINES}                  # a lamp only these classes carry
-LAMP_COLOUR_CLASS = {(c, 13): "amber" for c in MACHINES}    # a class's own colour
+LAMP_COLOUR_CLASS = {(c, 13): "amber" for c in MACHINES + ("forklift",)}  # a class's own
 # Lamps that sit at exactly these places on a class, each with a lens there.
 LAMP_PLACES = {c: {13: ("roof",), 16: ("front", "rear")} for c in MACHINES}
+LAMP_PLACES["forklift"] = {13: ("roof",)}
 GLASS = {    # id: group
     32: "glass_windscreen", 33: "glass_front_side", 34: "glass_rear_side",
     35: "glass_rear", 36: "glass_roof", 37: "glass_cab_rear",
@@ -189,6 +210,7 @@ LAMP_RULES["peat_trailer"] = LAMP_RULES["timber_trailer"]
 LAMP_RULES["harvester_wagon"] = ((4, 5), True, (), ("rear", "side"))
 for _cls in MACHINES:                       # no sign, no marker
     LAMP_RULES[_cls] = (LAMPS_ALL + (13, 16), True, (10, 11, 12), POSITIONS)
+LAMP_RULES["forklift"] = ((4, 5, 6, 7, 13), True, (8, 9, 12), POSITIONS)
 # Required glass ids. car and truck are the contract's; van and bus are this
 # repository's reading of it (a cab has a windscreen and side glass), and so
 # is the timber truck's, a truck's.
@@ -196,9 +218,9 @@ GLASS_CLASS = {"car": (32, 33, 34, 35), "van": (32, 33), "truck": (32, 33),
                "bus": (32,), "timber_truck": (32, 33), "timber_dolly": (),
                "timber_trailer": (), "peat_truck": (32, 33), "peat_trailer": (),
                "tractor": (32, 33, 37), "harvester_wagon": (),
-               "wheel_loader": (32, 33, 37)}
+               "wheel_loader": (32, 33, 37), "forklift": ()}
 GLASS_NONE = ("timber_dolly", "timber_trailer", "peat_trailer",
-              "harvester_wagon")                    # classes without glass
+              "harvester_wagon", "forklift")        # classes without glass
 # What a class's sidecar states (scripts/model_facts.py checks it).
 #   cargo  "box": a load box with its door; "rear_box": the inside of a closed
 #          body, its door the rear one; "bunks": the space between the
@@ -210,12 +232,14 @@ GLASS_NONE = ("timber_dolly", "timber_trailer", "peat_trailer",
 CARGO_CLASS = {"van": "box", "truck": "box", "timber_truck": "bunks",
                "timber_trailer": "bunks", "timber_dolly": "none",
                "peat_truck": "rear_box", "peat_trailer": "rear_box",
-               "tractor": "none", "harvester_wagon": "none", "wheel_loader": "none"}
+               "tractor": "none", "harvester_wagon": "none", "wheel_loader": "none",
+               "forklift": "none"}
 DOORS_CLASS = {"car": "front", "van": "front", "truck": "front", "bus": "any",
                "timber_truck": "front_only", "timber_dolly": "none",
                "timber_trailer": "none", "peat_truck": "front_rear",
                "peat_trailer": "rear_only", "tractor": "front_only",
-               "harvester_wagon": "none", "wheel_loader": "front_left"}
+               "harvester_wagon": "none", "wheel_loader": "front_left",
+               "forklift": "none"}
 DOORS_EXACT = {
     "front_only": (("front", "left"), ("front", "right")),
     "front_left": (("front", "left"),),
@@ -691,7 +715,7 @@ def rotation(axis, angle_deg):
 
 def joint_transforms(joints, angles):
     """{part: (R, t)} for the sidecar's *joints* set to *angles* ({part:
-    degrees}, 0 where a part is not named): every moving part and every
+    degrees}, a slide's in metres, 0 where a part is not named): every moving part and every
     wheel part a joint carries, a point p of it going to R p + t, its
     parent's own movement included. An angle outside its joint's limits is
     an error."""
@@ -701,6 +725,15 @@ def joint_transforms(joints, angles):
     out = {PART_BODY: (np.eye(3), np.zeros(3))}
     for j in sorted(joints, key=lambda j: j["part"]):
         deg = float(angles.get(j["part"], 0.0))
+        if j.get("kind", "turn") == "slide":
+            if not j["min_m"] - 1e-6 <= deg <= j["max_m"] + 1e-6:
+                raise ValueError("part %d's joint slides %s to %s m, not %s"
+                                 % (j["part"], j["min_m"], j["max_m"], deg))
+            Rp, tp = out[j["parent"]]
+            out[j["part"]] = (Rp, Rp @ (deg * np.asarray(j["axis"], np.float64)) + tp)
+            for w in j["carries"]:
+                out[w] = out[j["part"]]
+            continue
         if not j["min_deg"] - 1e-6 <= deg <= j["max_deg"] + 1e-6:
             raise ValueError("part %d's joint turns %s to %s degrees, not %s"
                              % (j["part"], j["min_deg"], j["max_deg"], deg))
@@ -716,7 +749,8 @@ def joint_transforms(joints, angles):
 
 def pose(points, parts, joints, angles, vectors=False):
     """*points* (n, 3, glTF frame), each of part *parts*[i], with the
-    *joints* of a sidecar set to *angles* ({part: degrees}); *vectors* turns
+    *joints* of a sidecar set to *angles* ({part: degrees, or a slide's
+    metres}); *vectors* turns
     directions (normals) instead."""
     out = np.array(points, np.float64)
     parts = np.asarray(parts)

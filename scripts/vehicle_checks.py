@@ -43,7 +43,8 @@ own importer is not used, because it reads COLOR_0 as an sRGB byte colour.
        own; without it the tier is a closed shell with nothing left in the
        cargo space (check_load)
     12 a coupled unit's coupling points, the class's exactly (check_coupling)
-    13 a wheel loader's moving parts (R 10..12), on LOD0 and LOD1: each closed
+    13 a wheel loader's moving parts (R 10..12) and a forklift's (R 13, 14, which
+       slide: _sweep_slides), on LOD0 and LOD1: each closed
        on its own over a closed body, so no pose opens a hole; the front frame
        with what it carries bent through its whole range in 5 degree steps,
        and the arms and the bucket through theirs, keep 10 mm (check_joints)
@@ -632,7 +633,8 @@ def check_wheels(R, tiers, ids, doc):
 
 
 def check_steer(R, tiers, ids, doc):
-    """Check 6: every steering wheel turned +-STEER_DEG, and every wheel
+    """Check 6: every steering wheel turned as far as its class turns either
+    way (vehicle_ids.CLASSES, steer_deg), and every wheel
     straight ahead (the arch clears the spinning wheel), keeps CLEARANCE
     from every body triangle (the load's and a loader's moving parts' too).
     The wheel is sampled at its
@@ -640,6 +642,7 @@ def check_steer(R, tiers, ids, doc):
     steers (a trailer, a wheel loader, whose bend is check_joints') only
     straight ahead is checked."""
     steers = any(w["steer"] for w in doc["wheels"])
+    most = vi.CLASSES[doc["body"]["class"]]["steer_deg"]
     for level in (0, 1):
         if level not in tiers:
             continue
@@ -653,7 +656,7 @@ def check_steer(R, tiers, ids, doc):
             if not len(wt):
                 continue
             pts = edge_samples(P, wt)
-            angles = (0.0, vi.STEER_DEG, -vi.STEER_DEG) if w["steer"] else (0.0,)
+            angles = (0.0, most, -most) if w["steer"] else (0.0,)
             reach = math.hypot(w["radius_m"], w["width_m"] / 2.0) + vi.CLEARANCE + 0.05
             c = np.asarray(w["centre"])
             near = body[np.any(np.linalg.norm(body - c, axis=2) < reach, axis=1)
@@ -679,7 +682,7 @@ def check_steer(R, tiers, ids, doc):
             d, wid, a = min(worst)
             R("PASS", "LOD%d" % level, "steer: wheels straight and steering wheels at +-%.0f "
                                        "deg keep %.1f mm or more from the body (nearest: %s at "
-                                       "%+.0f deg)" % (vi.STEER_DEG, d * 1000, wid, a))
+                                       "%+.0f deg)" % (most, d * 1000, wid, a))
 
 
 def check_load(R, tiers, ids, doc, body_class):
@@ -790,7 +793,44 @@ def check_joints(R, tiers, ids, doc, body_class):
             R("SKIP", tag, "joints: not moved: %s" % (
                 "the sidecar's joints are wrong" if broken else "a moving part is missing"))
             continue
-        _sweep_joints(R, tag, P, tri, tp, doc["joints"])
+        if all(vi.MOVING[k]["kind"] == "slide" for k in want):
+            _sweep_slides(R, tag, P, tri, tp, doc["joints"])
+        else:
+            _sweep_joints(R, tag, P, tri, tp, doc["joints"])
+
+
+def _sweep_slides(R, tag, P, tri, tp, joints):
+    """A forklift's lift on one tier: the inner mast and the fork carriage at
+    every pair of heights in SLIDE_STEP steps, both CLEARANCE from the body
+    (the fixed mast and the overhead guard in it) and the wheels, measured
+    exactly. The two may touch each other: the carriage runs in the mast."""
+    by = {j["part"]: j for j in joints}
+    mast, fork = sorted(by)
+    keep = np.isin(tp, (mast, fork))
+    rest, rest_t, _ = _submesh(P, tri, ~keep)
+    best, n = (np.inf, None, None, None), 0
+    for part in (mast, fork):
+        pts, t, used = _submesh(P, tri, tp == part)
+        of = np.full(len(pts), part)
+        for a in _steps(0.0, by[mast]["max_m"], vi.SLIDE_STEP):
+            for b in _steps(0.0, by[fork]["max_m"], vi.SLIDE_STEP) if part == fork else (0.0,):
+                n += 1
+                if best[0] <= 0.0:
+                    continue
+                d, at = mesh_gap(vi.pose(pts, of, joints, {mast: a, fork: b}), t, rest, rest_t,
+                                 near=min(TRAIN_NEAR, best[0]))
+                if d < best[0]:
+                    best = (d, at, (a, b), part)
+    d, at, pose, part = best
+    if at is None:
+        R("PASS", tag, "joints: lifted %.2f + %.2f m: more than %.0f mm from the body in %d "
+                       "poses" % (by[mast]["max_m"], by[fork]["max_m"], TRAIN_NEAR * 1000, n))
+        return
+    R("PASS" if d >= vi.CLEARANCE else "FAIL", tag,
+      "joints: lifted %.2f + %.2f m: nearest %.1f mm, at %s, the %s to the body with the mast "
+      "at %.2f and the carriage at %.2f m (%d poses); %.0f mm wanted"
+      % (by[mast]["max_m"], by[fork]["max_m"], d * 1000, _fmt(at), vi.MOVING[part]["name"],
+         pose[0], pose[1], n, vi.CLEARANCE * 1000))
 
 
 def _sweep_joints(R, tag, P, tri, tp, joints):

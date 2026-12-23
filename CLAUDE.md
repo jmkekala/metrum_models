@@ -141,8 +141,8 @@ budgets; style ambition never raises a ceiling.
   steers the wheels and lights the lamps from ids in the mesh. The towed
   trains are the timber combination (a truck, a dolly and a trailer body)
   and the peat train, which shares its dolly; the off-road machines are a
-  tractor with a peat harvester wagon, and a wheel loader (Vehicles). Other
-  trailers, emergency and service vehicles get their rules when work on
+  tractor with a peat harvester wagon, a wheel loader and a forklift
+  (Vehicles). Other trailers, emergency and service vehicles get their rules when work on
   them starts.
 - **Vegetation:** garden and yard plants (a red currant bush, an apple
   tree) in `vegetation/`, with their own section. No animation: the
@@ -265,8 +265,8 @@ metrum_models/
       <asset_name>/           # same per-asset layout as car/
     timber_trailer/
       <asset_name>/           # same per-asset layout as car/
-    peat_truck/, peat_trailer/, tractor/, harvester_wagon/, wheel_loader/
-      <asset_name>/           # same per-asset layout as car/; a wheel loader's sidecar is version 5
+    peat_truck/, peat_trailer/, tractor/, harvester_wagon/, wheel_loader/, forklift/
+      <asset_name>/           # same per-asset layout as car/; a wheel loader's sidecar is version 5, a forklift's 6
   vegetation/
     shrubs/
       <asset_name>/
@@ -301,8 +301,8 @@ metrum_models/
 `agricultural/` under `buildings/`; `street_furniture/`, `lighting/`,
 `boundary/`, `plinth/`, `yard/`, `shop_yard/`, `shore/` and `cemetery/` under `props/`; the body classes `car/`, `van/`,
 `truck/`, `bus/`, `timber_truck/`, `timber_dolly/`, `timber_trailer/`,
-`peat_truck/`, `peat_trailer/`, `tractor/`, `harvester_wagon/` and
-`wheel_loader/` under `vehicles/`, fixed by the class boxes (Vehicles);
+`peat_truck/`, `peat_trailer/`, `tractor/`, `harvester_wagon/`,
+`wheel_loader/` and `forklift/` under `vehicles/`, fixed by the class boxes (Vehicles);
 `shrubs/` and `trees/` under `vegetation/`. Add categories when needed. A mixed-use building
 goes under its primary category, with the secondary use recorded in
 `notes.md`.
@@ -334,7 +334,7 @@ to `vehicle_build.VehicleAsset`, its subclass).
 | `brickwork.py` | The catalog's facing brick on an `atlas.Canvas`: the module (0.25 m stretcher on a 0.078125 m course, 16 x 5 px at 64 texels/m), `bond()` (course, brick index and joint masks over sample grids, for a painter that tones its own bricks) and `paint()` (toned stretcher bond over a rect; `y_ref=` counts courses from another row such as a chimney's cap, the darker and mortar ids are each optional (joints then stay on the brick id), `tone=`, `joint_shade=`, and `arris=` for a rounded brick edge in the height channel). Called by texture generators and `boundary_wall.py`; a painter on another module stays with its asset. |
 | `asset_build.py` | The shared half of every `build.py`: `check_toolchain()`, the catalog preview constants, `open_stack()` (a chimney or stack open at the top round a sooted flue), `union()` (the exact boolean, which triangulates any keyhole face it returns round a hole before the build's weld can fold it; opt-in `snap=SNAP` first puts the operands on a 0.1 mm grid) and `difference()`, its subtracting twin, and an `Asset` (`night_lit=False` for one without lit regions; `pivot=` and `levels=` for a prop; `cutout=` (`True`, or its own cutoff) for an approved cutout's second material slot, alpha-tested at `CUTOFF` or that cutoff; `id_attribute`, set by `VehicleAsset`, exports a corner colour attribute as `COLOR_0`, compression off, rewritten as exact bytes; `colour0=` exports one as it is, a plant's wind colour; `plan_growth=` lets a tier's plan bounds lie within `LOD0`'s grown by that fraction, its foot on `LOD0`'s; a `<name>_cutout_normal.png` beside the cutout's textures is bound on the cutout) with `material()`, `build_all()`, `export_all()`, `render_preview()`, `render_variants()`, `write_facts()` (each door's floor measured on `LOD0`) and `main()`; and the door probes the facts and the validator share: `reveal_depth()`, `door_floor_state()` (the slab rule) and `threshold_floor()` (a door's `floor_y_m`). Runs inside Blender only. |
 | `shell_build.py` | The mesh kit a building's `build.py` builds its closed solids with: `Builder` (a bmesh with a position-keyed vertex cache, faces with UVs in atlas pixels and a double-precision area test; `digits`, `snap`, `uv_point`), `Frame`/`InwardFrame` (a wall plane), `fill_planar()`/`fill_region()` (regions with holes, slivers repaired), `recess()`, `prism()`/`box()`/`circle()`, `rim_loops()`/`cap()`/`close_solid()`, `uv_patch()`/`uv_region()`, `rect_poly()`, `dedupe()`, `overlap()`, `item_rects()`, and `render_views()` (the six working views plus `orbit()`/`look()` views and a 1.8 m `figure()`). Face and vertex order match the copies it replaced, so a migrated asset exports byte-identically. Runs inside Blender only. |
-| `model_facts.py` | The facts sidecar `export/<asset_name>.model.json`: its schema, the build-frame to glTF conversion, `wall_door()` (`floor=` and `storey=` override a door's measured floor and derived storey), `lane_passage()` and `roof_clear_width()` for a `build.py`'s `facts()`, `compose()` (its `floor_of` measures each door's floor, `storey_of()` derives its storey)/`write()`, and `check()`, which `validate_asset.py` runs on the file: version 4 for buildings, boundary props and plinth pieces (with a cutout's texture set and its measured `cutout` block, `cutout_facts()`, and a fence piece's `line`, `LINE_KEYS`, a gate's with its `gate`, `GATE_KEYS`); version 3 (`kind: vehicle`) with `compose_vehicle()`, `wheel_part()`, `lamp_lens()`, `glass_group()`, `cargo_box()`, `side_doors()`, `rear_door()` and `interior_file()` for vehicles, and version 5, the same with `joints` (`joint()`), for a wheel loader; a plant's `vegetation` block (`VEGETATION_KEYS`), measured from the exported tiers and PNGs by `vegetation_facts()` and again by `check_vegetation()`, with `plant_tier()`, `card_faces()`, `card_pairs()` and `stem_footprint()` (the stems' hull at the ground), and its `cutout` block's `cell_px`/`cell_m` null. Pure Python (numpy for vehicles, cutouts and plants). |
+| `model_facts.py` | The facts sidecar `export/<asset_name>.model.json`: its schema, the build-frame to glTF conversion, `wall_door()` (`floor=` and `storey=` override a door's measured floor and derived storey), `lane_passage()` and `roof_clear_width()` for a `build.py`'s `facts()`, `compose()` (its `floor_of` measures each door's floor, `storey_of()` derives its storey)/`write()`, and `check()`, which `validate_asset.py` runs on the file: version 4 for buildings, boundary props and plinth pieces (with a cutout's texture set and its measured `cutout` block, `cutout_facts()`, and a fence piece's `line`, `LINE_KEYS`, a gate's with its `gate`, `GATE_KEYS`); version 3 (`kind: vehicle`) with `compose_vehicle()`, `wheel_part()`, `lamp_lens()`, `glass_group()`, `cargo_box()`, `side_doors()`, `rear_door()` and `interior_file()` for vehicles, and version 5, the same with `joints` (`joint()`), for a wheel loader, and version 6, whose joints also slide (`slide()`), for a forklift; a plant's `vegetation` block (`VEGETATION_KEYS`), measured from the exported tiers and PNGs by `vegetation_facts()` and again by `check_vegetation()`, with `plant_tier()`, `card_faces()`, `card_pairs()` and `stem_footprint()` (the stems' hull at the ground), and its `cutout` block's `cell_px`/`cell_m` null. Pure Python (numpy for vehicles, cutouts and plants). |
 | `boundary_wall.py` | The brick perimeter wall pieces of `props/boundary/`: their shared 512 atlas (`export`, written into each piece's `export/`), the joint rule, `Run`/`Pier`/`Gate` and their four tiers, layout checks and facts; each piece's `build.py` names its piece and calls `piece_asset()`. |
 | `verkkoaita.py` | The chain-link fence kit of `props/boundary/`: the frame's 512 atlas (rows from 200 the sliding gates') and the mesh's 256 cutout tile (`export`; `coverage` prints the tile's alpha-tested coverage per mip), the bays, the post, the 10 m run and the sliding gates and their four tiers, the joint rule, layout checks and facts with the `line` block (the run's without); each piece's `build.py` names its role and calls `piece_asset()`. |
 | `lauta_aita.py` | The board fence kit of `props/boundary/`: its atlas (`export`), the two bays and the square post with their four tiers, the joint rule, layout checks and facts with the `line` block; each piece's `build.py` names its role and calls `piece_asset()`. |
@@ -356,8 +356,8 @@ to `vehicle_build.VehicleAsset`, its subclass).
 | `vegetation.py` | The plant build kit (Vegetation): `Layout` (a family's two atlases as plain data: cells by id, role, material and `rect_px`, bark bands, bark density; `WOOD` cells, such as cut ends, unlisted), `Plant` per tier (`tube()`: a closed tapered stem or limb cut by the ground, U once round on a bark band; `sphere()`: a tree's fruit solid; `card()`: a back-to-back pair 0.5 mm apart; `crossed()`; `finish()`: the crown's sky-ray occlusion and bent normals, the wind colour and UV map, the custom normals, every solid checked closed and outward), `Crown`, `resample()`, `switch_distance()`, and `PlantAsset`, the `asset_build.Asset` for a shrub's three tiers or a tree's four (ceilings, `SWITCH_PX`, the two materials, `COLOR_0` and `TEXCOORD_1` export, the pivot at the stem base, the plan growth, the preview with `COLOR_0` multiplied in, and `facts()` stating the `vegetation` block's kind, cells and tiers). Runs inside Blender only. |
 | `punaherukka.py` | The red currant family's two atlases (`export`; `coverage` prints each cell's per mip) and its `LAYOUT`, which the members' `build.py` files read. |
 | `omenapuu.py` | The apple tree family's two atlases, the tree's shape grammar and its tiers; each member's `build.py` states its shape as numbers (`SHAPE`) and calls `member_asset()`. |
-| `vehicle_ids.py` | The vehicle contract's numbers and the ids as they ship: class boxes, ceilings, atlas sizes, the part, lamp and glass tables, `encode()`/`decode()`, a GLB accessor reader (`tier()`), `convert_color0_to_ubyte()`, `steer()`, the lens axes, and `save_glass_texels()`/`load_glass_texels()`. numpy only; runs in Blender and in system Python. Also the towed classes' own tables: the boxes along `z`, `COUPLING`, `TRAINS` with their lengths and turns, and `PART_LOAD`; and a wheel loader's moving parts, `MOVING`, posed by `pose()`. |
-| `vehicle_build.py` | The vehicle half of `asset_build`: `Builder` (faces with surface and paint ids), `patch_face()`, `wheel_solid()`, `conform()` (inserts T-junction vertices and removes the edges it leaves without faces), `to_object()`, `Piece`, the id attribute's writing and checks, the paint and lamp-gate preview nodes, and `VehicleAsset` (`build_all()`, `write_facts()`, `material(paint=, lamps=)`, `steer()`, and `pose()` for a wheel loader's jointed pieces). Runs inside Blender only. |
+| `vehicle_ids.py` | The vehicle contract's numbers and the ids as they ship: class boxes, ceilings, atlas sizes, the part, lamp and glass tables, `encode()`/`decode()`, a GLB accessor reader (`tier()`), `convert_color0_to_ubyte()`, `steer()`, the lens axes, and `save_glass_texels()`/`load_glass_texels()`. numpy only; runs in Blender and in system Python. Also the towed classes' own tables: the boxes along `z`, `COUPLING`, `TRAINS` with their lengths and turns, and `PART_LOAD`; and a wheel loader's and a forklift's moving parts, `MOVING`, posed by `pose()`, and each class's steer limit. |
+| `vehicle_build.py` | The vehicle half of `asset_build`: `Builder` (faces with surface and paint ids), `patch_face()`, `wheel_solid()`, `conform()` (inserts T-junction vertices and removes the edges it leaves without faces), `to_object()`, `Piece`, the id attribute's writing and checks, the paint and lamp-gate preview nodes, and `VehicleAsset` (`build_all()`, `write_facts()`, `material(paint=, lamps=)`, `steer()`, and `pose()` for a wheel loader's or a forklift's jointed pieces). Runs inside Blender only. |
 | `car_kit.py` | The body kit of the cars and vans: `Car` (a closed shell lofted through stations from a car's data, its tiers, ids and UVs) and, inside Blender, `Build`. Its opt-in data for one car's trouble spots, off by default: `FLAT_KINDS`, `SQUEEZED` and `SMOOTH_NORMALS` (authored corner normals over a region of the painted skin). numpy only at import. |
 | `car_atlas.py` | The car kit's texture half: paints a car's 1024 atlas from the same `Car`'s faces, so atlas and mesh cannot drift apart, with the emission and `glass_texels.png`; a car supplies its artwork (`ART`). |
 | `timber_unit.py` | The timber combination's shared half: one atlas sheet (`export` writes the dolly's and the trailer's; the truck paints its cab in the block left free), and the solids of frame, bogie, bunks, lamps and the `load` (`Bundle`, `far_load()`), with `check_solids()`. |
@@ -373,14 +373,14 @@ to `vehicle_build.VehicleAsset`, its subclass).
 | `glb_images.py` | `strip_embedded_images()`: removes the `bufferView` the exporter leaves beside each image `uri`; `asset_build`'s export runs it on every tier (Texture Requirements). |
 | `variant_previews.py` | `render_sheet()`: the day/night (or, for unlit assets, day-only) `variants.png`, called by `asset_build`. |
 | `validate_asset.py` | Mechanical export checks (Validation Checklist), a building's door floors probed on every tier and each door's `floor_y_m` against `LOD0` among them; alpha only on an approved cutout (`CUTOUT_APPROVED`), its coverage printed per mip; the vehicle classes, the timber, peat and off-road ones included, add `vehicle_checks.py`; the vegetation classes check card pairs, the wind data and every tier's grown plan bounds, and print each cell's coverage per mip. |
-| `vehicle_checks.py` | The vehicle checks on the exported files, for `validate_asset.py`: accessors, sidecar, PNGs and `glass_texels.png`, with exact point-to-triangle distances for steer clearance and a wheel loader's joints. numpy and Pillow. Checks a timber unit's `load` and a towed unit's coupling points; run on its own, `--train` with the folders of a train's units (timber, peat, or tractor and wagon) checks the coupled train's length and its clearance turned as far as each class turns (60° either way, the wagon 45°), in 5° steps. |
+| `vehicle_checks.py` | The vehicle checks on the exported files, for `validate_asset.py`: accessors, sidecar, PNGs and `glass_texels.png`, with exact point-to-triangle distances for steer clearance and a wheel loader's or a forklift's joints. numpy and Pillow. Checks a timber unit's `load` and a towed unit's coupling points; run on its own, `--train` with the folders of a train's units (timber, peat, or tractor and wagon) checks the coupled train's length and its clearance turned as far as each class turns (60° either way, the wagon 45°), in 5° steps. |
 | `review_asset.py` | Renders exported tiers in a disposable scene: day cycle, LOD distance pairs, views, light states, optional mip textures, another colour by `--variant`, another vertical FOV by `--vfov` (the consumer's 75°), single-sided materials culled from behind by `--cull`; transparent bounces raised to 128, so a plant's stacked cutout cards do not render black. Run in a separate background Blender. |
 | `review_atlas_mips.py` | Writes temporary atlas mips for filtering stress renders (`review_asset.py --texture-dir`); a cutout's alpha is box-filtered with it. |
 | `review_fence_line.py` | Lays the chain-link fence's exported pieces as a test line (full and half bays scaled 0.8–1.2, an odd-angle corner, a sheared run up a 15 % slope, free end), or with `--layout gate` a level line with both sliding gates parked at their openings (`--hands mirror` for the other two hands, `sw1`–`sw3` and `ss1`–`ss3` views at the 6 m and 4.5 m gates' switch distances), and renders it at the consumer's 75° FOV, faces culled from behind, each piece's tier by screen size, with `--tier`, `--gate-tier` (the gates alone), `--variant` and `--texture-dir`. Run in a separate background Blender. `--family lauta_aita` lays the board fence. |
 | `review_plinth_wall.py` | Lays a plinth kit's exported pieces as the consumer would, as walls on sloping ground with a corner, doors and stretched panels, and renders them (Props only, the plinth test wall). Run in a separate background Blender. |
 | `review_gallery.py` | Contact sheets and an HTML gallery from `review_asset.py` output. |
 | `review_compare.py` | Before/after sheets and an HTML page from two `review_asset.py` runs with identical settings; `--ignore-distance` pairs by view where the fitted distance changed, `--pad` centres differing sizes. |
-| `review_vehicle.py` | The vehicle review sheet (Vehicles) from the exported accessors, frames and a contact sheet. Run in a separate background Blender. `--with` and the other units' folders adds the coupled train; a wheel loader is also shown bent and with its arms and bucket at their limits. |
+| `review_vehicle.py` | The vehicle review sheet (Vehicles) from the exported accessors, frames and a contact sheet. Run in a separate background Blender. `--with` and the other units' folders adds the coupled train; a wheel loader is also shown bent and with its arms and bucket at their limits, a forklift with its forks raised. |
 
 Each script's docstring gives its command line.
 
@@ -1304,6 +1304,7 @@ box.
 | `tractor` | 5.85 x 3.65 x 3.35 | 0.25 | 1024 |
 | `harvester_wagon` | 9.15 x 4.05 x 4.50 | none | 1024 |
 | `wheel_loader` | 9.05 x 3.45 x 3.45 | 0.25 | 1024 |
+| `forklift` | 3.65 x 1.25 x 2.25 | none | 1024 |
 
 - Width is without mirrors, and nothing but the mirrors reaches past it: the
   validator takes vertices outside it, above the lowest wheel centre and in
@@ -1327,7 +1328,8 @@ box.
 - `LOD0` 16–20 sides, `LOD1` 8–10; from `LOD2` the wheels are body (part 0).
 - The arch is a dark recess. Each wheel straight ahead, and each front wheel
   turned 35° either way about the vertical through its centre, keeps 10 mm
-  from every body triangle.
+  from every body triangle. A forklift's rear wheels steer instead, 70°
+  either way (Off-road machines).
 - Signs, in the exported frame: a positive steer angle turns the wheel's
   nose toward `+X`, the driver's left (a rotation about `+Y` through the
   wheel centre); a positive spin rolls it forward (about `+X`, the top of
@@ -1393,8 +1395,9 @@ timber truck's and timber trailer's. They differ in this:
 ### Off-road machines
 
 A tractor (`tractor`) with a collector-type peat harvester wagon
-(`harvester_wagon`), and a wheel loader (`wheel_loader`). They follow every
-vehicle rule but these. They are wider than a road lane: field and yard only.
+(`harvester_wagon`), a wheel loader (`wheel_loader`) and a forklift
+(`forklift`). They follow every vehicle rule but these. Field and yard only;
+all but the forklift are wider than a road lane.
 
 - **Tractor and wagon** couple as the towed trains do, `eye` on `tow`:
 
@@ -1421,7 +1424,30 @@ vehicle rule but these. They are wider than a road lane: field and yard only.
   body), `point` [x, y, z], `axis` (a unit vector), `min_deg`, `max_deg` and
   `carries` (the wheel parts that move with it: [1, 2] on the front frame,
   empty on the others). Angle 0 is the exported pose, positive by the
-  right-hand rule. Every other vehicle stays at version 3.
+  right-hand rule. Every other vehicle but the forklift stays at version 3.
+- **The forklift** is a four-wheeled electric counterbalance truck of about
+  2.5 t with an open cab, its box measured over the forks:
+  - **The rear wheels steer,** parts 3 and 4 and their axle alone, up to 70°
+    either way, the sign as every wheel's: a left turn takes a negative
+    angle. The front wheels do not.
+  - **The lift is two parts that slide** straight up (Ids, R 13–14): the
+    inner mast, on the body, and the fork carriage with the forks, on the
+    inner mast; the fixed outer mast is body. About 1.5 m each. Each part is
+    a closed solid, the body whole behind them, and at every height both
+    keep 10 mm from the body and the wheels. `LOD0` and `LOD1` carry the
+    parts; from `LOD2` they are body. Exported forks down, just clear of the
+    ground.
+  - **Its sidecar is version 6:** version 5 with `kind` (`turn` or `slide`)
+    after `parent` in each joint and `min_m` and `max_m` after `max_deg`. A
+    slide has `axis` [0, 1, 0], `min_m` 0 and its degrees `null`; `point` is
+    a point of the part on the centre line. The loader stays at version 5.
+  - **The cab is open:** the overhead guard on four real posts, the gaps in
+    the mast and the guard real, not painted or cut out. The seat, the
+    steering wheel and the dash show through it, so they are plain solids of
+    the body, the one exception to no seats. No driver, no glass, no
+    mirrors; `doors` is empty and `cargo` `null`.
+  - **Lamps:** 3 (or 1 and 2), 4, 5, 6, 7 and 13, an amber beacon on the
+    guard; 8, 9 and 12 optional.
 - **Lamps:** the tractor and the loader as every vehicle, plus 13, an amber
   beacon on the roof, and 16, work lamps at the front and the rear of the cab
   roof; no 15. The wagon: 3 (or 1 and 2), 4 and 5, at the rear and the sides.
@@ -1436,13 +1462,6 @@ vehicle rule but these. They are wider than a road lane: field and yard only.
   its own colour baked in the albedo, the wheels merged, the version 4
   sidecar with the footprint and no doors or storeys, unlit. Tractor and
   wagon are one coupled copy.
-- **A parked forklift** has no vehicle to be copied from: it is modelled
-  directly as a static asset in `buildings/industrial/`, under the same
-  contract as a parked copy. Forks down, no driver, and the gaps in its mast
-  and overhead guard real, not painted or cut out. Its name does not end in
-  `_pysakoity`, which means a copy made by `scripts/parked_copy.py`. A driven
-  forklift would need its own class, and a copy of it would then replace
-  this one. No other machine is modelled this way without the owner's word.
 
 ### Ids
 
@@ -1451,7 +1470,7 @@ Every tier has one colour attribute, `COLOR_0`, normalised `UNSIGNED_BYTE`
 
 | Channel | Meaning | Values |
 | --- | --- | --- |
-| R | part | 0 body; 1..8 the wheel parts; 9 a timber unit's `load`; 10 a wheel loader's front frame, 11 its lifting arms, 12 its bucket |
+| R | part | 0 body; 1..8 the wheel parts; 9 a timber unit's `load`; 10 a wheel loader's front frame, 11 its lifting arms, 12 its bucket; 13 a forklift's inner mast, 14 its fork carriage |
 | G | surface | 0 plain; 1..16 a lamp; 32..47 glass |
 | B | paint | 255 on painted body panels, 0 elsewhere |
 | A | unused | 255 |
@@ -1501,7 +1520,7 @@ in their own colour in the emission. No glow, halo or beam geometry.
 | 15 | `marker` | amber, white, red | truck and bus outline lamps |
 | 16 | `work` | white | a tractor's and a wheel loader's cab roof, front and rear |
 
-- Every vehicle has 3 (or 1 and 2), 4, 5, 6, 7, 8 and 9; a car also a
+- Every vehicle but a forklift has 3 (or 1 and 2), 4, 5, 6, 7, 8 and 9; a car also a
   high-mounted 2 on the centre line, a truck 15.
 - Low beam, high beam and daytime are separate faces even inside one
   headlamp.
@@ -1595,18 +1614,18 @@ keeps the outline with and without its `load`:
 
 The peat train's and the off-road machines' ceilings, provisional:
 
-| Tier | `peat_truck` | `peat_trailer` | `tractor` | `harvester_wagon` | `wheel_loader` |
-| --- | --- | --- | --- | --- | --- |
-| `LOD0` | 5,000 | 3,000 | 4,500 | 4,000 | 5,000 |
-| `LOD1` | 1,600 | 900 | 1,400 | 1,200 | 1,500 |
-| `LOD2` | 420 | 250 | 350 | 320 | 380 |
-| `LOD3` | 60 | 40 | 60 | 60 | 70 |
+| Tier | `peat_truck` | `peat_trailer` | `tractor` | `harvester_wagon` | `wheel_loader` | `forklift` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `LOD0` | 5,000 | 3,000 | 4,500 | 4,000 | 5,000 | 4,000 |
+| `LOD1` | 1,600 | 900 | 1,400 | 1,200 | 1,500 | 1,200 |
+| `LOD2` | 420 | 250 | 350 | 320 | 380 | 320 |
+| `LOD3` | 60 | 40 | 60 | 60 | 70 | 60 |
 
 ### Facts sidecar
 
 `export/<asset_name>.model.json`, version 3 with `"kind": "vehicle"`
-(`scripts/model_facts.py`); a wheel loader writes version 5 (Off-road
-machines); buildings, boundary props and plinth pieces
+(`scripts/model_facts.py`); a wheel loader writes version 5 and a forklift
+version 6 (Off-road machines); buildings, boundary props and plinth pieces
 write version 4 in the same sequence. The
 exported frame, geometry and files only. Version 3 is version 2 with the
 `doors` list added.
@@ -1653,7 +1672,7 @@ exported frame, geometry and files only. Version 3 is version 2 with the
   - `row` is `front` or `rear` for side doors and `cargo` for a load door
     or tailgate, on the rear or a side. A rear door is always `cargo`.
   - A car, van, truck or tractor has both front doors, a wheel loader the
-    left one, a bus at least one door. The
+    left one, a bus at least one door, a forklift none. The
     front row mirrors within 1 mm; the other rows mirror where both sides
     have a door (a van may have one sliding door).
   - A van or truck (class `truck`) has a cargo door where `cargo.door` says, no wider than
@@ -1670,14 +1689,14 @@ exported frame, geometry and files only. Version 3 is version 2 with the
   lamps lit (tail, tail and brake, low beam, daytime, markers).
 - The review sheet is one command, `scripts/review_vehicle.py`, into
   `review/` and never committed: side, front, rear, top and three-quarter
-  views; the front wheels turned ±35°; each lamp group lit in turn, and tail,
+  views; the front wheels turned ±35° (a forklift's rear ones ±70°); each lamp group lit in turn, and tail,
   low beam and brake together at night; the cabin lit; a false-colour view of
   the ids; white, dark grey and red paint through B; the four tiers side by
   side at 30, 100 and 400 m; a 1.8 m figure and the class's bay outline (car
   2.5 x 5.0 m, van and truck 3.0 x 8.0 m, bus 3.0 x 13.0 m; a
   timber, peat or machine class its class box). A timber unit is also shown
   with and without its `load`, a wheel loader bent both ways and with its
-  arms and bucket at their limits, and a coupled train straight and turned. It stands in for
+  arms and bucket at their limits, a forklift with its forks raised, and a coupled train straight and turned. It stands in for
   the six pre-export views; the far side is the mirror check's.
 
 ## Vegetation
@@ -2004,8 +2023,9 @@ the pivot on the centre of `LOD0`'s plan bounds, every tier's plan bounds
 The vehicle classes (`vehicle_car`, `vehicle_van`, `vehicle_truck`,
 `vehicle_bus`, `vehicle_timber_truck`, `vehicle_timber_dolly`,
 `vehicle_timber_trailer`, `vehicle_peat_truck`, `vehicle_peat_trailer`,
-`vehicle_tractor`, `vehicle_harvester_wagon`, `vehicle_wheel_loader`) take the class's ceilings and atlas size, one material, the
-vehicle notes list and the version 3 (a loader's 5) sidecar (its doors included: order,
+`vehicle_tractor`, `vehicle_harvester_wagon`, `vehicle_wheel_loader`,
+`vehicle_forklift`) take the class's ceilings and atlas size, one material, the
+vehicle notes list and the version 3 (a loader's 5, a forklift's 6) sidecar (its doors included: order,
 mirrored pairs, the plan box's side and rear, the cargo door), skip the
 glazing measure
 (their emission holds lamps), and add `scripts/vehicle_checks.py`, which
@@ -2015,7 +2035,7 @@ origin and `LOD0`'s plan box on every tier; wheel and lens pairs mirrored;
 allowed sets, one R and G per triangle, unpainted body under lamps and
 glass; each tier's wheel parts, wheel sides and required and listed ids;
 wheel vertices inside their sidecar cylinders and no body vertex inside one;
-10 mm steer clearance; a loader's joints and its bend's clearance; lamp faces inside their lens rectangles, no lens
+10 mm steer clearance; a loader's joints and its bend's clearance, a forklift's lift; lamp faces inside their lens rectangles, no lens
 without a face, lit lens texels; glass ids against `glass_texels.png` both
 ways, lit cabin texels and the glass band; emission black under plain faces;
 painted faces neutral grey.
@@ -2158,7 +2178,8 @@ is exterior surface.
   vehicle on every tier, the train clear when turned
   (`vehicle_checks.py --train`). A peat unit and a tractor with its wagon:
   coupling points exact, the train clear when turned. A wheel loader: its
-  joints stated, clear and without a hole through their whole range.
+  joints stated, clear and without a hole through their whole range; a
+  forklift: the same through its whole lift, its rear wheels clear at 70°.
 
 ### Vegetation only
 
