@@ -1,0 +1,35 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "kiviaita_run_5m",
+  "path": "props/boundary/kiviaita_run_5m",
+  "source": {"commit": "8f3ec1deed139a9579477ee30d85c3904a5fc248", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-2.5, 0.0, -0.3], "max": [2.5, 0.94, 0.3]},
+  "footprint": [
+    [-2.5, -0.3],
+    [2.5, -0.3],
+    [2.5, 0.3],
+    [-2.5, 0.3]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "kiviaita_run_5m_lod0.glb", "triangles": 100, "sha256": "d3cad7069e01b1e3594785dca61bb1d85a1ba95b319b614d728cecb68111ccee"},
+    {"file": "kiviaita_run_5m_lod1.glb", "triangles": 60, "sha256": "fcbb07b8641a4bcfcc99cbaa4a1ed32aa937966023d4cd5452e73ad8711e4942"},
+    {"file": "kiviaita_run_5m_lod2.glb", "triangles": 44, "sha256": "c1c8c17eee547c4f8f280f02858805ee84fc69ac7444b8e62c3439c7299fa7ba"},
+    {"file": "kiviaita_run_5m_lod3.glb", "triangles": 28, "sha256": "77bba2539cb99bf2c489088a7f743bfab2d1ee0c767e999cbaf3ba2f375eec6c"}
+  ],
+  "textures": {
+    "orm": {"file": "kiviaita_run_5m_orm.png", "sha256": "5eda97ac7628d5f0dcf9aea797b9824b3f9d2545ee077727e272c86bcc8b64e8"},
+    "normal": {"file": "kiviaita_run_5m_normal.png", "sha256": "938427946a356a2f4fe1a0cf7825d83c0d83f4e65680ed0545d4a5e655278f17"}
+  },
+  "variants": [
+    {"id": "grey_granite", "albedo": "kiviaita_run_5m_albedo_grey_granite.png", "sha256": "649f4a4c61a38558587bb41ac0da19cf30343d138e59bcbe9a698a748b6bf690"},
+    {"id": "red_granite", "albedo": "kiviaita_run_5m_albedo_red_granite.png", "sha256": "c2a1c0dc5592f1dfbd5e0099de44eb3eeebc5d3bda77ba00adabea4bb13db91c"}
+  ],
+  "default_variant": "grey_granite",
+  "preview": {"file": "../preview.png", "sha256": "12fda6dc94455e8df9201cd8a83aea860f9934580b45eea570a33c504b069f55"},
+  "hero": false
+}
