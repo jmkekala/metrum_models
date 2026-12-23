@@ -1,0 +1,40 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "hautausmaan_vesipiste",
+  "path": "props/cemetery/hautausmaan_vesipiste",
+  "source": {"commit": "60ee95e8d2ba59017ae4bd0e7cd1be4c41c4e999", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.05, 0.0, -0.3], "max": [1.05, 1.175, 0.3]},
+  "footprint": [
+    [-1.05, -0.16],
+    [-0.795, -0.16],
+    [-0.795, -0.3],
+    [-0.665, -0.3],
+    [-0.665, -0.175],
+    [1.05, -0.175],
+    [1.05, -0.085],
+    [-0.41, -0.085],
+    [-0.41, 0.3],
+    [-1.05, 0.3]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "hautausmaan_vesipiste_lod0.glb", "triangles": 386, "sha256": "c572993743690776f2e1be93193ec4d882c63be5a97596becfb2be37d6b9fb61"},
+    {"file": "hautausmaan_vesipiste_lod1.glb", "triangles": 146, "sha256": "a333a19f7e776d8e29616e4696d9795c46d80ca76b217e237b86e582516b546c"},
+    {"file": "hautausmaan_vesipiste_lod2.glb", "triangles": 88, "sha256": "eaa2e4a172e98a099c046a286a5c6f2d42e9f35f832f1acda82328b2461963df"},
+    {"file": "hautausmaan_vesipiste_lod3.glb", "triangles": 60, "sha256": "6df9e2d51e440816ea9dad55d385d92d506c58ebc11caf2d17e5b52c69593540"}
+  ],
+  "textures": {
+    "orm": {"file": "hautausmaan_vesipiste_orm.png", "sha256": "0fe3c78ddec17031d4f1e02c949ce665ffd1ffdf948a2183e1fa37ae97dd5e95"},
+    "normal": {"file": "hautausmaan_vesipiste_normal.png", "sha256": "a52a8158efab1356189904e5d83731c993941141167e8888a77300b6f7f0841d"}
+  },
+  "variants": [
+    {"id": "green", "albedo": "hautausmaan_vesipiste_albedo_green.png", "sha256": "e75027d42648a301090caf349deeb7613303755bd763f0b2e6c6c3d5561a13af"}
+  ],
+  "default_variant": "green",
+  "preview": {"file": "../preview.png", "sha256": "b72d742f5c576bd07578d05290bd14909f0ba68eb79234ca2fe465c41f99e232"},
+  "hero": false
+}

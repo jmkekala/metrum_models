@@ -205,6 +205,8 @@ Notes.md & Catalog Template section for what belongs in each field.
 | <img src="props/cemetery/hautakivi_pysty/preview.png" width="240"> | [`hautakivi_pysty`](props/cemetery/hautakivi_pysty/) | cemetery | 1 (`mixed_granite`; unlit) | Single older upright gravestone in rough grey granite, 1.26 m high, some lichen, with its planted bed. 54 / 26 / 20 / 14 tris. |
 | <img src="props/cemetery/hautakivi_uurna/preview.png" width="240"> | [`hautakivi_uurna`](props/cemetery/hautakivi_uurna/) | cemetery | 1 (`mixed_granite`; unlit) | Single small grey urn gravestone on a base stone, 0.60 m high, with its planted bed. 54 / 30 / 16 / 12 tris. |
 | <img src="props/cemetery/hautaristi_rauta/preview.png" width="240"> | [`hautaristi_rauta`](props/cemetery/hautaristi_rauta/) | cemetery | 1 (`mixed_granite`; unlit) | Single old iron cross on a rough stone block, 1.24 m high, with its planted bed. 94 / 34 / 20 / 16 tris. |
+| <img src="props/cemetery/hautakynttila/preview.png" width="240"> | [`hautakynttila`](props/cemetery/hautakynttila/) | cemetery | 1 (`white`; [day/night](props/cemetery/hautakynttila/variants.png)) | Grave candle, 0.24 m high: a milky cover under a pierced dull brass lid; lit at night, the flame and cover in warm colours, default off. 94 / 30 / 22 / 14 tris. |
+| <img src="props/cemetery/hautausmaan_vesipiste/preview.png" width="240"> | [`hautausmaan_vesipiste`](props/cemetery/hautausmaan_vesipiste/) | cemetery | 1 (`green`; unlit) | Cemetery water point, 2.10 m wide: a brass tap on a tarred timber post over a granite trough, and a rack with four green watering cans. 386 / 146 / 88 / 60 tris. |
 
 ## Vehicles
 

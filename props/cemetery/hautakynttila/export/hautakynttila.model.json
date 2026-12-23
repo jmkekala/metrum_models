@@ -1,0 +1,43 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "hautakynttila",
+  "path": "props/cemetery/hautakynttila",
+  "source": {"commit": "60ee95e8d2ba59017ae4bd0e7cd1be4c41c4e999", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-0.052, 0.0, -0.052], "max": [0.052, 0.24, 0.052]},
+  "footprint": [
+    [0.0407, 0.0235],
+    [0.0235, 0.0407],
+    [0.0, 0.047],
+    [-0.0235, 0.0407],
+    [-0.0407, 0.0235],
+    [-0.047, 0.0],
+    [-0.0407, -0.0235],
+    [-0.0235, -0.0407],
+    [0.0, -0.047],
+    [0.0235, -0.0407],
+    [0.0407, -0.0235],
+    [0.047, 0.0]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "hautakynttila_lod0.glb", "triangles": 94, "sha256": "19254941a9440c0198a4ba66c5f474f5bf0e26c5bd2a1b699fcb9b8fa82ea832"},
+    {"file": "hautakynttila_lod1.glb", "triangles": 30, "sha256": "341a0c8186c0964347d2d848134a914ba410e5451462828dc7b0feb9fb06e6cd"},
+    {"file": "hautakynttila_lod2.glb", "triangles": 22, "sha256": "9d07efa90a0c342d21880dc21aef30da2b34eb41d5e7eacb44797f7623ed8cb5"},
+    {"file": "hautakynttila_lod3.glb", "triangles": 14, "sha256": "d634deb42476658bb44763bc609fdb48aa4a7532e726f00b30e4109b593ec0c0"}
+  ],
+  "textures": {
+    "orm": {"file": "hautakynttila_orm.png", "sha256": "bd6fee80ee3778c6bf4bb7e69618ca1c963acb9f75e3eee9b3133cfc765e19f7"},
+    "normal": {"file": "hautakynttila_normal.png", "sha256": "d11be3e5d1cd3f517b005ff263d6000f1d68ef8c5378c13df3fb321511e25513"},
+    "emission": {"file": "hautakynttila_emission.png", "sha256": "d8785bd59be92166db78af3cfadb90438b3bd1fd0c1a960c981cf6d50a304297"}
+  },
+  "variants": [
+    {"id": "white", "albedo": "hautakynttila_albedo_white.png", "sha256": "438819a30a70c2b512e02fab7fd2126647259a9f7c3e33a80805b91b5da17b70"}
+  ],
+  "default_variant": "white",
+  "preview": {"file": "../preview.png", "sha256": "e120030137625cee7dafd3f2d79a76d94741811954271deeebc49e132185a797"},
+  "hero": false
+}
