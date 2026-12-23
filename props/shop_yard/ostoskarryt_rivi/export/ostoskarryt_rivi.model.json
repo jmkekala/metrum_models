@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "ostoskarryt_rivi",
+  "path": "props/shop_yard/ostoskarryt_rivi",
+  "source": {"commit": "b4109b51e40a0bc7a72fdecb1325de19116cadc1", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-0.3, 0.0, -1.085], "max": [0.3, 1.0, 1.085]},
+  "footprint": [
+    [-0.295, -0.985],
+    [0.295, -0.985],
+    [0.295, 1.015],
+    [-0.295, 1.015]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "ostoskarryt_rivi_lod0.glb", "triangles": 800, "sha256": "2f2e53782c8ecf65bc48b18c6bfd7b5eb31f5aac3eb1d5837405314b739e159b"},
+    {"file": "ostoskarryt_rivi_lod1.glb", "triangles": 196, "sha256": "8284b6e0858f814c2077bad6b973b8685f455d52f7bade22206063b463379b88"},
+    {"file": "ostoskarryt_rivi_lod2.glb", "triangles": 140, "sha256": "1d300433793c9deb0d995dc085b8c6d515e0dc952add09f6c75330d41143cb0f"}
+  ],
+  "textures": {
+    "orm": {"file": "ostoskarryt_rivi_orm.png", "sha256": "886e5c1daa8647e5f051812aaa0339ab10576a4edceb0f42e7b3ade41592bab6"},
+    "normal": {"file": "ostoskarryt_rivi_normal.png", "sha256": "ffdc126283a0c22b0c11e2304500afb03cab80daa150cf09ac128593a3b870e0"}
+  },
+  "variants": [
+    {"id": "green_handle", "albedo": "ostoskarryt_rivi_albedo_green_handle.png", "sha256": "526c7e1bcd29741a197833a31938a29ef7a719b1e6b9e01f5a9f76115769dba4"},
+    {"id": "grey_handle", "albedo": "ostoskarryt_rivi_albedo_grey_handle.png", "sha256": "1b231509f1fd48b57035f548b81c0ae52fe9c5b6c748b13fc24f17220096e9c0"}
+  ],
+  "default_variant": "green_handle",
+  "preview": {"file": "../preview.png", "sha256": "eadbaabcf463f780453dc7546c0c41bd0eb20112890b0e76263a3a5dcfb4af3c"},
+  "hero": false
+}

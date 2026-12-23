@@ -1,0 +1,33 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "pahvipaalain",
+  "path": "props/shop_yard/pahvipaalain",
+  "source": {"commit": "b4109b51e40a0bc7a72fdecb1325de19116cadc1", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-0.775, 0.0, -0.55], "max": [0.775, 2.45, 0.55]},
+  "footprint": [
+    [-0.62, -0.544],
+    [0.62, -0.544],
+    [0.62, 0.53],
+    [-0.62, 0.53]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "pahvipaalain_lod0.glb", "triangles": 232, "sha256": "3ebc26d97cb08bbd57989e7639bacd3ee2e5e2deed5e90e15e7bbca7ffa12419"},
+    {"file": "pahvipaalain_lod1.glb", "triangles": 140, "sha256": "d60a95ecea8a7cae417541f1c2d1eef71afd30aee216eab250870c8ca7b67533"},
+    {"file": "pahvipaalain_lod2.glb", "triangles": 104, "sha256": "86d54138493ea8c32a90b63843a6c8022390db1cbdb27721575605bd0c4ad651"}
+  ],
+  "textures": {
+    "orm": {"file": "pahvipaalain_orm.png", "sha256": "dd2132960aebf87c86886f0bc42ba815c491839add5f8e207da492271a3c3f13"},
+    "normal": {"file": "pahvipaalain_normal.png", "sha256": "cfefc6f9a14e173c34cb04e41921717dced66de043042f8d8747cebc54968218"}
+  },
+  "variants": [
+    {"id": "green_grey", "albedo": "pahvipaalain_albedo_green_grey.png", "sha256": "6bebeb80428a7114bbcbcf1dba3397f85cb5ac35e1979ed38a63c93530b8f8f2"}
+  ],
+  "default_variant": "green_grey",
+  "preview": {"file": "../preview.png", "sha256": "4d870ab0b77008ed6fcf331caaa99c6306eea8a9bc5f7d14e3fbfa694dd1eb4a"},
+  "hero": false
+}

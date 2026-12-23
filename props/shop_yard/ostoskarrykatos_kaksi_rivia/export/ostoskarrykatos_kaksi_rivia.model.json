@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "ostoskarrykatos_kaksi_rivia",
+  "path": "props/shop_yard/ostoskarrykatos_kaksi_rivia",
+  "source": {"commit": "b4109b51e40a0bc7a72fdecb1325de19116cadc1", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-0.875, 0.0, -2.475], "max": [0.875, 2.35, 2.475]},
+  "footprint": [
+    [-0.8435, -2.4325],
+    [0.8435, -2.4325],
+    [0.8435, 2.4325],
+    [-0.8435, 2.4325]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "ostoskarrykatos_kaksi_rivia_lod0.glb", "triangles": 776, "sha256": "8a760751ceada1a686defc74c9ee48dd1d47dffce4f2181f90c40dcdef4488da"},
+    {"file": "ostoskarrykatos_kaksi_rivia_lod1.glb", "triangles": 200, "sha256": "a01fe71fd4cd6e6cf27e2f4fd23fad9d4e86a3169126d33e4460963fb38dd3e7"},
+    {"file": "ostoskarrykatos_kaksi_rivia_lod2.glb", "triangles": 128, "sha256": "2ec835d40f00bcecd0e109bc15c8b74e4280ddc367306bec057097c80aea03cf"}
+  ],
+  "textures": {
+    "orm": {"file": "ostoskarrykatos_kaksi_rivia_orm.png", "sha256": "886e5c1daa8647e5f051812aaa0339ab10576a4edceb0f42e7b3ade41592bab6"},
+    "normal": {"file": "ostoskarrykatos_kaksi_rivia_normal.png", "sha256": "ffdc126283a0c22b0c11e2304500afb03cab80daa150cf09ac128593a3b870e0"}
+  },
+  "variants": [
+    {"id": "anthracite", "albedo": "ostoskarrykatos_kaksi_rivia_albedo_anthracite.png", "sha256": "526c7e1bcd29741a197833a31938a29ef7a719b1e6b9e01f5a9f76115769dba4"},
+    {"id": "aluminium", "albedo": "ostoskarrykatos_kaksi_rivia_albedo_aluminium.png", "sha256": "fc3104071f8d46a20f0679ec157eb0dc50d9a14ca10c65ad9e0a232fe090c443"}
+  ],
+  "default_variant": "anthracite",
+  "preview": {"file": "../preview.png", "sha256": "79491a06118e8cb0c7d9e25a7bc4c0fd58191a630f47d63688b2c294b91165eb"},
+  "hero": false
+}
