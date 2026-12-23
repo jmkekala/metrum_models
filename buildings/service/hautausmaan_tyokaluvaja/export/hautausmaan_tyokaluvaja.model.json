@@ -3,7 +3,7 @@
   "version": 4,
   "name": "hautausmaan_tyokaluvaja",
   "path": "buildings/service/hautausmaan_tyokaluvaja",
-  "source": {"commit": "45386daad0e78995211c9db09f5c141245af6eaa", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "94a2814de0eb65b351c86bd3365ff0a2a6cd7bc4", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-2.85, 0.0, -3.3], "max": [2.85, 5.43, 3.3]},
   "footprint": [
