@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "ruumisauto",
   "path": "vehicles/van/ruumisauto",
-  "source": {"commit": "ba420fd11c84c6fcb60d81f9d79482a9366a00e3", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "4a496f0ec46303cbed4a7764409557f8f6a5e6c5", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.074, 0.0, -2.9], "max": [1.074, 1.881, 2.9]},
   "body": {
