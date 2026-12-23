@@ -3,7 +3,7 @@
   "version": 4,
   "name": "kiviaita_gate_right",
   "path": "props/boundary/kiviaita_gate_right",
-  "source": {"commit": "45386daad0e78995211c9db09f5c141245af6eaa", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "8f3ec1deed139a9579477ee30d85c3904a5fc248", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [0.0, 0.0, -0.364], "max": [1.76, 1.4, 0.16]},
   "footprint": [
