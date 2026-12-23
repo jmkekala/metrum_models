@@ -1,0 +1,48 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "hautausmaan_siunauskappeli",
+  "path": "buildings/service/hautausmaan_siunauskappeli",
+  "source": {"commit": "a481eabfda83004f7a8cddb4f304be6800490f48", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-4.65, 0.0, -9.2], "max": [4.65, 9.595, 9.2]},
+  "footprint": [
+    [-4.3, -2.4],
+    [-3.7, -2.4],
+    [-3.7, -8.9],
+    [3.7, -8.9],
+    [3.7, -2.4],
+    [4.3, -2.4],
+    [4.3, 8.0],
+    [-4.3, 8.0]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.15, "area_m2": 117.84}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "main", "kind": "entrance", "position": [0.0, 0.17, 8.0], "facing": [0.0, 0.0, 1.0], "width_m": 1.8, "height_m": 2.25, "floor_y_m": 0.17, "storey": 0, "main": true},
+    {"id": "garage", "kind": "vehicle", "position": [1.72, 0.0, -8.9], "facing": [0.0, 0.0, -1.0], "width_m": 2.6, "height_m": 2.4, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "service", "kind": "service", "position": [-2.2, 0.0, -8.9], "facing": [0.0, 0.0, -1.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "hautausmaan_siunauskappeli_lod0.glb", "triangles": 932, "sha256": "6418d0ad6c9f8d0c9ac0858bb26b256c4c61ae7ec389f53327888db1641955bd"},
+    {"file": "hautausmaan_siunauskappeli_lod1.glb", "triangles": 694, "sha256": "cb6533e596fb87c14860dfecc394103155dacce74ea14d538ab6bfb10344d958"},
+    {"file": "hautausmaan_siunauskappeli_lod2.glb", "triangles": 514, "sha256": "abe1f682238ee147813b0660b0770866d5f7e5617bd7f9584583d3b4e4a3a3ed"},
+    {"file": "hautausmaan_siunauskappeli_lod3.glb", "triangles": 252, "sha256": "c9d1abd8b6235c8173f6d2ce7cbc8f693a7723e2beb1abb3b5d0de6ba11da38e"}
+  ],
+  "textures": {
+    "orm": {"file": "hautausmaan_siunauskappeli_orm.png", "sha256": "33472d532f24a57ed32d2747153c6dc6cca7afca7f8aad312d9e4a7e27552e97"},
+    "normal": {"file": "hautausmaan_siunauskappeli_normal.png", "sha256": "70f24c9b643294509696b5c521599c44372233da648907e4bc8f90b7ab8a9268"},
+    "emission": {"file": "hautausmaan_siunauskappeli_emission.png", "sha256": "00fc2cf496559e5ef1660f20aac5e6ec464598fd16832372388fa45aa2fb2744"}
+  },
+  "variants": [
+    {"id": "white", "albedo": "hautausmaan_siunauskappeli_albedo_white.png", "sha256": "973034c2aa8f5f684ec4b72769fc36ca71a99880953b013ff069fb8177c7f259"},
+    {"id": "cream", "albedo": "hautausmaan_siunauskappeli_albedo_cream.png", "sha256": "fde741dda78725eeb4e33cba1a2716e355f8774c7d42175c40ccbd1afaa37042"},
+    {"id": "pale_apricot", "albedo": "hautausmaan_siunauskappeli_albedo_pale_apricot.png", "sha256": "2bf4e9c05238a934b6ae41859efb84e70be2918c03f6b6eeb91ae3273cccab52"},
+    {"id": "light_grey", "albedo": "hautausmaan_siunauskappeli_albedo_light_grey.png", "sha256": "82cb9f7a94bb5763feb289da87f676bbea4085a8988442df9aaacb0a24715605"}
+  ],
+  "default_variant": "white",
+  "preview": {"file": "../preview.png", "sha256": "5141c8bc62836725fe201dec073ef651bbd391eb176351c76a4efd1cebc1ebcf"},
+  "hero": false
+}
