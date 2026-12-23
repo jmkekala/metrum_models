@@ -3,7 +3,7 @@
   "version": 4,
   "name": "romulokero_betoniharkko",
   "path": "buildings/industrial/romulokero_betoniharkko",
-  "source": {"commit": "cdaa7eeabc7886f184c119fe114c22ddec99e575", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "50b24f06e1135fb2b9a498a904fb2042381f8d5a", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-4.0, 0.0, -3.2], "max": [4.0, 2.4, 3.2]},
   "footprint": [
