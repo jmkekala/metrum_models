@@ -1,0 +1,57 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "yliopisto_tiilisiivet_lasihalli",
+  "path": "buildings/service/yliopisto_tiilisiivet_lasihalli",
+  "source": {"commit": "98103a993a131ad0e7d959ebcbcae63b1ddaf18b", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-27.05, 0.0, -12.44], "max": [27.05, 18.2114, 12.44]},
+  "footprint": [
+    [-27.0, -11.61],
+    [-5.5, -11.61],
+    [-5.5, -11.11],
+    [7.5, -11.11],
+    [7.5, -11.61],
+    [27.0, -11.61],
+    [27.0, 12.39],
+    [7.5, 12.39],
+    [7.5, 9.99],
+    [-5.5, 9.99],
+    [-5.5, 12.39],
+    [-27.0, 12.39]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 1250.5},
+    {"floor_y_m": 3.9062, "area_m2": 1258.3},
+    {"floor_y_m": 7.1875, "area_m2": 1268.05},
+    {"floor_y_m": 10.4688, "area_m2": 1268.05}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [1.025, 0.0, 9.99], "facing": [0.0, 0.0, 1.0], "width_m": 1.8, "height_m": 2.2, "floor_y_m": 0.02, "storey": 0, "main": true},
+    {"id": "entrance_right", "kind": "entrance", "position": [4.225, 0.0, 9.99], "facing": [0.0, 0.0, 1.0], "width_m": 1.8, "height_m": 2.2, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "rear_left", "kind": "entrance", "position": [2.6, 0.0, -11.11], "facing": [0.0, 0.0, -1.0], "width_m": 1.8, "height_m": 2.2, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "rear_right", "kind": "entrance", "position": [-0.6, 0.0, -11.11], "facing": [0.0, 0.0, -1.0], "width_m": 1.8, "height_m": 2.2, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "exit_left", "kind": "service", "position": [-27.0, 0.0, 0.39], "facing": [-1.0, 0.0, 0.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false},
+    {"id": "exit_right", "kind": "service", "position": [27.0, 0.0, 0.39], "facing": [1.0, 0.0, 0.0], "width_m": 1.0, "height_m": 2.1, "floor_y_m": 0.02, "storey": 0, "main": false}
+  ],
+  "lods": [
+    {"file": "yliopisto_tiilisiivet_lasihalli_lod0.glb", "triangles": 5532, "sha256": "eb4dd641af6407a00fa1002ed1a6bd557e84423b0de264c12e18a8c133b2f05d"},
+    {"file": "yliopisto_tiilisiivet_lasihalli_lod1.glb", "triangles": 3968, "sha256": "9fdf71067467ffc705a8506af438b5d312c4fce46d31496ae59b9ddb4932a464"},
+    {"file": "yliopisto_tiilisiivet_lasihalli_lod2.glb", "triangles": 1282, "sha256": "f6a6d1470586589b8db25fc65d435f1a4a5d57e6a19049022ed91fca6930c530"},
+    {"file": "yliopisto_tiilisiivet_lasihalli_lod3.glb", "triangles": 496, "sha256": "94476fd887d318efc58ae8ec8d3fc63b7a3a261b6db18b795219ebe4d7afad27"}
+  ],
+  "textures": {
+    "orm": {"file": "yliopisto_tiilisiivet_lasihalli_orm.png", "sha256": "33f3031509740d658fa4a808298e9b0d751dab1784727ad5c01189cd30e9610b"},
+    "normal": {"file": "yliopisto_tiilisiivet_lasihalli_normal.png", "sha256": "7fcf28e8f7b4914d17eac0eb3f4abf75a1fd6a517143ecffb0b6c7e96816900f"},
+    "emission": {"file": "yliopisto_tiilisiivet_lasihalli_emission.png", "sha256": "8f05b15d9e4f70e5f358993ec3e9482788a58eefef1d9bdd20794d154009b8d3"}
+  },
+  "variants": [
+    {"id": "red_brown_brick", "albedo": "yliopisto_tiilisiivet_lasihalli_albedo_red_brown_brick.png", "sha256": "fd958204fd3f9b59e3811d8c00e45acdb0d1bbed37608f333185687ea3f7b9b4"},
+    {"id": "dark_brown_brick", "albedo": "yliopisto_tiilisiivet_lasihalli_albedo_dark_brown_brick.png", "sha256": "538d2e911d30c68230a34e091e1a25889c9c9805915629f9553cd513ed4105a2"},
+    {"id": "buff_brick", "albedo": "yliopisto_tiilisiivet_lasihalli_albedo_buff_brick.png", "sha256": "c12138a4bae8be759477aa68fb09ecd23d84af0d47cf67143ff6f0ab371ff0c1"}
+  ],
+  "default_variant": "red_brown_brick",
+  "preview": {"file": "../preview.png", "sha256": "b9db72bc0530e106d53889ba24078705dc1221addbd2d3385dbcfea041bf830c"},
+  "hero": false
+}
