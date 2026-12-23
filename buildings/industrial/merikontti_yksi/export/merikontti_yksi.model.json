@@ -1,0 +1,37 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "merikontti_yksi",
+  "path": "buildings/industrial/merikontti_yksi",
+  "source": {"commit": "8ad1bfae6e86cb9b8784b0b37018138fdb630fb7", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.219, 0.0, -3.029], "max": [1.219, 2.591, 3.029]},
+  "footprint": [
+    [-1.219, -3.029],
+    [1.219, -3.029],
+    [1.219, 3.029],
+    [-1.219, 3.029]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "merikontti_yksi_lod0.glb", "triangles": 1644, "sha256": "e2940658eaae6b4f9d1db7b33ee61fc182e0f68bad644c1e3baccf32b467f2f3"},
+    {"file": "merikontti_yksi_lod1.glb", "triangles": 1164, "sha256": "d255da592c92d984907ec46d7d2ad0999e6d3bb880763ad04a005285ae739c72"},
+    {"file": "merikontti_yksi_lod2.glb", "triangles": 76, "sha256": "e98043102a05ac229cd8314c965aff01be1db622820bd363c3c1c0c0e3c8b6d1"},
+    {"file": "merikontti_yksi_lod3.glb", "triangles": 12, "sha256": "d17fb6a2058acefe217432d0e85a7df5f7b23cc58539999bcd9e596f89c58748"}
+  ],
+  "textures": {
+    "orm": {"file": "merikontti_yksi_orm.png", "sha256": "bfce13075138f79eed04133e2db3521e28192fb0640b9c9ebebd7d800c8818df"},
+    "normal": {"file": "merikontti_yksi_normal.png", "sha256": "547d11818ec4472fe07823e1f9728f5b2e2335517634d4997fc7ce373d81e97f"}
+  },
+  "variants": [
+    {"id": "dull_blue", "albedo": "merikontti_yksi_albedo_dull_blue.png", "sha256": "6cfbb30b6db8cb1c00034a2b5369541a7ebe1c3beae1fce6d02a9fcd3a0b83d0"},
+    {"id": "rust_red", "albedo": "merikontti_yksi_albedo_rust_red.png", "sha256": "517ab406fa269450f8340fde600928c55ba2e26cac78acbc2d711ffb50da4928"},
+    {"id": "grey", "albedo": "merikontti_yksi_albedo_grey.png", "sha256": "a3284b5e4b510ad581144d66b5295f1759399469d01dcdc86021027121e048d6"},
+    {"id": "faded_green", "albedo": "merikontti_yksi_albedo_faded_green.png", "sha256": "2de1af657dd3df3eea90bc009d35cd6ac111f9e0ced7c780ba308007455a6bd2"}
+  ],
+  "default_variant": "dull_blue",
+  "preview": {"file": "../preview.png", "sha256": "079a2316ca1be94c7a1554223384221a13a13f809fa7b54b253d0db5d6df77c7"},
+  "hero": false
+}

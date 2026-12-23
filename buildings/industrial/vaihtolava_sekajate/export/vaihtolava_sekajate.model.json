@@ -1,0 +1,35 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "vaihtolava_sekajate",
+  "path": "buildings/industrial/vaihtolava_sekajate",
+  "source": {"commit": "8ad1bfae6e86cb9b8784b0b37018138fdb630fb7", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.25, 0.0, -3.05], "max": [1.25, 2.0994, 3.05]},
+  "footprint": [
+    [-1.25, -3.05],
+    [1.25, -3.05],
+    [1.25, 3.05],
+    [-1.25, 3.05]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "vaihtolava_sekajate_lod0.glb", "triangles": 3820, "sha256": "c697dd055ba5ae6c0eb30a0bd82c34acd62d02b5a01a3b95a1b338034a77e280"},
+    {"file": "vaihtolava_sekajate_lod1.glb", "triangles": 2338, "sha256": "38e1ec4885fbf82010e6ddfc453357b1f6cf1d5f32c578774d13d3792af93009"},
+    {"file": "vaihtolava_sekajate_lod2.glb", "triangles": 826, "sha256": "64c963e43b69464baadd7f026ee3f42e8edb6fbcf81c55b8907c62ea507f8dce"},
+    {"file": "vaihtolava_sekajate_lod3.glb", "triangles": 266, "sha256": "1e734b16df2949fc00dab438a813770a69231a30ea7c3cc75d18afc95404b921"}
+  ],
+  "textures": {
+    "orm": {"file": "vaihtolava_sekajate_orm.png", "sha256": "112e78433f327ef98e491110367641ec04c72721809de5f650bc4fe77fe87982"},
+    "normal": {"file": "vaihtolava_sekajate_normal.png", "sha256": "84cba3bdc3c955b44ddf6883a7a3f141515bac022e191f2c8fd9acc02e6f3715"}
+  },
+  "variants": [
+    {"id": "dull_green", "albedo": "vaihtolava_sekajate_albedo_dull_green.png", "sha256": "967b17d765c1048b544b0692a3e5338c6a8cf36b8d680302921fa90b2e449bd7"},
+    {"id": "dull_blue", "albedo": "vaihtolava_sekajate_albedo_dull_blue.png", "sha256": "91f6b0c5b0ee6a55e1260e9e0bb1f2aedac692a96b875ea66bdd4ab4b4d3834f"}
+  ],
+  "default_variant": "dull_green",
+  "preview": {"file": "../preview.png", "sha256": "8082f0432c7a39704e7296905967e9561a6378ebdc64171cefb7ef811ab9fc32"},
+  "hero": false
+}

@@ -1,0 +1,35 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "vaihtolava_metalliromu",
+  "path": "buildings/industrial/vaihtolava_metalliromu",
+  "source": {"commit": "8ad1bfae6e86cb9b8784b0b37018138fdb630fb7", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.25, 0.0, -3.05], "max": [1.25, 2.1987, 3.05]},
+  "footprint": [
+    [-1.25, -3.05],
+    [1.25, -3.05],
+    [1.25, 3.05],
+    [-1.25, 3.05]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "vaihtolava_metalliromu_lod0.glb", "triangles": 3706, "sha256": "175bff4206c6d5fa55cec538ced624da3d16e57b3f2fb6d10a5e23260b8b3b4c"},
+    {"file": "vaihtolava_metalliromu_lod1.glb", "triangles": 1834, "sha256": "d592821af00997cfeff4d12e08fa2ed7500aab6ab0cb39232316077a5d5ab883"},
+    {"file": "vaihtolava_metalliromu_lod2.glb", "triangles": 828, "sha256": "81620d40192142b4b30eab717fe5b2b10f4d8a512e5d7c39b56466d7b951ed9d"},
+    {"file": "vaihtolava_metalliromu_lod3.glb", "triangles": 290, "sha256": "c6f22f57a773955f3421b793a2ba03639d0bb1be81dd6f89a168d5e8d34e23b5"}
+  ],
+  "textures": {
+    "orm": {"file": "vaihtolava_metalliromu_orm.png", "sha256": "112e78433f327ef98e491110367641ec04c72721809de5f650bc4fe77fe87982"},
+    "normal": {"file": "vaihtolava_metalliromu_normal.png", "sha256": "84cba3bdc3c955b44ddf6883a7a3f141515bac022e191f2c8fd9acc02e6f3715"}
+  },
+  "variants": [
+    {"id": "dull_green", "albedo": "vaihtolava_metalliromu_albedo_dull_green.png", "sha256": "967b17d765c1048b544b0692a3e5338c6a8cf36b8d680302921fa90b2e449bd7"},
+    {"id": "dull_blue", "albedo": "vaihtolava_metalliromu_albedo_dull_blue.png", "sha256": "91f6b0c5b0ee6a55e1260e9e0bb1f2aedac692a96b875ea66bdd4ab4b4d3834f"}
+  ],
+  "default_variant": "dull_green",
+  "preview": {"file": "../preview.png", "sha256": "b577420c16addf78342a7bcff840538624ca0286c056a5958340f2110c3d6686"},
+  "hero": false
+}

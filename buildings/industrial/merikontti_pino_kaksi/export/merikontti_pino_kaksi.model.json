@@ -1,0 +1,36 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "merikontti_pino_kaksi",
+  "path": "buildings/industrial/merikontti_pino_kaksi",
+  "source": {"commit": "8ad1bfae6e86cb9b8784b0b37018138fdb630fb7", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-1.219, 0.0, -3.029], "max": [1.219, 5.184, 3.029]},
+  "footprint": [
+    [-1.219, -3.029],
+    [1.219, -3.029],
+    [1.219, 3.029],
+    [-1.219, 3.029]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "merikontti_pino_kaksi_lod0.glb", "triangles": 3288, "sha256": "cad9f2d775ea25651c11615c26da1ba39a75e30739de55c62ec4a3d0719f7adf"},
+    {"file": "merikontti_pino_kaksi_lod1.glb", "triangles": 2328, "sha256": "3c40e62fba7124c6752eb43d5cc2fce496ed1f8c607cb42d753f35d69ac6ec7e"},
+    {"file": "merikontti_pino_kaksi_lod2.glb", "triangles": 152, "sha256": "1bee94af535dc5fa6a851d4ebb7e334b3076549a39d6c5677e25c16fa054bfc8"},
+    {"file": "merikontti_pino_kaksi_lod3.glb", "triangles": 24, "sha256": "93b70af8889bad693059697dadb632b0275d00f157f601c19df3c0767bfbd2d7"}
+  ],
+  "textures": {
+    "orm": {"file": "merikontti_pino_kaksi_orm.png", "sha256": "bfce13075138f79eed04133e2db3521e28192fb0640b9c9ebebd7d800c8818df"},
+    "normal": {"file": "merikontti_pino_kaksi_normal.png", "sha256": "547d11818ec4472fe07823e1f9728f5b2e2335517634d4997fc7ce373d81e97f"}
+  },
+  "variants": [
+    {"id": "dull_blue_rust_red", "albedo": "merikontti_pino_kaksi_albedo_dull_blue_rust_red.png", "sha256": "6cfbb30b6db8cb1c00034a2b5369541a7ebe1c3beae1fce6d02a9fcd3a0b83d0"},
+    {"id": "rust_red_grey", "albedo": "merikontti_pino_kaksi_albedo_rust_red_grey.png", "sha256": "517ab406fa269450f8340fde600928c55ba2e26cac78acbc2d711ffb50da4928"},
+    {"id": "grey_faded_green", "albedo": "merikontti_pino_kaksi_albedo_grey_faded_green.png", "sha256": "a3284b5e4b510ad581144d66b5295f1759399469d01dcdc86021027121e048d6"}
+  ],
+  "default_variant": "dull_blue_rust_red",
+  "preview": {"file": "../preview.png", "sha256": "20e061665428fb4d653ae4f4be1b3ad00a628cecc68872e07359d9c3d5e5c40c"},
+  "hero": false
+}
