@@ -39,6 +39,12 @@ the side away from the opening. The line's joint plane there is JOINT_D from
 the pivot, inside the post, so a run ends in the post; the leaf lies along
 the yard face beyond it.
 
+The filler. An open gate takes 4.30 m of the line. The 0.70 m filler laid
+between one gate piece's joint plane and the next run makes that 5.00 m. Only
+its -X end carries the joint's picture, so that end meets the run and the +X
+end goes into the post: unturned beside the left gate piece, turned by 180
+degrees beside the right one.
+
 The stones. A window is WIN (5 m) of wall unfolded: up the front, over the
 top, down the back, V running on without a break, so a cap stone is one stone
 on all three. The mesh's crown follows the same cap stones (CAPS), which is
@@ -89,6 +95,8 @@ POST_W = 0.42
 POST_Y = 0.05               # the post's centre line, toward the yard
 POST_SHAFT, POST_H = 1.36, 1.40
 JOINT_D = 0.40              # the run's joint plane, from the opening's edge
+GATE_W = 3.50               # the opening, between the two pieces' pivots
+GATE_CELL = 5.00            # the line a gate takes with one filler beside it
 LEAF_W = 1.70
 LEAF_D = (0.06, 0.06 + LEAF_W)  # the leaf's two ends, from the opening's edge
 LEAF_Y0 = 0.325             # the leaf's wall side: rails, then pickets
@@ -312,6 +320,23 @@ class Run:
             raise ValueError("a run is whole windows of %.1f m" % WIN)
 
 
+class Filler(Run):
+    """A short run that makes a gate up to a whole cell: the first *length*
+    metres of one window. Its -X end is a joint plane like any other; at +X
+    the picture is cut, for the gate post, though the section is the joint's.
+    Turned by 180 degrees it serves the gate's other side."""
+
+    def __init__(self, length, window):
+        self.length = float(length)
+        self.windows = (window,)
+
+    def line(self):
+        """The crown's stations: the joint plane, the window's own as far as
+        they lie clear of the cut, and the cut, back at H."""
+        near = [(s, z) for s, z in stations(self.windows[0]) if s < self.length - 0.2]
+        return near + [(self.length, H)]
+
+
 class Corner:
     """The block pier, centred on the joint point it closes; no front."""
 
@@ -357,6 +382,11 @@ def check_layout(piece=None):
         p.append("the leaf does not clear the wall and the post")
     if LEAF_D[0] <= 0.0:
         p.append("the leaf enters the opening")
+    if isinstance(piece, Filler):
+        if abs(2 * JOINT_D + GATE_W + piece.length - GATE_CELL) > EPS:
+            p.append("the filler does not make the gate up to its cell")
+        if not EDGE_CAP + 0.2 < piece.length < WIN - EDGE_CAP:
+            p.append("the filler cuts a cap stone at a joint plane")
     rects = dict(R)
     for k, c in enumerate(WIN_C):
         rects["window%d" % k] = (WIN_X - WIN_BLEED, c - m(T_HALF) - FOOT_BLEED,
@@ -728,6 +758,32 @@ def run_solid(piece, level):
     return B
 
 
+def filler_solid(piece):
+    """The filler as one solid, run_solid()'s faces over its few stations;
+    the same on every tier, 28 triangles being the least that keeps the dip
+    at its cap joint."""
+    B = builder()
+    x0, k = -piece.length / 2.0, piece.windows[0]
+    blank = patch("blank")
+    rows = [[((x0 + s, y, z), (WIN_X + m(s), WIN_C[k] + m(t))) for y, z, t in section(zc)]
+            for s, zc in piece.line()]
+
+    def face(corners):
+        B.face([co for co, _ in corners], [uv for _, uv in corners])
+    first, last = rows[0], rows[-1]
+    face([first[0], last[0]] + [r[1] for r in reversed(rows)])          # front
+    face([last[5], first[5]] + [r[4] for r in rows])                    # back
+    for r, q in zip(rows, rows[1:]):
+        for j in (1, 2, 3):
+            face([r[j], q[j], q[j + 1], r[j + 1]])
+    B.face([first[0][0], first[5][0], last[5][0], last[0][0]], blank)
+    for row, s in ((first, -1.0), (last, 1.0)):
+        cos = [co for co, _ in row]
+        B.face(cos if s > 0 else list(reversed(cos)),
+               region("end", lambda co, s=s: HB + s * co.y + 0.0125, lambda co: co.z))
+    return B
+
+
 SQUARE = ((-1, -1), (1, -1), (1, 1), (-1, 1))
 
 
@@ -931,6 +987,8 @@ def pintle(x, z, level):
 
 
 def solids(piece, level):
+    if isinstance(piece, Filler):
+        return [filler_solid(piece)]
     if isinstance(piece, Run):
         return [run_solid(piece, level)]
     if isinstance(piece, Corner):
