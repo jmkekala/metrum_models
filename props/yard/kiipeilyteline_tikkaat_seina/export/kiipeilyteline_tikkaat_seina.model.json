@@ -1,0 +1,35 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "kiipeilyteline_tikkaat_seina",
+  "path": "props/yard/kiipeilyteline_tikkaat_seina",
+  "source": {"commit": "3cb7a0018afe81029df9796c959948b79cd65877", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-2.2282, 0.0, -0.605], "max": [2.2282, 2.3, 0.605]},
+  "footprint": [
+    [-2.2243, -0.4905],
+    [-1.3128, -0.586],
+    [2.2092, -0.586],
+    [2.2092, 0.586],
+    [-1.3128, 0.586],
+    [-2.2243, 0.4905]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "kiipeilyteline_tikkaat_seina_lod0.glb", "triangles": 768, "sha256": "92f8dfa8a8f402d7c226a291f30a819f9338e765adb827d032bbea1964359be7"},
+    {"file": "kiipeilyteline_tikkaat_seina_lod1.glb", "triangles": 196, "sha256": "f45a3151d5394fd0281b69760122dc991e4b1e0e3ae92276077cee3aedecb341"}
+  ],
+  "textures": {
+    "orm": {"file": "kiipeilyteline_tikkaat_seina_orm.png", "sha256": "c2b28cac1008129eaf9ba664094da105ff492ea533b8a821a7793c0b5c47d973"},
+    "normal": {"file": "kiipeilyteline_tikkaat_seina_normal.png", "sha256": "126812903ddd897c85a4d0fe71e2247607903fad518a1103414fc78364575732"}
+  },
+  "variants": [
+    {"id": "green", "albedo": "kiipeilyteline_tikkaat_seina_albedo_green.png", "sha256": "98ff0d1034355706bb486e5dae6aeba85873d8d6419b66994a598ee5764d1cbf"},
+    {"id": "blue", "albedo": "kiipeilyteline_tikkaat_seina_albedo_blue.png", "sha256": "740bdf46296c04739343165e972abfe192ae3810ea987ba43c3695a8a035e9cd"}
+  ],
+  "default_variant": "green",
+  "preview": {"file": "../preview.png", "sha256": "84991147793c28e3861686990f1cdcbbb0b0efadfbc74665f87974cbe63c7269"},
+  "hero": false
+}
