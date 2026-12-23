@@ -3,7 +3,7 @@
   "version": 4,
   "name": "vastapainotrukki_pysakoity",
   "path": "buildings/industrial/vastapainotrukki_pysakoity",
-  "source": {"commit": "dd6495cd4e407152730b9d54d8f235509eab19c5", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "f700b54d97efb71f644d1405f22d3c7674e79cae", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-0.595, 0.0, -1.8], "max": [0.595, 2.22, 1.8]},
   "footprint": [
