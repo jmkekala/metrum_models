@@ -132,7 +132,8 @@ budgets; style ambition never raises a ceiling.
   the consumer hangs under a building raised above a climbing street, and
   **yard pieces** (a grill shelter, a playhouse) that stand behind a
   house, and **shore pieces** (docks) that run out over the water from a
-  lakeside lot. Add signage, kiosks, shelters etc. only when work on them starts.
+  lakeside lot, and **cemetery pieces** (rows of graves, gravestones, a
+  grave candle, a water point) for a churchyard. Add signage, kiosks, shelters etc. only when work on them starts.
 - **Vehicles:** cars, vans, trucks and buses in `vehicles/`, with their own
   section. The animation scope is settled: no rig; the consumer spins and
   steers the wheels and lights the lamps from ids in the mesh. The towed
@@ -228,6 +229,8 @@ metrum_models/
       <asset_name>/           # as street_furniture/, plus the recommended _lod2.glb, a required _normal.png and the facts sidecar; a trampoline's or a football goal's net adds _cutout_albedo_<variant>.png and _cutout_orm.png
     shore/
       <asset_name>/           # as street_furniture/, plus _lod2.glb, _lod3.glb, a required _normal.png and the facts sidecar
+    cemetery/
+      <asset_name>/           # as shore/; a grave candle adds _emission.png
   vehicles/
     car/
       <asset_name>/
@@ -292,7 +295,7 @@ metrum_models/
 
 **Categories:** `residential/`, `commercial/`, `industrial/`, `service/`,
 `agricultural/` under `buildings/`; `street_furniture/`, `lighting/`,
-`boundary/`, `plinth/`, `yard/` and `shore/` under `props/`; the body classes `car/`, `van/`,
+`boundary/`, `plinth/`, `yard/`, `shore/` and `cemetery/` under `props/`; the body classes `car/`, `van/`,
 `truck/`, `bus/`, `timber_truck/`, `timber_dolly/`, `timber_trailer/`,
 `peat_truck/`, `peat_trailer/`, `tractor/`, `harvester_wagon/` and
 `wheel_loader/` under `vehicles/`, fixed by the class boxes (Vehicles);
@@ -532,7 +535,7 @@ behind the choice (Props).
 - **Facts sidecar:** every building ships `export/<asset_name>.model.json`,
   version 4, written by `asset_build`'s `write_facts()` from the `build.py`'s
   `facts()` (`scripts/model_facts.py` holds the schema; boundary, plinth,
-  yard and shore pieces write it too, Props, and plants, Vegetation; vehicles
+  yard, shore and cemetery pieces write it too, Props, and plants, Vegetation; vehicles
   write version 3, Vehicles).
   - It is in the frame of the exported `.glb` files: metres, `+Y` up, `+Z`
     front, origin at the pivot.
@@ -959,11 +962,11 @@ orientation, budgets and variants differ:
 - **Categories:** `street_furniture/` (benches, bins, bollards, mailboxes,
   planters), `lighting/` (lamp posts), `boundary/` (wall runs, piers,
   gates), `plinth/` (base-storey panels, posts, street doors), `yard/`
-  (back-yard pieces: a grill shelter, a playhouse, a trampoline) and
-  `shore/` (docks). Add more only when work starts.
+  (back-yard pieces: a grill shelter, a playhouse, a trampoline),
+  `shore/` (docks) and `cemetery/` (graves and what stands among them). Add more only when work starts.
 - **Pivot:** on the ground at the centre of the ground-contact footprint
   (a bench's feet, a lamp's base plate), or a mounted prop's attachment
-  point; not the plan bounds' centre (yard and shore pieces excepted, below).
+  point; not the plan bounds' centre (yard, shore and cemetery pieces excepted, below).
   Record it in `notes.md`. Every tier
   keeps `LOD0`'s pivot and plan bounds, the consumer's obstacle.
 - **Orientation:** front toward Blender `-Y` only for a genuinely asymmetric
@@ -1162,6 +1165,33 @@ orientation, budgets and variants differ:
   - 1–2 named variants, in the timber of the cottage they belong to.
   - They ship the buildings' facts sidecar, version 4, with no storeys,
     dwellings or doors; the footprint is the deck's plan outline.
+- **Cemetery pieces** furnish a churchyard, whose lot, paths and lawn are the
+  consumer's. Several hundred graves show at once, so a row is one light mesh:
+  - All four tiers, `LOD0`–`LOD3`. Provisional ceilings, no floors: `LOD0`
+    400, `LOD1` 150, `LOD2` 90, `LOD3` 60 (five plain closed boxes: the
+    stones of a row stay apart on every tier). A single stone or a grave
+    candle carries about a quarter of that at most. Texture 512; the normal
+    map is required, as the sidecar names it.
+  - **A row** is five graves side by side along `X`, the stones' faces toward
+    the front (Blender `-Y`), each with its low planting before it, on the
+    lawn: no ground plate. Its placement pitch, five grave widths, is stated
+    in `notes.md` under `Construction`, and nothing reaches past half of it
+    either side, so rows continue each other. Several rows of one family
+    differ in their stones, so that a field of them does not repeat visibly.
+  - **Single stones** are the family's own types, one asset each, on the
+    family's shared atlas.
+  - Pivot on the ground at the centre of `LOD0`'s plan bounds; every tier
+    keeps that pivot and those bounds.
+  - Plain Finnish types, checked against the 1.8 m figure: a low wide stone
+    about 0.6–0.9 m high, an upright one to about 1.5 m, an urn stone to
+    about 0.7 m, an older cross. No readable name, date or text and no
+    portrait: an inscription is faint strokes in the texture.
+  - Weathered and cared for: some lichen, no decay, no toppled stone.
+  - A grave candle is lit at night: its flame and cover in their own colour
+    in the emission mask, default off (Output Contract).
+  - 1–2 named variants.
+  - They ship the buildings' facts sidecar, version 4, with no storeys,
+    dwellings or doors; the footprint is the ground-contact outline.
 
 ## Vehicles
 
@@ -1859,6 +1889,7 @@ blender --background --python scripts/validate_asset.py -- props/boundary/tiilim
 blender --background --python scripts/validate_asset.py -- props/plinth/kivijalka_betoni_wall_4 prop_plinth
 blender --background --python scripts/validate_asset.py -- props/yard/grillikatos prop_yard
 blender --background --python scripts/validate_asset.py -- props/shore/your_asset prop_shore
+blender --background --python scripts/validate_asset.py -- props/cemetery/your_asset prop_cemetery
 blender --background --python scripts/validate_asset.py -- vehicles/car/your_asset vehicle_car
 blender --background --python scripts/validate_asset.py -- vehicles/timber_truck/puutavara_auto vehicle_timber_truck
 blender --background --python scripts/validate_asset.py -- vegetation/shrubs/punaherukka vegetation_shrub
@@ -1910,6 +1941,11 @@ root on the shore line with nothing landward of it, the pivot at the
 middle of the root, the 6–10 m reach, the pile feet, every tier's plan
 bounds and feet `LOD0`'s, and the version 4 sidecar with no storeys,
 dwellings or doors (Props).
+
+The cemetery class (`prop_cemetery`) takes four tiers and their ceilings,
+the pivot on the centre of `LOD0`'s plan bounds, every tier's plan bounds
+`LOD0`'s, and the version 4 sidecar with no storeys, dwellings or doors
+(Props).
 
 The vehicle classes (`vehicle_car`, `vehicle_van`, `vehicle_truck`,
 `vehicle_bus`, `vehicle_timber_truck`, `vehicle_timber_dolly`,
@@ -2027,9 +2063,9 @@ is exterior surface.
 - `LOD0`/`LOD1` present; optional `LOD2` cost and benefit recorded
   (boundary pieces: all four tiers, plan bounds equal, facts sidecar;
   plinth pieces: `LOD0` only; yard pieces: `LOD2` recommended, facts
-  sidecar; shore pieces: all four tiers, facts sidecar).
+  sidecar; shore and cemetery pieces: all four tiers, facts sidecar).
 - Small/medium/boundary triangle bands met; below-floor counts explained.
-- Pivot and plan bounds unchanged across tiers (a yard piece's pivot on
+- Pivot and plan bounds unchanged across tiers (a yard or cemetery piece's pivot on
   the plan bounds' centre, a shore piece's on the shore line); `-Y` front only for genuinely asymmetric
   props, verified on reimport.
 - Switch/cull distances and appearance reviewed at prop scale.
