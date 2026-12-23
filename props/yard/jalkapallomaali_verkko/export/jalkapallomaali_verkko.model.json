@@ -3,7 +3,7 @@
   "version": 4,
   "name": "jalkapallomaali_verkko",
   "path": "props/yard/jalkapallomaali_verkko",
-  "source": {"commit": "3cb7a0018afe81029df9796c959948b79cd65877", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "26c60a31fdbaa84c9292e5bc1d169bdb7b3c5e3d", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.58, 0.0, -0.515], "max": [1.58, 2.08, 0.515]},
   "footprint": [

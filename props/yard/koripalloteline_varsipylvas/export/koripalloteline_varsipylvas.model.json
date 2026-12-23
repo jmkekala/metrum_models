@@ -3,7 +3,7 @@
   "version": 4,
   "name": "koripalloteline_varsipylvas",
   "path": "props/yard/koripalloteline_varsipylvas",
-  "source": {"commit": "3cb7a0018afe81029df9796c959948b79cd65877", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "26c60a31fdbaa84c9292e5bc1d169bdb7b3c5e3d", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-0.9, 0.0, -1.066], "max": [0.9, 3.95, 1.066]},
   "footprint": [
