@@ -6,7 +6,8 @@ A straight run without piers, 5 m long.
 
 The low churchyard wall (*kiviaita*): grey natural granite, dry-stacked, 0.90 m
 high and 0.60 m thick with a slight batter, large stones low, flat ones on top,
-some lichen and a little moss. Quiet and cared for, not ruined. Five pieces:
+some lichen and a little moss. Quiet and cared for, not ruined. Six pieces, the 0.70 m filler
+`run_0_7m` beside a gate among them:
 two runs without piers (10 and 5 m), a squared block pier for corners and free
 ends, and the two sides of an open 3.50 m gate.
 
@@ -78,7 +79,7 @@ The single stones, their bellies and the open joints are texture and normal map;
 
 ## Texture set
 
-One 512 x 512 atlas at 64 texels/m, shared by all five pieces: painted once by `scripts/kiviaita.py export` and written into each piece's `export/` under its own name. Supersampling `atlas.SS` = 4; `atlas.pad()` last. This piece samples its 5 m window and the end region.
+One 512 x 512 atlas at 64 texels/m, shared by all six pieces: painted once by `scripts/kiviaita.py export` and written into each piece's `export/` under its own name. Supersampling `atlas.SS` = 4; `atlas.pad()` last. This piece samples its 5 m window and the end region.
 
 - **Three windows** of 5 m (320 px), one above another, each the wall's whole section unfolded: up the front, over the crown, down the back, so a cap stone is one stone on all three. Front and back of a window differ. Every window's stones at its two ends are the same, and the picture is painted 11 px past each joint plane, so filtering at a joint reads the neighbour's stones.
 - **Unique regions** in the column right of them: the pier's two faces, cap and cap edge, the post's two faces and top, a run's end. Above: the iron strip and two patches.
@@ -87,7 +88,7 @@ Relief for the normal map: a stone's belly 15 mm over its edge, the open joints 
 
 Mips: the test line rendered with whole-atlas mips 2, 3 and 4 at eye level, at the gate and from above. The stones soften to courses at mip 3 and to a mottled grey at mip 4; no gutter leak, no seam at the joint planes, and the wall and hewn granite keep their tone apart. Mip 4 falls on the wall beyond about 175 m. The iron strip stays dark at every level. The consumer's own filtering is pending.
 
-Unique textures per piece: 4 PNGs at 512 (2 albedo, ORM, normal), identical across the five pieces.
+Unique textures per piece: 4 PNGs at 512 (2 albedo, ORM, normal), identical across the six pieces.
 
 ## Variant list
 
