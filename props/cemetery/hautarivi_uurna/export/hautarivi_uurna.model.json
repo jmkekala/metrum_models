@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "hautarivi_uurna",
+  "path": "props/cemetery/hautarivi_uurna",
+  "source": {"commit": "1c35cf9b5da2b72c7c0feae60138457036bcd561", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-2.11, 0.0, -0.37], "max": [2.11, 0.6144, 0.37]},
+  "footprint": [
+    [-2.11, -0.37],
+    [2.11, -0.37],
+    [2.11, 0.37],
+    [-2.11, 0.37]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "hautarivi_uurna_lod0.glb", "triangles": 286, "sha256": "193522c55693dadfd0ad3083d8b341dd07df445f1ab90a88a4bf3bf0da2cf71b"},
+    {"file": "hautarivi_uurna_lod1.glb", "triangles": 90, "sha256": "14dae5713d14b880f3ea6768f2e99e41e5a3db9f98eb74cf16d3e8b84e524526"},
+    {"file": "hautarivi_uurna_lod2.glb", "triangles": 68, "sha256": "03e30c15bdb876ff975aabbde6f73e961346ab7400e049ec54fe3cfe3025f204"},
+    {"file": "hautarivi_uurna_lod3.glb", "triangles": 60, "sha256": "068ada74932b4fdcaf3fc0ec6027ea8f5734d8fb67a17d78a9d75248ae40a24d"}
+  ],
+  "textures": {
+    "orm": {"file": "hautarivi_uurna_orm.png", "sha256": "b03d392c75ffd12c2b8604a6c07ab4bc7aff85a49573165f85299dee075ae0f8"},
+    "normal": {"file": "hautarivi_uurna_normal.png", "sha256": "c0fa9b3ec5a2aae7dbe88dae081131f49102ee4cd8f889cb8b6a7f94ebd63929"}
+  },
+  "variants": [
+    {"id": "mixed_granite", "albedo": "hautarivi_uurna_albedo_mixed_granite.png", "sha256": "97c0198ddc6495742f6d9fe37f442ee5c13adf1982a01be28e46105435256ca9"}
+  ],
+  "default_variant": "mixed_granite",
+  "preview": {"file": "../preview.png", "sha256": "2b013c260e5c4d708649b18ee521a25c6c97864f9d1bf99fc8f040fedf9f547e"},
+  "hero": false
+}

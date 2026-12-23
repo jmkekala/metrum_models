@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "hautakivi_matala",
+  "path": "props/cemetery/hautakivi_matala",
+  "source": {"commit": "1c35cf9b5da2b72c7c0feae60138457036bcd561", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-0.52, 0.0, -0.345], "max": [0.52, 0.74, 0.345]},
+  "footprint": [
+    [-0.52, -0.345],
+    [0.52, -0.345],
+    [0.52, 0.345],
+    [-0.52, 0.345]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "hautakivi_matala_lod0.glb", "triangles": 68, "sha256": "7bff41c7b92f54c1938c375cf4ee2e895497ea5d838ea4939a9b769d6a50c218"},
+    {"file": "hautakivi_matala_lod1.glb", "triangles": 38, "sha256": "3a84231344ecf7af6df1744d8a668b087a1956ea90e1278aa905c1c851df9697"},
+    {"file": "hautakivi_matala_lod2.glb", "triangles": 20, "sha256": "c88c40dd1495e6da2e023b133a4449b1a6dfe3782fe71d56291b5b1d82a8a7d1"},
+    {"file": "hautakivi_matala_lod3.glb", "triangles": 14, "sha256": "d96a7cf44816f7a8831528805079e32a961e3f7bcc238382c3c98e5e2774e4bb"}
+  ],
+  "textures": {
+    "orm": {"file": "hautakivi_matala_orm.png", "sha256": "b03d392c75ffd12c2b8604a6c07ab4bc7aff85a49573165f85299dee075ae0f8"},
+    "normal": {"file": "hautakivi_matala_normal.png", "sha256": "c0fa9b3ec5a2aae7dbe88dae081131f49102ee4cd8f889cb8b6a7f94ebd63929"}
+  },
+  "variants": [
+    {"id": "mixed_granite", "albedo": "hautakivi_matala_albedo_mixed_granite.png", "sha256": "97c0198ddc6495742f6d9fe37f442ee5c13adf1982a01be28e46105435256ca9"}
+  ],
+  "default_variant": "mixed_granite",
+  "preview": {"file": "../preview.png", "sha256": "279983b22fa872346e9efcf5abb0365b1144a0eb955fc1dec51bbc33815c4786"},
+  "hero": false
+}
