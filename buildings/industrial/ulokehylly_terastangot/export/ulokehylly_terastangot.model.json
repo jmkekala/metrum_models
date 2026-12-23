@@ -3,7 +3,7 @@
   "version": 4,
   "name": "ulokehylly_terastangot",
   "path": "buildings/industrial/ulokehylly_terastangot",
-  "source": {"commit": "29263606c1b84e6ecd5e434a65186c6b26ce63da", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "621cc401a11fbd089280a854a517f8b955e6ed5b", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-3.0, 0.0, -0.75], "max": [3.0, 2.5, 0.75]},
   "footprint": [
