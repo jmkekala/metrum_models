@@ -1436,6 +1436,13 @@ vehicle rule but these. They are wider than a road lane: field and yard only.
   its own colour baked in the albedo, the wheels merged, the version 4
   sidecar with the footprint and no doors or storeys, unlit. Tractor and
   wagon are one coupled copy.
+- **A parked forklift** has no vehicle to be copied from: it is modelled
+  directly as a static asset in `buildings/industrial/`, under the same
+  contract as a parked copy. Forks down, no driver, and the gaps in its mast
+  and overhead guard real, not painted or cut out. Its name does not end in
+  `_pysakoity`, which means a copy made by `scripts/parked_copy.py`. A driven
+  forklift would need its own class, and a copy of it would then replace
+  this one. No other machine is modelled this way without the owner's word.
 
 ### Ids
 
