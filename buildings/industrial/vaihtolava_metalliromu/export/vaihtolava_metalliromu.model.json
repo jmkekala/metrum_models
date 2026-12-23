@@ -3,7 +3,7 @@
   "version": 4,
   "name": "vaihtolava_metalliromu",
   "path": "buildings/industrial/vaihtolava_metalliromu",
-  "source": {"commit": "5271b5770149dc3a25d2c72e03c13a6d91373c72", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "8ad1bfae6e86cb9b8784b0b37018138fdb630fb7", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.25, 0.0, -3.05], "max": [1.25, 2.1987, 3.05]},
   "footprint": [
