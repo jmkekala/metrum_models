@@ -53,9 +53,10 @@ floor_y_m and storey in every door. A plinth piece (props/plinth/) states one
 tier, no storeys and no dwellings, and its garage's vehicle door is not main
 (check()). Vehicles write version 3 with "kind": "vehicle"
 (compose_vehicle(), the helpers under "vehicles" below), a wheel loader
-version 5, which is version 3 with its joints. The versions are
+version 5, which is version 3 with its joints, and a forklift version 6, whose
+joints also slide. The versions are
 one sequence for the one schema (1 buildings, 2 and 3 vehicles, 4
-buildings, 5 a vehicle with joints), so a number names one document shape
+buildings, 5 and 6 a vehicle with joints), so a number names one document shape
 whatever its kind.
 dumps(), write() and check() take either kind; check() refuses any other
 version. A vehicle
@@ -1700,6 +1701,12 @@ VEHICLE_KEYS = ("schema", "version", "kind", "name", "path", "source", "license"
 JOINTED_KEYS = tuple(k for key in VEHICLE_KEYS
                      for k in ((key, "joints") if key == "coupling" else (key,)))
 JOINT_KEYS = ("part", "parent", "point", "axis", "min_deg", "max_deg", "carries")
+# Version 6 is version 5 with each joint's kind, "turn" or "slide", and a
+# slide's limits in metres along its axis, its degrees null (a turn's metres
+# null): a class with a sliding part (a forklift) and no other.
+SLIDING_VERSION = 6
+SLIDING_JOINT_KEYS = ("part", "parent", "kind", "point", "axis", "min_deg", "max_deg",
+                      "min_m", "max_m", "carries")
 BODY_KEYS = ("class", "length_m", "width_m", "width_mirrors_m", "height_m",
              "wheelbase_m", "front_overhang_m", "rear_overhang_m",
              "ground_clearance_m")
@@ -1770,7 +1777,10 @@ def glass_group(glass_id, area):
 def vehicle_schema(cls):
     """(version, keys) of a vehicle sidecar of body class *cls*."""
     import vehicle_ids as vi
-    if vi.CLASSES.get(cls, {}).get("joints"):
+    joints = vi.CLASSES.get(cls, {}).get("joints")
+    if joints and any(vi.MOVING[k]["kind"] == "slide" for k in joints):
+        return SLIDING_VERSION, JOINTED_KEYS
+    if joints:
         return JOINTED_VERSION, JOINTED_KEYS
     return VEHICLE_VERSION, VEHICLE_KEYS
 
@@ -1786,8 +1796,9 @@ def joint(part, point, min_deg, max_deg, axis=None):
     positive. The parent and the wheels carried are the class's. Give it to
     vehicle_build.Piece(..., joint=)."""
     import vehicle_ids as vi
-    if part not in vi.MOVING:
-        raise ValueError("part %r is not a moving part, %s" % (part, list(vi.MOVING)))
+    if part not in vi.MOVING or vi.MOVING[part]["kind"] != "turn":
+        raise ValueError("part %r is not a turning part, %s"
+                         % (part, [k for k, m in vi.MOVING.items() if m["kind"] == "turn"]))
     if axis is None:
         axis = vi.to_build(vi.MOVING[part]["axis"])
     return {"part": int(part), "point": tuple(float(c) for c in point),
@@ -1795,11 +1806,33 @@ def joint(part, point, min_deg, max_deg, axis=None):
             "min_deg": float(min_deg), "max_deg": float(max_deg)}
 
 
+def slide(part, point, max_m):
+    """One sliding joint, of a forklift's part *part* (vehicle_ids.MOVING: 13
+    the inner mast, 14 the fork carriage), build frame: a *point* of it on
+    the centre line and its travel straight up, 0 (the pose as built, forks
+    down) to *max_m* metres, over its parent's own. Give it to
+    vehicle_build.Piece(..., joint=)."""
+    import vehicle_ids as vi
+    if part not in vi.MOVING or vi.MOVING[part]["kind"] != "slide":
+        raise ValueError("part %r is not a sliding part, %s"
+                         % (part, [k for k, m in vi.MOVING.items() if m["kind"] == "slide"]))
+    return {"part": int(part), "point": tuple(float(c) for c in point),
+            "axis": tuple(float(c) for c in vi.to_build(vi.MOVING[part]["axis"])),
+            "min_m": 0.0, "max_m": float(max_m)}
+
+
 def joint_entry(j):
     """The sidecar's entry for a joint() record: the exported frame, with
     the class's parent and carried wheels."""
     import vehicle_ids as vi
     rule = vi.MOVING[j["part"]]
+    if rule["kind"] == "slide":
+        return {"part": j["part"], "parent": rule["parent"], "kind": "slide",
+                "point": [_r(c) for c in vi.to_gltf(j["point"])],
+                "axis": [_r(c) for c in vi.to_gltf(j["axis"])],
+                "min_deg": None, "max_deg": None,
+                "min_m": _r(j["min_m"]), "max_m": _r(j["max_m"]),
+                "carries": list(rule["carries"])}
     return {"part": j["part"], "parent": rule["parent"],
             "point": [_r(c) for c in vi.to_gltf(j["point"])],
             "axis": [_r(c) for c in vi.to_gltf(j["axis"])],
@@ -2219,7 +2252,8 @@ def _joints(doc, cls):
     keys, its parent and the wheels it carries the class's; its point on
     the centre line inside LOD0's bounds, the front frame's midway between
     the axles; its axis a unit vector along the part's own; its limits
-    about 0, the pose as exported, the front frame's the class's."""
+    about 0, the pose as exported, the front frame's the class's. A
+    forklift's slide up from 0, each by SLIDE_MAX at most."""
     import vehicle_ids as vi
     joints, want = doc["joints"], list(vi.CLASSES[cls]["joints"])
     if not isinstance(joints, list) or \
@@ -2233,8 +2267,9 @@ def _joints(doc, cls):
     for i, j in enumerate(joints):
         rule = vi.MOVING[j["part"]]
         what = "joints[%d] (%d, %s)" % (i, j["part"], rule["name"])
-        if tuple(j) != JOINT_KEYS:
-            problems.append("%s: keys %s, not %s" % (what, list(j), list(JOINT_KEYS)))
+        keys = SLIDING_JOINT_KEYS if vehicle_schema(cls)[0] == SLIDING_VERSION else JOINT_KEYS
+        if tuple(j) != keys:
+            problems.append("%s: keys %s, not %s" % (what, list(j), list(keys)))
             continue
         if j["parent"] != rule["parent"]:
             problems.append("%s: parent %r, not %d" % (what, j["parent"], rule["parent"]))
@@ -2260,6 +2295,19 @@ def _joints(doc, cls):
                             % (what, a, math.sqrt(sum(c * c for c in a))))
         elif abs(abs(sum(c * w for c, w in zip(a, rule["axis"]))) - 1.0) > 1e-6:
             problems.append("%s: axis %s is not along %s" % (what, a, list(rule["axis"])))
+        if keys is SLIDING_JOINT_KEYS and j["kind"] != rule["kind"]:
+            problems.append("%s: kind %r, not %r" % (what, j["kind"], rule["kind"]))
+            continue
+        if rule["kind"] == "slide":
+            if j["min_deg"] is not None or j["max_deg"] is not None:
+                problems.append("%s: a slide's min_deg and max_deg are null" % what)
+            if _vec(a) and any(abs(c - w) > 1e-6 for c, w in zip(a, rule["axis"])):
+                problems.append("%s: axis %s is not %s" % (what, a, list(rule["axis"])))
+            n, x = j["min_m"], j["max_m"]
+            if not (_number(n) and _number(x) and n == 0 and 0 < x <= vi.SLIDE_MAX):
+                problems.append("%s: min_m %r and max_m %r are not 0, the pose as exported, "
+                                "to at most %g" % (what, n, x, vi.SLIDE_MAX))
+            continue
         n, x = j["min_deg"], j["max_deg"]
         if not (_number(n) and _number(x) and -180 <= n <= 0 <= x <= 180 and n < x):
             problems.append("%s: min_deg %r and max_deg %r are not a range about 0, the "
@@ -2428,6 +2476,10 @@ def check_vehicle(doc, export_dir):
         problems.append("no wheel steers")
     if not steers and turning:
         problems.append("a %s's wheels do not steer: %s do" % (cls, turning))
+    if cls is not None and vi.CLASSES[cls]["steer_axle"] == "rear" and axles and \
+            [bool(a.get("steer")) for a in axles if isinstance(a, dict)] != \
+            [False] * (len(axles) - 1) + [True]:
+        problems.append("a %s steers by its rear axle alone" % cls)
 
     if doc["attributes"] != ATTRIBUTES:
         problems.append("attributes are %s, not %s" % (doc["attributes"], ATTRIBUTES))

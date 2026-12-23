@@ -279,14 +279,14 @@ def conform(B, tol=1e-6):
 
 
 class Piece:
-    """One piece of a tier: *role* body, mirror, wheel, load, or a wheel
-    loader's front_frame, arms or bucket; *part* the
+    """One piece of a tier: *role* body, mirror, wheel, load, a wheel
+    loader's front_frame, arms or bucket, or a forklift's mast or carriage; *part* the
     wheel's part id (1.., in sidecar order: the front axle first, left
     before right); a wheel's *centre* (build frame) is its object's origin
     and its builder is in that local frame; *steer* and *twin* as the
     sidecar's. A load piece (a timber unit's logs) takes part
     vehicle_ids.PART_LOAD by its role, and so does a loader's moving piece
-    its own (vehicle_ids.MOVING), with its *joint* (model_facts.joint()).
+    its own (vehicle_ids.MOVING), with its *joint* (model_facts.joint(), a forklift's model_facts.slide()).
     *src* is a Builder, a bmesh or an unlinked mesh object."""
 
     def __init__(self, role, src, part=0, centre=None, steer=False, twin=False,
@@ -1012,8 +1012,9 @@ class VehicleAsset(asset_build.Asset):
         return self._moved(level, turned)
 
     def pose(self, level, angles):
-        """Set a wheel loader's joints on tier *level*, in place: *angles* is
-        {part: degrees} from the pose as built, positive about each joint's
+        """Set a wheel loader's or a forklift's joints on tier *level*, in place:
+        *angles* is {part: degrees, or a slide's metres} from the pose as
+        built, positive about each joint's
         axis (model_facts.joint()) and inside its limits; a part not named
         stays at 0. What a part carries moves with it. Returns a function
         that puts the tier back. For previews and review renders only."""

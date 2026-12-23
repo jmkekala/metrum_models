@@ -20,7 +20,8 @@ owner's look and is never committed. It receives every frame as a PNG,
 settings and the frame list):
 
     views     side, front, rear and top (orthographic) and a three-quarter
-    steer     the front wheels turned +35 and -35 degrees, top and three-quarter
+    steer     the steering wheels turned as far as the class turns either way
+              (35 degrees; a forklift's rear ones 70), top and three-quarter
     lamps     each lamp group lit alone at night, from the front and the rear
     night     tail, low beam and brake together; the cabin (glass ids) lit
     ids       a false-colour view of the surface ids and wheel parts
@@ -95,7 +96,8 @@ TIER_FOV = 75.0
 FALSE = {"plain": (0.30, 0.30, 0.30), "paint": (0.75, 0.75, 0.72),
          "wheel": (0.10, 0.12, 0.35), "glass": (0.05, 0.55, 0.75),
          "load": (0.45, 0.28, 0.08), "front_frame": (0.55, 0.35, 0.05),
-         "arms": (0.35, 0.55, 0.10), "bucket": (0.50, 0.15, 0.45)}
+         "arms": (0.35, 0.55, 0.10), "bucket": (0.50, 0.15, 0.45),
+         "mast": (0.35, 0.55, 0.10), "carriage": (0.50, 0.15, 0.45)}
 TRAIN_POSES = (("straight", 0.0), ("turned_left", 1.0), ("turned_right", -1.0))
 FALSE_LAMP = {"red": (0.9, 0.05, 0.05), "amber": (1.0, 0.45, 0.0), "white": (1.0, 1.0, 0.85)}
 
@@ -574,15 +576,17 @@ def main(args):
         shot("noload_three_quarter.png", "without its load, three-quarter")
         show(0)
     # ---- steering
-    for angle in (35.0, -35.0) if any(w["steer"] for w in doc["wheels"]) else ():
+    most = vi.CLASSES[cls]["steer_deg"]
+    axle = vi.CLASSES[cls]["steer_axle"] or "front"
+    for angle in (most, -most) if any(w["steer"] for w in doc["wheels"]) else ():
         steer(angle)
         view(cam, "top", mid["top"], fit["top"])
-        shot("steer_%+d_top.png" % angle, "front wheels %+d deg (left turn +), top" % angle)
+        shot("steer_%+d_top.png" % angle, "%s wheels %+d deg (nose left +), top" % (axle, angle))
         view(cam, "persp", (0, yc - length / 4, height / 3), span, az=-30, el=12,
              dist=length * 1.2)
-        shot("steer_%+d_three_quarter.png" % angle, "front wheels %+d deg" % angle)
+        shot("steer_%+d_three_quarter.png" % angle, "%s wheels %+d deg" % (axle, angle))
     steer(0.0)
-    # ---- a wheel loader's joints at their limits
+    # ---- a wheel loader's joints at their limits, a forklift's lift
     joints = {j["part"]: j for j in doc.get("joints", ())}
     if joints:
         part0 = np.round(tiers[0]["color"][:, 0] * 255).astype(int)
@@ -593,6 +597,20 @@ def main(args):
             me0.vertices.foreach_set("co", pts.ravel())
             me0.update()
             return pts.min(axis=0), pts.max(axis=0)
+        slides = all(vi.MOVING[k]["kind"] == "slide" for k in joints)
+        if slides:
+            mast, fork = sorted(joints)
+            top = (joints[mast]["max_m"], joints[fork]["max_m"])
+            for a, b in ((0.0, top[1]), top):
+                p, q = posed({mast: a, fork: b})
+                view(cam, "side", (0, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2),
+                     ortho_fit(q[1] - p[1] + 0.4, q[2] - p[2] + 0.4))
+                shot("lift_mast_%.2f_carriage_%.2f.png" % (a, b),
+                     "mast %.2f m, carriage %.2f m, side" % (a, b))
+            view(cam, "persp", (0, (p[1] + q[1]) / 2, q[2] / 2), q[2] * 1.15, az=-35, el=18)
+            shot("lift_three_quarter.png", "forks at their highest, three-quarter")
+            posed({})
+    if joints and not slides:
         bend, arms, bucket = sorted(joints)
         for angle in (joints[bend]["max_deg"], joints[bend]["min_deg"]):
             a, b = posed({bend: angle})
@@ -643,6 +661,7 @@ def main(args):
     for face, az in (("front", -35), ("rear", 145)):
         view(cam, "persp", centre, span, az=az, el=20)
         shot("ids_%s.png" % face,
+             "ids: mast green, carriage purple, wheels blue (%s)" % face if joints and slides else
              "ids: frame orange, arms green, bucket purple, wheels blue (%s)" % face if joints else
              "ids: wheels blue, lamps in colour, glass cyan, paint light%s (%s)"
              % (", load brown" if bare else "", face))
