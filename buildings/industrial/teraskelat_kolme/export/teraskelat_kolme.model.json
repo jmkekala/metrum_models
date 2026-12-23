@@ -1,0 +1,35 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "teraskelat_kolme",
+  "path": "buildings/industrial/teraskelat_kolme",
+  "source": {"commit": "cdaa7eeabc7886f184c119fe114c22ddec99e575", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-2.95, 0.0, -0.9], "max": [2.95, 1.95, 0.9]},
+  "footprint": [
+    [-2.95, -0.9],
+    [2.95, -0.9],
+    [2.95, 0.9],
+    [-2.95, 0.9]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "teraskelat_kolme_lod0.glb", "triangles": 1768, "sha256": "2d0701f918ffdc372f76cd0dea0b5dc3e227e718b4c54faa68976f61b8be6921"},
+    {"file": "teraskelat_kolme_lod1.glb", "triangles": 808, "sha256": "098d184ca05e44b0c7daf46c1c0b22ea573aeb553a0832af3b187f0b30cde145"},
+    {"file": "teraskelat_kolme_lod2.glb", "triangles": 544, "sha256": "9f0d2aeeaa168aba37caf752935d9fc7e4c3a4ce3f15689d75887124ac4e7259"},
+    {"file": "teraskelat_kolme_lod3.glb", "triangles": 360, "sha256": "ee35623dbfa256f392802524f29fe38b9b88a7c7d04fa0954cccbcc89550bf10"}
+  ],
+  "textures": {
+    "orm": {"file": "teraskelat_kolme_orm.png", "sha256": "a40c7b8417d4c633933de878ae512ab31d4cad78eab98b09c612c3e0eb92b036"},
+    "normal": {"file": "teraskelat_kolme_normal.png", "sha256": "6681eaa6372260cd9c2ec27c06f5b53a4be742218284a3594409d5f07a9b262f"}
+  },
+  "variants": [
+    {"id": "mill_scale", "albedo": "teraskelat_kolme_albedo_mill_scale.png", "sha256": "4e692a443120cbb43ee6b45e6366fd43c2ea6f3ed562af97af371ab0b886d36e"},
+    {"id": "light_rust", "albedo": "teraskelat_kolme_albedo_light_rust.png", "sha256": "c2bba4227cc6678d7797b31954541e8b2f1c3a120454abed33f81ec9a75bc0da"}
+  ],
+  "default_variant": "mill_scale",
+  "preview": {"file": "../preview.png", "sha256": "250201c78bfc23765d2076e1ed603609858a4b970f907c686202389b0b32bb8e"},
+  "hero": false
+}
