@@ -1,0 +1,42 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "hautausmaan_tyokaluvaja",
+  "path": "buildings/service/hautausmaan_tyokaluvaja",
+  "source": {"commit": "94a2814de0eb65b351c86bd3365ff0a2a6cd7bc4", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-2.85, 0.0, -3.3], "max": [2.85, 5.43, 3.3]},
+  "footprint": [
+    [-2.5, -3.0],
+    [2.5, -3.0],
+    [2.5, 3.0],
+    [-2.5, 3.0]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.0, "area_m2": 23.76}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "doors", "kind": "entrance", "position": [0.0, 0.0, 3.0], "facing": [0.0, 0.0, 1.0], "width_m": 1.9, "height_m": 2.15, "floor_y_m": 0.02, "storey": 0, "main": true}
+  ],
+  "lods": [
+    {"file": "hautausmaan_tyokaluvaja_lod0.glb", "triangles": 300, "sha256": "96e35531c4196f9df125811b29808644273313a18c5a1f8f73089341cf4b841c"},
+    {"file": "hautausmaan_tyokaluvaja_lod1.glb", "triangles": 260, "sha256": "fcc452e0cc9a75e2a1fe294598e494dd64a97b918b3efe4d30f98febcfc130e0"},
+    {"file": "hautausmaan_tyokaluvaja_lod2.glb", "triangles": 180, "sha256": "144a64244a54e340ca6c952bda909ae5eee65ede357d70a9d9f50db2e9a058f4"},
+    {"file": "hautausmaan_tyokaluvaja_lod3.glb", "triangles": 100, "sha256": "20bd760e821ffdf298f78fdd4d641b2a289a5dda2bbce6d1f26d97fb6c9a52fa"}
+  ],
+  "textures": {
+    "orm": {"file": "hautausmaan_tyokaluvaja_orm.png", "sha256": "1b4411e9db8f1df0eedd2fb829cbced30d37d212883bda4e8150918e6aa9c0c4"},
+    "normal": {"file": "hautausmaan_tyokaluvaja_normal.png", "sha256": "0a21299a322b1960c023a75deef118dce83e8a6894a398923cc2d800abc1a5f3"},
+    "emission": {"file": "hautausmaan_tyokaluvaja_emission.png", "sha256": "cd0e45249c56c2581cfcee6c27f2ce0ba852e4f85dad791910f2d0305cfbdc94"}
+  },
+  "variants": [
+    {"id": "white", "albedo": "hautausmaan_tyokaluvaja_albedo_white.png", "sha256": "2734b212e65c2fa780343dd33925f9d65de27244c33953649b1d125b0b278ae8"},
+    {"id": "cream", "albedo": "hautausmaan_tyokaluvaja_albedo_cream.png", "sha256": "5be5e3a9f8575e93b7d78d6a3503f637e54bc43fa8c9c037c1dea54607f4dc48"},
+    {"id": "pale_apricot", "albedo": "hautausmaan_tyokaluvaja_albedo_pale_apricot.png", "sha256": "5ee3befeef90447933b454ea37719f1e0a28f5e455feb1f4d9baad5c9b00eafe"},
+    {"id": "light_grey", "albedo": "hautausmaan_tyokaluvaja_albedo_light_grey.png", "sha256": "a98fa8aa1819bf100a4dfa6049fe0bd6bf54c712274d4431485472e4ab4f6649"}
+  ],
+  "default_variant": "white",
+  "preview": {"file": "../preview.png", "sha256": "17e7b703b555f32958d731279bac05764abed572eb66fc2711eb980cb346b3c1"},
+  "hero": false
+}
