@@ -225,7 +225,7 @@ metrum_models/
     plinth/
       <asset_name>/           # as street_furniture/ but _lod0.glb only, plus _normal.png, _emission.png on glazed pieces and the facts sidecar
     yard/
-      <asset_name>/           # as street_furniture/, plus the recommended _lod2.glb, a required _normal.png and the facts sidecar; a trampoline's net adds _cutout_albedo_<variant>.png and _cutout_orm.png
+      <asset_name>/           # as street_furniture/, plus the recommended _lod2.glb, a required _normal.png and the facts sidecar; a trampoline's or a football goal's net adds _cutout_albedo_<variant>.png and _cutout_orm.png
     shore/
       <asset_name>/           # as street_furniture/, plus _lod2.glb, _lod3.glb, a required _normal.png and the facts sidecar
   vehicles/
@@ -849,7 +849,8 @@ loss of white corner boards, dark windows or another dominant colour.
 - **Cutouts** (an alpha-tested see-through surface) need the owner's
   approval per asset, recorded in `notes.md` and in `validate_asset.py`'s
   `CUTOUT_APPROVED`: so far the chain-link fence's mesh
-  (`props/boundary/verkkoaita_*`), a trampoline's net (2026-12-09) and,
+  (`props/boundary/verkkoaita_*`), a trampoline's net (2026-12-09),
+  a football goal's net (`props/yard/jalkapallomaali_verkko`, 2026-12-23) and,
   as a class, `vegetation/` (2026-12-10; Vegetation). Everything else on such an asset
   stays opaque.
   - glTF `alphaMode` `MASK`, never `BLEND`: no sorting, and depth and
