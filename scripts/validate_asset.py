@@ -29,6 +29,9 @@ against the yard ceilings with an optional LOD2 and a version 4 sidecar: its
 pivot on the ground at the centre of LOD0's plan bounds, every tier's plan
 bounds LOD0's, and no storeys or dwellings in the sidecar.
 
+The shop yard class (prop_shop_yard, props/shop_yard/<name>) checks a shop's or
+a works' yard piece as a yard piece, but with no doors in the sidecar.
+
 The shore class (prop_shore, props/shore/<name>) checks a dock: four tiers
 under their ceilings, the pivot on the shore line at the middle of the dock's
 root, nothing on the landward side of it, the length out over the water, the
@@ -97,6 +100,10 @@ BUDGETS = {
     # seen at house distances: ceilings only for LOD0 and LOD1, an optional
     # (recommended) LOD2 with no band yet, and a facts sidecar.
     ("prop_yard", False): ((None, 800), (None, 200), None),
+    # shop yard pieces (trolleys and their shelter, roll cages, pallets, a
+    # baler) stand at a shop, a works or a clinic: a yard piece's ceilings
+    # and sidecar (owner, 2026-12-23).
+    ("prop_shop_yard", False): ((None, 800), (None, 200), None),
     # shore pieces (docks) stand at a cottage's shore and are seen across
     # open water: four required tiers, provisional ceilings, a facts sidecar.
     ("prop_shore", False): ((None, 600), (None, 250), (None, 120), (None, 48)),
@@ -108,7 +115,8 @@ BUDGETS = {
 TEX_MAX = {("building", False): 1024, ("building", True): 2048,
            ("prop_small", False): 256, ("prop_medium", False): 512,
            ("prop_boundary", False): 512, ("prop_plinth", False): 1024,
-           ("prop_yard", False): 512, ("prop_shore", False): 512,
+           ("prop_yard", False): 512, ("prop_shop_yard", False): 512,
+           ("prop_shore", False): 512,
            ("prop_cemetery", False): 512}
 # Ceilings for one piece alone, by path, over its class's: the 10 m run of the
 # chain-link fence is four bays and four posts in one mesh, so it carries what
@@ -128,6 +136,9 @@ PLINTH_NIGHT = ("Glazing treatment", "Night lighting")   # a glazed role's notes
 # A yard piece: pivoted like a building, on the plan bounds' centre, and a
 # version 4 sidecar with no storeys or dwellings (CLAUDE.md, Props, Yard).
 YARD = "prop_yard"
+# A shop yard piece (CLAUDE.md, Props, Shop yard pieces): as a yard piece,
+# and it lists no doors.
+SHOP_YARD = "prop_shop_yard"
 # A cemetery piece (CLAUDE.md, Props, Cemetery pieces): pivoted and listed as
 # a yard piece, with four required tiers and no doors.
 CEMETERY = "prop_cemetery"
@@ -748,7 +759,7 @@ def check_tier(results, asset, adir, level, kind, hero, facts=None, plinth=None,
                         "stem base on the ground at the pivot: %d wood vertices below %.2f m, "
                         "the farthest %.3f m from it" % (len(low), model_facts.STEM_Y, far)
                         if far is not None else "no wood on the ground at the pivot"))
-    if kind in ("building", YARD, CEMETERY):
+    if kind in ("building", YARD, SHOP_YARD, CEMETERY):
         cx, cy = (min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0
         results.append((("PASS" if abs(cx) < 1e-2 and abs(cy) < 1e-2 else "FAIL"), tag,
                         "pivot centred on footprint: centre = (%.3f, %.3f)" % (cx, cy)))
@@ -1351,14 +1362,14 @@ def check_facts(results, asset, adir, hero, kind=None, role=None):
             results.append(("MANUAL", "facts", "the vegetation block (cells, keeps, switches) and "
                                                "the stems' footprint describe the plant as built"))
             return
-        if kind == CEMETERY and doc["doors"]:
-            results.append(("FAIL", "facts", "a cemetery piece lists no doors, not %d"
-                            % len(doc["doors"])))
-        if kind in (YARD, CEMETERY):
+        if kind in (SHOP_YARD, CEMETERY) and doc["doors"]:
+            results.append(("FAIL", "facts", "a %s piece lists no doors, not %d"
+                            % (kind[5:].replace("_", " "), len(doc["doors"]))))
+        if kind in (YARD, SHOP_YARD, CEMETERY):
             if doc["storeys"] or doc["dwellings"] != 0:
                 results.append(("FAIL", "facts", "a %s piece lists no storeys and no "
                                                  "dwellings, not %d and %r"
-                                % (kind.split("_")[1], len(doc["storeys"]),
+                                % (kind[5:].replace("_", " "), len(doc["storeys"]),
                                    doc["dwellings"])))
             results.append(("MANUAL", "facts", "%sthe footprint (the ground-contact "
                                                "outline) describe the piece as built"
@@ -1495,7 +1506,7 @@ def validate(adir, kind="building", hero=False):
     check_textures(results, asset, adir, kind, hero, cutout)
     if kind in FOUR_TIERS and kind not in (SHORE, CEMETERY):
         check_facts(results, asset, adir, hero)
-    elif kind in (YARD, SHORE, CEMETERY) or kind in VEGETATION_KINDS:
+    elif kind in (YARD, SHOP_YARD, SHORE, CEMETERY) or kind in VEGETATION_KINDS:
         check_facts(results, asset, adir, hero, kind)
     elif kind == PLINTH:
         check_facts(results, asset, adir, hero, kind, plinth["role"])
