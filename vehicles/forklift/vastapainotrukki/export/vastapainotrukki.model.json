@@ -1,0 +1,70 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 6,
+  "kind": "vehicle",
+  "name": "vastapainotrukki",
+  "path": "vehicles/forklift/vastapainotrukki",
+  "source": {"commit": "dd6495cd4e407152730b9d54d8f235509eab19c5", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-0.595, 0.0, -1.8], "max": [0.595, 2.22, 1.8]},
+  "body": {
+    "class": "forklift",
+    "length_m": 3.6,
+    "width_m": 1.19,
+    "width_mirrors_m": 1.19,
+    "height_m": 2.22,
+    "wheelbase_m": 1.7,
+    "front_overhang_m": 1.53,
+    "rear_overhang_m": 0.37,
+    "ground_clearance_m": 0.1
+  },
+  "axles": [
+    {"z": 0.27, "track_m": 0.965, "steer": false, "twin": false},
+    {"z": -1.43, "track_m": 0.96, "steer": true, "twin": false}
+  ],
+  "wheels": [
+    {"id": "front_left", "part": 1, "axle": 0, "side": "left", "centre": [0.4825, 0.295, 0.27], "radius_m": 0.295, "width_m": 0.225, "steer": false},
+    {"id": "front_right", "part": 2, "axle": 0, "side": "right", "centre": [-0.4825, 0.295, 0.27], "radius_m": 0.295, "width_m": 0.225, "steer": false},
+    {"id": "rear_left", "part": 3, "axle": 1, "side": "left", "centre": [0.48, 0.23, -1.43], "radius_m": 0.23, "width_m": 0.17, "steer": true},
+    {"id": "rear_right", "part": 4, "axle": 1, "side": "right", "centre": [-0.48, 0.23, -1.43], "radius_m": 0.23, "width_m": 0.17, "steer": true}
+  ],
+  "attributes": {"set": "COLOR_0", "r": "part", "g": "surface", "b": "paint", "version": 1},
+  "lamps": [
+    {"group": "tail_brake", "lamp": 3, "side": "left", "position": "rear", "colour": "red", "centre": [0.4775, 1.755, -1.21], "facing": [0.0, 0.0, -1.0], "width_m": 0.045, "height_m": 0.07},
+    {"group": "tail_brake", "lamp": 3, "side": "right", "position": "rear", "colour": "red", "centre": [-0.4775, 1.755, -1.21], "facing": [0.0, 0.0, -1.0], "width_m": 0.045, "height_m": 0.07},
+    {"group": "indicator_left", "lamp": 4, "side": "left", "position": "front", "colour": "amber", "centre": [0.535, 1.84, 0.4], "facing": [0.0, 0.0, 1.0], "width_m": 0.04, "height_m": 0.08},
+    {"group": "indicator_left", "lamp": 4, "side": "left", "position": "rear", "colour": "amber", "centre": [0.5325, 1.755, -1.21], "facing": [0.0, 0.0, -1.0], "width_m": 0.045, "height_m": 0.07},
+    {"group": "indicator_right", "lamp": 5, "side": "right", "position": "front", "colour": "amber", "centre": [-0.535, 1.84, 0.4], "facing": [0.0, 0.0, 1.0], "width_m": 0.04, "height_m": 0.08},
+    {"group": "indicator_right", "lamp": 5, "side": "right", "position": "rear", "colour": "amber", "centre": [-0.5325, 1.755, -1.21], "facing": [0.0, 0.0, -1.0], "width_m": 0.045, "height_m": 0.07},
+    {"group": "reverse", "lamp": 6, "side": "left", "position": "rear", "colour": "white", "centre": [0.425, 1.755, -1.21], "facing": [0.0, 0.0, -1.0], "width_m": 0.04, "height_m": 0.07},
+    {"group": "reverse", "lamp": 6, "side": "right", "position": "rear", "colour": "white", "centre": [-0.425, 1.755, -1.21], "facing": [0.0, 0.0, -1.0], "width_m": 0.04, "height_m": 0.07},
+    {"group": "low_beam", "lamp": 7, "side": "left", "position": "front", "colour": "white", "centre": [0.455, 1.84, 0.4], "facing": [0.0, 0.0, 1.0], "width_m": 0.1, "height_m": 0.08},
+    {"group": "low_beam", "lamp": 7, "side": "right", "position": "front", "colour": "white", "centre": [-0.455, 1.84, 0.4], "facing": [0.0, 0.0, 1.0], "width_m": 0.1, "height_m": 0.08},
+    {"group": "beacon", "lamp": 13, "side": "centre", "position": "roof", "colour": "amber", "centre": [0.0, 2.1964, -1.033], "facing": [0.0, 1.0, 0.0], "width_m": 0.0831, "height_m": 0.0831}
+  ],
+  "glass": [],
+  "cargo": null,
+  "doors": [],
+  "coupling": null,
+  "joints": [
+    {"part": 13, "parent": 0, "kind": "slide", "point": [0.0, 2.01, 0.481], "axis": [0.0, 1.0, 0.0], "min_deg": null, "max_deg": null, "min_m": 0.0, "max_m": 1.5, "carries": []},
+    {"part": 14, "parent": 13, "kind": "slide", "point": [0.0, 0.48, 0.659], "axis": [0.0, 1.0, 0.0], "min_deg": null, "max_deg": null, "min_m": 0.0, "max_m": 1.5, "carries": []}
+  ],
+  "interior": null,
+  "lods": [
+    {"file": "vastapainotrukki_lod0.glb", "triangles": 2336, "sha256": "559e42a688c73b8d14e4d3d93eb20d34e457b8560012ed42ead4d5367dc64e48", "wheel_parts": true, "lamp_ids": true, "glass_ids": false},
+    {"file": "vastapainotrukki_lod1.glb", "triangles": 1192, "sha256": "c5cc730aebb7a3e50ab6d7ee73394ab71503022cc3945a6d8e49cc09bf046458", "wheel_parts": true, "lamp_ids": true, "glass_ids": false},
+    {"file": "vastapainotrukki_lod2.glb", "triangles": 318, "sha256": "df8fae5ddd9e3ce365cc0213ea9ead92ee9930bfbb2bf370c8e6462be7e043ac", "wheel_parts": false, "lamp_ids": true, "glass_ids": false},
+    {"file": "vastapainotrukki_lod3.glb", "triangles": 60, "sha256": "7d8a3ac728fc0866b41c6a3f77125c4a6159c5b516e434c43210145aeedc2eb5", "wheel_parts": false, "lamp_ids": false, "glass_ids": false}
+  ],
+  "textures": {
+    "orm": {"file": "vastapainotrukki_orm.png", "sha256": "a42e7d7e52d0336f6912b8d791d6f6f0980f7eaa93aa3b0e64b71a9a7c7cefe9"},
+    "emission": {"file": "vastapainotrukki_emission.png", "sha256": "5cbc611890c84de529dc45396b7c5cd04a8427d2ceb4cc3007472085327679ae"},
+    "normal": {"file": "vastapainotrukki_normal.png", "sha256": "848492b5edf79533a49fd9ae1565ba61418f7013f9ed2e2704f9d41f4e94bf53"}
+  },
+  "variants": [
+    {"name": "plain", "albedo": {"file": "vastapainotrukki_albedo_plain.png", "sha256": "531c989181bb2f258e3ccbe061d1467c5492520e69acc18dc0781a36dfa32da5"}, "paint": true}
+  ],
+  "default_variant": "plain",
+  "preview": {"file": "preview.png", "sha256": "579ec8615859eb753bd15d2215e154c5bc592acbd988189c22c23b2c6a166535"}
+}
