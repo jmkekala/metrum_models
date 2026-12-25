@@ -3,7 +3,7 @@
   "version": 4,
   "name": "tienvarsipino_tukki_taysi",
   "path": "buildings/industrial/tienvarsipino_tukki_taysi",
-  "source": {"commit": "151b348936ef8d52aaa5291d5359811b8118ff25", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "608b654b626318a2ac7af7f472c3ef58a4fea839", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-3.15, 0.0, -2.55], "max": [3.15, 2.9493, 2.55]},
   "footprint": [
