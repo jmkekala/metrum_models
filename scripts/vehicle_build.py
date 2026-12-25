@@ -8,8 +8,9 @@ own objects with the origin at the wheel centre, the ids written as the
 FLOAT_COLOR corner attribute vehicle_ids.ID_ATTRIBUTE, one joined mesh and
 one material per tier, the checks the ids and the frame must pass before
 export, the measured facts (wheels, lamp lenses, glass areas, body block)
-for the version 3 sidecar (a wheel loader's 5), previews painted through the
-B channel, and wheels turned or a loader posed for review.
+for the version 3 sidecar (a wheel loader's and a forest machine's 5),
+previews painted through the B channel, and wheels turned or a loader or a
+forest machine posed for review.
 
     import vehicle_build as VB
     V = VB.VehicleAsset(ASSET, HERE, [("plain", True)], "plain", "car")
@@ -74,6 +75,12 @@ lamp or glass. From LOD2 they are body, as the wheels are:
 
 V.pose(level, {10: 40, 11: 30}) bends and lifts a tier for a review render
 and returns a function that puts it back, as V.steer() does.
+
+A forest machine (class harvester or forwarder) has five: its rear half
+("rear_frame", which carries wheels 5..8 and, alone among the parts, may
+carry lamp faces) and its crane, "crane_pillar", "main_boom", "outer_boom"
+and "head", each with its joint as a loader's. scripts/metsakone.py holds
+what the two machines share.
 
 Runs inside Blender only.
 """
@@ -280,7 +287,8 @@ def conform(B, tol=1e-6):
 
 class Piece:
     """One piece of a tier: *role* body, mirror, wheel, load, a wheel
-    loader's front_frame, arms or bucket, or a forklift's mast or carriage; *part* the
+    loader's front_frame, arms or bucket, a forklift's mast or carriage, or a
+    forest machine's rear_frame, crane_pillar, main_boom, outer_boom or head; *part* the
     wheel's part id (1.., in sidecar order: the front axle first, left
     before right); a wheel's *centre* (build frame) is its object's origin
     and its builder is in that local frame; *steer* and *twin* as the
@@ -363,10 +371,11 @@ def read_ids(me):
             np.round(first[:, 2]).astype(int), c)
 
 
-def ids_problems(me):
+def ids_problems(me, lamp_parts=()):
     """What the export would carry wrong: A = 1 everywhere, one R and one G
     (and B) per polygon, whole ids from the allowed sets, R = 0 and B = 0
-    where G is not 0, B 0 or 1, the load (R 9) unpainted. A join with an
+    where G is not 0 (a lamp may be on one of *lamp_parts*, a forest
+    machine's rear half), B 0 or 1, the load (R 9) unpainted. A join with an
     object that lacked the attribute shows as A = 0 there."""
     part, surf, paint, c = read_ids(me)
     problems = []
@@ -389,7 +398,8 @@ def ids_problems(me):
     bad_g = sorted(set(surf.tolist()) - {0} - set(vi.LAMP_IDS) - set(vi.GLASS_IDS))
     if bad_g:
         problems.append("surface ids outside 0, 1..16, 32..47: %s" % bad_g)
-    if np.any((surf != 0) & ((part != 0) | (paint != 0))):
+    on_part = np.isin(part, list(lamp_parts)) & np.isin(surf, list(vi.LAMP_IDS))
+    if np.any((surf != 0) & (((part != 0) & ~on_part) | (paint != 0))):
         problems.append("lamp or glass faces with a part or paint")
     stray = sorted(set(part.tolist()) - set(range(vi.MAX_WHEELS + 1)) - {vi.PART_LOAD}
                    - set(vi.MOVING))
@@ -823,7 +833,7 @@ class VehicleAsset(asset_build.Asset):
         bpy.context.scene.collection.objects.unlink(target)
         target.name = "{}_LOD{}".format(self.name, level)
         me.name = target.name + "_mesh"
-        problems = ids_problems(me)
+        problems = ids_problems(me, vi.LAMP_PARTS.get(cls, ()))
         if problems:
             raise ValueError("LOD%d ids:\n  %s" % (level, "\n  ".join(problems)))
         if len(me.color_attributes) != 1:
@@ -960,7 +970,8 @@ class VehicleAsset(asset_build.Asset):
         """Re-check every tier's ids, put the plain material back, then
         asset_build's export with the id attribute as exact COLOR_0 bytes."""
         for level in self.levels:
-            problems = ids_problems(self.lod(level).data)
+            problems = ids_problems(self.lod(level).data,
+                                    vi.LAMP_PARTS.get(self.body_class, ()))
             if problems:
                 raise ValueError("LOD%d ids:\n  %s" % (level, "\n  ".join(problems)))
         self.material()
@@ -1018,7 +1029,7 @@ class VehicleAsset(asset_build.Asset):
         axis (model_facts.joint()) and inside its limits; a part not named
         stays at 0. What a part carries moves with it. Returns a function
         that puts the tier back. For previews and review renders only."""
-        joints = [model_facts.joint_entry(j) for j in self.joints]
+        joints = [model_facts.joint_entry(j, self.body_class) for j in self.joints]
         return self._moved(level, lambda pts, part: vi.pose(pts, part, joints, angles))
 
     def _moved(self, level, move):

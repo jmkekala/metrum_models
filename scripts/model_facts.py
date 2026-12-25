@@ -1787,7 +1787,9 @@ def vehicle_schema(cls):
 
 def joint(part, point, min_deg, max_deg, axis=None):
     """One joint of a wheel loader's moving part *part* (vehicle_ids.MOVING:
-    10 the front frame, 11 the lifting arms, 12 the bucket), build frame:
+    10 the front frame, 11 the lifting arms, 12 the bucket) or a forest
+    machine's (15 the rear half, 16 the crane's pillar, both about the
+    vertical; 17 the main boom, 18 the outer boom, 19 the head), build frame:
     the *point* it turns about, on the centre line, and its limits in
     degrees from the pose as built, positive by the right-hand rule about
     *axis*. None takes the part's own: up for the front frame (positive: a
@@ -1821,11 +1823,12 @@ def slide(part, point, max_m):
             "min_m": 0.0, "max_m": float(max_m)}
 
 
-def joint_entry(j):
+def joint_entry(j, cls=None):
     """The sidecar's entry for a joint() record: the exported frame, with
-    the class's parent and carried wheels."""
+    the parent and the carried parts of body class *cls*
+    (vehicle_ids.moving())."""
     import vehicle_ids as vi
-    rule = vi.MOVING[j["part"]]
+    rule = vi.moving(j["part"], cls)
     if rule["kind"] == "slide":
         return {"part": j["part"], "parent": rule["parent"], "kind": "slide",
                 "point": [_r(c) for c in vi.to_gltf(j["point"])],
@@ -2060,7 +2063,7 @@ def compose_vehicle(name, here, variants, default_variant, levels, facts, blende
         "body": body, "axles": axles, "wheels": wheel_docs,
         "attributes": dict(ATTRIBUTES), "lamps": lamps, "glass": glass,
         "cargo": cargo, "doors": doors, "coupling": points,
-        "joints": [joint_entry(j) for j in sorted(joints, key=lambda j: j["part"])],
+        "joints": [joint_entry(j, cls) for j in sorted(joints, key=lambda j: j["part"])],
         "interior": facts.get("interior"),
         "lods": lods, "textures": textures,
         "variants": [{"name": v, "albedo": entry("%s_albedo_%s.png" % (name, v)),
@@ -2253,7 +2256,9 @@ def _joints(doc, cls):
     the centre line inside LOD0's bounds, the front frame's midway between
     the axles; its axis a unit vector along the part's own; its limits
     about 0, the pose as exported, the front frame's the class's. A
-    forklift's slide up from 0, each by SLIDE_MAX at most."""
+    forklift's slide up from 0, each by SLIDE_MAX at most. A forest
+    machine's rear half is held as a loader's front frame is; its parents and
+    carried parts are the class's own (vehicle_ids.moving())."""
     import vehicle_ids as vi
     joints, want = doc["joints"], list(vi.CLASSES[cls]["joints"])
     if not isinstance(joints, list) or \
@@ -2265,7 +2270,7 @@ def _joints(doc, cls):
     lo, hi = doc["bounds"]["min"], doc["bounds"]["max"]
     zs = [a["z"] for a in doc["axles"] if isinstance(a, dict) and _number(a.get("z"))]
     for i, j in enumerate(joints):
-        rule = vi.MOVING[j["part"]]
+        rule = vi.moving(j["part"], cls)
         what = "joints[%d] (%d, %s)" % (i, j["part"], rule["name"])
         keys = SLIDING_JOINT_KEYS if vehicle_schema(cls)[0] == SLIDING_VERSION else JOINT_KEYS
         if tuple(j) != keys:
@@ -2284,7 +2289,7 @@ def _joints(doc, cls):
                 problems.append("%s: point.x %s is off the centre line" % (what, p[0]))
             if any(c < l - GEOM_TOL or c > h + GEOM_TOL for c, l, h in zip(p, lo, hi)):
                 problems.append("%s: point %s is outside LOD0's bounds" % (what, p))
-            if j["part"] == vi.PART_BEND and zs and \
+            if j["part"] == vi.bend_part(cls) and zs and \
                     abs(p[2] - (zs[0] + zs[-1]) / 2.0) > AXLE_TOL:
                 problems.append("%s: point.z %s is not midway between the axles, %.4f"
                                 % (what, p[2], (zs[0] + zs[-1]) / 2.0))
@@ -2351,7 +2356,8 @@ def check_vehicle(doc, export_dir):
     there: its lamps and where they are, glass or none, the cargo, the
     coupling (_coupling()), a wheel's steer equal to its axle's and none
     steering where the class has none, the load part on a timber truck and
-    trailer, the moving parts on a wheel loader. Whether a lens lies on its faces is scripts/vehicle_checks.py's."""
+    trailer, the moving parts on a wheel loader, a forklift and a forest
+    machine. Whether a lens lies on its faces is scripts/vehicle_checks.py's."""
     import vehicle_ids as vi
     problems = []
     if not isinstance(doc, dict):

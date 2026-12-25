@@ -41,6 +41,14 @@ A wheel loader (CLAUDE.md, Off-road machines) adds:
               bucket at each pair of their limits, from the side, and with
               the arms at their highest, three-quarter
 
+A forest machine (a harvester, a forwarder) adds:
+
+    joints    bent to both limits, top and three-quarter; the crane through
+              its stated limits (the lift and the fold alone and together, the
+              head at its limits, slewed both ways folded and working), each
+              frame labelled with the parts the posed crane cuts into: pairs
+              no joint joins, and the ground
+
 A unit of a coupled train (vehicle_ids.TRAINS: the timber train, the peat
 train, the tractor with its wagon) adds:
 
@@ -97,7 +105,10 @@ FALSE = {"plain": (0.30, 0.30, 0.30), "paint": (0.75, 0.75, 0.72),
          "wheel": (0.10, 0.12, 0.35), "glass": (0.05, 0.55, 0.75),
          "load": (0.45, 0.28, 0.08), "front_frame": (0.55, 0.35, 0.05),
          "arms": (0.35, 0.55, 0.10), "bucket": (0.50, 0.15, 0.45),
-         "mast": (0.35, 0.55, 0.10), "carriage": (0.50, 0.15, 0.45)}
+         "mast": (0.35, 0.55, 0.10), "carriage": (0.50, 0.15, 0.45),
+         "rear_frame": (0.55, 0.35, 0.05), "crane_pillar": (0.35, 0.55, 0.10),
+         "main_boom": (0.50, 0.15, 0.45), "outer_boom": (0.15, 0.50, 0.45),
+         "head": (0.60, 0.50, 0.10)}
 TRAIN_POSES = (("straight", 0.0), ("turned_left", 1.0), ("turned_right", -1.0))
 FALSE_LAMP = {"red": (0.9, 0.05, 0.05), "amber": (1.0, 0.45, 0.0), "white": (1.0, 1.0, 0.85)}
 
@@ -610,8 +621,9 @@ def main(args):
             view(cam, "persp", (0, (p[1] + q[1]) / 2, q[2] / 2), q[2] * 1.15, az=-35, el=18)
             shot("lift_three_quarter.png", "forks at their highest, three-quarter")
             posed({})
+    forest = cls in vi.FOREST
     if joints and not slides:
-        bend, arms, bucket = sorted(joints)
+        bend = vi.bend_part(cls)
         for angle in (joints[bend]["max_deg"], joints[bend]["min_deg"]):
             a, b = posed({bend: angle})
             view(cam, "top", ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0),
@@ -619,6 +631,82 @@ def main(args):
             shot("bend_%+.0f_top.png" % angle, "bent %+.0f deg, top" % angle)
             view(cam, "persp", centre, span, az=-60 if angle > 0 else 60, el=25)
             shot("bend_%+.0f_three_quarter.png" % angle, "bent %+.0f deg" % angle)
+        posed({})
+    if joints and forest:
+        # the crane through its stated limits: the lift and the fold alone and
+        # together, the head hanging plumb where its joint allows, then
+        # slewed; each frame says what the posed crane cuts into
+        from mathutils.bvhtree import BVHTree
+        pillar, main, outer, tool = (k for k in sorted(joints) if k != bend)
+        names = {0: "body", bend: "rear half", pillar: "pillar", main: "main boom",
+                 outer: "outer boom", tool: "head"}
+        tri = np.zeros(len(me0.polygons) * 3, np.int32)
+        me0.polygons.foreach_get("vertices", tri)
+        tri = tri.reshape(-1, 3)
+        tpart = part0[tri[:, 0]]
+        tpart = np.where(np.isin(tpart, list(names)), tpart, 0)      # wheels with the body
+
+        def lim(k, which):
+            return joints[k]["%s_deg" % which]
+
+        def plumb(lift, fold):
+            """The head's angle that keeps it hanging as exported, within its limits."""
+            s = [float(np.dot(joints[k]["axis"], joints[main]["axis"])) for k in (outer, tool)]
+            return float(np.clip(-(lift + s[0] * fold) / s[1], lim(tool, "min"), lim(tool, "max")))
+
+        def meets(angles):
+            """What the crane posed at *angles* cuts: pairs of parts no joint
+            joins, and the ground."""
+            pts = gltf_to_blender(vi.pose(tiers[0]["positions"], part0, doc["joints"], angles))
+            v = [tuple(q) for q in pts]
+            trees = {k: BVHTree.FromPolygons(v, [tuple(int(i) for i in f) for f in tri[tpart == k]])
+                     for k in names}
+            joined = {(0, bend), (joints[pillar]["parent"], pillar), (pillar, main), (main, outer),
+                      (outer, tool)}
+            hits = ["%s and %s" % (names[a], names[b])
+                    for a in names for b in (pillar, main, outer, tool)
+                    if a < b and (a, b) not in joined and trees[a].overlap(trees[b])]
+            low = pts[np.isin(part0, (pillar, main, outer, tool)), 2].min()
+            if low < 0:
+                hits.append("the ground by %.2f m" % -low)
+            return hits
+
+        def crane_shot(tag, angles, kinds=("side",)):
+            hits = meets(angles)
+            a, b = posed(angles)
+            text = "%s: %s" % (", ".join("%s %+.0f" % (names[k], d) for k, d in angles.items()),
+                               "cuts " + "; ".join(hits) if hits else "clear")
+            for kind in kinds:
+                if kind == "side":
+                    view(cam, "side", (0, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2),
+                         ortho_fit(b[1] - a[1] + 0.4, b[2] - a[2] + 0.4))
+                elif kind == "top":
+                    view(cam, "top", ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0),
+                         ortho_fit(b[1] - a[1] + 0.4, b[0] - a[0] + 0.4))
+                else:
+                    view(cam, "persp", ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2),
+                         max(b[1] - a[1], b[0] - a[0]) * 1.1, az=-40, el=22)
+                shot("crane_%s_%s.png" % (tag, kind), text)
+            print("CRANE", tag, text, flush=True)
+
+        up, dn = lim(main, "max"), lim(main, "min")
+        far, near = lim(outer, "max"), lim(outer, "min")
+        work = near + 0.75 * (far - near)
+        crane_shot("as_exported", {})
+        crane_shot("lift_min_fold_min", {main: dn, outer: near, tool: plumb(dn, near)})
+        crane_shot("lift_max", {main: up, tool: plumb(up, 0.0)})
+        crane_shot("lift_max_fold_max", {main: up, outer: far, tool: plumb(up, far)})
+        crane_shot("lift_max_fold_three_quarters", {main: up, outer: work, tool: plumb(up, work)},
+                   ("side", "persp"))
+        for which in ("min", "max"):
+            crane_shot("head_%s" % which, {main: up, outer: far, tool: lim(tool, which)})
+            crane_shot("slew_%s" % which, {pillar: lim(pillar, which)}, ("top",))
+            crane_shot("slew_%s_working" % which,
+                       {pillar: lim(pillar, which), main: up, outer: work, tool: plumb(up, work)},
+                       ("top", "persp"))
+        posed({})
+    if joints and not slides and not forest:
+        bend, arms, bucket = sorted(joints)
         lifts = []
         for a in (joints[arms]["min_deg"], joints[arms]["max_deg"]):
             for b in (joints[bucket]["min_deg"], joints[bucket]["max_deg"]):
@@ -662,6 +750,8 @@ def main(args):
         view(cam, "persp", centre, span, az=az, el=20)
         shot("ids_%s.png" % face,
              "ids: mast green, carriage purple, wheels blue (%s)" % face if joints and slides else
+             "ids: rear half orange, pillar green, booms purple and teal, head ochre, wheels "
+             "blue (%s)" % face if forest else
              "ids: frame orange, arms green, bucket purple, wheels blue (%s)" % face if joints else
              "ids: wheels blue, lamps in colour, glass cyan, paint light%s (%s)"
              % (", load brown" if bare else "", face))

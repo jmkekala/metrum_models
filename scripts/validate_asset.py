@@ -13,7 +13,8 @@ The vehicle classes (vehicle_car, vehicle_van, vehicle_truck, vehicle_bus,
 the timber combination's vehicle_timber_truck, vehicle_timber_dolly and
 vehicle_timber_trailer, the peat train's vehicle_peat_truck and
 vehicle_peat_trailer, and vehicle_tractor, vehicle_harvester_wagon and
-vehicle_wheel_loader, and vehicle_forklift) add the contract's vehicle checks from
+vehicle_wheel_loader, vehicle_forklift, vehicle_harvester and vehicle_forwarder) add the
+contract's vehicle checks from
 scripts/vehicle_checks.py, which read the exported accessors, the sidecar,
 the PNGs and glass_texels.png directly. On a timber truck and trailer the
 interior-geometry test takes the vehicle with its load hidden: a face only
