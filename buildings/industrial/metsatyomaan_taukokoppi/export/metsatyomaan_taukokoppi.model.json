@@ -1,0 +1,41 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "metsatyomaan_taukokoppi",
+  "path": "buildings/industrial/metsatyomaan_taukokoppi",
+  "source": {"commit": "600d87a1a1a2323ce1f44a51567d427d2f5b7df7", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-3.09, 0.0, -1.49], "max": [3.09, 2.745, 1.49]},
+  "footprint": [
+    [-2.95, -1.37],
+    [2.95, -1.37],
+    [2.95, 1.07],
+    [-2.95, 1.07]
+  ],
+  "storeys": [
+    {"floor_y_m": 0.3, "area_m2": 12.77}
+  ],
+  "dwellings": 0,
+  "doors": [
+    {"id": "entrance", "kind": "entrance", "position": [-1.65, 0.3, 1.07], "facing": [0.0, 0.0, 1.0], "width_m": 0.9, "height_m": 2.0, "floor_y_m": 0.3, "storey": 0, "main": true}
+  ],
+  "lods": [
+    {"file": "metsatyomaan_taukokoppi_lod0.glb", "triangles": 504, "sha256": "fada9a49dad4f8b0a0b4eb9400826f40d2da36b96f65f89f4c68fea0e01c3fa5"},
+    {"file": "metsatyomaan_taukokoppi_lod1.glb", "triangles": 444, "sha256": "41d3a5331cd4a6a01c6d3e036be4616c3bddb4861b22737f7e0139ea14afa02c"},
+    {"file": "metsatyomaan_taukokoppi_lod2.glb", "triangles": 364, "sha256": "d01e5bca2d1377959439e1a2885db1b35c455c43f784811cb222e3f1bea1e630"},
+    {"file": "metsatyomaan_taukokoppi_lod3.glb", "triangles": 200, "sha256": "d7df9dab9781485b429612968d0d0025e35166ca91e38b0f6e585a0e77bbaf5d"}
+  ],
+  "textures": {
+    "orm": {"file": "metsatyomaan_taukokoppi_orm.png", "sha256": "e482f1defa4b482f5920931d83d60e6ebe42564f2000e455c58fe88995264a86"},
+    "normal": {"file": "metsatyomaan_taukokoppi_normal.png", "sha256": "b137cca3b8c2b78abd731935227ec4d888ca1dd3399336b89a9cf1740c5b3029"},
+    "emission": {"file": "metsatyomaan_taukokoppi_emission.png", "sha256": "fc2cb8ee4cc27ca07981dabf8cacd55d923f3510c75d44c3feae3e683ace003d"}
+  },
+  "variants": [
+    {"id": "light_grey", "albedo": "metsatyomaan_taukokoppi_albedo_light_grey.png", "sha256": "5cb753d0852f91b2b81797fce3940533fb3fd0b13a4689a152ff2356f39d668f"},
+    {"id": "faded_green", "albedo": "metsatyomaan_taukokoppi_albedo_faded_green.png", "sha256": "88aa17a6bd1efd826aa16bfdfb96472762a961bfa123217d041fc1de21dc2c23"},
+    {"id": "dull_red", "albedo": "metsatyomaan_taukokoppi_albedo_dull_red.png", "sha256": "e3e09f55680437526f02c437d0708272d18acb0bc9a1a4d1e28a8b7e0450cb3d"}
+  ],
+  "default_variant": "light_grey",
+  "preview": {"file": "../preview.png", "sha256": "31ebfa030534887035b0d9a11e8e35133f2b708bf9f929b316197da1404e21f8"},
+  "hero": false
+}
