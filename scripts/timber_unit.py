@@ -192,11 +192,19 @@ def heap(x):
     return LOAD_TOP - 0.30 * q * q + 0.045 * np.sin(4.3 * q + 0.7) - 0.02
 
 
-def pack_section(seed=SEED, radii=(0.085, 0.165), fill=0.82):
+def pack_section(seed=SEED, radii=(0.085, 0.165), fill=0.82, space=None):
     """Logs (x, z, r) of one cross-section: discs dropped between the
     stanchions and settled, each pair that overlaps pushed apart under a
     slow fall and then left to relax, in plain numpy so the build and the
-    painter get one list (a centimetre of overlap is left in places)."""
+    painter get one list (a centimetre of overlap is left in places).
+    *space* (half width, floor, top(x)) is another load space than the
+    timber units'."""
+    if space is not None:
+        return _pack(seed, radii, fill, *space)
+    return _pack(seed, radii, fill, LOAD_HW, LOAD_Z0, heap)
+
+
+def _pack(seed, radii, fill, LOAD_HW, LOAD_Z0, heap):
     rs = np.random.RandomState(seed)
     xs = np.linspace(-LOAD_HW, LOAD_HW, 200)
     left = fill * float(np.mean(heap(xs) - LOAD_Z0)) * 2.0 * LOAD_HW

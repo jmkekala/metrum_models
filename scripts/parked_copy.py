@@ -29,7 +29,10 @@ What it does to a vehicle:
   the copy's tiers takes: a building's ceilings are higher than a vehicle's
   and its tiers are switched nearer. A follower's eye is set on its leader's
   tow (vehicle_ids.COUPLING). Unit.ground sets vertices up to that height on
-  the ground: a bucket carried just clear of it.
+  the ground: a bucket carried just clear of it. Unit.without leaves parts
+  out: a forwarder's load. A vehicle may be named twice in a row, with other
+  parts left out and other tiers: the load from a plainer tier than the
+  machine under it. The two stand as the vehicle has them.
 - Ids. COLOR_0 is read for the paint and then dropped: wheels, lamps, glass
   and moving parts become one plain mesh in one material.
 - Textures. Only the texels the faces sample are kept. Triangles whose texels
@@ -72,10 +75,12 @@ FOOT_BIN, FOOT_STEPS, FOOT_AREA = 0.05, 12, 0.03   # the footprint's outline
 class Unit:
     """One vehicle: its folder from the repository root, the vehicle tier
     each of the copy's tiers takes, and the height up to which vertices are
-    set on the ground (0: none)."""
+    set on the ground (0: none). *without* names parts (COLOR_0's R) the
+    copy leaves out: (9,) parks a forwarder without its load."""
 
-    def __init__(self, folder, tiers=(0, 1, 2, 3), ground=0.0):
+    def __init__(self, folder, tiers=(0, 1, 2, 3), ground=0.0, without=()):
         self.folder, self.tiers, self.ground = folder, tuple(tiers), ground
+        self.without = tuple(sorted(int(p) for p in without))
         self.name = os.path.basename(folder)
         self.body_class = os.path.basename(os.path.dirname(folder))
         if self.body_class not in vi.CLASSES or len(self.tiers) != 4:
@@ -298,6 +303,9 @@ class Copy:
         self.name = os.path.basename(os.path.abspath(here))
         self.offsets = [np.zeros(3)]
         for lead, unit in zip(self.units, self.units[1:]):
+            if unit.folder == lead.folder:     # the same vehicle again: other parts of it
+                self.offsets.append(self.offsets[-1])
+                continue
             tow = vi.COUPLING.get(lead.body_class, {}).get("tow")
             eye = vi.COUPLING.get(unit.body_class, {}).get("eye")
             if tow is None or eye is None:
@@ -310,9 +318,13 @@ class Copy:
         return os.path.join(self.here, "export", "%s_%s" % (self.name, what))
 
     def tier(self, unit, tier):
-        key = (unit.folder, tier)
+        key = (unit.folder, tier, unit.without)
         if key not in self._read:
-            self._read[key] = vi.tier(unit.file("lod%d.glb" % tier))
+            t = vi.tier(unit.file("lod%d.glb" % tier))
+            if unit.without:
+                part = vi.decode(t["color"])[0][t["triangles"][:, 0]]
+                t = dict(t, triangles=t["triangles"][~np.isin(part, unit.without)])
+            self._read[key] = t
         return self._read[key]
 
     # ------------------------------------------------------------- the layout
@@ -340,6 +352,8 @@ class Copy:
                 with open(path, "rb") as fh:
                     h.update(hashlib.sha256(fh.read()).digest())
             h.update(repr(unit.paint()).encode())
+            if unit.without:
+                h.update(repr(unit.without).encode())
         for i in self.plan()["islands"]:
             h.update(repr((i.unit, i.paint, i.rect, i.at)).encode())
         return h.hexdigest()
@@ -506,7 +520,7 @@ class Copy:
         trees = [BVHTree.FromPolygons(verts.tolist(), faces[which == u].tolist(),
                                       epsilon=UNIT_GAP) for u in range(len(self.units))]
         for a, b, tree, other in zip(self.units, self.units[1:], trees, trees[1:]):
-            if tree.overlap(other):
+            if a.folder != b.folder and tree.overlap(other):
                 raise ValueError("LOD%d: %s and %s meet" % (level, a.name, b.name))
         me = bpy.data.meshes.new("%s_LOD%d" % (self.name, level))
         me.from_pydata(verts.tolist(), [], faces.tolist())

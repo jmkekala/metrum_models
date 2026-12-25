@@ -2,7 +2,8 @@
 
 """What the forest machines share: a harvester and a forwarder (CLAUDE.md,
 Off-road machines), each on eight wheels in two bogies, bent at a joint
-midway between them, with a crane of four parts.
+between them (the harvester's midway, the forwarder's just behind its cab),
+with a crane of four parts.
 
 A machine's own script keeps its massing (where the axles, the cab, the hood
 or the load space and the crane stand, its head or grapple, its pictures) and
@@ -62,13 +63,21 @@ PLATE_R = 0.26                         # the rear half's plates over and under i
 PLATES = ((1.18, 1.30), (0.66, 0.78))
 
 
-def axles(front, rear_overhang=None):
+def axles(front, joint=None, rear=None):
     """The four axles' s, front first, for a machine whose front tyre's
     centre is at *front*: two bogies GAP + R_WHEEL either side of the bend,
     which is then midway between the first and the last axle. Returns
-    (axles, the bend's s)."""
-    joint = front - BOGIE - GAP - R_WHEEL
-    return (front, front - BOGIE, joint - GAP - R_WHEEL, joint - GAP - R_WHEEL - BOGIE), joint
+    (axles, the bend's s).
+
+    A forwarder's bend stands just behind its cab and its rear bogie under
+    the logs: it names the bend's s as *joint* and its third axle's as
+    *rear*, and the bend is then no longer midway."""
+    if joint is None and rear is None:
+        joint = front - BOGIE - GAP - R_WHEEL
+        return (front, front - BOGIE, joint - GAP - R_WHEEL, joint - GAP - R_WHEEL - BOGIE), joint
+    if joint is None or rear is None or not front - BOGIE - R_WHEEL > joint > rear + R_WHEEL:
+        raise ValueError("a bend between the bogies is wanted: joint and rear together")
+    return (front, front - BOGIE, rear, rear - BOGIE), joint
 
 
 def polar(c, r, deg):
@@ -394,10 +403,12 @@ def lit_cabin(path, mask_path):
     return atlas.save(np.where(mask[..., None], cabin, em), path)
 
 
-def export(here, asset, sheet, paint_all, weather, ss=None):
+def export(here, asset, sheet, paint_all, weather, ss=None, base=None, surface=None):
     """Write *asset*'s albedo, ORM, normal map and emission into
     *here*/export and glass_texels.png beside notes.md: *paint_all*(Painter)
-    paints the pictures, *weather*(canvas) the dirt."""
+    paints the pictures, *weather*(canvas) the dirt. *base* (id: sRGB) and
+    *surface* (id: roughness, metallic) add a machine's own material ids, a
+    forwarder's logs."""
     problems = sheet.check()
     if problems:
         raise SystemExit("\n".join(problems))
@@ -409,11 +420,11 @@ def export(here, asset, sheet, paint_all, weather, ss=None):
     c.pad()
     cav = atlas.cavity(c, radius_px=1.5, depth_m=0.006)
     lut = np.zeros((256, 3), np.float32)
-    for mid, col in BASE.items():
+    for mid, col in {**BASE, **(base or {})}.items():
         lut[mid] = col
     mask = atlas.coverage(c, [M_GLASS]) >= 0.5
     path = os.path.join(out_dir, asset)
-    out = [atlas.save(atlas.orm(c, SURFACE, 0.03 * atlas.noise(c, 31, 12.0), 0.5 * cav),
+    out = [atlas.save(atlas.orm(c, {**SURFACE, **(surface or {})}, 0.03 * atlas.noise(c, 31, 12.0), 0.5 * cav),
                       path + "_orm.png"),
            atlas.save(atlas.normal_map(c, flat_ids=(M_GLASS,)), path + "_normal.png"),
            atlas.save(atlas.emission_colours(c, {m: vi.LENS_LIT[w] for m, w in LENSES.items()}),
