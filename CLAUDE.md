@@ -9,8 +9,8 @@ iterates toward game-ready meshes.
 
 Output: exterior building shells (massing, roofline, facade texture), props
 (street furniture, lighting, boundary pieces, plinth storey pieces), road
-vehicles, garden plants and ground tiles, with colour/material variants that
-share geometry where appropriate. No interiors, rigging or animation: a vehicle's
+vehicles and garden plants, with colour/material variants that share
+geometry where appropriate. No interiors, rigging or animation: a vehicle's
 wheels and lamps are moved and lit by the consumer from ids in its mesh
 (Vehicles), and a plant is swayed from weights in its mesh (Vegetation).
 
@@ -121,8 +121,8 @@ budgets; style ambition never raises a ceiling.
 
 ## Scope
 
-- **Classes: buildings (exterior shells only), props, vehicles,
-  vegetation and ground tiles.** No interiors, opening door/window meshes, rigging,
+- **Classes: buildings (exterior shells only), props, vehicles and
+  vegetation.** No interiors, opening door/window meshes, rigging,
   animation or characters. One exception is reserved: a vehicle's optional,
   separate interior mesh (Vehicles).
 - **Props v1: street furniture and lighting** (benches, bins, bollards,
@@ -148,8 +148,6 @@ budgets; style ambition never raises a ceiling.
   tree) in `vegetation/`, with their own section. No animation: the
   consumer sways them from weights in the mesh. Forest trees, their
   impostors and wind are the consumer's.
-- **Ground tiles:** seamless textures of open ground (a freshly cut forest
-  patch) in `ground/`, with their own section. Textures only, no mesh.
 - **Characters stay excluded.** They need real animation, typically baked to
   vertex animation textures; decide first whether that belongs here at all.
 
@@ -289,15 +287,6 @@ metrum_models/
         variants.png         # only with more than one variant
     trees/
       <asset_name>/           # same per-asset layout as shrubs/, plus _lod3.glb
-  ground/
-    <asset_name>/             # no category folder, no .blend, no .glb
-      ground_tile.py          # required; the texture generator
-      export/
-        <asset_name>_albedo_<variant>.png   # required
-        <asset_name>_orm.png                # required
-        <asset_name>_normal.png             # required
-      notes.md
-      preview.png             # required; see Ground Tiles
   scripts/                  # helper scripts that are genuinely reusable across assets — see below
   CATALOG.md                 # running list of finished assets, one line each, linking each asset's preview.png as a browsable visual index
   .gitattributes             # LFS patterns
@@ -314,7 +303,7 @@ metrum_models/
 `truck/`, `bus/`, `timber_truck/`, `timber_dolly/`, `timber_trailer/`,
 `peat_truck/`, `peat_trailer/`, `tractor/`, `harvester_wagon/`,
 `wheel_loader/`, `forklift/`, `harvester/` and `forwarder/` under `vehicles/`, fixed by the class boxes (Vehicles);
-`shrubs/` and `trees/` under `vegetation/`; `ground/` has none. Add categories when needed. A mixed-use building
+`shrubs/` and `trees/` under `vegetation/`. Add categories when needed. A mixed-use building
 goes under its primary category, with the secondary use recorded in
 `notes.md`.
 
@@ -496,11 +485,6 @@ simplifications`, `Texture set` (cells, densities, the cutoff, coverage per
 cell and mip), `Variant list`, `Export`, `Review status`, `Tooling
 versions`. Like the vehicles' list, it and the other classes' headings are
 schema errors in each other's notes.
-
-**Ground tiles — required, in order:** `Style brief`, `Tile` (size in
-metres, resolution, texels/metre), `Construction` (the painted layers and
-their relief heights), `Texture set`, `Variant list`, `Export`, `Review
-status`, `Tooling versions`.
 
 **Notes describe the asset as it stands now.** A revision edits the section
 that owns the change; it never appends a second, dated section that says
@@ -1903,40 +1887,6 @@ geometry and files only:
 
 A full rebuild rewrites it; `build.py -- facts` rewrites it alone, from a
 committed tree.
-
-## Ground Tiles
-
-A ground tile is a set of textures the consumer lays over its own terrain. It
-shares colour spaces, map roles, licensing and reference policy with the
-other classes; it has no mesh, tiers, pivot or facts sidecar.
-
-- **Layout:** `ground/<asset_name>/` (Repository Structure), the name
-  descriptive Finnish `snake_case`. Albedo, ORM and normal map required;
-  opaque RGB, no alpha.
-- **Size:** a square tile of 8 x 8 m at 2048, 256 texels/metre: the class's
-  deviation from 64, since the camera may stand on it. `notes.md` states the
-  size in metres, the one number the consumer needs. The tile's `+U` and
-  `+V` have no set compass direction.
-- **Seamless** in U and V: everything painted wraps, noise is periodic on the
-  tile, and the normal map and filtering wrap too.
-- **Lies flat:** nothing in it stands up. What has height in life (a stump)
-  is painted cut low and flat, seen from straight above; relief is a few
-  centimetres at most, in the height channel.
-- **No light baked in:** no shadow, no lit side, and only light contact
-  occlusion (Texture Requirements, Map roles).
-- **Repeats quietly:** no single object the eye finds again at the next
-  repeat, no strong direction, no large light or dark patch. Nothing the
-  consumer draws itself (wheel tracks, paths, water).
-- **Painted by a generator,** as every texture here, no photographs.
-- **Variants:** one by default.
-- **Review:** the tile alone; three by three repeats from straight above; a
-  field of it at a 75° vertical FOV from eye level and from 50 and 150 m,
-  mips on; a 1.8 m figure for scale. The mean colour holds down the mip
-  chain.
-- **`preview.png`:** a flat field of the tile, three by three, with the
-  1.8 m figure, in the catalog's lighting.
-- `scripts/validate_asset.py` does not take this class: its files, sizes,
-  modes, seams and notes order are checked by `scripts/validate_ground.py`.
 
 ## Determinism & Reproducibility
 
