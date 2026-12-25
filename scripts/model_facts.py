@@ -2254,7 +2254,7 @@ def _joints(doc, cls):
     (vehicle_ids.CLASSES, MOVING): one entry per part in part order, its
     keys, its parent and the wheels it carries the class's; its point on
     the centre line inside LOD0's bounds, the front frame's midway between
-    the axles; its axis a unit vector along the part's own; its limits
+    the axles (a forwarder's rear half's between its second and third axle); its axis a unit vector along the part's own; its limits
     about 0, the pose as exported, the front frame's the class's. A
     forklift's slide up from 0, each by SLIDE_MAX at most. A forest
     machine's rear half is held as a loader's front frame is; its parents and
@@ -2289,7 +2289,12 @@ def _joints(doc, cls):
                 problems.append("%s: point.x %s is off the centre line" % (what, p[0]))
             if any(c < l - GEOM_TOL or c > h + GEOM_TOL for c, l, h in zip(p, lo, hi)):
                 problems.append("%s: point %s is outside LOD0's bounds" % (what, p))
-            if j["part"] == vi.bend_part(cls) and zs and \
+            if j["part"] == vi.bend_part(cls) and zs and cls == "forwarder":
+                # its bend stands just behind the cab: between the bogies
+                if len(zs) != 4 or not zs[1] - AXLE_TOL > p[2] > zs[2] + AXLE_TOL:
+                    problems.append("%s: point.z %s is not between the second and the "
+                                    "third axle, %s" % (what, p[2], zs[1:3]))
+            elif j["part"] == vi.bend_part(cls) and zs and \
                     abs(p[2] - (zs[0] + zs[-1]) / 2.0) > AXLE_TOL:
                 problems.append("%s: point.z %s is not midway between the axles, %.4f"
                                 % (what, p[2], (zs[0] + zs[-1]) / 2.0))
