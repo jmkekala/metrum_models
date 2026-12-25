@@ -3,7 +3,7 @@
   "version": 4,
   "name": "metsatyomaan_taukokoppi",
   "path": "buildings/industrial/metsatyomaan_taukokoppi",
-  "source": {"commit": "151b348936ef8d52aaa5291d5359811b8118ff25", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "600d87a1a1a2323ce1f44a51567d427d2f5b7df7", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-3.09, 0.0, -1.49], "max": [3.09, 2.745, 1.49]},
   "footprint": [
