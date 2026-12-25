@@ -141,8 +141,8 @@ budgets; style ambition never raises a ceiling.
   steers the wheels and lights the lamps from ids in the mesh. The towed
   trains are the timber combination (a truck, a dolly and a trailer body)
   and the peat train, which shares its dolly; the off-road machines are a
-  tractor with a peat harvester wagon, a wheel loader and a forklift
-  (Vehicles). Other trailers, emergency and service vehicles get their rules when work on
+  tractor with a peat harvester wagon, a wheel loader, a forklift, and a
+  forest harvester and a forwarder (Vehicles). Other trailers, emergency and service vehicles get their rules when work on
   them starts.
 - **Vegetation:** garden and yard plants (a red currant bush, an apple
   tree) in `vegetation/`, with their own section. No animation: the
@@ -267,8 +267,8 @@ metrum_models/
       <asset_name>/           # same per-asset layout as car/
     timber_trailer/
       <asset_name>/           # same per-asset layout as car/
-    peat_truck/, peat_trailer/, tractor/, harvester_wagon/, wheel_loader/, forklift/
-      <asset_name>/           # same per-asset layout as car/; a wheel loader's sidecar is version 5, a forklift's 6
+    peat_truck/, peat_trailer/, tractor/, harvester_wagon/, wheel_loader/, forklift/, harvester/, forwarder/
+      <asset_name>/           # same per-asset layout as car/; a wheel loader's, a harvester's and a forwarder's sidecar is version 5, a forklift's 6
   vegetation/
     shrubs/
       <asset_name>/
@@ -313,7 +313,7 @@ metrum_models/
 `boundary/`, `plinth/`, `yard/`, `shop_yard/`, `shore/` and `cemetery/` under `props/`; the body classes `car/`, `van/`,
 `truck/`, `bus/`, `timber_truck/`, `timber_dolly/`, `timber_trailer/`,
 `peat_truck/`, `peat_trailer/`, `tractor/`, `harvester_wagon/`,
-`wheel_loader/` and `forklift/` under `vehicles/`, fixed by the class boxes (Vehicles);
+`wheel_loader/`, `forklift/`, `harvester/` and `forwarder/` under `vehicles/`, fixed by the class boxes (Vehicles);
 `shrubs/` and `trees/` under `vegetation/`; `ground/` has none. Add categories when needed. A mixed-use building
 goes under its primary category, with the secondary use recorded in
 `notes.md`.
@@ -1329,6 +1329,8 @@ box.
 | `harvester_wagon` | 9.15 x 4.05 x 4.50 | none | 1024 |
 | `wheel_loader` | 9.05 x 3.45 x 3.45 | 0.25 | 1024 |
 | `forklift` | 3.65 x 1.25 x 2.25 | none | 1024 |
+| `harvester` | 7.55 x 2.95 x 3.95 | 0.25 | 1024 |
+| `forwarder` | 10.05 x 2.95 x 3.95 | 0.25 | 1024 |
 
 - Width is without mirrors, and nothing but the mirrors reaches past it: the
   validator takes vertices outside it, above the lowest wheel centre and in
@@ -1386,7 +1388,7 @@ but these. Their shared atlas and solids are `scripts/timber_unit.py`'s.
   and trailer body keep 10 mm.
 - **The logs are a part,** `load`, on the truck and the trailer body, so the
   consumer can hide them on the empty leg: R 9, on every tier, `LOD2` and
-  `LOD3` included; no other class uses it. Unpainted, no lamp or glass
+  `LOD3` included; besides them only a forwarder uses it. Unpainted, no lamp or glass
   face, its top at most at 4.20 m. The vehicle is whole without it: bunks,
   stanchions and frame stay, closed under the logs, with nothing of the
   load left behind.
@@ -1419,8 +1421,9 @@ timber truck's and timber trailer's. They differ in this:
 ### Off-road machines
 
 A tractor (`tractor`) with a collector-type peat harvester wagon
-(`harvester_wagon`), a wheel loader (`wheel_loader`) and a forklift
-(`forklift`). They follow every vehicle rule but these. Field and yard only;
+(`harvester_wagon`), a wheel loader (`wheel_loader`), a forklift
+(`forklift`), and the forest machines, a harvester (`harvester`) and a
+forwarder (`forwarder`). They follow every vehicle rule but these. Field and yard only;
 all but the forklift are wider than a road lane.
 
 - **Tractor and wagon** couple as the towed trains do, `eye` on `tow`:
@@ -1448,7 +1451,8 @@ all but the forklift are wider than a road lane.
   body), `point` [x, y, z], `axis` (a unit vector), `min_deg`, `max_deg` and
   `carries` (the wheel parts that move with it: [1, 2] on the front frame,
   empty on the others). Angle 0 is the exported pose, positive by the
-  right-hand rule. Every other vehicle but the forklift stays at version 3.
+  right-hand rule. Every other vehicle but the forklift and the forest
+  machines stays at version 3.
 - **The forklift** is a four-wheeled electric counterbalance truck of about
   2.5 t with an open cab, its box measured over the forks:
   - **The rear wheels steer,** parts 3 and 4 and their axle alone, up to 70°
@@ -1472,11 +1476,39 @@ all but the forklift are wider than a road lane.
     mirrors; `doors` is empty and `cargo` `null`.
   - **Lamps:** 3 (or 1 and 2), 4, 5, 6, 7 and 13, an amber beacon on the
     guard; 8, 9 and 12 optional.
-- **Lamps:** the tractor and the loader as every vehicle, plus 13, an amber
+- **The forest machines** each stand on eight wheels in two bogies and bend
+  at a joint midway between them, up to 40° either way:
+  - **The front half is the body:** cab, glass, doors and front lamps. The
+    rear half is a part (Ids, R 15) that carries wheels 5–8, the engine on
+    the harvester, the load space on the forwarder. No wheel steers, and
+    every wheel stands on the ground in the exported pose, which is
+    straight, every joint at 0.
+  - **The crane** is four parts, each on the one before (R 16–19): the
+    pillar, which turns about the vertical, the main boom, the outer boom
+    and the head (a harvester head, a grapple). The pillar stands on the
+    body of the harvester and on the forwarder's rear half. It is exported
+    folded for standing, the head at rest. Its limits are stated for later
+    use; only the exported pose is checked for clearance.
+  - Each part is a closed solid, the body whole behind it. The rear half,
+    with all it carries, keeps 10 mm from the body through the whole bend,
+    and no hole shows at the joint. `LOD0` and `LOD1` carry the parts; from
+    `LOD2` they are body.
+  - **The logs are a part** on the forwarder, `load` (R 9), under the timber
+    combination's rules: on every tier, hidden on the empty leg, the bunks
+    whole without it. They stay under the class box's height.
+  - **Lamps may sit on the rear half** (R 15 with the lamp's id in G): the
+    one exception to lamps on the body. Glass stays R 0.
+  - **Their sidecar is version 5,** `joints` in part order. The rear half's
+    `carries` is [5, 6, 7, 8], on the forwarder [5, 6, 7, 8, 9]; the crane's
+    are empty.
+- **Lamps:** the tractor, the loader and the forest machines as every vehicle, plus 13, an amber
   beacon on the roof, and 16, work lamps at the front and the rear of the cab
   roof; no 15. The wagon: 3 (or 1 and 2), 4 and 5, at the rear and the sides.
-- **Glass:** the tractor and the loader 32, 33 and 37; the wagon none.
-- **Doors and cargo:** `cargo` is `null`. The tractor lists both cab doors as
+- **Glass:** the tractor, the loader and the forest machines 32, 33 and 37;
+  the wagon none.
+- **Doors and cargo:** `cargo` is `null`, but the forwarder's, which is the
+  space between its stanchions with `door` `null`. A forest machine lists
+  the left cab door. The tractor lists both cab doors as
   its front row, the loader the left one; each stands on the cab's side,
   which lies well inside the plan box, over the wheels. The wagon has none.
 - **Parked copies:** a machine that stands on a works lot as scenery is also
@@ -1494,14 +1526,14 @@ Every tier has one colour attribute, `COLOR_0`, normalised `UNSIGNED_BYTE`
 
 | Channel | Meaning | Values |
 | --- | --- | --- |
-| R | part | 0 body; 1..8 the wheel parts; 9 a timber unit's `load`; 10 a wheel loader's front frame, 11 its lifting arms, 12 its bucket; 13 a forklift's inner mast, 14 its fork carriage |
+| R | part | 0 body; 1..8 the wheel parts; 9 a timber unit's or a forwarder's `load`; 10 a wheel loader's front frame, 11 its lifting arms, 12 its bucket; 13 a forklift's inner mast, 14 its fork carriage; 15 a forest machine's rear half, 16 its crane's pillar, 17 main boom, 18 outer boom, 19 head |
 | G | surface | 0 plain; 1..16 a lamp; 32..47 glass |
 | B | paint | 255 on painted body panels, 0 elsewhere |
 | A | unused | 255 |
 
 - One R, one G and one B per triangle: ids never blend, and paint never
   fades across a panel edge. A lamp or glass face is unpainted body
-  (R 0, B 0).
+  (R 0, B 0); a forest machine's lamp may be on its rear half (R 15).
 - Set each face's surface and paint as it is made
   (`vehicle_build.Builder.face(..., surface=, paint=)`) and each wheel's part
   on its piece. `VehicleAsset` writes them as the `FLOAT_COLOR` corner
@@ -1542,7 +1574,7 @@ in their own colour in the emission. No glow, halo or beam geometry.
 | 13 | `beacon` | amber on the off-road machines; elsewhere not defined yet, white, amber or red accepted | roof |
 | 14 | `sign` | not defined yet; white, amber or red accepted | taxi sign, bus destination board; reserved |
 | 15 | `marker` | amber, white, red | truck and bus outline lamps |
-| 16 | `work` | white | a tractor's and a wheel loader's cab roof, front and rear |
+| 16 | `work` | white | a tractor's, a wheel loader's and a forest machine's cab roof, front and rear |
 
 - Every vehicle but a forklift has 3 (or 1 and 2), 4, 5, 6, 7, 8 and 9; a car also a
   high-mounted 2 on the centre line, a truck 15.
@@ -1645,11 +1677,20 @@ The peat train's and the off-road machines' ceilings, provisional:
 | `LOD2` | 420 | 250 | 350 | 320 | 380 | 320 |
 | `LOD3` | 60 | 40 | 60 | 60 | 70 | 60 |
 
+The forest machines' ceilings, provisional, the forwarder's with its `load`:
+
+| Tier | `harvester` | `forwarder` |
+| --- | --- | --- |
+| `LOD0` | 6,000 | 6,500 |
+| `LOD1` | 1,800 | 2,000 |
+| `LOD2` | 450 | 500 |
+| `LOD3` | 70 | 80 |
+
 ### Facts sidecar
 
 `export/<asset_name>.model.json`, version 3 with `"kind": "vehicle"`
-(`scripts/model_facts.py`); a wheel loader writes version 5 and a forklift
-version 6 (Off-road machines); buildings, boundary props and plinth pieces
+(`scripts/model_facts.py`); a wheel loader and a forest machine write version
+5 and a forklift version 6 (Off-road machines); buildings, boundary props and plinth pieces
 write version 4 in the same sequence. The
 exported frame, geometry and files only. Version 3 is version 2 with the
 `doors` list added.
@@ -1695,8 +1736,8 @@ exported frame, geometry and files only. Version 3 is version 2 with the
     An off-road machine's cab doors are the exception (Off-road machines).
   - `row` is `front` or `rear` for side doors and `cargo` for a load door
     or tailgate, on the rear or a side. A rear door is always `cargo`.
-  - A car, van, truck or tractor has both front doors, a wheel loader the
-    left one, a bus at least one door, a forklift none. The
+  - A car, van, truck or tractor has both front doors, a wheel loader and a
+    forest machine the left one, a bus at least one door, a forklift none. The
     front row mirrors within 1 mm; the other rows mirror where both sides
     have a door (a van may have one sliding door).
   - A van or truck (class `truck`) has a cargo door where `cargo.door` says, no wider than
@@ -2082,8 +2123,8 @@ The vehicle classes (`vehicle_car`, `vehicle_van`, `vehicle_truck`,
 `vehicle_bus`, `vehicle_timber_truck`, `vehicle_timber_dolly`,
 `vehicle_timber_trailer`, `vehicle_peat_truck`, `vehicle_peat_trailer`,
 `vehicle_tractor`, `vehicle_harvester_wagon`, `vehicle_wheel_loader`,
-`vehicle_forklift`) take the class's ceilings and atlas size, one material, the
-vehicle notes list and the version 3 (a loader's 5, a forklift's 6) sidecar (its doors included: order,
+`vehicle_forklift`, `vehicle_harvester`, `vehicle_forwarder`) take the class's ceilings and atlas size, one material, the
+vehicle notes list and the version 3 (a loader's and a forest machine's 5, a forklift's 6) sidecar (its doors included: order,
 mirrored pairs, the plan box's side and rear, the cargo door), skip the
 glazing measure
 (their emission holds lamps), and add `scripts/vehicle_checks.py`, which
@@ -2237,7 +2278,9 @@ is exterior surface.
   (`vehicle_checks.py --train`). A peat unit and a tractor with its wagon:
   coupling points exact, the train clear when turned. A wheel loader: its
   joints stated, clear and without a hole through their whole range; a
-  forklift: the same through its whole lift, its rear wheels clear at 70°.
+  forklift: the same through its whole lift, its rear wheels clear at 70°. A
+  forest machine: the same through its whole bend, a forwarder also whole
+  with its `load` hidden.
 
 ### Vegetation only
 
