@@ -3,7 +3,7 @@
   "version": 4,
   "name": "ajokone_pysakoity_kuorma",
   "path": "buildings/industrial/ajokone_pysakoity_kuorma",
-  "source": {"commit": "849a51a6cc644993aec1bd122d669b73f4fcf53f", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "8514644461e3dd75477d5af232d7e0d0ce52cadb", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.45, 0.0, -4.99], "max": [1.45, 3.91, 4.99]},
   "footprint": [
