@@ -4,7 +4,7 @@
   "kind": "vehicle",
   "name": "hakkuukone",
   "path": "vehicles/harvester/hakkuukone",
-  "source": {"commit": "21733524dec86f1955c68fce4bfa310b7932e939", "dirty": true, "blender": "5.3.1"},
+  "source": {"commit": "4355f617fb7c5bd0ff5db2ac6821b0a8f858e618", "dirty": false, "blender": "5.3.1"},
   "license": "CC-BY-4.0",
   "bounds": {"min": [-1.45, 0.0, -3.74], "max": [1.45, 3.8962, 3.74]},
   "body": {
