@@ -1,0 +1,34 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "tienvarsipino_tukki_vajaa",
+  "path": "buildings/industrial/tienvarsipino_tukki_vajaa",
+  "source": {"commit": "151b348936ef8d52aaa5291d5359811b8118ff25", "dirty": true, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-3.15, 0.0, -2.55], "max": [3.15, 1.1344, 2.55]},
+  "footprint": [
+    [-3.15, -2.55],
+    [3.15, -2.55],
+    [3.15, 2.55],
+    [-3.15, 2.55]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "tienvarsipino_tukki_vajaa_lod0.glb", "triangles": 684, "sha256": "bab1625beb3a1bed5c492e3d6d687959b81b71ae43ed5a437c1531ae1ba6c9d8"},
+    {"file": "tienvarsipino_tukki_vajaa_lod1.glb", "triangles": 276, "sha256": "548e360739103b1fb68ff9481d07358df7df6d6c8f1bfeec5c1cfe1a0b880fec"},
+    {"file": "tienvarsipino_tukki_vajaa_lod2.glb", "triangles": 116, "sha256": "4bd12ec5ccc044afcd94bbc967f5964e70fa31610d006f2536ec470e3e9b9dbe"},
+    {"file": "tienvarsipino_tukki_vajaa_lod3.glb", "triangles": 52, "sha256": "86bfc4229036d478a73da5a0022ad011df3fa20e56dcbb2273d0e625c5ff6070"}
+  ],
+  "textures": {
+    "orm": {"file": "tienvarsipino_tukki_vajaa_orm.png", "sha256": "c70c555b80a36867068903d3a74266c89939e04ef7038248d18165d77cdfa9ee"},
+    "normal": {"file": "tienvarsipino_tukki_vajaa_normal.png", "sha256": "4ccd251098bd40d72dc0f302c4e2b8df46f2e27e4f9025a9e2bd3d22a37df0e3"}
+  },
+  "variants": [
+    {"id": "spruce_pine", "albedo": "tienvarsipino_tukki_vajaa_albedo_spruce_pine.png", "sha256": "ec164c42803f493ea1e88ae8373ae5493e286cdd3b2cb77b97d7908fa0235f37"}
+  ],
+  "default_variant": "spruce_pine",
+  "preview": {"file": "../preview.png", "sha256": "d5aa6ee011f3edb542379bc8cfda3635d7d74c4666b022a09f2e389e9a39aab0"},
+  "hero": false
+}
