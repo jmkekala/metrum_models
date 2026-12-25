@@ -14,8 +14,11 @@ The ids (CLAUDE.md, Vehicles): one colour attribute per tier, COLOR_0,
     R  part     0 body; 1.. the wheel parts, in sidecar order (at most 8);
                 9 a timber unit's load (PART_LOAD); 10..12 a wheel loader's
                 front frame, lifting arms and bucket, 13..14 a forklift's
-                inner mast and fork carriage (MOVING)
-    G  surface  0 plain; 1..16 a lamp (LAMPS); 32..47 glass (GLASS)
+                inner mast and fork carriage, 15..19 a forest machine's rear
+                half and its crane's pillar, main boom, outer boom and head
+                (MOVING; moving() for a class's own parent and carried parts)
+    G  surface  0 plain; 1..16 a lamp (LAMPS); 32..47 glass (GLASS); a lamp
+                may sit on a forest machine's rear half (LAMP_PARTS)
     B  paint    1 on painted body panels, 0 elsewhere
     A  unused   1
 
@@ -60,8 +63,9 @@ import numpy as np
 #           and no other; None: not held.
 #   load    whether the unit carries the load part (PART_LOAD) on every tier.
 #   joints  the moving parts (MOVING) LOD0 and LOD1 carry, each on a joint
-#           the sidecar states (version 5 where they turn, a loader; 6 where
-#           they slide, a forklift); () for every other class.
+#           the sidecar states (version 5 where they turn, a loader and the
+#           forest machines; 6 where they slide, a forklift); () for every
+#           other class.
 #   clear   whether the body (R 0) itself must clear the ground on LOD0 and
 #           LOD1: the harvester wagon, whose gauge wheels are body.
 CLASSES = {
@@ -101,7 +105,14 @@ CLASSES = {
     "forklift": {"box": (3.65, 1.25, 2.25), "z": (-1.825, 1.825), "mirror": None,
                  "texture": 1024, "ceilings": (4000, 1200, 320, 60), "bay": (1.25, 3.65),
                  "steer_deg": 70.0, "steer_axle": "rear", "joints": (13, 14)},
+    "harvester": {"box": (7.55, 2.95, 3.95), "z": (-3.775, 3.775), "mirror": 0.25,
+                  "texture": 1024, "ceilings": (6000, 1800, 450, 70), "bay": (2.95, 7.55),
+                  "steer": False, "joints": (15, 16, 17, 18, 19)},
+    "forwarder": {"box": (10.05, 2.95, 3.95), "z": (-5.025, 5.025), "mirror": 0.25,
+                  "texture": 1024, "ceilings": (6500, 2000, 500, 80), "bay": (2.95, 10.05),
+                  "steer": False, "load": True, "joints": (15, 16, 17, 18, 19)},
 }
+FOREST = ("harvester", "forwarder")     # the forest machines: eight wheels, a bend, a crane
 STEER_DEG = 35.0         # a road vehicle's steering wheels, either way
 for _spec in CLASSES.values():
     _spec.setdefault("origin", "plan")
@@ -122,10 +133,12 @@ GROUND_TOL = 0.001
 
 # ================================================================ id tables
 PART_BODY = 0
-PART_LOAD = 9            # a timber unit's logs, on every tier; no other class has it
+PART_LOAD = 9            # a timber unit's or a forwarder's logs, on every tier
 LOAD_TOP = 4.20          # the load's top at most, metres
-# The moving parts of a wheel loader (10..12) and a forklift (13, 14), on
-# LOD0 and LOD1; from LOD2 they are body.
+# The moving parts of a wheel loader (10..12), a forklift (13, 14) and a
+# forest machine (15..19: the rear half, which carries the rear bogie, and the
+# crane, each part on the one before), on LOD0 and LOD1; from LOD2 they are
+# body. A class's own parent or carried parts are MOVING_CLASS's: moving().
 #   name     the builder's piece role (vehicle_build.Piece)
 #   parent   the part its joint is on: the body, or the part before it
 #   kind     "turn" about the axis, or "slide" along it (straight up)
@@ -143,13 +156,45 @@ MOVING = {
          "limits": None, "kind": "slide"},
     14: {"name": "carriage", "parent": 13, "axis": (0.0, 1.0, 0.0), "carries": (),
          "limits": None, "kind": "slide"},
+    15: {"name": "rear_frame", "parent": PART_BODY, "axis": (0.0, 1.0, 0.0),
+         "carries": (5, 6, 7, 8), "limits": (-40.0, 40.0)},
+    16: {"name": "crane_pillar", "parent": PART_BODY, "axis": (0.0, 1.0, 0.0), "carries": (),
+         "limits": None},
+    17: {"name": "main_boom", "parent": 16, "axis": (1.0, 0.0, 0.0), "carries": (),
+         "limits": None},
+    18: {"name": "outer_boom", "parent": 17, "axis": (1.0, 0.0, 0.0), "carries": (),
+         "limits": None},
+    19: {"name": "head", "parent": 18, "axis": (1.0, 0.0, 0.0), "carries": (),
+         "limits": None},
 }
+PART_REAR = 15           # a forest machine's rear half, whose joint steers it
+# What a class has otherwise than MOVING: the forwarder's rear half carries
+# the load too, and its crane stands on that half.
+MOVING_CLASS = {"forwarder": {PART_REAR: {"carries": (5, 6, 7, 8, PART_LOAD)},
+                              16: {"parent": PART_REAR}}}
+# The parts besides the body that may carry a lamp (G 1..16), by class.
+LAMP_PARTS = {c: (PART_REAR,) for c in FOREST}
 for _rule in MOVING.values():
     _rule.setdefault("kind", "turn")
 SLIDE_MAX = 2.0          # a slide's travel at most, metres
 SLIDE_STEP = 0.25        # metres between the poses of a slide's checks
 PART_BEND = 10           # the part whose joint steers the loader
 MOVING_PART = {m["name"]: p for p, m in MOVING.items()}
+
+
+def moving(part, body_class=None):
+    """The rule of moving part *part* (MOVING) as *body_class* has it: its
+    own parent and carried parts where MOVING_CLASS names them."""
+    return dict(MOVING[part], **MOVING_CLASS.get(body_class, {}).get(part, {}))
+
+
+def bend_part(body_class):
+    """The part whose joint steers a class by bending, its limits the
+    class's: 10 on a wheel loader, 15 on a forest machine; None elsewhere."""
+    return next((k for k in CLASSES.get(body_class, {}).get("joints", ())
+                 if MOVING[k]["limits"]), None)
+
+
 JOINT_STEP = 5.0         # degrees between the poses of a joint's checks
 LAMPS = {    # id: (group, lit colour, where)
     1: ("tail", "red", "rear, both sides"),
@@ -169,7 +214,7 @@ LAMPS = {    # id: (group, lit colour, where)
     15: ("marker", "amber, white, red", "truck and bus outline lamps"),
     16: ("work", "white", "an off-road machine's cab roof, front and rear"),
 }
-MACHINES = ("tractor", "wheel_loader")      # the driven off-road machines
+MACHINES = ("tractor", "wheel_loader") + FOREST     # the driven off-road machines
 LAMP_ONLY = {16: MACHINES}                  # a lamp only these classes carry
 LAMP_COLOUR_CLASS = {(c, 13): "amber" for c in MACHINES + ("forklift",)}  # a class's own
 # Lamps that sit at exactly these places on a class, each with a lens there.
@@ -218,7 +263,8 @@ GLASS_CLASS = {"car": (32, 33, 34, 35), "van": (32, 33), "truck": (32, 33),
                "bus": (32,), "timber_truck": (32, 33), "timber_dolly": (),
                "timber_trailer": (), "peat_truck": (32, 33), "peat_trailer": (),
                "tractor": (32, 33, 37), "harvester_wagon": (),
-               "wheel_loader": (32, 33, 37), "forklift": ()}
+               "wheel_loader": (32, 33, 37), "forklift": (),
+               "harvester": (32, 33, 37), "forwarder": (32, 33, 37)}
 GLASS_NONE = ("timber_dolly", "timber_trailer", "peat_trailer",
               "harvester_wagon", "forklift")        # classes without glass
 # What a class's sidecar states (scripts/model_facts.py checks it).
@@ -233,13 +279,13 @@ CARGO_CLASS = {"van": "box", "truck": "box", "timber_truck": "bunks",
                "timber_trailer": "bunks", "timber_dolly": "none",
                "peat_truck": "rear_box", "peat_trailer": "rear_box",
                "tractor": "none", "harvester_wagon": "none", "wheel_loader": "none",
-               "forklift": "none"}
+               "forklift": "none", "harvester": "none", "forwarder": "bunks"}
 DOORS_CLASS = {"car": "front", "van": "front", "truck": "front", "bus": "any",
                "timber_truck": "front_only", "timber_dolly": "none",
                "timber_trailer": "none", "peat_truck": "front_rear",
                "peat_trailer": "rear_only", "tractor": "front_only",
                "harvester_wagon": "none", "wheel_loader": "front_left",
-               "forklift": "none"}
+               "forklift": "none", "harvester": "front_left", "forwarder": "front_left"}
 DOORS_EXACT = {
     "front_only": (("front", "left"), ("front", "right")),
     "front_left": (("front", "left"),),
@@ -433,7 +479,8 @@ def encode(part, surface, paint):
                          % (part, MAX_WHEELS, PART_LOAD, list(MOVING)))
     if not (surface == 0 or surface in LAMP_IDS or surface in GLASS_IDS):
         raise ValueError("surface %r is not 0, 1..16 or 32..47" % surface)
-    if surface and (part or paint):
+    on_rear = part == PART_REAR and surface in LAMP_IDS     # a forest machine's (LAMP_PARTS)
+    if surface and (paint or (part and not on_rear)):
         raise ValueError("a lamp or glass face is body with paint 0 "
                          "(part %r, surface %r, paint %r)" % (part, surface, paint))
     if part == PART_LOAD and paint:

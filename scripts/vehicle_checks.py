@@ -6,7 +6,8 @@ scripts/validate_asset.py runs these for the classes vehicle_car,
 vehicle_van, vehicle_truck, vehicle_bus, the timber combination's
 vehicle_timber_truck, vehicle_timber_dolly and vehicle_timber_trailer, the
 peat train's vehicle_peat_truck and vehicle_peat_trailer, and the off-road
-machines' vehicle_tractor, vehicle_harvester_wagon and vehicle_wheel_loader
+machines' vehicle_tractor, vehicle_harvester_wagon, vehicle_wheel_loader,
+vehicle_forklift, vehicle_harvester and vehicle_forwarder
 (each class's rules are the tables in scripts/vehicle_ids.py), beside its
 generic tier checks
 (GLB container, external images, manifold, hidden surface, triangle
@@ -47,7 +48,10 @@ own importer is not used, because it reads COLOR_0 as an sRGB byte colour.
        slide: _sweep_slides), on LOD0 and LOD1: each closed
        on its own over a closed body, so no pose opens a hole; the front frame
        with what it carries bent through its whole range in 5 degree steps,
-       and the arms and the bucket through theirs, keep 10 mm (check_joints)
+       and the arms and the bucket through theirs, keep 10 mm (check_joints).
+       A forest machine's (R 15..19): the rear half with all it carries (its
+       wheels, a forwarder's load and crane) bent through its range against
+       the front half; the crane in the exported pose only (_sweep_forest)
     14 an off-road machine's cab doors stand on the cab's side, by its side
        glass (check_cab_doors); a harvester wagon's body clears the ground
 
@@ -347,6 +351,9 @@ def check_ids(R, level, t, doc, body_class):
             bad.append("%d triangles mix %s ids, e.g. at %s (ids %s)"
                        % (len(mixed), name, _fmt(centre), c[mixed[0]].tolist()))
     wrong = (surf != 0) & ((part != 0) | (paint != 0))
+    lamp_parts = vi.LAMP_PARTS.get(body_class, ())
+    if lamp_parts:                      # a forest machine's lamps may be on its rear half
+        wrong &= ~(np.isin(part, lamp_parts) & np.isin(surf, list(vi.LAMP_IDS)) & (paint == 0))
     if np.any(wrong):
         bad.append("%d lamp or glass vertices carry a part or paint" % int(wrong.sum()))
     if bad:
@@ -766,7 +773,7 @@ def check_joints(R, tiers, ids, doc, body_class):
              wheels, the bucket against those and the front frame
 
     Two parts that a joint joins, the arms with the frame and the bucket
-    with the arms, may touch."""
+    with the arms, may touch. A forest machine's poses are _sweep_forest()'s."""
     want = vi.CLASSES[body_class]["joints"]
     if not want:
         return
@@ -795,6 +802,8 @@ def check_joints(R, tiers, ids, doc, body_class):
             continue
         if all(vi.MOVING[k]["kind"] == "slide" for k in want):
             _sweep_slides(R, tag, P, tri, tp, doc["joints"])
+        elif vi.bend_part(body_class) == vi.PART_REAR:
+            _sweep_forest(R, tag, P, tri, tp, doc["joints"])
         else:
             _sweep_joints(R, tag, P, tri, tp, doc["joints"])
 
@@ -833,13 +842,12 @@ def _sweep_slides(R, tag, P, tri, tp, joints):
          pose[0], pose[1], n, vi.CLEARANCE * 1000))
 
 
-def _sweep_joints(R, tag, P, tri, tp, joints):
-    """The poses of check_joints() on one tier."""
+def _sweeper(R, tag, P, tri, tp, joints):
+    """(limits, sweep) for the poses of one tier: limits(part, step) is a
+    joint's angles; sweep(what, poses) reports the smallest exact gap over
+    *poses*, each (angles, the parts that are measured, the parts they are
+    measured against)."""
     by = {j["part"]: j for j in joints}
-    bend, (arms, bucket) = vi.PART_BEND, [k for k in sorted(by) if k != vi.PART_BEND]
-    carried = list(by[bend]["carries"])
-    moves = set(by) | set(carried)
-    rest = [k for k in np.unique(tp).tolist() if k not in moves]
     mesh = {}
 
     def group(parts, angles):
@@ -876,8 +884,53 @@ def _sweep_joints(R, tag, P, tri, tp, joints):
           "joints: %s: nearest %.1f mm, at %s with %s, parts %s to %s (%d poses); %.0f mm "
           "wanted" % (what, d * 1000, _fmt(at),
                       ", ".join("%s %+.0f deg" % (vi.MOVING[k]["name"].replace("_", " "), a)
-                                for k, a in sorted(angles.items())),
+                                for k, a in sorted(angles.items())) or "every joint at 0",
                       pair[0], pair[1], n, vi.CLEARANCE * 1000))
+    return limits, sweep
+
+
+def _sweep_forest(R, tag, P, tri, tp, joints):
+    """A forest machine's poses on one tier: the rear half with all that
+    moves with it (the wheels and the load it carries, and every part whose
+    joint is on it: a forwarder's crane) bent through its joint's range in
+    JOINT_STEP steps against all that stays (the body, the front wheels, a
+    harvester's crane as exported); and the crane in the exported pose
+    alone, each part CLEARANCE from everything but the part it stands on and
+    the part that stands on it, and clear of the ground."""
+    by = {j["part"]: j for j in joints}
+    bend = vi.PART_REAR
+    limits, sweep = _sweeper(R, tag, P, tri, tp, joints)
+
+    def on_bend(k):
+        while k in by:
+            if k == bend:
+                return True
+            k = by[k]["parent"]
+        return False
+    moves = sorted({k for k in by if on_bend(k)} | set(by[bend]["carries"]))
+    every = np.unique(tp).tolist()
+    rest = [k for k in every if k not in moves]
+    sweep("bent %+.0f to %+.0f deg in %g deg steps, the rear half and what it carries from the "
+          "front half" % (by[bend]["min_deg"], by[bend]["max_deg"], vi.JOINT_STEP),
+          [({bend: a}, moves, rest) for a in limits(bend, vi.JOINT_STEP)])
+    crane = [k for k in sorted(by) if k != bend]
+    sweep("the crane as exported, each part from all but the parts its joints join it to",
+          [({}, [k], [p for p in every if p != k and p != by[k]["parent"]
+                      and by.get(p, {}).get("parent") != k]) for k in crane])
+    low = float(P[tri[np.isin(tp, crane)]][..., 1].min())
+    R("PASS" if low >= vi.CLEARANCE else "FAIL", tag,
+      "joints: the crane's lowest point is %.3f m over the ground: the head hangs clear of it"
+      % low)
+
+
+def _sweep_joints(R, tag, P, tri, tp, joints):
+    """The poses of check_joints() on one tier."""
+    by = {j["part"]: j for j in joints}
+    bend, (arms, bucket) = vi.PART_BEND, [k for k in sorted(by) if k != vi.PART_BEND]
+    carried = list(by[bend]["carries"])
+    moves = set(by) | set(carried)
+    rest = [k for k in np.unique(tp).tolist() if k not in moves]
+    limits, sweep = _sweeper(R, tag, P, tri, tp, joints)
     sweep("bent %+.0f to %+.0f deg in %g deg steps, the front frame and what it carries from "
           "the body" % (by[bend]["min_deg"], by[bend]["max_deg"], vi.JOINT_STEP),
           [({bend: a}, sorted(moves), rest) for a in limits(bend, vi.JOINT_STEP)])
