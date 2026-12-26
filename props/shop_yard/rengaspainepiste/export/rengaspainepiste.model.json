@@ -1,0 +1,39 @@
+{
+  "schema": "metrum-model-facts",
+  "version": 4,
+  "name": "rengaspainepiste",
+  "path": "props/shop_yard/rengaspainepiste",
+  "source": {"commit": "3588fc2f8ba5338c1efa352eb8b072092645a6ae", "dirty": false, "blender": "5.3.1"},
+  "license": "CC-BY-4.0",
+  "bounds": {"min": [-0.3, 0.0, -0.23], "max": [0.3, 1.5, 0.23]},
+  "footprint": [
+    [-0.3, 0.2],
+    [-0.3, -0.2],
+    [-0.27, -0.23],
+    [0.27, -0.23],
+    [0.3, -0.2],
+    [0.3, 0.2],
+    [0.27, 0.23],
+    [-0.27, 0.23]
+  ],
+  "storeys": [],
+  "dwellings": 0,
+  "doors": [],
+  "lods": [
+    {"file": "rengaspainepiste_lod0.glb", "triangles": 626, "sha256": "0b62e451b87478c484946a272c733f386fc437c4ae989e74b534fd68cc0d2fdc"},
+    {"file": "rengaspainepiste_lod1.glb", "triangles": 200, "sha256": "9f9a947fcc98df385b50c45e4342a0c124479fea8d2a9320df6c38c07470b31d"},
+    {"file": "rengaspainepiste_lod2.glb", "triangles": 94, "sha256": "5924d614ed337aef961fd965df5dcfb53b906c603a12a6e9a1e9aaa5d151647a"}
+  ],
+  "textures": {
+    "orm": {"file": "rengaspainepiste_orm.png", "sha256": "55e8020fe438bf77f865dc4f59921d0184502e7696159d530fb3e78ea7221b27"},
+    "normal": {"file": "rengaspainepiste_normal.png", "sha256": "4d8522e997216a6f8aca785e1bda5e8ce27fe71b7c50498950568f178f02612b"}
+  },
+  "variants": [
+    {"id": "blue_grey", "albedo": "rengaspainepiste_albedo_blue_grey.png", "sha256": "2d7607278ea873408d89d565efeef96ea71f1af36212b233f3390060b31d52ef"},
+    {"id": "red", "albedo": "rengaspainepiste_albedo_red.png", "sha256": "6f4aaf29b928deef37d389862f78d0abbe3a709a1c71856e0fd647deb1fa9228"},
+    {"id": "light_grey", "albedo": "rengaspainepiste_albedo_light_grey.png", "sha256": "de381c49fee54edcb4c9ff8a1fd9642dafcc2f8d5c3f95c24a08f2180e7c17be"}
+  ],
+  "default_variant": "blue_grey",
+  "preview": {"file": "../preview.png", "sha256": "07bfe23cdac5f3e3c8e38d1198f590425305f33bb7ca103516da7393c73f4058"},
+  "hero": false
+}
